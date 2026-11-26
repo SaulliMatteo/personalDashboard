@@ -163,6 +163,15 @@ export class SyncRepository {
     await this.db.execute(`DELETE FROM sync_outbox WHERE tbl IN (${placeholders(tables.length)})`, [...tables]);
   }
 
+  /** Rimette nel registro una riga così com'è (va rimandata anche se non è cambiata), con `changedAt`. */
+  async requeue(tbl: string, localId: LocalId, changedAt: number): Promise<void> {
+    await this.db.execute(
+      `INSERT INTO sync_outbox (tbl, local_id, changed_at, deleted) VALUES (?, ?, ?, 0)
+         ON CONFLICT (tbl, local_id) DO UPDATE SET changed_at = MAX(changed_at, excluded.changed_at), deleted = 0`,
+      [tbl, localId, changedAt]
+    );
+  }
+
   async dropOutbox(tbl: string, localId: LocalId): Promise<void> {
     await this.db.execute(`DELETE FROM sync_outbox WHERE tbl = ? AND local_id = ?`, [tbl, localId]);
   }

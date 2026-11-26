@@ -852,4 +852,31 @@ await test("Piano: eliminare il piano toglie le sessioni future non fissate; pas
   assert.deepEqual(rows(phone), rows(pc));
 });
 
+await test("Piano: la sessione fissata su un dispositivo vince sulla ridistribuzione offline dell'altro, anche se più recente", async () => {
+  const { pc, phone, examOf } = await examOnBoth();
+  const { id } = await createPlan(pc, examOf(pc), blocks([0, 1, 2]), 1_000);
+  await pc.round(false, ALL);
+  await phone.round(false, ALL);
+  // offline: sul PC la sessione del giorno 1 si sposta a mano (diventa fissata) alle 15
+  const moved = T0 + DAY + 6 * 3_600_000;
+  pc.sql(`UPDATE calendar_events SET start_at = ?, end_at = ?, plan_pinned = 1, updated_at = 2000 WHERE plan_slot = '2026-12-02#0'`, moved, moved + 3_600_000);
+  await sleep(5);
+  // poi il telefono ridistribuisce e sposta la stessa sessione di un'ora
+  const phoneRepo = new PlanRepository(adapter(phone.db));
+  const phonePlan = (await phoneRepo.planForExam(examOf(phone).id))!;
+  await phoneRepo.applyBlocks(phonePlan, blocks([0, 1, 2]).map((b, i) => (i === 1 ? { ...b, start: b.start + 3_600_000, end: b.end + 3_600_000 } : b)), 0, 0, 3_000);
+  // il telefono manda per primo (il suo è più recente), poi il PC, poi di nuovo
+  await phone.round(false, ALL);
+  await pc.round(false, ALL);
+  await phone.round(false, ALL);
+  await pc.round(false, ALL);
+  const slot1 = (d: Device) => d.all<{ start_at: number; plan_pinned: number }>(`SELECT start_at, plan_pinned FROM calendar_events WHERE plan_slot = '2026-12-02#0'`);
+  assert.deepEqual(slot1(pc), [{ start_at: moved, plan_pinned: 1 }], "il PC tiene lo spostamento a mano");
+  assert.deepEqual(slot1(phone), [{ start_at: moved, plan_pinned: 1 }], "e il telefono lo riceve");
+  // la riconciliazione del telefono non tocca la fissata
+  await phoneRepo.reconcileAll(0);
+  assert.deepEqual(slot1(phone), [{ start_at: moved, plan_pinned: 1 }]);
+  assert.ok(id > 0);
+});
+
 console.log(`OK: ${passed} prove superate`);

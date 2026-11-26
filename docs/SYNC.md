@@ -46,10 +46,16 @@ zero), `round.test.mts` (due dispositivi su SQLite vero e un server finto), `fil
   e ricrea quelle che mancano (con l'id deterministico, quindi senza doppioni). Se una sessione non fissata è più
   recente del piano, la versione nuova del piano non è ancora arrivata: il piano si salta (riprova al giro dopo).
   Le righe toccate dalla riconciliazione prendono l'`updated_at` del piano, così non sembrano più nuove di lui.
-  Rischi che restano: (1) "fissata" su un dispositivo mentre l'altro ridistribuisce offline la stessa riga: vince la
-  scrittura più recente dell'intera riga (il lucchetto può perdersi); (2) una versione vecchia dell'app che modifica
-  una sessione del piano la stacca (le colonne nuove arrivano coi default); (3) dopo un "Unisci" possono esserci due
-  piani per lo stesso esame (nessun indice unico: un vincolo violato al pull fermerebbe il giro): vale il più recente.
+- **La fissata vince** (`STICKY` in `engine/round.ts`): `plan_pinned` non torna mai a 0, quindi tra una versione
+  fissata e una no vince la fissata, a qualunque ora. Caso: un dispositivo sposta a mano una sessione mentre l'altro,
+  offline, ridistribuisce e la sposta. Chi ha la fissata ignora l'altra e la rimette nel registro più nuova
+  (`SyncRepository.requeue`), così il cloud e l'altro dispositivo si allineano al giro dopo; chi ha la non fissata
+  prende quella arrivata anche se ha una modifica sua più recente. Le cancellazioni restano "vince la più recente".
+  Prova: `round.test.mts` ("la sessione fissata … vince"). Per un'altra colonna così basta aggiungerla a `STICKY`.
+  Rischi che restano: (1) una versione vecchia dell'app che modifica una sessione del piano la stacca (le colonne nuove
+  arrivano coi default); (2) dopo un "Unisci" possono esserci due piani per lo stesso esame (nessun indice unico: un
+  vincolo violato al pull fermerebbe il giro): vale il più recente; (3) una sessione fissata su un dispositivo e
+  cancellata sull'altro (che non lo sapeva) segue la più recente delle due.
 - Riferimento in avanti: `calendar_event.plan_id → study_plan` (il piano viene dopo gli eventi perché punta
   all'esame). È facoltativo: lo regge l'attesa dei riferimenti mancanti (`records.test.mts` lo ammette solo così).
 - Colonne del piano: tutte sincronizzate. `study_plans` (exam_id, subject_id, target_minutes, study_days,

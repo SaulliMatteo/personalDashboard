@@ -36,6 +36,7 @@ export type SyncStore = Pick<
   | "outbox"
   | "ackOutbox"
   | "dropOutbox"
+  | "requeue"
   | "rows"
   | "localRows"
   | "findBy"
@@ -105,6 +106,15 @@ const SAME_ELEMENT: Partial<Record<SyncKind, readonly string[]>> = {
  * l'inserimento violerebbe l'indice e fermerebbe il giro.
  */
 const ADOPT_OWN: ReadonlySet<SyncKind> = new Set<SyncKind>(["screen_usage"]);
+
+/**
+ * Colonne 0/1 che una volta accese non si spengono più (nessuna azione le rimette a 0): la versione con la colonna
+ * accesa vince su quella spenta a qualunque ora. Esempio: una sessione fissata su un dispositivo mentre l'altro,
+ * offline, ridistribuisce il piano e la sposta: con il solo "vince la più recente" il lucchetto e lo spostamento a mano
+ * si perderebbero. Chi ha la versione accesa la tiene e la rimanda più nuova, così anche il cloud e l'altro si allineano.
+ * Le cancellazioni restano "vince la più recente".
+ */
+const STICKY: Partial<Record<SyncKind, string>> = { calendar_event: "plan_pinned" };
 
 /** Colonne UNIQUE: un nome già usato da un altro elemento qui diventa "Nome (2)". */
 const UNIQUE_TEXT: Partial<Record<SyncKind, string>> = { subject: "name" };
@@ -191,8 +201,25 @@ export async function syncRound(store: SyncStore, server: SyncServer, opts: Roun
     if (record.kind === "setting" && !isSyncedSetting(record.uid)) return "done";
     const local = maps.local(spec.table, record.uid);
 
+    // colonna "che resta accesa" (STICKY): decide lei, prima dell'ora
+    let stickyWins = false;
+    const sticky = STICKY[spec.kind];
+    if (local !== null && sticky && !record.deleted && record.data) {
+      const mineRow = (await store.rows(spec, [local])).get(local);
+      const localOn = Number(mineRow?.[sticky] ?? 0) === 1;
+      const incomingOn = Number(record.data[sticky] ?? 0) === 1;
+      if (localOn && !incomingOn) {
+        // si tiene la versione di qui e la si rimanda più nuova di quella arrivata
+        const changedAt = Math.max(Date.now(), record.changedAt - opts.clockOffset + 1);
+        await store.requeue(spec.table, local, changedAt);
+        outbox.set(keyOf(spec.table, local), { tbl: spec.table, localId: local, uid: record.uid, changedAt, deleted: false });
+        return "done";
+      }
+      stickyWins = incomingOn && !localOn;
+    }
+
     // una modifica locale più nuova non ancora mandata vince (partirà nel push di questo giro)
-    if (local !== null) {
+    if (local !== null && !stickyWins) {
       const mine = outbox.get(keyOf(spec.table, local));
       if (mine && isNewer({ changedAt: mine.changedAt + opts.clockOffset, deviceId: opts.deviceId }, record)) return "done";
       // l'eco di una modifica fatta qui: la riga c'è già così
