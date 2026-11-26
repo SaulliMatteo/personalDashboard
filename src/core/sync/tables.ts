@@ -24,6 +24,7 @@ export type SyncKind =
   | "calendar_property"
   | "calendar_event"
   | "calendar_note"
+  | "study_plan"
   | "setting";
 
 export interface RefSpec {
@@ -143,15 +144,17 @@ export const SYNC_TABLES: readonly TableSpec[] = [
     kind: "calendar_event",
     table: "calendar_events",
     key: "id",
-    columns: ["kind", "title", "start_at", "end_at", "all_day", "category_id", "subject_id", "parent_id", "series_id", "original_start", "color", "repeat", "reminders", "props", "todos", "description", "done", "created_at", "updated_at"],
-    // categoria, materia, evento padre (sessione collegata) e serie possono sparire: l'elemento resta, senza
+    columns: ["kind", "title", "start_at", "end_at", "all_day", "category_id", "subject_id", "parent_id", "series_id", "original_start", "color", "repeat", "reminders", "props", "todos", "description", "done", "created_at", "updated_at", "plan_id", "plan_pinned", "plan_slot"],
+    // categoria, materia, evento padre (sessione collegata), serie e piano possono sparire: l'elemento resta, senza
     refs: {
       category_id: { kind: "calendar_category", nullable: true },
       subject_id: { kind: "subject", nullable: true },
       parent_id: { kind: "calendar_event", nullable: true },
       series_id: { kind: "calendar_event", nullable: true },
+      plan_id: { kind: "study_plan", nullable: true },
     },
-    defaults: { reminders: "[]", props: "{}", todos: "[]", description: "", done: "[]" },
+    // migrazione 36: un elemento di una versione vecchia arriva senza piano (plan_id e plan_slot NULL), non fissato
+    defaults: { reminders: "[]", props: "{}", todos: "[]", description: "", done: "[]", plan_pinned: 0 },
   },
   {
     kind: "calendar_note",
@@ -160,6 +163,19 @@ export const SYNC_TABLES: readonly TableSpec[] = [
     columns: ["note_id", "day", "event_id", "created_at"],
     // senza la nota (o senza l'elemento, se era collegata a uno) il collegamento non ha senso
     refs: { note_id: { kind: "note" }, event_id: { kind: "calendar_event" } },
+  },
+  // Piani di preparazione agli esami (widgets/calendar/lib/planner.ts). Dopo calendar_event, a cui punta; le sessioni
+  // (calendar_event.plan_id) puntano a lui: il riferimento circolare lo regge l'attesa dei riferimenti mancanti.
+  // L'id globale non è casuale: "plan:<uid dell'esame>" (widgets/calendar/data/planRepository.ts), così due
+  // dispositivi che creano lo stesso piano offline scrivono lo stesso elemento. `slots` non contiene id locali.
+  {
+    kind: "study_plan",
+    table: "study_plans",
+    key: "id",
+    columns: ["exam_id", "subject_id", "target_minutes", "study_days", "daily_max_minutes", "light_last_day", "start_day", "slots", "created_at", "updated_at"],
+    // senza l'esame (o la materia) il piano non ha senso
+    refs: { exam_id: { kind: "calendar_event" }, subject_id: { kind: "subject" } },
+    defaults: { study_days: 0, light_last_day: 1, slots: "[]" },
   },
   { kind: "setting", table: "settings", key: "key", columns: ["value"], refs: {} },
 ];

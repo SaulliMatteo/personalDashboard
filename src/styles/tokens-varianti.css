@@ -1547,3 +1547,73 @@
   --nq-mark-viola: #A77BFF;
   --nq-mark-strength: 34%;
 }
+
+/* ==========================================================================
+   PIANIFICATORE A RITROSO, variante opposta (vedi la sezione in fondo a tokens.css). Vetro e Ombra: valori di
+   partenza.
+   ========================================================================== */
+
+:root[data-theme="notte"][data-mode="giorno"] {
+  --plan-late: #C27628;
+  --plan-late-fg: #A35F1C;
+  --plan-warn-fg: #8A4F14;
+  --plan-cap-line: #9AA6C4;
+  --plan-busy: repeating-linear-gradient(135deg, #E4E9F4 0 6px, #F4F6FB 6px 12px);
+  --plan-hi-bg: var(--card-bg);
+}
+
+/* Opaco notte: il blocco della proposta diventa chiaro su una pagina scura. */
+:root[data-theme="opaco"][data-mode="notte"] {
+  --plan-late: #D2B26A;
+  --plan-dark: #ECE9E2;
+  --plan-dark-fg: #22251F;
+  --plan-dark-sec: #4D5047;
+  --plan-dark-panel: #E2DED5;
+  --plan-dark-line: #C9C5BB;
+}
+
+:root[data-theme="quaderno"][data-mode="notte"] {
+  --plan-late: #F08A80;
+  --plan-late-fg: #F08A80;
+  --plan-warn-fg: #F8B9B2;
+  --plan-late-soft: rgba(240, 138, 128, 0.14);
+  --plan-late-border: 1.5px solid #F08A80;
+  --plan-track: #151A24;
+  --plan-busy: repeating-linear-gradient(135deg, #2A3140 0 2px, transparent 2px 7px);
+  --plan-cap-line: var(--accent);
+  --plan-exam-bg: var(--postit-bg);
+  --plan-exam-fg: var(--note-postit-ink);
+  --plan-bar-radius: 3px;
+  --plan-progress-track: #2A3140;
+  --plan-hi-bg: var(--postit-bg);
+  --plan-hi-border: 0;
+  --plan-hi-fg: #1B2433;
+  --plan-hi-sec: #3A3A22;
+  --plan-hi-panel-bg: #EDE3A6;
+  --plan-hi-panel-border: 0;
+  --plan-hi-line: #CFC48A;
+  --plan-hi-fill: #2340A0;
+  --plan-hi-add: #B23A2E;
+  --plan-hi-btn-bg: #2340A0;
+  --plan-hi-btn-fg: #FFFFFF;
+  --plan-hi-ghost-border: 1.5px solid #1B2433;
+}
+
+:root[data-theme="fosforo"][data-mode="giorno"] {
+  --plan-late: #D0542A;
+  --plan-late-fg: #B8441C;
+  --plan-warn-fg: #8A2E12;
+  --plan-late-soft: rgba(208, 84, 42, 0.1);
+  --plan-late-border: 1px solid rgba(208, 84, 42, 0.45);
+  --plan-track: radial-gradient(rgba(42, 18, 21, 0.08) 1px, transparent 1.4px) 0 0 / 5px 5px, #F6EEEA;
+  --plan-busy: repeating-linear-gradient(135deg, rgba(42, 18, 21, 0.1) 0 2px, transparent 2px 6px);
+  --plan-cap-line: rgba(42, 18, 21, 0.45);
+  --plan-exam-bg: rgba(208, 84, 42, 0.12);
+  --plan-bar-radius: 6px;
+  --plan-progress-track: rgba(42, 18, 21, 0.14);
+  --plan-hi-border: 1px solid rgba(208, 84, 42, 0.45);
+  --plan-hi-panel-bg: radial-gradient(rgba(42, 18, 21, 0.08) 1px, transparent 1.4px) 0 0 / 5px 5px, #F6EEEA;
+  --plan-hi-panel-border: 1px solid rgba(42, 18, 21, 0.1);
+  --plan-hi-line: rgba(42, 18, 21, 0.1);
+  --plan-hi-ghost-border: 1px solid rgba(42, 18, 21, 0.22);
+}

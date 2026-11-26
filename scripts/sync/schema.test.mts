@@ -171,6 +171,27 @@ test("Tempo allo schermo: l'UPSERT dei minuti (come addUsage) tiene una riga e u
   assert.equal(count(db, "SELECT count(*) FROM screen_usage"), 2);
 });
 
+test("Pianificatore (migrazione 36): piani nel registro; le colonne del piano sugli eventi viaggiano", () => {
+  const db = upgradedDb();
+  db.exec(`INSERT INTO calendar_events (kind, title, start_at, end_at, created_at, updated_at) VALUES ('event', 'Esame', 10, 20, 1, 1)`);
+  db.exec(`INSERT INTO study_plans (exam_id, subject_id, target_minutes, daily_max_minutes, start_day, created_at, updated_at)
+           VALUES (1, 1, 600, 180, '2026-12-01', 1, 1)`);
+  const plan = one<{ study_days: number; light_last_day: number; slots: string }>(db, "SELECT study_days, light_last_day, slots FROM study_plans");
+  assert.deepEqual({ ...plan }, { study_days: 0, light_last_day: 1, slots: "[]" });
+  db.exec(`INSERT INTO calendar_events (kind, title, start_at, end_at, plan_id, plan_slot, created_at, updated_at) VALUES ('study', '', 30, 40, 1, '2026-12-01#0', 1, 1)`);
+  assert.equal(one<{ plan_pinned: number }>(db, "SELECT plan_pinned FROM calendar_events WHERE plan_id = 1").plan_pinned, 0);
+  db.exec("DELETE FROM sync_outbox");
+  // fissare una sessione è una modifica da mandare; così cambiare gli slot del piano
+  db.exec("UPDATE calendar_events SET plan_pinned = 1 WHERE plan_id = 1");
+  db.exec(`UPDATE study_plans SET slots = '[{"slot":"x"}]'`);
+  assert.deepEqual(all(db, "SELECT tbl, deleted FROM sync_outbox ORDER BY tbl"), [
+    { tbl: "calendar_events", deleted: 0 },
+    { tbl: "study_plans", deleted: 0 },
+  ]);
+  db.exec("DELETE FROM study_plans");
+  assert.equal(count(db, "SELECT count(*) FROM sync_outbox WHERE tbl = 'study_plans' AND deleted = 1"), 1);
+});
+
 test("le tabelle non sincronizzate non finiscono nel registro", () => {
   const db = upgradedDb();
   db.exec("INSERT INTO meta (key, value) VALUES ('x', 'y')");

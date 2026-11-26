@@ -2,6 +2,8 @@ import { shiftSeries, withExdate } from "../lib/recurrence";
 import type { CalendarEvent, Occurrence } from "../lib/types";
 import { createEvent, deleteEvent, duplicateEvent, listSeriesExceptions, updateEvent, type EventFields } from "./calendarRepository";
 import { notifyCalendarChanged } from "./calendarChanges";
+import { PlanRepository } from "./planRepository";
+import { startOfDay } from "../lib/dates";
 
 /*
  * Modifiche a una singola occorrenza, con la scelta "solo questa / tutte" per le serie:
@@ -17,6 +19,24 @@ function fieldsOf(event: CalendarEvent): EventFields {
   return fields;
 }
 
+/**
+ * Una sessione generata da un piano di preparazione che l'utente sposta, allunga o modifica diventa "fissata":
+ * ridistribuire il piano non la tocca più. Il pianificatore scrive dal suo repository, non da qui.
+ */
+function pinIfPlanned<T extends Partial<EventFields>>(event: CalendarEvent, change: T): T {
+  return event.planId !== null && !event.planPinned ? { ...change, planPinned: true } : change;
+}
+
+/**
+ * Una sessione del piano fissata o cancellata a mano esce dagli `slots` del piano, così la riconciliazione dopo un
+ * sync (planRepository.reconcile) non la rimette.
+ */
+async function refreshPlanSlots(event: CalendarEvent): Promise<void> {
+  if (event.planId === null) return;
+  const now = Date.now();
+  await (await PlanRepository.open()).saveSlots(event.planId, startOfDay(now).getTime(), now);
+}
+
 /** Nuovi istanti (e altri campi) per l'occorrenza. */
 export async function changeOccurrence(
   occ: Occurrence,
@@ -24,8 +44,10 @@ export async function changeOccurrence(
   scope: SeriesScope
 ): Promise<void> {
   const { event } = occ;
+  change = pinIfPlanned(event, change);
   if (!occ.recurring || !event.repeat) {
     await updateEvent(event.id, change);
+    await refreshPlanSlots(event);
   } else if (scope === "one") {
     await createEvent({
       ...fieldsOf(event),
@@ -58,6 +80,7 @@ export async function deleteOccurrence(occ: Occurrence, scope: SeriesScope): Pro
     await updateEvent(event.id, { repeat: withExdate(event.repeat, occ.start) });
   } else {
     await deleteEvent(event.id);
+    await refreshPlanSlots(event);
   }
   notifyCalendarChanged();
 }
@@ -90,8 +113,9 @@ export async function detachOccurrence(occ: Occurrence): Promise<number> {
 }
 
 /** Cambia campi che non sono gli orari (titolo, colore, proprietà…) dell'elemento o di tutta la serie. */
-export async function changeFields(eventId: number, change: Partial<EventFields>): Promise<void> {
-  await updateEvent(eventId, change);
+export async function changeFields(eventId: number, change: Partial<EventFields>, event?: CalendarEvent): Promise<void> {
+  await updateEvent(eventId, event ? pinIfPlanned(event, change) : change);
+  if (event) await refreshPlanSlots(event);
   notifyCalendarChanged();
 }
 

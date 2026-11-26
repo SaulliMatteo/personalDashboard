@@ -634,6 +634,28 @@
   border-style: dashed;
 }
 
+.cal-linked-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cal-linked-plan:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* telefono: tocchi da 44 px */
+:root[data-compact] .cal-linked-plan {
+  height: 44px;
+}
+
+.cal-linked-hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
 .cal-panel-foot {
   margin-top: auto;
   padding-top: 8px;

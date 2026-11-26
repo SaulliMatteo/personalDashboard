@@ -850,4 +850,47 @@ export const MIGRATIONS: Migration[] = [
       `ALTER TABLE screentime_limits ADD COLUMN block INTEGER NOT NULL DEFAULT 0`,
     ],
   },
+  {
+    version: 36,
+    description: "Calendario: piani di preparazione agli esami (Pianificatore a ritroso), con il sync",
+    statements: [
+      // Un piano per esame (widgets/calendar/lib/planner.ts). Va col sync: lo stesso piano su PC e telefono, e la
+      // generazione deterministica (stessi input → stesse sessioni) ha bisogno degli stessi parametri ovunque.
+      // exam_id: l'evento dell'esame; subject_id: la materia presa dall'esame alla creazione. Niente FK (come il
+      // Calendario: la pulizia la fa widgets/calendar/data/planRepository.ts) e niente UNIQUE su exam_id: un vincolo
+      // violato al pull fermerebbe tutto il giro di sync (due piani per un esame: si usa il più recente).
+      // target_minutes e daily_max_minutes: minuti di calendario (blocchi con le pause brevi del pomodoro).
+      // study_days: bitmask come subjects.study_days (0 = tutti). start_day: giorno locale 'YYYY-MM-DD' da cui parte.
+      // slots: JSON [{slot, start, end}] delle sessioni future non fissate dell'ultima generazione: dopo un sync la
+      // riconciliazione toglie le sessioni del piano che non ci sono (due ridistribuzioni diverse fatte offline).
+      `CREATE TABLE IF NOT EXISTS study_plans (
+         id INTEGER PRIMARY KEY AUTOINCREMENT,
+         exam_id INTEGER NOT NULL,
+         subject_id INTEGER NOT NULL,
+         target_minutes INTEGER NOT NULL,
+         study_days INTEGER NOT NULL DEFAULT 0,
+         daily_max_minutes INTEGER NOT NULL,
+         light_last_day INTEGER NOT NULL DEFAULT 1,
+         start_day TEXT NOT NULL,
+         slots TEXT NOT NULL DEFAULT '[]',
+         created_at INTEGER NOT NULL,
+         updated_at INTEGER NOT NULL
+       )`,
+      `CREATE INDEX IF NOT EXISTS idx_study_plans_exam ON study_plans(exam_id)`,
+      // Sessioni generate da un piano (tutte col sync, come il resto dell'elemento): plan_id = il piano;
+      // plan_pinned = 1 se l'utente l'ha spostata o modificata (ridistribuire non la tocca più);
+      // plan_slot = 'YYYY-MM-DD#n' (giorno e indice del blocco): con l'esame dà l'id globale deterministico della
+      // sessione, così due dispositivi che generano lo stesso piano offline non la duplicano.
+      `ALTER TABLE calendar_events ADD COLUMN plan_id INTEGER`,
+      `ALTER TABLE calendar_events ADD COLUMN plan_pinned INTEGER NOT NULL DEFAULT 0`,
+      `ALTER TABLE calendar_events ADD COLUMN plan_slot TEXT`,
+      `CREATE INDEX IF NOT EXISTS idx_calendar_events_plan ON calendar_events(plan_id)`,
+      // Trigger del sync rifatti con le colonne nuove (core/sync/tables.ts), più quelli della tabella nuova.
+      `DROP TRIGGER IF EXISTS sync_calendar_events_ins`,
+      `DROP TRIGGER IF EXISTS sync_calendar_events_upd`,
+      `DROP TRIGGER IF EXISTS sync_calendar_events_del`,
+      ...syncTracking("calendar_events", "id", ["kind", "title", "start_at", "end_at", "all_day", "category_id", "subject_id", "parent_id", "series_id", "original_start", "color", "repeat", "reminders", "props", "todos", "description", "done", "created_at", "updated_at", "plan_id", "plan_pinned", "plan_slot"]),
+      ...syncTracking("study_plans", "id", ["exam_id", "subject_id", "target_minutes", "study_days", "daily_max_minutes", "light_last_day", "start_day", "slots", "created_at", "updated_at"]),
+    ],
+  },
 ];

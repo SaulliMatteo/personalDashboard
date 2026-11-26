@@ -162,23 +162,29 @@ calendar/
 ├─ CalendarWidget.tsx        card per tema con useThemeVariant(CALENDAR_CARDS) (card/cards.ts; Vetro e Ombra per ora
 │                            usano la card di base)
 ├─ CalendarDetail.tsx/.css   pagina: Mese / Settimana / Giorno (l'ultima vista in meta), filtri, evento rapido,
-│                            pannello; legge l'intento "calendar" (openView / new) delle card
+│                            pannello; legge l'intento "calendar" (openView / new delle card, openPlan dello Studio)
 ├─ CalendarWatchProvider.tsx sempre montato: hooks/useCalendarWatch.ts manda i promemoria (solo con l'app aperta,
 │                            recupero all'apertura con `calendar_reminders_checked_at` in meta), i momenti per il
 │                            Companion (calendarSoon, plannedStudyMissed, plannedStudyDone, calendarReminder) e fa
-│                            rileggere tutto quando il sync porta tipi `calendar_*`
+│                            rileggere tutto quando il sync porta tipi `calendar_*`; hooks/usePlanReconcile.ts
+│                            riallinea i piani di preparazione all'apertura e dopo un sync
 ├─ views/                    MonthView, TimeGrid (settimana e giorno: trascina per creare/spostare/allungare),
 │                            DaySidebar, filters.ts
 ├─ panel/                    EventPanel (pannello laterale) + editor: ripetizione, promemoria, categoria, colore,
 │                            proprietà personalizzate, cose da fare, sessioni collegate
 ├─ components/               ItemChip, KindMark (le forme), QuickEventPopover, MonthPicker, NotePicker…
+├─ plan/                     Pianificatore a ritroso: PlanPage (piano nuovo o da modificare con l'anteprima; piano in
+│                            corso con l'andamento e la proposta se sei indietro), usePlanData (dati della pagina)
 ├─ card/ + mini/             card 1×1, 2×1, 2×2 e il mini dell'intestazione
 ├─ hooks/useCalendarData.ts  dati di un intervallo (occorrenze, note, materie, studio fatto)
-├─ data/                     calendarRepository.ts (TUTTO l'SQL, tabelle delle migrazioni 32–33),
-│                            occurrenceOps.ts (serie: "solo questa / tutte"), calendarChanges.ts (rilettura)
+├─ data/                     calendarRepository.ts (l'SQL degli elementi, tabelle delle migrazioni 32–33),
+│                            planRepository.ts (l'SQL dei piani, migrazione 36: classe su un SqlDb, provata in
+│                            round.test.mts), occurrenceOps.ts (serie: "solo questa / tutte"; fissa le sessioni
+│                            del piano modificate a mano), calendarChanges.ts (rilettura)
 └─ lib/                      logica PURA con orologio iniettato (prova scripts/calendar/calendar.test.mts):
                              dates, recurrence (regola + eccezioni, cambio d'ora), monthLayout, weekLayout,
-                             studyProgress (pianificato contro fatto, ±30 min), reminders, cues, format, serialize
+                             studyProgress (pianificato contro fatto, ±30 min), reminders, cues, format, serialize,
+                             planner (Pianificatore, prova scripts/calendar/planner.test.mts)
 ```
 
 - Niente import di `study` o `notes`: materie e studio fatto da `core/study/studyReadRepository.ts` (colori da
@@ -190,6 +196,36 @@ calendar/
   (migrazione 34) traduce solo le colonne di riferimento.
 - Notifiche: tipo `calendarReminder`, firmate da Pixy, solo sul desktop (su Android per ora non si pianifica nulla).
   Pigmento Opaco: `malva`. Telefono: il dettaglio mostra solo la vista Giorno.
+
+### Pianificatore a ritroso (`plan/`, `lib/planner.ts`, `core/calendar/`)
+
+Dal pannello di un evento con una materia: "Pianifica la preparazione" (o "Apri il piano"). Mockup "Pianificatore" e
+"Ritardo", per ora solo Notte, Opaco, Quaderno e Fosforo (Vetro e Ombra: versione di Notte coi loro token
+`--plan-*`, in fondo a `tokens.css` e `tokens-varianti.css`). Non cambia mai niente da solo: ogni modifica è un
+pulsante.
+
+- **Unità**: minuti di calendario. Quanto q = lavoro + pausa breve della materia (25+5 = 30), col cronometro 30;
+  blocco = pomodori interi fino a 1 h 30, tra due blocchi la pausa lunga (cronometro: 15 min). Lo studio registrato
+  conta ×q/lavoro (25 min di pomodoro = 30 di calendario).
+- **Generazione** (`generatePlan`, pura e deterministica): giorni da domani al giorno prima dell'esame, solo quelli di
+  studio; finestra `studyPlanDayStart/End` (impostazioni sincronizzate, a mezz'ore). Occupano: gli elementi con
+  orario di ogni tipo (serie comprese) e le sessioni fissate; non occupano tutto il giorno, promemoria e le sessioni
+  non fissate del piano stesso. Tetto del giorno = min(massimo scelto − fissate, spazio impacchettato); ultimo giorno
+  col ripasso 1 h. Distribuzione a girotondo un quanto alla volta, poi primo spazio libero. Se non ci sta: "Mancano
+  X h" e il pulsante resta spento, niente si stringe.
+- **Ritardo** (`core/calendar/planStatus.ts`, puro, usato anche dallo Studio): obiettivo − fatto da `start_day` a
+  ieri − in programma da oggi (fissate comprese), mostrato da 30 min, arrotondato al quanto. Si corregge da solo dopo
+  una ridistribuzione o un obiettivo abbassato. "Lascia così" salva il ritardo in `meta`
+  (`study_plan_dismissed:<id>`, per dispositivo): la proposta torna solo da 30 min in più. Ridistribuisci
+  (`redistributePlan`) aggiunge sui giorni da domani saltando quelli con una fissata; Abbassa = obiettivo − ritardo
+  all'ora in giù. Lo Studio mostra "Sei indietro" (`widgets/study/detail/PlanLateBox.tsx`, legge
+  `core/calendar/planReadRepository.ts`) e apre la pagina con l'intento `openPlan`.
+- **Fissate**: una sessione del piano modificata a mano (pannello, trascinamento, "solo questa") diventa
+  `plan_pinned = 1` (lucchetto) ed esce dagli `slots`; la cancellazione a mano pure. Eliminare il piano toglie le
+  sessioni future non fissate; passate e fissate restano come sessioni normali collegate all'esame. Eliminare
+  l'esame elimina il suo piano.
+- **Sync**: id globali deterministici (`plan:<uid dell'esame>`, sessioni `plan:<uid>:<giorno>#<n>`, vedi
+  `docs/SYNC.md`) e riconciliazione con gli `slots` del piano dopo ogni sync.
 
 ## File Transfer (`widgets/filetransfer/`)
 

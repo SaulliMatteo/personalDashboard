@@ -71,6 +71,36 @@ export class SyncRepository {
     );
   }
 
+  /** L'id globale di una riga locale, o null se non ce l'ha. */
+  async uidOf(tbl: string, localId: LocalId): Promise<string | null> {
+    const rows = await this.db.select<{ uid: string }[]>(`SELECT uid FROM sync_map WHERE tbl = ? AND local_id = ?`, [tbl, localId]);
+    return rows[0]?.uid ?? null;
+  }
+
+  /**
+   * Dà a una riga appena creata un id globale scelto da chi la crea (deterministico: lo stesso elemento creato su due
+   * dispositivi offline diventa uno solo nel cloud; es. le sessioni dei piani di preparazione). Se l'uid è ancora
+   * di una riga che non c'è più (cancellata e non ancora mandata) quella mappa si toglie: la cancellazione resta
+   * senza uid e non parte, parte invece la riga nuova. false se l'uid è di un'altra riga che c'è ancora (resta
+   * l'uid casuale dei trigger).
+   */
+  async claimUid(tbl: string, localId: LocalId, uid: string): Promise<boolean> {
+    const spec = specOfTable(tbl);
+    if (!spec) return false;
+    const owners = await this.db.select<{ localId: LocalId; alive: number }[]>(
+      `SELECT m.local_id AS localId, EXISTS (SELECT 1 FROM ${spec.table} t WHERE t.${spec.key} = m.local_id) AS alive
+       FROM sync_map m WHERE m.tbl = ? AND m.uid = ?`,
+      [tbl, uid]
+    );
+    for (const owner of owners) {
+      if (owner.localId === localId) return true;
+      if (Number(owner.alive) === 1) return false;
+      await this.removeUid(tbl, owner.localId);
+    }
+    await this.setUid(tbl, localId, uid);
+    return true;
+  }
+
   async removeUid(tbl: string, localId: LocalId): Promise<void> {
     await this.db.execute(`DELETE FROM sync_map WHERE tbl = ? AND local_id = ?`, [tbl, localId]);
   }

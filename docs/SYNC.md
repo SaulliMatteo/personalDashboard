@@ -8,8 +8,8 @@ zero), `round.test.mts` (due dispositivi su SQLite vero e un server finto), `fil
 
 ## Righe
 
-- Le tabelle sincronizzate (`SYNC_TABLES` in `tables.ts`: Studio, Note, Raccolte, Tempo allo schermo, Calendario, impostazioni) hanno trigger
-  SQLite (migrazione 23; Tempo allo schermo 31, Calendario 34) che danno a ogni riga un id globale (`sync_map`) e segnano le righe cambiate (`sync_outbox`); tacciono
+- Le tabelle sincronizzate (`SYNC_TABLES` in `tables.ts`: Studio, Note, Raccolte, Tempo allo schermo, Calendario, piani di preparazione,
+  impostazioni) hanno trigger SQLite (migrazione 23; Tempo allo schermo 31, Calendario 34, piani 36) che danno a ogni riga un id globale (`sync_map`) e segnano le righe cambiate (`sync_outbox`); tacciono
   con `sync_state.applying = 1`.
 - Una colonna nuova in una di quelle tabelle va aggiunta ai trigger (migrazione nuova con DROP/CREATE TRIGGER) e in
   `tables.ts`, altrimenti non viaggia (`schema.test.mts` lo segnala). Nei trigger niente `OR IGNORE`/`OR REPLACE`: con
@@ -34,6 +34,28 @@ zero), `round.test.mts` (due dispositivi su SQLite vero e un server finto), `fil
   `origin_device` NULL; limiti e menu dell'icona di Tempo allo schermo solo le righe di qui.
 - `screen_usage` ha un indice unico sulle righe di qui (giorno, ora, app): una riga mia che torna dal cloud senza id
   locale (DB rifatto) prende sempre il posto di quella uguale (`ADOPT_OWN` in `engine/round.ts`), anche senza `adopt`.
+- **Id globali deterministici** (piani di preparazione del Calendario, migrazione 36): `findBy`/`adopt` valgono solo al
+  primo giro con "Unisci" o per `ADOPT_OWN`; nei giri normali un uid sconosciuto si inserisce sempre. Per non avere
+  doppioni quando due dispositivi offline creano lo stesso piano, `planRepository.ts` riscrive l'uid casuale del
+  trigger con `SyncRepository.claimUid`: piano `plan:<uid dell'esame>`, sessione `plan:<uid dell'esame>:<slot>`
+  (slot `YYYY-MM-DD#n`). `claimUid` toglie prima le mappe rimaste di righe cancellate (slot tolto e ricreato prima del
+  push: parte l'upsert, la cancellazione vecchia resta senza uid) e rifiuta un uid di una riga ancora viva.
+- **Riconciliazione dei piani**: `study_plans.slots` (JSON) dice quali sessioni future non fissate deve avere il
+  piano (l'ultima generazione vince). Dopo ogni sync che porta `study_plan` o `calendar_event`
+  (`hooks/usePlanReconcile.ts`, anche all'apertura) `reconcile` toglie quelle in più e i doppioni, riallinea gli orari
+  e ricrea quelle che mancano (con l'id deterministico, quindi senza doppioni). Se una sessione non fissata è più
+  recente del piano, la versione nuova del piano non è ancora arrivata: il piano si salta (riprova al giro dopo).
+  Le righe toccate dalla riconciliazione prendono l'`updated_at` del piano, così non sembrano più nuove di lui.
+  Rischi che restano: (1) "fissata" su un dispositivo mentre l'altro ridistribuisce offline la stessa riga: vince la
+  scrittura più recente dell'intera riga (il lucchetto può perdersi); (2) una versione vecchia dell'app che modifica
+  una sessione del piano la stacca (le colonne nuove arrivano coi default); (3) dopo un "Unisci" possono esserci due
+  piani per lo stesso esame (nessun indice unico: un vincolo violato al pull fermerebbe il giro): vale il più recente.
+- Riferimento in avanti: `calendar_event.plan_id → study_plan` (il piano viene dopo gli eventi perché punta
+  all'esame). È facoltativo: lo regge l'attesa dei riferimenti mancanti (`records.test.mts` lo ammette solo così).
+- Colonne del piano: tutte sincronizzate. `study_plans` (exam_id, subject_id, target_minutes, study_days,
+  daily_max_minutes, light_last_day, start_day, slots) e su `calendar_events` `plan_id`, `plan_pinned`, `plan_slot`:
+  la generazione deve dare lo stesso piano su ogni dispositivo. Per dispositivo solo il "Lascia così" (`meta`).
+  Supabase: `…_sync_piani.sql` aggiunge `study_plan` al check (va applicata prima di installare).
 - Tabelle `lazy: true` (`screen_usage`, che cambia ogni 30 s): le loro modifiche non fanno partire un giro
   (`SYNC_EAGER_TABLES`, letto dal controllo del registro in `SyncContext.tsx`); viaggiano col giro successivo (al
   massimo ogni 5 minuti).

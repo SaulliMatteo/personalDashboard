@@ -27,6 +27,9 @@ Questo file ha solo le regole che valgono sempre e l'indice. Il resto sta nelle 
 - Ogni nuovo widget funziona nei 6 temi (Notte, Opaco, Quaderno, Fosforo, Vetro, Ombra), giorno e notte, e ha una
   taglia 1×1. Le varianti giorno/notte cambiano solo i colori, tranne in Ombra (forme, testi e Pixy per variante,
   con `perMode`): `docs/TEMI.md`.
+  **Eccezione temporanea** (Pianificatore a ritroso, Clessidra delle scadenze, Pixy guardiano, Pixy sul desktop): per
+  ora card e pagine solo in Notte, Opaco, Quaderno e Fosforo; Vetro e Ombra usano la versione di Notte con i loro
+  token. È lavoro aperto: vanno fatti quando arrivano i loro mockup.
 - SQL solo nei `*Repository.ts`; migrazioni solo aggiunte in fondo, mai modificare una migrazione rilasciata.
 - Un widget non importa un altro widget; `social` non importa i widget; la rete dei Gruppi passa solo da `core/cloud/`.
 - Git: si lavora su `dev`, PR verso `main`.
@@ -58,6 +61,7 @@ Non c'è un test runner: si verifica con build + lint (+ `cargo check`) e con le
 | Gruppi, Amici, chat e schede, presenza, schema e passi su Supabase | `docs/GRUPPI.md` |
 | Notifiche e timer dello Studio | `docs/NOTIFICHE.md` |
 | Griglia della dashboard, Monitor di sistema, Tempo allo schermo, File Transfer, Lavagna | `docs/WIDGET.md` |
+| Pianificatore a ritroso (`widgets/calendar/plan/`, `lib/planner.ts`, `core/calendar/`), "Sei indietro" dello Studio | `docs/WIDGET.md` (Calendario) e `docs/SYNC.md` (id deterministici) |
 
 Solo in locale (non nel repo): `docs/mockup/` (`temi/`, `mobile/`, `gruppi/`, `widget/`), `docs/STORIA.md`
 (cronologia delle fasi chiuse, da leggere solo se serve sapere perché una cosa è stata fatta così) e

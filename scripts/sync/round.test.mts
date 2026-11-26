@@ -13,6 +13,7 @@ import { syncRound, type ServerRecord, type SyncServer } from "../../src/core/sy
 import { isNewer, type SyncRecord } from "../../src/core/sync/engine/records";
 import { specOf, type SyncKind } from "../../src/core/sync/tables";
 import { chooseReplace, SYNC_KINDS } from "../../src/core/sync/syncSetup";
+import { PlanRepository } from "../../src/widgets/calendar/data/planRepository";
 
 let passed = 0;
 async function test(name: string, fn: () => Promise<void>) {
@@ -713,6 +714,142 @@ await test("Calendario: Unisci con una copia dello stesso calendario non duplica
   assert.equal(server.ofKind("calendar_property").length, 1);
   assert.equal(server.ofKind("calendar_note").length, 2);
   assert.equal(phone.all(`SELECT * FROM calendar_events`).length, 5);
+});
+
+// ---------------------------------------------------------------- Piani di preparazione (Pianificatore a ritroso)
+
+const DAY = 86_400_000;
+const T0 = Date.UTC(2026, 11, 1, 8);
+/** Blocchi di prova: un'ora al giorno dalle 9 (UTC), slot "giorno#0". */
+function blocks(days: number[]) {
+  return days.map((d) => {
+    const start = T0 + d * DAY;
+    const day = new Date(start).toISOString().slice(0, 10);
+    return { slot: `${day}#0`, day, start, end: start + 3_600_000 };
+  });
+}
+
+/** Esame con materia sul PC, arrivato anche sul telefono. */
+async function examOnBoth() {
+  const { server, pc, phone } = pair();
+  const subject = pc.subject("Analisi");
+  pc.sql(`INSERT INTO calendar_events (kind, title, start_at, end_at, subject_id, created_at, updated_at) VALUES ('event', 'Esame', ?, ?, ?, 1, 1)`, T0 + 20 * DAY, T0 + 20 * DAY + 7_200_000, subject);
+  await pc.repo.enqueueAll(ALL_TABLES, 1);
+  await pc.round(false, ALL);
+  await phone.round(false, ALL);
+  const examOf = (d: Device) => d.all<{ id: number; subject_id: number }>(`SELECT id, subject_id FROM calendar_events WHERE title = 'Esame'`)[0];
+  return { server, pc, phone, examOf };
+}
+
+/** Il piano com'è su un dispositivo: inizi delle sessioni non fissate e numero di piani. */
+function planState(d: Device) {
+  return {
+    plans: d.all<{ n: number }>(`SELECT count(*) AS n FROM study_plans`)[0].n,
+    sessions: d.all<{ start_at: number; plan_slot: string }>(`SELECT start_at, plan_slot FROM calendar_events WHERE plan_id IS NOT NULL ORDER BY start_at`).map((r) => `${r.plan_slot}@${r.start_at}`),
+  };
+}
+
+async function createPlan(d: Device, exam: { id: number; subject_id: number }, list: ReturnType<typeof blocks>, now: number) {
+  const repo = new PlanRepository(adapter(d.db));
+  const id = await repo.createPlan({ examId: exam.id, subjectId: exam.subject_id, targetMinutes: 600, studyDays: 0, dailyMaxMinutes: 180, lightLastDay: true, startDay: "2026-12-01" }, now);
+  await repo.applyBlocks({ id, examId: exam.id, subjectId: exam.subject_id }, list, 0, 0, now);
+  return { repo, id };
+}
+
+await test("Piano: lo stesso piano creato offline su due dispositivi non si duplica (id globali deterministici)", async () => {
+  const { server, pc, phone, examOf } = await examOnBoth();
+  const list = blocks([0, 1, 2, 3]);
+  await createPlan(pc, examOf(pc), list, 1_000);
+  await createPlan(phone, examOf(phone), list, 1_000);
+  await pc.round(false, ALL);
+  await phone.round(false, ALL);
+  await pc.round(false, ALL);
+  assert.equal(server.ofKind("study_plan").length, 1);
+  assert.equal(server.ofKind("calendar_event").length, 1 + 4, "l'esame + 4 sessioni, nessun doppione");
+  const uids = server.ofKind("calendar_event").map((r) => r.uid).filter((u) => u.startsWith("plan:")).sort();
+  assert.equal(uids.length, 4);
+  assert.ok(uids[0].endsWith(":2026-12-01#0"));
+  assert.deepEqual(planState(phone), planState(pc));
+  assert.deepEqual(planState(pc), { plans: 1, sessions: list.map((b) => `${b.slot}@${b.start}`) });
+  // le sessioni arrivate puntano al piano di quel dispositivo
+  const orphan = pc.all(`SELECT id FROM calendar_events WHERE plan_id IS NOT NULL AND plan_id NOT IN (SELECT id FROM study_plans)`);
+  assert.deepEqual(orphan, []);
+});
+
+await test("Piano: due ridistribuzioni diverse offline → dopo la riconciliazione restano solo gli slot del piano più recente", async () => {
+  const { server, pc, phone, examOf } = await examOnBoth();
+  const { repo: pcRepo, id: pcPlan } = await createPlan(pc, examOf(pc), blocks([0, 1, 2]), 1_000);
+  await pc.round(false, ALL);
+  await phone.round(false, ALL);
+  const phoneRepo = new PlanRepository(adapter(phone.db));
+  const phonePlan = (await phoneRepo.planForExam(examOf(phone).id))!;
+  assert.ok(phonePlan, "il piano è arrivato");
+  // offline: il PC toglie il giorno 2 e aggiunge il 5; poi il telefono toglie il 1 e aggiunge il 6 e il 7
+  await pcRepo.applyBlocks({ id: pcPlan, examId: examOf(pc).id, subjectId: examOf(pc).subject_id }, blocks([0, 1, 5]), 0, 0, 2_000);
+  await sleep(5);
+  await phoneRepo.applyBlocks(phonePlan, blocks([0, 2, 6, 7]), 0, 0, 3_000);
+  await pc.round(false, ALL);
+  await phone.round(false, ALL);
+  // il telefono ha ricevuto il giorno 5 del PC: non è nei suoi slot (più recenti) e se ne va
+  assert.equal(await phoneRepo.reconcileAll(0), true);
+  await phone.round(false, ALL);
+  await pc.round(false, ALL);
+  await pcRepo.reconcileAll(0);
+  await pc.round(false, ALL);
+  await phone.round(false, ALL);
+  const want = blocks([0, 2, 6, 7]).map((b) => `${b.slot}@${b.start}`);
+  assert.deepEqual(planState(phone).sessions, want);
+  assert.deepEqual(planState(pc).sessions, want);
+  const live = server.ofKind("calendar_event").filter((r) => !r.deleted && r.uid.startsWith("plan:"));
+  assert.equal(live.length, 4);
+});
+
+await test("Piano: la riconciliazione aspetta se le sessioni sono più nuove del piano (piano non ancora arrivato)", async () => {
+  const { pc, phone, examOf } = await examOnBoth();
+  const { id } = await createPlan(pc, examOf(pc), blocks([0, 1]), 1_000);
+  await pc.round(false, ALL);
+  await phone.round(false, ALL);
+  // sul telefono arriva una sessione nuova (generata dopo) ma il piano è ancora quello vecchio
+  const phonePlan = phone.all<{ id: number }>(`SELECT id FROM study_plans`)[0].id;
+  phone.sql(`INSERT INTO calendar_events (kind, title, start_at, end_at, plan_id, plan_slot, created_at, updated_at) VALUES ('study', '', ?, ?, ?, '2026-12-09#0', 5000, 5000)`, T0 + 8 * DAY, T0 + 8 * DAY + 3_600_000, phonePlan);
+  assert.equal(await new PlanRepository(adapter(phone.db)).reconcile(phonePlan, 0), false);
+  assert.equal(planState(phone).sessions.length, 3);
+  assert.ok(id > 0);
+});
+
+await test("Piano: slot cancellato e ricreato prima del push parte come riga viva con lo stesso id globale", async () => {
+  const { server, pc, phone, examOf } = await examOnBoth();
+  const { repo, id } = await createPlan(pc, examOf(pc), blocks([0, 1]), 1_000);
+  await pc.round(false, ALL);
+  await phone.round(false, ALL);
+  const plan = { id, examId: examOf(pc).id, subjectId: examOf(pc).subject_id };
+  await repo.applyBlocks(plan, blocks([0]), 0, 0, 2_000);
+  await repo.applyBlocks(plan, blocks([0, 1]), 0, 0, 3_000);
+  await pc.round(false, ALL);
+  await phone.round(false, ALL);
+  const second = server.ofKind("calendar_event").filter((r) => r.uid.endsWith(":2026-12-02#0"));
+  assert.equal(second.length, 1);
+  assert.equal(second[0].deleted, false);
+  assert.deepEqual(planState(phone), planState(pc));
+  assert.equal(planState(phone).sessions.length, 2);
+});
+
+await test("Piano: eliminare il piano toglie le sessioni future non fissate; passate e fissate restano", async () => {
+  const { pc, phone, examOf } = await examOnBoth();
+  const { repo, id } = await createPlan(pc, examOf(pc), blocks([0, 1, 2]), 1_000);
+  const day1 = pc.all<{ id: number }>(`SELECT id FROM calendar_events WHERE plan_slot = '2026-12-02#0'`)[0].id;
+  pc.sql(`UPDATE calendar_events SET plan_pinned = 1 WHERE id = ?`, day1);
+  await pc.round(false, ALL);
+  await phone.round(false, ALL);
+  // "adesso" = dopo la prima sessione
+  await repo.deletePlan(id, T0 + DAY / 2);
+  await pc.round(false, ALL);
+  await phone.round(false, ALL);
+  const rows = (d: Device) => d.all<{ plan_slot: string | null; plan_id: number | null }>(`SELECT plan_slot, plan_id FROM calendar_events WHERE kind = 'study' ORDER BY start_at`);
+  assert.equal(pc.all(`SELECT * FROM study_plans`).length, 0);
+  assert.equal(phone.all(`SELECT * FROM study_plans`).length, 0);
+  assert.deepEqual(rows(pc), [{ plan_slot: null, plan_id: null }, { plan_slot: null, plan_id: null }]);
+  assert.deepEqual(rows(phone), rows(pc));
 });
 
 console.log(`OK: ${passed} prove superate`);

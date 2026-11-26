@@ -95,6 +95,8 @@ const SAME_ELEMENT: Partial<Record<SyncKind, readonly string[]>> = {
   calendar_property: ["uid"],
   calendar_event: ["kind", "title", "start_at", "end_at", "series_id", "original_start"],
   calendar_note: ["note_id", "day", "event_id"],
+  // un piano per esame (di solito l'id globale è già lo stesso: "plan:<uid dell'esame>")
+  study_plan: ["exam_id"],
 };
 
 /**

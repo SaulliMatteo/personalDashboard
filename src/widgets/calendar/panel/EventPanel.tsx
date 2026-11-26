@@ -52,13 +52,15 @@ interface EventPanelProps {
   onOpenTarget: (target: PanelTarget) => void;
   onDelete: (occurrence: Occurrence) => void;
   onPlanSession: (parent: CalendarEvent, anchor: HTMLElement) => void;
+  /** Il Pianificatore a ritroso di questo esame. */
+  onOpenPlan: (examId: number) => void;
   onOpenNote: (noteId: number) => void;
   onOpenTimer: (subjectId: number | null) => void;
 }
 
 const fail = (error: unknown) => console.error("Calendario: modifica non riuscita", error);
 
-function EventPanel({ target, now, subjects, subjectMap, categories, onClose, onOpenTarget, onDelete, onPlanSession, onOpenNote, onOpenTimer }: EventPanelProps) {
+function EventPanel({ target, now, subjects, subjectMap, categories, onClose, onOpenTarget, onDelete, onPlanSession, onOpenPlan, onOpenNote, onOpenTimer }: EventPanelProps) {
   const [event, setEvent] = useState<CalendarEvent | null>(null);
   const [properties, setProperties] = useState<CalendarProperty[]>([]);
   const [notes, setNotes] = useState<{ link: NoteLink; ref: NoteRef }[]>([]);
@@ -99,7 +101,7 @@ function EventPanel({ target, now, subjects, subjectMap, categories, onClose, on
     const start = target.occStart ?? e.startAt;
     const end = occurrenceEnd(e, start);
     const occurrence: Occurrence = { event: e, start, end, key: `${e.id}:${start}`, recurring: e.repeat !== null };
-    const set = (change: Parameters<typeof changeFields>[1]) => changeFields(e.id, change).catch(fail);
+    const set = (change: Parameters<typeof changeFields>[1]) => changeFields(e.id, change, e).catch(fail);
     const setTimes = (startAt: number, endAt: number) =>
       changeOccurrence(occurrence, { startAt, endAt }, "all")
         .then(() => {
@@ -480,10 +482,13 @@ function EventPanel({ target, now, subjects, subjectMap, categories, onClose, on
             <div className="cal-panel-divider" />
             <LinkedSessions
               eventId={e.id}
+              subjectId={e.subjectId}
+              startAt={e.startAt}
               subjects={subjectMap}
               now={now.getTime()}
               onOpen={(s) => onOpenTarget({ eventId: s.id, occStart: null })}
               onPlan={(anchor) => onPlanSession(e, anchor)}
+              onOpenPlan={() => onOpenPlan(e.id)}
             />
           </>
         )}

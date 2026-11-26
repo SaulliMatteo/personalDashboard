@@ -12,7 +12,11 @@ export interface WidgetIntents {
   /** Apri il timer dello Studio con questa materia pronta (senza farlo partire). */
   study: { type: "openTimer"; subjectId: number | null };
   /** Apri il Calendario in una vista, o con l'evento rapido per un elemento nuovo (dalle sue card). */
-  calendar: { type: "openView"; view: "month" | "week" | "day" } | { type: "new" };
+  calendar:
+    | { type: "openView"; view: "month" | "week" | "day" }
+    | { type: "new" }
+    /** La pagina del piano di preparazione di un esame (dal riquadro "Sei indietro" dello Studio). */
+    | { type: "openPlan"; examId: number };
 }
 
 export type IntentWidgetId = keyof WidgetIntents;

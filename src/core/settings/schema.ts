@@ -129,6 +129,12 @@ export const DEFAULT_SETTINGS = {
   studyBreakColor: "#f5a35c",
   studyShowSubjectsInWidget: true,
   /**
+   * Finestra di studio del Pianificatore a ritroso del Calendario ("HH:MM", a mezz'ore; fine "24:00" = mezzanotte):
+   * i blocchi si mettono solo lì dentro. Viaggiano col sync: la generazione deve dare lo stesso piano ovunque.
+   */
+  studyPlanDayStart: "09:00",
+  studyPlanDayEnd: "21:00",
+  /**
    * Livello più alto raggiunto nella progressione (1–7, widgets/study/lib/progression.ts): il livello non scende mai.
    * Viaggia col sync come le altre impostazioni; le Prove si ricalcolano dalle sessioni. Lo scrive lo Studio da solo:
    * nessuna voce in SETTING_DEFS (il valore si ripulisce in progression.ts).
@@ -239,6 +245,20 @@ export type SettingDef = BaseDef &
     | { type: "text"; maxLength: number; placeholder?: string }
   );
 
+/** "00:00", "00:30" … "24:00": orari della finestra di studio del Pianificatore. */
+const HALF_HOUR_OPTIONS = Array.from({ length: 49 }, (_, i) => {
+  const text = `${String(Math.floor(i / 2)).padStart(2, "0")}:${i % 2 ? "30" : "00"}`;
+  return { value: text, label: text };
+});
+
+/** Minuti dalla mezzanotte di un orario "HH:MM" delle impostazioni (null se non valido). */
+export function settingTimeMinutes(text: string): number | null {
+  const m = /^(\d{2}):(\d{2})$/.exec(text);
+  if (!m) return null;
+  const minutes = Number(m[1]) * 60 + Number(m[2]);
+  return minutes >= 0 && minutes <= 1440 ? minutes : null;
+}
+
 const GLOW_PALETTE_OPTIONS = [
   ...Object.entries(GLOW_PALETTES).map(([value, p]) => ({ value, label: p.label })),
   { value: "accent", label: "Colore accent" },
@@ -334,6 +354,9 @@ export const SETTING_DEFS: SettingDef[] = [
   { key: "studyDailyGoalMinutes", group: "study", section: "Obiettivi e registrazione", type: "number", control: "input", min: 0, max: 720, step: 5, label: "Obiettivo giornaliero (min)", description: "Usato solo quando nessuna materia di oggi ha un obiettivo. 0 = nessun obiettivo." },
   { key: "studyMinLoggableSeconds", group: "study", section: "Obiettivi e registrazione", type: "number", control: "input", min: 1, max: 300, step: 1, label: "Durata minima da registrare (sec)", description: "Le sessioni più brevi vengono scartate (avvii accidentali)." },
   { key: "studySleepHours", group: "study", section: "Obiettivi e registrazione", type: "number", control: "input", min: 0, max: 16, step: 1, label: "Ore di sonno al giorno", description: "Servono alla scheda Prospettiva: il tempo da sveglio è 24 ore meno queste." },
+
+  { key: "studyPlanDayStart", group: "study", section: "Pianificatore", type: "select", label: "Studio dalle", description: "Il Pianificatore del Calendario mette i blocchi di preparazione agli esami solo in questa fascia, nei buchi liberi.", options: HALF_HOUR_OPTIONS.slice(0, 48) },
+  { key: "studyPlanDayEnd", group: "study", section: "Pianificatore", type: "select", label: "Studio fino alle", options: HALF_HOUR_OPTIONS.slice(1) },
 
   { key: "studyBreakColor", group: "study", section: "Aspetto", type: "color", label: "Colore delle pause" },
   { key: "studyShowSubjectsInWidget", group: "study", section: "Aspetto", type: "boolean", label: "Mostra le materie nel widget grande" },

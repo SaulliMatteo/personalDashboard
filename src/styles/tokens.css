@@ -160,6 +160,43 @@
   --cal-block-radius: 10px;
   /* Linee dentro le card del Calendario (agenda del 2×1 e 2×2): più visibili di --divider sul fondo della card. */
   --cal-card-line: var(--divider);
+
+  /* Pianificatore a ritroso del Calendario (widgets/calendar/plan): valori di partenza derivati dal tema (Notte,
+     Vetro e Ombra); Notte, Opaco, Quaderno e Fosforo hanno i valori dei mockup in fondo al file. */
+  --plan-late: var(--warn);
+  --plan-fill: var(--accent);
+  --plan-track: var(--panel-bg);
+  --plan-busy: repeating-linear-gradient(135deg, color-mix(in srgb, var(--text-primary) 9%, transparent) 0 6px, transparent 6px 12px);
+  --plan-cap-line: color-mix(in srgb, var(--text-secondary) 60%, transparent);
+  --plan-late-fg: var(--plan-late);
+  --plan-warn-fg: color-mix(in srgb, var(--plan-late) 75%, var(--text-primary));
+  --plan-late-soft: color-mix(in srgb, var(--plan-late) 12%, transparent);
+  --plan-late-border: 1px solid color-mix(in srgb, var(--plan-late) 45%, transparent);
+  --plan-exam-bg: color-mix(in srgb, var(--plan-late) 16%, transparent);
+  --plan-exam-fg: var(--plan-late);
+  --plan-progress-track: color-mix(in srgb, var(--accent) 16%, transparent);
+  --plan-bar-radius: 8px;
+  --plan-inner-radius: 12px;
+  --plan-past-radius: 6px;
+  --plan-seg-bg: var(--cal-seg-bg);
+  --plan-seg-item-radius: var(--cal-seg-item-radius);
+  --plan-chip-bg: var(--chip-bg);
+  --plan-chip-fg: var(--chip-fg);
+  --plan-on-bg: var(--btn-primary-bg);
+  --plan-on-fg: var(--btn-primary-fg);
+  /* il riquadro "Sei indietro" */
+  --plan-hi-bg: var(--card-bg);
+  --plan-hi-border: 1px solid color-mix(in srgb, var(--plan-late) 40%, transparent);
+  --plan-hi-fg: var(--text-primary);
+  --plan-hi-sec: var(--text-secondary);
+  --plan-hi-panel-bg: var(--panel-bg);
+  --plan-hi-panel-border: var(--panel-border);
+  --plan-hi-line: var(--divider);
+  --plan-hi-fill: var(--plan-fill);
+  --plan-hi-add: var(--plan-late);
+  --plan-hi-btn-bg: var(--btn-primary-bg);
+  --plan-hi-btn-fg: var(--btn-primary-fg);
+  --plan-hi-ghost-border: var(--btn-ghost-border);
 }
 
 /* Nelle varianti chiare il testo colorato tende all'inchiostro, altrimenti i pastelli non si leggono. */
@@ -1904,4 +1941,119 @@
   --cal-seg-on-fg: var(--on-accent);
   --cal-seg-radius: var(--radius-item);
   --cal-seg-item-radius: var(--radius-item);
+}
+
+/* ==========================================================================
+   PIANIFICATORE A RITROSO per tema (widgets/calendar/plan, mockup "Pianificatore" e "Ritardo"). Per ora solo
+   Notte, Opaco, Quaderno e Fosforo: Vetro e Ombra prendono i valori di partenza di :root (la versione di Notte coi
+   loro token). La variante opposta di ogni tema è in tokens-varianti.css.
+   ========================================================================== */
+
+:root[data-theme="notte"] {
+  --plan-late: #F5A35C;
+  --plan-late-fg: #F5A35C;
+  --plan-warn-fg: #F7C08F;
+  --plan-cap-line: #5C6A92;
+  --plan-busy: repeating-linear-gradient(135deg, #1A2238 0 6px, #121831 6px 12px);
+  --plan-hi-bg: linear-gradient(180deg, #1A1F33 0%, #141A2E 100%);
+  --plan-seg-item-radius: 10px;
+}
+
+/* Opaco: il blocco scuro della proposta e dell'avviso (inchiostro della carta) e il ritardo color senape. */
+:root[data-theme="opaco"] {
+  --plan-late: #D2B26A;
+  --plan-dark: #22251F;
+  --plan-dark-fg: #ECE9E2;
+  --plan-dark-sec: #C9C5BB;
+  --plan-dark-panel: #34352F;
+  --plan-dark-line: #4D5047;
+}
+
+/* Dentro la pagina (pigmentata) tutto segue il pigmento, come il resto del Calendario. */
+:root[data-theme="opaco"] [data-pigment] {
+  --plan-fill: var(--pg-ink);
+  --plan-track: var(--pg-mid);
+  --plan-busy: repeating-linear-gradient(135deg, var(--pg-dark) 0 6px, var(--pg-mid) 6px 12px);
+  --plan-cap-line: var(--pg-ink);
+  --plan-late-fg: var(--pg-ink);
+  --plan-warn-fg: var(--plan-dark-fg);
+  --plan-late-soft: var(--plan-dark);
+  --plan-late-border: 0;
+  --plan-exam-bg: var(--plan-dark);
+  --plan-exam-fg: var(--plan-dark-fg);
+  --plan-progress-track: var(--pg-dark);
+  --plan-bar-radius: 14px;
+  --plan-inner-radius: 18px;
+  --plan-past-radius: 10px;
+  --plan-seg-bg: var(--pg-mid);
+  --plan-chip-bg: var(--plan-dark);
+  --plan-chip-fg: var(--plan-dark-fg);
+  --plan-on-bg: var(--plan-dark);
+  --plan-on-fg: var(--plan-dark-fg);
+  --plan-hi-bg: var(--plan-dark);
+  --plan-hi-border: 0;
+  --plan-hi-fg: var(--plan-dark-fg);
+  --plan-hi-sec: var(--plan-dark-sec);
+  --plan-hi-panel-bg: var(--plan-dark-panel);
+  --plan-hi-panel-border: 0;
+  --plan-hi-line: var(--plan-dark-line);
+  --plan-hi-fill: var(--plan-dark-fg);
+  --plan-hi-btn-bg: var(--plan-dark-fg);
+  --plan-hi-btn-fg: var(--plan-dark);
+  --plan-hi-ghost-border: 2px solid var(--plan-dark-line);
+}
+
+:root[data-theme="quaderno"] {
+  --plan-late: #B23A2E;
+  --plan-late-fg: #B23A2E;
+  --plan-warn-fg: #7A241B;
+  --plan-late-soft: #FDECEA;
+  --plan-late-border: 1.5px solid #B23A2E;
+  --plan-track: #F3F6FB;
+  --plan-busy: repeating-linear-gradient(135deg, #DCE3EF 0 2px, transparent 2px 7px);
+  --plan-cap-line: var(--accent);
+  --plan-exam-bg: var(--postit-bg);
+  --plan-exam-fg: var(--note-postit-ink);
+  --plan-bar-radius: 3px;
+  --plan-inner-radius: 4px;
+  --plan-past-radius: 2px;
+  --plan-chip-bg: var(--postit-bg);
+  --plan-chip-fg: var(--note-postit-ink);
+  --plan-progress-track: #DCE3EF;
+  --plan-hi-bg: var(--postit-bg);
+  --plan-hi-border: 0;
+  --plan-hi-fg: #4A3F0E;
+  --plan-hi-sec: var(--note-postit-ink);
+  --plan-hi-panel-bg: #FFF8CC;
+  --plan-hi-panel-border: 0;
+  --plan-hi-line: #E3E0C8;
+  --plan-hi-fill: #2340A0;
+  --plan-hi-ghost-border: 1.5px solid var(--note-postit-ink);
+}
+
+:root[data-theme="fosforo"] {
+  --plan-late: #FF8A5C;
+  --plan-late-fg: #FF8A5C;
+  --plan-warn-fg: #FFB79A;
+  --plan-late-soft: rgba(255, 138, 92, 0.12);
+  --plan-late-border: 1px solid rgba(255, 138, 92, 0.5);
+  --plan-track: radial-gradient(rgba(255, 214, 206, 0.08) 1px, transparent 1.4px) 0 0 / 5px 5px, #0C0506;
+  --plan-busy: repeating-linear-gradient(135deg, rgba(255, 214, 206, 0.1) 0 2px, transparent 2px 6px);
+  --plan-cap-line: rgba(255, 214, 206, 0.45);
+  --plan-exam-bg: rgba(255, 138, 92, 0.12);
+  --plan-bar-radius: 6px;
+  --plan-inner-radius: 8px;
+  --plan-past-radius: 3px;
+  --plan-chip-bg: transparent;
+  --plan-chip-fg: var(--accent);
+  --plan-progress-track: rgba(255, 214, 206, 0.16);
+  --plan-on-bg: var(--accent);
+  --plan-on-fg: var(--on-accent);
+  --plan-hi-border: 1px solid rgba(255, 138, 92, 0.5);
+  --plan-hi-panel-bg: radial-gradient(rgba(255, 214, 206, 0.08) 1px, transparent 1.4px) 0 0 / 5px 5px, #0C0506;
+  --plan-hi-panel-border: 1px solid rgba(255, 214, 206, 0.1);
+  --plan-hi-line: rgba(255, 214, 206, 0.1);
+  --plan-hi-btn-bg: var(--accent);
+  --plan-hi-btn-fg: var(--on-accent);
+  --plan-hi-ghost-border: 1px solid rgba(255, 214, 206, 0.22);
 }

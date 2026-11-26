@@ -80,6 +80,12 @@ export interface CalendarEvent {
   description: string;
   /** Solo promemoria: inizi delle occorrenze segnate come fatte. */
   done: number[];
+  /** Sessione generata dal piano di preparazione `planId` (lib/planner.ts), null = fatta a mano. */
+  planId: number | null;
+  /** Spostata o modificata a mano: ridistribuire il piano non la tocca più. */
+  planPinned: boolean;
+  /** "YYYY-MM-DD#n": giorno e indice del blocco nel piano (dà l'id globale deterministico della sessione). */
+  planSlot: string | null;
   createdAt: number;
   updatedAt: number;
 }

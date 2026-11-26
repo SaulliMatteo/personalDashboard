@@ -65,11 +65,19 @@ function roundTrip(kind: SyncKind, row: Record<string, unknown>) {
 
 // ---------------------------------------------------------------- tabelle
 
-test("ogni riferimento punta a un tipo che viene prima (ordine di dipendenza), tranne la cartella madre", () => {
+// L'unico riferimento in avanti: la sessione generata punta al suo piano, che punta all'esame (un calendar_event).
+// Lo regge l'attesa dei riferimenti mancanti di engine/round.ts (facoltativo: dopo LENIENT_AFTER giri resta senza).
+const FORWARD_REFS = new Set(["calendar_event.plan_id"]);
+
+test("ogni riferimento punta a un tipo che viene prima (ordine di dipendenza), tranne la cartella madre e il piano", () => {
   for (const spec of SYNC_TABLES) {
     for (const [column, ref] of Object.entries(spec.refs)) {
       assert.ok(spec.columns.includes(column), `${spec.kind}.${column} tra le colonne`);
       if (ref.kind === spec.kind) continue;
+      if (FORWARD_REFS.has(`${spec.kind}.${column}`)) {
+        assert.ok(ref.nullable, "un riferimento in avanti deve essere facoltativo");
+        continue;
+      }
       assert.ok(kindOrder(ref.kind) < kindOrder(spec.kind), `${spec.kind}.${column} -> ${ref.kind}`);
     }
   }

@@ -34,7 +34,7 @@ reagire agli altri.
   (`core/db/index.ts`) guarda solo `PRAGMA user_version`: due rami che usano lo stesso numero si scontrano al merge, e
   un DB già passato da quel numero salta l'altra migrazione. Si rinumera la parte non rilasciata e si aggiunge una
   migrazione di "riparazione" che riesegue quella saltata (es. la v16).
-- **Tabelle sincronizzate** (`SYNC_TABLES` in `core/sync/tables.ts`: Studio, Note, Raccolte, Tempo allo schermo, impostazioni): una colonna
+- **Tabelle sincronizzate** (`SYNC_TABLES` in `core/sync/tables.ts`: Studio, Note, Raccolte, Tempo allo schermo, Calendario e piani, impostazioni): una colonna
   nuova va aggiunta ai trigger (migrazione nuova con DROP/CREATE TRIGGER) e in `tables.ts`, altrimenti non viaggia
   tra i dispositivi. Dettagli in `docs/SYNC.md`.
 - Impostazioni: `core/settings/schema.ts` è l'unica fonte (`DEFAULT_SETTINGS` + `SETTING_DEFS`; il controllo in UI
@@ -72,8 +72,10 @@ src/
 │   ├─ settings/             schema.ts = UNICA fonte di verità delle impostazioni
 │   ├─ layout/               griglia: contesto, repository, compactor (spinta ritardata)
 │   ├─ nav/                  vista corrente (dashboard / catalogo / dettaglio widget / impostazioni / stanza comune);
-│   │                        intents.ts: "apri il widget X così" (nota, timer con materia, vista del calendario)
+│   │                        intents.ts: "apri il widget X così" (nota, timer con materia, vista o piano del calendario)
 │   ├─ study/, notes/        letture in sola lettura per gli altri widget (materie, studio fatto, titoli delle note)
+│   ├─ calendar/             piani di preparazione per chi non è il Calendario: planStatus.ts (ritardo, puro),
+│   │                        planReadRepository.ts (solo letture + "Lascia così" in meta) per lo Studio
 │   ├─ cloud/                UNICO punto con Supabase (account, gruppi, totali, presenza, orologio): docs/GRUPPI.md
 │   ├─ sync/                 sync dei miei dati tra dispositivi: tables.ts (tabelle e colonne), engine/ (puro:
 │                            traduzione degli id, giro pull+push, scheduler), syncRepository.ts (UNICO SQL del
