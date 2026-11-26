@@ -340,6 +340,16 @@
 
 .plan-actions--start {
   justify-content: flex-start;
+  align-items: center;
+}
+
+/* pagina senza materia: "Elimina il piano" alto come "Indietro" accanto */
+:root[data-theme] .plan-page--empty .plan-btn {
+  height: 36px;
+}
+
+:root[data-compact] .plan-page--empty .plan-btn {
+  height: 44px;
 }
 
 .plan-btn.is-armed {

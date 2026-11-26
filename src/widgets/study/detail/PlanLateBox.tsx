@@ -48,7 +48,16 @@ function PlanLateBox() {
     requestWidgetIntent("calendar", { type: "openPlan", examId });
     openWidgetDetail("calendar");
   };
+  const dismiss = (p: PlanLateness) =>
+    dismissLateness(p.planId, p.deficitMinutes)
+      .then(() => setVersion((v) => v + 1))
+      .catch((error) => console.error("Studio: scelta non salvata", error));
 
+  return <PlanLateRows late={late} onOpen={openPlan} onDismiss={dismiss} />;
+}
+
+/** Le righe del riquadro (solo vista: separata dai dati per le pagine di prova). */
+export function PlanLateRows({ late, onOpen, onDismiss }: { late: readonly PlanLateness[]; onOpen: (examId: number) => void; onDismiss: (p: PlanLateness) => void }) {
   return (
     <div className="study-plan-late" role="status">
       {late.slice(0, 2).map((p) => (
@@ -60,20 +69,16 @@ function PlanLateBox() {
             <span> · {p.subjectName}, piano di preparazione</span>
           </span>
           <span className="study-plan-late-actions">
-            <button type="button" className="study-plan-late-btn is-primary" onClick={() => openPlan(p.examId)}>
+            <button type="button" className="study-plan-late-btn is-primary" onClick={() => onOpen(p.examId)}>
               Ridistribuisci {hoursText(p.deficitMinutes)}
             </button>
-            <button type="button" className="study-plan-late-btn" onClick={() => openPlan(p.examId)}>
+            <button type="button" className="study-plan-late-btn" onClick={() => onOpen(p.examId)}>
               Abbassa a {hoursText(loweredTarget(p.targetMinutes, p.deficitMinutes))}
             </button>
             <button
               type="button"
               className="study-plan-late-btn"
-              onClick={() => {
-                dismissLateness(p.planId, p.deficitMinutes)
-                  .then(() => setVersion((v) => v + 1))
-                  .catch((error) => console.error("Studio: scelta non salvata", error));
-              }}
+              onClick={() => onDismiss(p)}
             >
               Lascia così
             </button>

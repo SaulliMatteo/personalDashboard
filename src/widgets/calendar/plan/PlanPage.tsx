@@ -23,7 +23,7 @@ import {
   type PlanResult,
   type StudyWindow,
 } from "../lib/planner";
-import type { CalendarCategory } from "../lib/types";
+import type { CalendarCategory, CalendarEvent } from "../lib/types";
 import { usePlanData, type PlanData } from "./usePlanData";
 
 /*
@@ -85,24 +85,7 @@ function PlanPage({ examId, categories, onClose }: PlanPageProps) {
       </div>
     );
   }
-  if (data.state === "noSubject") {
-    return (
-      <div className="plan-page plan-page--empty">
-        <p>Scegli una materia per «{data.exam.title || "l'esame"}» nel suo pannello: il piano usa i suoi pomodori.</p>
-        <div className="plan-actions plan-actions--start">
-          <BackButton onClick={onClose} />
-          {data.planId !== null && (
-            <ConfirmButton
-              className="cal-btn-ghost cal-btn-danger plan-btn"
-              label="Elimina il piano"
-              confirmLabel="Sicuro? Tocca di nuovo"
-              onConfirm={() => deletePlanNow(data.planId as number).then(onClose)}
-            />
-          )}
-        </div>
-      </div>
-    );
-  }
+  if (data.state === "noSubject") return <PlanNoSubject exam={data.exam} planId={data.planId} onClose={onClose} />;
   const showEditor = editing || data.plan === null;
   return showEditor ? (
     <PlanEditor
@@ -119,6 +102,26 @@ function PlanPage({ examId, categories, onClose }: PlanPageProps) {
     />
   ) : (
     <PlanStatus data={data} now={now} onEdit={() => setEditing(true)} onClose={onClose} onChanged={reload} />
+  );
+}
+
+/** L'esame non ha (più) una materia: il piano non si calcola, ma se c'è si può eliminare. */
+export function PlanNoSubject({ exam, planId, onClose }: { exam: CalendarEvent; planId: number | null; onClose: () => void }) {
+  return (
+    <div className="plan-page plan-page--empty">
+      <p>Scegli una materia per «{exam.title || "l'esame"}» nel suo pannello: il piano usa i suoi pomodori.</p>
+      <div className="plan-actions plan-actions--start">
+        <BackButton onClick={onClose} />
+        {planId !== null && (
+          <ConfirmButton
+            className="cal-btn-ghost cal-btn-danger plan-btn"
+            label="Elimina il piano"
+            confirmLabel="Sicuro? Tocca di nuovo"
+            onConfirm={() => deletePlanNow(planId).then(onClose)}
+          />
+        )}
+      </div>
+    </div>
   );
 }
 
