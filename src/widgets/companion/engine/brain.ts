@@ -429,6 +429,11 @@ export class CompanionBrain {
         this.react("surprised", 2400, "exclaim", PRIORITY.study);
         this.say("reminder_bubble", { what: event.title }, { priority: PRIORITY.study });
         break;
+      case "deadlineNear":
+        if (this.isOn("deadline_near")) this.reactPose("react_deadline", 4500, PRIORITY.event);
+        else this.react("focused", 2400, undefined, PRIORITY.event);
+        this.say("deadline_near", { what: event.title, left: event.left }, { priority: PRIORITY.event });
+        break;
       case "plannedStudyDone":
         if (this.isOn("study_goal")) this.reactPose("react_goal", 4000, PRIORITY.study);
         else this.react("proud", 2600, undefined, PRIORITY.study);
@@ -651,7 +656,7 @@ export class CompanionBrain {
    */
   private say(
     key: PhraseKey,
-    vars: { app?: string; min?: number; what?: string } = {},
+    vars: { app?: string; min?: number; what?: string; left?: string } = {},
     options: { spontaneous?: boolean; cooldownMs?: number; priority?: number } = {}
   ): boolean {
     if (!this.config.bubbles) return false;

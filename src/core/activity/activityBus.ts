@@ -95,7 +95,9 @@ export type ActivityEvent =
   /** Calendario: fatto almeno quanto pianificato (`minutes` di studio). */
   | { type: "plannedStudyDone"; title: string; minutes: number }
   /** Calendario: è suonato un promemoria (oltre alla notifica, Pixy lo dice). */
-  | { type: "calendarReminder"; title: string };
+  | { type: "calendarReminder"; title: string }
+  /** Clessidra delle scadenze: una scadenza è entrata nelle ultime 24 ore (`left` = "7 h 40", come nella card). */
+  | { type: "deadlineNear"; title: string; left: string };
 
 const IDLE: ActivityStatus = {
   studying: false,

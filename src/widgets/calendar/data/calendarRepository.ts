@@ -265,7 +265,10 @@ export async function duplicateEvent(id: number): Promise<number | null> {
 
 export async function listCategories(): Promise<CalendarCategory[]> {
   const db = await getDatabase();
-  return db.select<CalendarCategory[]>(`SELECT id, name, color, position FROM calendar_categories ORDER BY position, id`);
+  const rows = await db.select<{ id: number; name: string; color: string; position: number; show_in_hourglass: number }[]>(
+    `SELECT id, name, color, position, show_in_hourglass FROM calendar_categories ORDER BY position, id`
+  );
+  return rows.map((r) => ({ id: r.id, name: r.name, color: r.color, position: r.position, showInHourglass: Number(r.show_in_hourglass) === 1 }));
 }
 
 export async function createCategory(name: string, color: string): Promise<number> {
@@ -278,10 +281,13 @@ export async function createCategory(name: string, color: string): Promise<numbe
   return Number(result.lastInsertId);
 }
 
-export async function updateCategory(id: number, patch: { name?: string; color?: string }): Promise<void> {
+export async function updateCategory(id: number, patch: { name?: string; color?: string; showInHourglass?: boolean }): Promise<void> {
   const db = await getDatabase();
   if (patch.name !== undefined) await db.execute(`UPDATE calendar_categories SET name = ? WHERE id = ?`, [patch.name, id]);
   if (patch.color !== undefined) await db.execute(`UPDATE calendar_categories SET color = ? WHERE id = ?`, [patch.color, id]);
+  if (patch.showInHourglass !== undefined) {
+    await db.execute(`UPDATE calendar_categories SET show_in_hourglass = ? WHERE id = ?`, [patch.showInHourglass ? 1 : 0, id]);
+  }
 }
 
 /** Gli eventi della categoria restano, senza categoria. */
@@ -406,4 +412,20 @@ export async function loadReminderCheck(): Promise<number | null> {
 
 export async function saveReminderCheck(at: number): Promise<void> {
   await setMeta(REMINDER_CHECK_KEY, String(at));
+}
+
+/** Scadenze della Clessidra già dette da Pixy (chiavi di core/calendar/deadlines.ts), per dispositivo in `meta`. */
+const DEADLINE_CUES_KEY = "calendar_deadline_cues_told";
+
+export async function loadDeadlineCuesTold(): Promise<string[]> {
+  try {
+    const parsed: unknown = JSON.parse((await getMeta(DEADLINE_CUES_KEY)) ?? "[]");
+    return Array.isArray(parsed) ? parsed.filter((k): k is string => typeof k === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function saveDeadlineCuesTold(keys: readonly string[]): Promise<void> {
+  await setMeta(DEADLINE_CUES_KEY, JSON.stringify(keys));
 }

@@ -1,13 +1,26 @@
 import { useRef, useState, type CSSProperties } from "react";
 import { MdClose } from "react-icons/md";
 import Popover from "../../../ui/Popover";
-import { createCategory, deleteCategory } from "../data/calendarRepository";
+import { createCategory, deleteCategory, updateCategory } from "../data/calendarRepository";
 import { notifyCalendarChanged } from "../data/calendarChanges";
 import { EVENT_COLORS } from "../lib/palette";
 import type { CalendarCategory } from "../lib/types";
 import ColorPicker from "./ColorPicker";
 
-/* "Categoria" del pannello: chip della categoria; il clic apre l'elenco, "Nessuna" e "Nuova categoria". */
+/*
+ * "Categoria" del pannello: chip della categoria; il clic apre l'elenco, "Nessuna" e "Nuova categoria". Accanto a ogni
+ * categoria la clessidra accende "Mostra nella Clessidra" (i suoi eventi diventano scadenze del widget Clessidra;
+ * mockup docs/mockup/widget/clessidra-extra.html): piena = accesa.
+ */
+
+/** La sagoma della clessidra del widget (stesso viewBox), piena o vuota. */
+function HourglassIcon({ on }: { on: boolean }) {
+  return (
+    <svg width="14" height="14" viewBox="0 0 60 100" fill={on ? "currentColor" : "none"} stroke="currentColor" strokeWidth="7" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 8 H48 C48 28 34 40 31 49 H29 C26 40 12 28 12 8 Z M29 51 H31 C34 60 48 72 48 92 H12 C12 72 26 60 29 51 Z" />
+    </svg>
+  );
+}
 
 interface CategoryPickerProps {
   value: number | null;
@@ -69,6 +82,19 @@ function CategoryPicker({ value, categories, onChange }: CategoryPickerProps) {
                 >
                   <i className="cal-mark cal-mark--event" aria-hidden="true" />
                   {c.name}
+                </button>
+                <button
+                  type="button"
+                  className="cal-mini-hg"
+                  aria-pressed={c.showInHourglass}
+                  aria-label={`Mostra «${c.name}» nella Clessidra`}
+                  title="Mostra nella Clessidra"
+                  onClick={async () => {
+                    await updateCategory(c.id, { showInHourglass: !c.showInHourglass });
+                    notifyCalendarChanged();
+                  }}
+                >
+                  <HourglassIcon on={c.showInHourglass} />
                 </button>
                 <button
                   type="button"

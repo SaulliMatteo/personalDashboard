@@ -1617,3 +1617,33 @@
   --plan-hi-line: rgba(42, 18, 21, 0.1);
   --plan-hi-ghost-border: 1px solid rgba(42, 18, 21, 0.22);
 }
+
+/* ==========================================================================
+   CLESSIDRA DELLE SCADENZE: la variante opposta dei 4 temi. Il resto segue i token del Pianificatore (--plan-*) e
+   l'accento, che hanno già la loro variante qui sopra.
+   ========================================================================== */
+
+/* Notte giorno: le celle sul grigio chiaro della card, i tappi più chiari del vetro. */
+:root[data-theme="notte"][data-mode="giorno"],
+:root[data-theme="notte"][data-mode="giorno"] [data-pigment] {
+  --hg-cap: #C9D1E4;
+}
+
+/* Opaco notte: il blocco delle 24 ore è chiaro (--plan-dark), la sabbia resta senape scura. */
+:root[data-theme="opaco"][data-mode="notte"] [data-pigment] {
+  --hg-warn-sand: var(--pg-bg);
+  --hg-track: var(--pg-mid);
+  --hg-cell-bg: var(--pg-dark);
+}
+
+/* Quaderno notte: il post-it scuro della variante. */
+:root[data-theme="quaderno"][data-mode="notte"],
+:root[data-theme="quaderno"][data-mode="notte"] [data-pigment] {
+  --hg-warn-sand: #B23A2E;
+}
+
+/* Fosforo giorno: tappi d'inchiostro sulla carta. */
+:root[data-theme="fosforo"][data-mode="giorno"],
+:root[data-theme="fosforo"][data-mode="giorno"] [data-pigment] {
+  --hg-cap: rgba(42, 18, 21, 0.25);
+}

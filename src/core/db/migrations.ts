@@ -893,4 +893,18 @@ export const MIGRATIONS: Migration[] = [
       ...syncTracking("study_plans", "id", ["exam_id", "subject_id", "target_minutes", "study_days", "daily_max_minutes", "light_last_day", "start_day", "slots", "created_at", "updated_at"]),
     ],
   },
+  {
+    version: 37,
+    description: "Calendario: categorie mostrate nella Clessidra delle scadenze",
+    statements: [
+      // 1 = gli eventi della categoria sono scadenze della Clessidra (core/calendar/deadlines.ts). Va col sync: è una
+      // scelta dell'utente su cosa conta come scadenza, uguale su PC e telefono. 0 per tutte: niente deduzioni dal nome.
+      `ALTER TABLE calendar_categories ADD COLUMN show_in_hourglass INTEGER NOT NULL DEFAULT 0`,
+      // Trigger del sync rifatti con la colonna nuova (core/sync/tables.ts).
+      `DROP TRIGGER IF EXISTS sync_calendar_categories_ins`,
+      `DROP TRIGGER IF EXISTS sync_calendar_categories_upd`,
+      `DROP TRIGGER IF EXISTS sync_calendar_categories_del`,
+      ...syncTracking("calendar_categories", "id", ["name", "color", "position", "created_at", "show_in_hourglass"]),
+    ],
+  },
 ];

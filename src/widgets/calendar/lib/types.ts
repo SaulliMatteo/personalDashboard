@@ -55,6 +55,8 @@ export interface CalendarCategory {
   name: string;
   color: string;
   position: number;
+  /** "Mostra nella Clessidra": i suoi eventi sono scadenze (core/calendar/deadlines.ts). Sincronizzato. */
+  showInHourglass: boolean;
 }
 
 export interface CalendarEvent {

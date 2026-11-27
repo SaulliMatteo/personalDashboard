@@ -138,7 +138,15 @@ export const SYNC_TABLES: readonly TableSpec[] = [
   },
   // Calendario (widgets/calendar). Nei JSON degli elementi non ci sono id locali: `props` è indicizzato per
   // calendar_properties.uid (che viaggia come colonna), exdates/done/original_start sono istanti.
-  { kind: "calendar_category", table: "calendar_categories", key: "id", columns: ["name", "color", "position", "created_at"], refs: {} },
+  {
+    kind: "calendar_category",
+    table: "calendar_categories",
+    key: "id",
+    columns: ["name", "color", "position", "created_at", "show_in_hourglass"],
+    refs: {},
+    // migrazione 37: una categoria di una versione vecchia arriva senza il flag della Clessidra (spento)
+    defaults: { show_in_hourglass: 0 },
+  },
   { kind: "calendar_property", table: "calendar_properties", key: "id", columns: ["uid", "name", "type", "options", "position"], refs: {} },
   {
     kind: "calendar_event",

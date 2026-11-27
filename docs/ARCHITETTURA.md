@@ -74,8 +74,10 @@ src/
 │   ├─ nav/                  vista corrente (dashboard / catalogo / dettaglio widget / impostazioni / stanza comune);
 │   │                        intents.ts: "apri il widget X così" (nota, timer con materia, vista o piano del calendario)
 │   ├─ study/, notes/        letture in sola lettura per gli altri widget (materie, studio fatto, titoli delle note)
-│   ├─ calendar/             piani di preparazione per chi non è il Calendario: planStatus.ts (ritardo, puro),
-│   │                        planReadRepository.ts (solo letture + "Lascia così" in meta) per lo Studio
+│   ├─ calendar/             Calendario per chi non è il Calendario: planStatus.ts (ritardo, puro),
+│   │                        planReadRepository.ts (solo letture + "Lascia così" in meta) per lo Studio e la
+│   │                        Clessidra; deadlines.ts (scadenze della Clessidra, puro) e deadlineReadRepository.ts
+│   │                        (solo letture); calendarChanges.ts ("il calendario è cambiato", solo memoria)
 │   ├─ cloud/                UNICO punto con Supabase (account, gruppi, totali, presenza, orologio): docs/GRUPPI.md
 │   ├─ sync/                 sync dei miei dati tra dispositivi: tables.ts (tabelle e colonne), engine/ (puro:
 │                            traduzione degli id, giro pull+push, scheduler), syncRepository.ts (UNICO SQL del
@@ -100,7 +102,7 @@ src/
 │   │                        installazione/errore) a livello di modulo. In rete solo col pulsante o col controllo
 │   │                        giornaliero `autoCheckUpdates` (docs/SICUREZZA.md); la UI è features/settings/tabs/UpdateSection.tsx. Nessun widget lo importa
 │   ├─ report/               periods.ts: periodi (settimana/mese/anno) e barre per i grafici di report
-│   └─ hooks/                hook generici (useLatestRef, useNow)
+│   └─ hooks/                hook generici (useLatestRef, useNow, useDocumentVisible)
 ├─ features/                 schermate dell'app (dashboard + intestazione, sidebar,
 │                            settings/SettingsPage.tsx: pagina Impostazioni con le schede in tabs/;
 │                            settings/catalog/: le card del catalogo, usate dalla scheda Widget e dalla pagina catalogo)
@@ -113,6 +115,7 @@ src/
 │   ├─ notes/                widget Quaderno (vedi sotto)
 │   ├─ companion/            widget Companion (vedi sotto)
 │   ├─ calendar/             widget Calendario (docs/WIDGET.md)
+│   ├─ hourglass/            Clessidra delle scadenze: legge il Calendario da core/calendar/ (docs/WIDGET.md)
 │   ├─ clock/, date/         Orario e Giorno: solo 1×1 + mini dell'intestazione
 │   └─ weather/              Meteo (Open-Meteo, opzionale): 1×1 + mini, provider con cache
 ├─ social/                   i Gruppi (opzionali, docs/GRUPPI.md)

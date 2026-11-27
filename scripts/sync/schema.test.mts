@@ -192,6 +192,27 @@ test("Pianificatore (migrazione 36): piani nel registro; le colonne del piano su
   assert.equal(count(db, "SELECT count(*) FROM sync_outbox WHERE tbl = 'study_plans' AND deleted = 1"), 1);
 });
 
+test("Clessidra (migrazione 37): il flag della categoria parte spento e accenderlo è una modifica da mandare", () => {
+  const db = upgradedDb();
+  db.exec(`INSERT INTO calendar_categories (name, color, position, created_at) VALUES ('Esami', '#ff0000', 0, 1)`);
+  assert.equal(one<{ show_in_hourglass: number }>(db, "SELECT show_in_hourglass FROM calendar_categories").show_in_hourglass, 0);
+  db.exec("DELETE FROM sync_outbox");
+  db.exec("UPDATE calendar_categories SET show_in_hourglass = 1");
+  assert.deepEqual(all(db, "SELECT tbl, deleted FROM sync_outbox"), [{ tbl: "calendar_categories", deleted: 0 }]);
+  // riscrivere lo stesso valore non manda niente
+  db.exec("DELETE FROM sync_outbox");
+  db.exec("UPDATE calendar_categories SET show_in_hourglass = 1");
+  assert.equal(count(db, "SELECT count(*) FROM sync_outbox"), 0);
+  // una categoria che c'era prima della 37 resta nel registro col suo id globale e prende il default
+  const old = new DatabaseSync(":memory:");
+  migrate(old, 36);
+  old.exec(`INSERT INTO calendar_categories (name, color, position, created_at) VALUES ('Vecchia', '#00ff00', 0, 1)`);
+  const uid = one<{ uid: string }>(old, "SELECT uid FROM sync_map WHERE tbl = 'calendar_categories'").uid;
+  migrate(old);
+  assert.equal(one<{ uid: string }>(old, "SELECT uid FROM sync_map WHERE tbl = 'calendar_categories'").uid, uid);
+  assert.equal(one<{ show_in_hourglass: number }>(old, "SELECT show_in_hourglass FROM calendar_categories").show_in_hourglass, 0);
+});
+
 test("le tabelle non sincronizzate non finiscono nel registro", () => {
   const db = upgradedDb();
   db.exec("INSERT INTO meta (key, value) VALUES ('x', 'y')");

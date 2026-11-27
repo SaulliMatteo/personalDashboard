@@ -9,14 +9,21 @@ zero), `round.test.mts` (due dispositivi su SQLite vero e un server finto), `fil
 ## Righe
 
 - Le tabelle sincronizzate (`SYNC_TABLES` in `tables.ts`: Studio, Note, Raccolte, Tempo allo schermo, Calendario, piani di preparazione,
-  impostazioni) hanno trigger SQLite (migrazione 23; Tempo allo schermo 31, Calendario 34, piani 36) che danno a ogni riga un id globale (`sync_map`) e segnano le righe cambiate (`sync_outbox`); tacciono
+  impostazioni) hanno trigger SQLite (migrazione 23; Tempo allo schermo 31, Calendario 34, piani 36, flag della Clessidra sulle
+  categorie 37) che danno a ogni riga un id globale (`sync_map`) e segnano le righe cambiate (`sync_outbox`); tacciono
   con `sync_state.applying = 1`.
 - Una colonna nuova in una di quelle tabelle va aggiunta ai trigger (migrazione nuova con DROP/CREATE TRIGGER) e in
   `tables.ts`, altrimenti non viaggia (`schema.test.mts` lo segnala). Nei trigger niente `OR IGNORE`/`OR REPLACE`: con
   un UPSERT esterno SQLite non li rispetta.
 - Gli id locali dentro i contenuti (`data-view`, `data-ref-row`, campi delle righe e delle viste) li traduce
   `engine/records.ts`: un riferimento nuovo a un id va aggiunto lì.
-- Impostazioni del singolo dispositivo: `PER_DEVICE_SETTINGS` in `core/settings/schema.ts`.
+- Impostazioni del singolo dispositivo: `PER_DEVICE_SETTINGS` in `core/settings/schema.ts` (es. `hourglassEventId`, la
+  scadenza della 1×2 della Clessidra: è un id locale, diverso su ogni dispositivo).
+- `calendar_categories.show_in_hourglass` (migrazione 37) viaggia con la categoria; da una versione vecchia arriva
+  senza e prende il default 0 (`defaults` in `tables.ts`). Supabase non cambia: il tipo `calendar_category` c'era già.
+  Rischio che resta: una versione vecchia dell'app che modifica la categoria (nome, colore) la rimanda senza il flag
+  e, vincendo l'ultima modifica, lo spegne su tutti i dispositivi; si riaccende a mano.
+  Restano del dispositivo, in `meta`, le scadenze già dette da Pixy (`calendar_deadline_cues_told`).
 - Il giro (`engine/round.ts`, puro: pull per `seq`, poi push del registro) lo fa partire `SyncProvider`
   (`SyncContext.tsx`, solo con l'account pronto e `syncEnabled`); l'SQL sta tutto in `syncRepository.ts` e la rete in
   `core/cloud/syncApi.ts` (server: `supabase/migrations/…_sync.sql`, righe leggibili solo dal proprio utente).

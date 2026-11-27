@@ -141,6 +141,13 @@ export const DEFAULT_SETTINGS = {
    */
   studyLevelReached: 1,
 
+  // ---- Widget: Clessidra delle scadenze ----
+  /**
+   * La scadenza della 1×2: id locale dell'evento (0 = automatica, la prossima). Per dispositivo: l'id locale cambia
+   * da un dispositivo all'altro e le dashboard sono diverse. Lo scrive la card: nessuna voce in SETTING_DEFS.
+   */
+  hourglassEventId: 0,
+
   // ---- Widget: YouTube ----
   youtubeCountAsStudy: false,
 
@@ -529,6 +536,7 @@ export const PER_DEVICE_SETTINGS: ReadonlySet<SettingKey> = new Set<SettingKey>(
   "screentimeIdleMinutes",
   "screentimeBreakMinutes",
   "screentimeDeviceFilter",
+  "hourglassEventId",
   "syncEnabled",
 ]);
 

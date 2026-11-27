@@ -29,6 +29,7 @@ export type PhraseKey =
   | "calendar_reminder"
   | "reminder_bubble"
   | "plan_missed"
+  | "deadline_near"
   | "plan_done"
   | "welcome_back"
   | "sleep"
@@ -111,6 +112,7 @@ export interface Personality {
  *   {app}    →  nome leggibile dell'app (es. "VS Code")
  *   {min}    →  minuti
  *   {what}   →  di cosa si parla (titolo dell'impegno, materia)
+ *   {left}   →  quanto manca a una scadenza ("7 h 40", come nella Clessidra)
  */
 export const PERSONALITIES: Record<PersonalityId, Personality> = {
   cheerful: {
@@ -149,6 +151,7 @@ export const PERSONALITIES: Record<PersonalityId, Personality> = {
       calendar_reminder: ["Ti ricordo una cosa!", "Psst{,name}, non dimenticarlo!", "Promemoria in arrivo! 📌"],
       reminder_bubble: ["Promemoria: {what}! 📌", "Ehi{,name}, ricordati: {what}!"],
       plan_missed: ["Era l'ora di {what}! Partiamo?", "{what} ti aspetta{,name}! Avvio il timer?", "Dai, {what}: anche solo un pomodoro!"],
+      deadline_near: ["Mancano {left} a {what}! ⏳", "Ehi{,name}, {what} è tra {left}: ce la facciamo!", "Ultime ore per {what}: {left}!"],
       plan_done: ["{what} fatto: {min} minuti! 🎉", "Sessione completata! Sei un mito{,name}!", "Piano rispettato! Che orgoglio!"],
       welcome_back: ["Bentornato! Com'è andata con {app}?", "Eccoti{,name}! Tutto bene con {app}?", "Bentornato{,name}!"],
       sleep: ["Zzz…", "Faccio un pisolino…"],
@@ -226,6 +229,7 @@ export const PERSONALITIES: Record<PersonalityId, Personality> = {
       calendar_reminder: ["Un promemoria per te.", "Ricordati di questo."],
       reminder_bubble: ["Promemoria: {what}.", "Ricordati: {what}."],
       plan_missed: ["Era l'ora di {what}. Quando vuoi, si comincia.", "{what} può ancora iniziare."],
+      deadline_near: ["Mancano {left} a {what}.", "{what} tra {left}. Un passo alla volta."],
       plan_done: ["{what}: {min} minuti, come previsto. Bene.", "Sessione completata. Costanza."],
       welcome_back: ["Bentornato.", "Ah, eccoti. Tutto bene con {app}?"],
       sleep: ["Zzz…"],
@@ -303,6 +307,7 @@ export const PERSONALITIES: Record<PersonalityId, Personality> = {
       calendar_reminder: ["*sbadiglio* Avevi detto di ricordartelo.", "Promemoria… prima che mi riaddormenti."],
       reminder_bubble: ["*sbadiglio* Promemoria: {what}.", "Mh… ricordati: {what}."],
       plan_missed: ["Anche tu dormi? Era l'ora di {what}.", "{what}… iniziamo e poi facciamo un pisolino?"],
+      deadline_near: ["Mh… mancano {left} a {what}.", "{what} tra {left}… niente pisolini, oggi."],
       plan_done: ["{what} fatto. Mi sono svegliato apposta.", "{min} minuti! Ora un riposino ce lo meritiamo."],
       welcome_back: ["Oh, sei tornato. Dormivo un po'.", "Tu con {app}, io con un pisolino."],
       sleep: ["Zzz…", "Zzz… zzz…"],
@@ -380,6 +385,7 @@ export const PERSONALITIES: Record<PersonalityId, Personality> = {
       calendar_reminder: ["Te l'avevo detto di ricordartelo.", "Promemoria. Non dire che non lo sapevi."],
       reminder_bubble: ["Promemoria: {what}. Non dire che non lo sapevi.", "{what}. Te lo ricordo una volta sola."],
       plan_missed: ["Avevi in programma {what}. Lo vedo, sai.", "{what}? Il timer non parte da solo."],
+      deadline_near: ["{what} tra {left}. Lo sapevi, vero?", "Mancano {left} a {what}. Niente scuse."],
       plan_done: ["{what}: {min} minuti. Ok, piano rispettato.", "Fatto quello che avevi detto. Raro."],
       welcome_back: ["Ah, ti sei ricordato di me. Divertente {app}, eh?", "Bentornato. Ci hai messo."],
       sleep: ["Zzz… (non svegliarmi)"],
@@ -459,6 +465,7 @@ export const PERSONALITIES: Record<PersonalityId, Personality> = {
       calendar_reminder: ["Un promemoria. Te l'eri scritto tu, eh.", "Ti ricordo una cosa. Prego."],
       reminder_bubble: ["Promemoria: {what}. Non ringraziarmi.", "{what}. Te l'eri appuntato, ricordi?"],
       plan_missed: ["Avevi in programma {what}. Avevi.", "{what} ti sta ancora aspettando. Pazientemente."],
+      deadline_near: ["{what} tra {left}. Nessuna fretta, eh.", "Mancano {left} a {what}. Ma tu fai pure con calma."],
       plan_done: ["{what}: {min} minuti. Hai fatto quello che avevi detto. Notevole.", "Piano rispettato. Me lo segno, è raro."],
       welcome_back: ["Bentornato. Com'era {app}? Non dirmelo.", "Eccoti{,name}. {app} ti ha lasciato andare."],
       sleep: ["Zzz… (sto solo riposando gli occhi)", "Mi sciolgo un attimo…"],
@@ -536,6 +543,7 @@ export const PERSONALITIES: Record<PersonalityId, Personality> = {
       calendar_reminder: ["Un promemoria per te.", "Ricorda ciò che ti eri proposto."],
       reminder_bubble: ["Promemoria: {what}.", "È il momento: {what}."],
       plan_missed: ["Era il momento di {what}. Si può ancora iniziare.", "{what}: anche poco è meglio di niente."],
+      deadline_near: ["Mancano {left} a {what}.", "{what} tra {left}: un blocco alla volta."],
       plan_done: ["{what}: {min} minuti, come previsto. Bene così.", "Hai fatto ciò che avevi deciso. Questo conta."],
       welcome_back: ["Bentornato.", "Eccoti{,name}. Riprendiamo."],
       sleep: ["Riposo.", "La fiamma si abbassa…"],
@@ -581,9 +589,10 @@ export const PERSONALITIES: Record<PersonalityId, Personality> = {
 
 export const PERSONALITY_IDS = Object.keys(PERSONALITIES) as PersonalityId[];
 
-export function fillPhrase(template: string, vars: { name?: string; app?: string; min?: number; what?: string }): string {
+export function fillPhrase(template: string, vars: { name?: string; app?: string; min?: number; what?: string; left?: string }): string {
   return template
     .replace("{what}", vars.what ?? "quello che avevi in programma")
+    .replace("{left}", vars.left ?? "poche ore")
     .replace("{,name}", vars.name ? `, ${vars.name}` : "")
     .replace("{app}", vars.app ?? "un'altra app")
     .replace("{min}", String(vars.min ?? 0));

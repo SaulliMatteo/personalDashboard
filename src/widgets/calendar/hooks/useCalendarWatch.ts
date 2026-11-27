@@ -3,7 +3,8 @@ import { emitActivityEvent, getActivity, subscribeActivityEvents } from "../../.
 import { sendAppNotification } from "../../../core/notify/notifier";
 import { getStudySpansBetween, listActiveSubjects, type StudySpan, type SubjectRef } from "../../../core/study/studyReadRepository";
 import { onSyncApplied } from "../../../core/sync/syncEvents";
-import { listCategories, listEventsInRange, loadReminderCheck, saveReminderCheck } from "../data/calendarRepository";
+import { buildDeadlines, cueKeyAt, deadlineCues } from "../../../core/calendar/deadlines";
+import { listCategories, listEventsInRange, loadDeadlineCuesTold, loadReminderCheck, saveDeadlineCuesTold, saveReminderCheck } from "../data/calendarRepository";
 import { notifyCalendarChanged, onCalendarChanged } from "../data/calendarChanges";
 import { calendarCues } from "../lib/cues";
 import { HOUR, MINUTE } from "../lib/dates";
@@ -20,6 +21,8 @@ import type { CalendarEvent } from "../lib/types";
  * - quando il sync porta elementi del calendario da un altro dispositivo, fa rileggere tutti (notifyCalendarChanged).
  * - dice al Companion (bus delle attività) quando un impegno sta per iniziare, quando una sessione pianificata non
  *   parte e quando è completata, una volta per occorrenza.
+ * - dice al Companion quando una scadenza della Clessidra (categoria con la clessidra accesa) entra nelle ultime 24
+ *   ore: una volta per scadenza, anche tra un avvio e l'altro (chiavi in `meta`); ad app chiusa, all'apertura.
  */
 
 const TICK_MS = 20_000;
@@ -65,6 +68,8 @@ export function useCalendarWatch(): void {
     // momenti già detti al Companion (solo memoria: a ogni avvio si riparte)
     const told = new Set<string>();
     let primed = false;
+    // scadenze già dette (anche negli avvii prima): si carica al primo giro
+    let deadlinesTold: Set<string> | null = null;
 
     async function tick() {
       if (running) {
@@ -120,6 +125,32 @@ export function useCalendarWatch(): void {
           else emitActivityEvent({ type: "plannedStudyDone", title: cue.title, minutes: cue.minutes });
         }
         primed = true;
+
+        // Clessidra: le scadenze appena entrate nelle ultime 24 ore (serie ed eccezioni escluse da deadlines.ts)
+        const flagged = new Set([...lookups.categories.values()].filter((c) => c.showInHourglass).map((c) => c.id));
+        if (flagged.size > 0 || deadlinesTold?.size) {
+          if (!deadlinesTold) deadlinesTold = new Set(await loadDeadlineCuesTold());
+          const deadlines = buildDeadlines(
+            data.events.map((e) => ({ ...e, repeats: e.repeat !== null || e.seriesId !== null })),
+            flagged,
+            new Map(),
+            now
+          );
+          let changed = false;
+          for (const key of [...deadlinesTold]) {
+            if (!(cueKeyAt(key) > now)) {
+              deadlinesTold.delete(key);
+              changed = true;
+            }
+          }
+          for (const cue of deadlineCues(deadlines, now)) {
+            if (deadlinesTold.has(cue.key)) continue;
+            deadlinesTold.add(cue.key);
+            changed = true;
+            emitActivityEvent({ type: "deadlineNear", title: cue.title, left: cue.left });
+          }
+          if (changed && !disposed) await saveDeadlineCuesTold([...deadlinesTold]);
+        }
       } catch (error) {
         console.error("Calendario: controllo dei promemoria non riuscito", error);
       } finally {

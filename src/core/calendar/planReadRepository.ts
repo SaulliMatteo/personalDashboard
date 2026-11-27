@@ -3,7 +3,7 @@ import { dismissedKey, planDeficit, planQuantum, studyToCalendarMinutes, type Pl
 
 /*
  * Lettura dei piani di preparazione (tabella study_plans del Calendario, migrazione 36) per chi non è il Calendario:
- * lo Studio mostra "Sei indietro" senza importare il Calendario. Solo SELECT, più il "Lascia così" in `meta`
+ * lo Studio mostra "Sei indietro" e la Clessidra la preparazione, senza importare il Calendario. Solo SELECT, più il "Lascia così" in `meta`
  * (per dispositivo). Le scritture dei piani stanno in widgets/calendar/data/planRepository.ts.
  */
 
@@ -16,6 +16,8 @@ export interface PlanLateness {
   subjectName: string;
   subjectColor: string | null;
   targetMinutes: number;
+  /** "YYYY-MM-DD": giorno da cui parte il piano (la Clessidra fa partire da lì la sabbia). */
+  startDay: string;
   /** Studio fatto da quando parte il piano a ieri, in minuti di calendario. */
   doneMinutes: number;
   plannedFromTodayMinutes: number;
@@ -49,9 +51,10 @@ function dayStart(key: string): number {
 
 /**
  * Lo stato dei piani con l'esame ancora da fare: fatto, in programma da oggi e ritardo (core/calendar/planStatus.ts).
- * `examId` = solo quel piano.
+ * `examId` = solo quel piano. `allDayUntilEnd`: tiene anche gli esami di tutto il giorno già iniziati ma non finiti
+ * (la Clessidra li mostra fino alle 23:59; lo Studio no).
  */
-export async function loadPlanLateness(now: number, examId?: number): Promise<PlanLateness[]> {
+export async function loadPlanLateness(now: number, examId?: number, allDayUntilEnd = false): Promise<PlanLateness[]> {
   const db = await getDatabase();
   const today = new Date(now);
   const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
@@ -62,9 +65,9 @@ export async function loadPlanLateness(now: number, examId?: number): Promise<Pl
      FROM study_plans p
      JOIN calendar_events e ON e.id = p.exam_id
      JOIN subjects s ON s.id = COALESCE(e.subject_id, p.subject_id)
-     WHERE e.start_at > ? ${examId === undefined ? "" : "AND p.exam_id = ?"}
+     WHERE (e.start_at > ? ${allDayUntilEnd ? "OR (e.all_day = 1 AND e.end_at > ?)" : ""}) ${examId === undefined ? "" : "AND p.exam_id = ?"}
      ORDER BY e.start_at, p.updated_at DESC, p.id DESC`,
-    examId === undefined ? [now] : [now, examId]
+    [now, ...(allDayUntilEnd ? [now] : []), ...(examId === undefined ? [] : [examId])]
   );
   const out: PlanLateness[] = [];
   const seenExams = new Set<number>();
@@ -109,6 +112,7 @@ export async function loadPlanLateness(now: number, examId?: number): Promise<Pl
       subjectName: r.subject_name,
       subjectColor: r.subject_color,
       targetMinutes: r.target_minutes,
+      startDay: r.start_day,
       doneMinutes,
       plannedFromTodayMinutes,
       deficitMinutes,

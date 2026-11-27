@@ -165,12 +165,14 @@ calendar/
 │                            pannello; legge l'intento "calendar" (openView / new delle card, openPlan dello Studio)
 ├─ CalendarWatchProvider.tsx sempre montato: hooks/useCalendarWatch.ts manda i promemoria (solo con l'app aperta,
 │                            recupero all'apertura con `calendar_reminders_checked_at` in meta), i momenti per il
-│                            Companion (calendarSoon, plannedStudyMissed, plannedStudyDone, calendarReminder) e fa
+│                            Companion (calendarSoon, plannedStudyMissed, plannedStudyDone, calendarReminder,
+│                            deadlineNear della Clessidra: chiavi già dette in meta `calendar_deadline_cues_told`) e fa
 │                            rileggere tutto quando il sync porta tipi `calendar_*`; hooks/usePlanReconcile.ts
 │                            riallinea i piani di preparazione all'apertura e dopo un sync
 ├─ views/                    MonthView, TimeGrid (settimana e giorno: trascina per creare/spostare/allungare),
 │                            DaySidebar, filters.ts
-├─ panel/                    EventPanel (pannello laterale) + editor: ripetizione, promemoria, categoria, colore,
+├─ panel/                    EventPanel (pannello laterale) + editor: ripetizione, promemoria, categoria (con
+│                            l'interruttore "Mostra nella Clessidra"), colore,
 │                            proprietà personalizzate, cose da fare, sessioni collegate
 ├─ components/               ItemChip, KindMark (le forme), QuickEventPopover, MonthPicker, NotePicker…
 ├─ plan/                     Pianificatore a ritroso: PlanPage (piano nuovo o da modificare con l'anteprima; piano in
@@ -180,7 +182,8 @@ calendar/
 ├─ data/                     calendarRepository.ts (l'SQL degli elementi, tabelle delle migrazioni 32–33),
 │                            planRepository.ts (l'SQL dei piani, migrazione 36: classe su un SqlDb, provata in
 │                            round.test.mts), occurrenceOps.ts (serie: "solo questa / tutte"; fissa le sessioni
-│                            del piano modificate a mano), calendarChanges.ts (rilettura)
+│                            del piano modificate a mano), calendarChanges.ts (ri-esporta
+│                            core/calendar/calendarChanges.ts: la rilettura la ascolta anche la Clessidra)
 └─ lib/                      logica PURA con orologio iniettato (prova scripts/calendar/calendar.test.mts):
                              dates, recurrence (regola + eccezioni, cambio d'ora), monthLayout, weekLayout,
                              studyProgress (pianificato contro fatto, ±30 min), reminders, cues, format, serialize,
@@ -226,6 +229,44 @@ pulsante.
   l'esame elimina il suo piano.
 - **Sync**: id globali deterministici (`plan:<uid dell'esame>`, sessioni `plan:<uid>:<giorno>#<n>`, vedi
   `docs/SYNC.md`) e riconciliazione con gli `slots` del piano dopo ogni sync.
+
+## Clessidra delle scadenze (`widgets/hourglass/`)
+
+Quanto manca alle scadenze del Calendario: la sabbia è il tempo, la barra sotto la preparazione (solo con un piano).
+Mockup: tavola "Clessidra" di `docs/mockup/widget/mockup-clessidra-pianificatore-pixy.html` e
+`docs/mockup/widget/clessidra-extra.html` (scelta della scadenza, ultime 24 ore in 1×2/2×2, stati vuoti, interruttore
+nella categoria, telefono). Per ora solo Notte, Opaco, Quaderno e Fosforo; Vetro e Ombra usano la card di Notte coi
+loro token `--hg-*` (in fondo a `tokens.css` e `tokens-varianti.css`). Pigmento Opaco: `senape`.
+
+```
+hourglass/
+├─ index.ts                  WidgetDefinition (taglie 1×2, 2×2, 1×1, le stesse sul telefono; niente pagina)
+├─ HourglassWidget.tsx       card per tema con useThemeVariant(HOURGLASS_CARDS) (card/cards.ts)
+├─ card/                     HourglassCardNotte (dati + HourglassCardView, la vista coi dati già letti),
+│                            HourglassCardFosforo (sabbia a puntini), hourglassCard.css (taglie e temi)
+├─ components/Hourglass.tsx  la clessidra in SVG; il filo è un tratteggio animato in CSS (hourglass.css)
+└─ hooks/useDeadlines.ts     letture ogni minuto, a ogni cambio del Calendario e dopo un sync
+```
+
+- **Quali eventi**: `kind = 'event'` di una categoria con `show_in_hourglass = 1` (interruttore a clessidra nel
+  popover della categoria del Calendario; il nome della categoria non conta), mai serie né eccezioni. Istante: l'inizio,
+  o le 23:59 dell'ultimo giorno per tutto il giorno. Sparisce quando l'evento finisce; tra inizio e fine "in corso".
+  Logica pura in `core/calendar/deadlines.ts` (prova `scripts/calendar/deadlines.test.mts`), letture in
+  `core/calendar/deadlineReadRepository.ts`.
+- **Sabbia** = (scadenza − adesso) / (scadenza − partenza); partenza = mezzanotte di `start_day` del piano, senza piano
+  la più recente tra creazione dell'evento e 30 giorni prima. Etichette: giorni di calendario da 24 ore in su ("12 g"),
+  sotto "7 h 40" / "40 min" e "oggi/domani alle HH:MM".
+- **Barra** (con un piano, da `loadPlanLateness`): fatte (fino a ieri) / obiettivo; "indietro" quando la parte fatta è
+  sotto la parte di tempo passata fino a stamattina, arrotondata al quanto del piano.
+- **Ultime 24 ore**: colore d'avviso (`--hg-warn-*`) e filo più svelto. Pixy (anche senza il widget in dashboard) fa
+  la posa `react_deadline` (costume `hourglass`) con la frase `deadline_near`, una volta per scadenza: la manda
+  `useCalendarWatch` del Calendario (evento `deadlineNear` del bus); si spegne con l'animazione "Scadenza vicina".
+- **1×2**: la scadenza si sceglie dalla freccia in alto a destra (menu nel body col pigmento della cella);
+  impostazione `hourglassEventId` per dispositivo (0 = automatica, la prossima; se l'evento non c'è più torna alla
+  prossima). **Clic** su una scadenza: intento `calendar: openPlan` (la pagina del piano, o "Pianifica la
+  preparazione"). Stati vuoti: nessuna categoria accesa (pulsante "Apri il Calendario") e nessuna scadenza.
+- **Animazione**: il livello cambia una volta al minuto; il filo si ferma con la finestra nascosta (`data-paused`,
+  `core/hooks/useDocumentVisible.ts`), con `data-animations="off"` e con `prefers-reduced-motion`.
 
 ## File Transfer (`widgets/filetransfer/`)
 

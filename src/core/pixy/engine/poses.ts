@@ -52,6 +52,7 @@ export const COSTUME_IDS = [
   "progress",
   "pause",
   "confetti",
+  "hourglass",
 ] as const;
 export type CostumeId = (typeof COSTUME_IDS)[number];
 
@@ -147,6 +148,8 @@ const BASE = {
   react_moved: { label: "Si commuove", mood: "sad", gaze: "screen", costume: "tears", glyph: null },
   react_hot: { label: "Ha caldo", mood: "hot", gaze: "screen", motion: "flicker", costume: "flame" },
   react_cold: { label: "Ha freddo", mood: "cold", gaze: "wander", motion: "tremble", costume: "snow" },
+  // Clessidra delle scadenze: una scadenza entra nelle ultime 24 ore (lo dice con la frase "deadline_near")
+  react_deadline: { label: "Ti ricorda la scadenza", mood: "focused", gaze: "upRight", costume: "hourglass", glyph: null },
 } satisfies Record<string, PoseSpec>;
 
 export type PoseId = keyof typeof BASE;

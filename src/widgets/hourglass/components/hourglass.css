@@ -1,0 +1,57 @@
+/* La clessidra della Clessidra delle scadenze: colori dai token --hg-* (tokens.css, tokens-varianti.css). */
+
+.hg-svg {
+  display: block;
+  flex: none;
+  overflow: visible;
+}
+
+.hg-sand,
+.hg-grain {
+  fill: var(--hg-sand);
+}
+
+.hg-glass {
+  fill: none;
+  stroke: var(--hg-glass);
+  stroke-linejoin: round;
+}
+
+.hg-cap {
+  fill: var(--hg-cap);
+}
+
+.hg-stream {
+  stroke: var(--hg-sand);
+  stroke-width: 1.2;
+  animation: hg-fall var(--hg-stream-duration) linear infinite;
+}
+
+/* ultime 24 ore: tutta la clessidra nel colore d'avviso, il filo più svelto */
+.hg-svg[data-urgent] {
+  --hg-sand: var(--hg-warn-sand);
+  --hg-glass: var(--hg-warn-sand);
+  --hg-cap: var(--hg-warn-sand);
+}
+
+.hg-svg[data-urgent] .hg-stream {
+  animation-duration: var(--hg-stream-duration-fast);
+}
+
+@keyframes hg-fall {
+  to {
+    stroke-dashoffset: -5;
+  }
+}
+
+/* ferma: finestra nascosta (la card mette data-paused), animazioni spente, movimento ridotto */
+[data-paused] .hg-stream,
+:root[data-animations="off"] .hg-stream {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hg-stream {
+    animation: none;
+  }
+}

@@ -1,0 +1,512 @@
+/* Card della Clessidra delle scadenze (mockup "Clessidra": 1×2 144 × 300, 2×2 300 × 300, 1×1 144 × 144). Le misure
+   seguono la cella con le container query; colori e forme dai token --hg-* e del tema. In fondo i ritocchi dei temi. */
+
+.widget.hg {
+  container-type: size;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--text-primary);
+  font-family: var(--font-family);
+}
+
+.hg-muted {
+  color: var(--text-secondary);
+}
+
+/* ultime 24 ore: la card intera nel colore d'avviso */
+.widget.hg--urgent {
+  background: var(--hg-warn-bg);
+  border: var(--hg-warn-border);
+  color: var(--hg-warn-fg);
+}
+
+.hg--urgent .hg-muted {
+  color: inherit;
+}
+
+/* Tutta la card (o la cella) è il pulsante che apre il piano. */
+.hg-hit {
+  all: unset;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  cursor: pointer;
+  border-radius: var(--radius-item);
+}
+
+.hg-hit:focus-visible,
+.hg-cell:focus-visible,
+.hg-choose:focus-visible,
+.hg-btn:focus-visible,
+.hg-option:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.hg-title {
+  min-width: 0;
+  font-family: var(--font-title);
+  font-weight: var(--title-weight);
+  font-size: 13px;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Le cifre grandi: misura del mockup di Notte × il fattore del tema (--hg-big-k, --hg-mid-k, --hg-num-k). */
+.hg-big {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking, -0.04em);
+  font-size: calc(var(--hg-big-k) * min(34px, 11.5cqh, 24cqw));
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.hg-big--mid {
+  font-size: calc(var(--hg-mid-k) * min(30px, 10cqh, 21cqw));
+}
+
+.hg-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* 1×1 e 1×2: il margine più stretto del mockup */
+.widget.hg--S,
+.widget.hg--T {
+  padding: var(--hg-pad-s);
+}
+
+/* ---------- 1×2 ---------- */
+
+.widget.hg--T {
+  align-items: stretch;
+  gap: 6px;
+}
+
+.hg-choose {
+  all: unset;
+  box-sizing: border-box;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border: var(--btn-ghost-border);
+  border-radius: min(var(--hg-btn-radius), 8px);
+  color: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.hg-choose[aria-expanded="true"] {
+  background: var(--hg-pop-hover);
+}
+
+.hg-t-body {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.hg-svg--T {
+  flex: 0 1 auto;
+  min-height: 0;
+  width: min(84px, 58cqw);
+  height: min(140px, 46cqh);
+}
+
+.hg-when {
+  font-size: 11px;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.hg-faster {
+  margin-top: auto;
+  font-size: 10.5px;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.hg-prep {
+  align-self: stretch;
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hg-track {
+  display: block;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--hg-track);
+  overflow: hidden;
+}
+
+.hg-fill {
+  display: block;
+  height: 100%;
+  background: var(--hg-prep);
+}
+
+.hg-fill--late {
+  background: var(--hg-late-fg);
+}
+
+.hg-prep-text {
+  font-size: 10.5px;
+  line-height: 1.3;
+}
+
+.hg-late {
+  color: var(--hg-late-fg);
+  font-weight: 600;
+}
+
+/* ---------- 2×2 ---------- */
+
+.widget.hg--M {
+  gap: 10px;
+}
+
+.hg-head--M {
+  align-items: baseline;
+}
+
+.hg-count {
+  flex: none;
+  font-size: 11.5px;
+}
+
+.hg-cells {
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.hg-cell {
+  all: unset;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px;
+  border-radius: var(--hg-cell-radius);
+  background: var(--hg-cell-bg);
+  cursor: pointer;
+}
+
+.hg-cell--urgent {
+  background: var(--hg-warn-bg);
+  border: var(--hg-warn-border);
+  color: var(--hg-warn-fg);
+}
+
+.hg-svg--M {
+  flex: 0 1 auto;
+  min-height: 0;
+  width: min(48px, 15cqw);
+  height: min(80px, 26cqh);
+}
+
+.hg-cell-left {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: calc(var(--hg-num-k) * min(20px, 7cqh, 6.6cqw));
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.hg-cell-name {
+  max-width: 100%;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hg-cell-when {
+  max-width: 100%;
+  font-size: 10.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hg-track--cell {
+  align-self: stretch;
+  height: 4px;
+  margin: 2px 6px 0;
+  border-radius: 2px;
+}
+
+.hg-track-gap {
+  height: 6px;
+}
+
+/* ---------- 1×1 ---------- */
+
+.widget.hg--S > .hg-hit {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2px;
+}
+
+.hg-s-title {
+  font-size: 11px;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hg--urgent .hg-s-title {
+  font-weight: 600;
+}
+
+.hg--S:not(.hg--urgent) .hg-s-title {
+  color: var(--text-secondary);
+}
+
+.hg-s-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.hg--S .hg-big {
+  font-size: calc(var(--hg-big-k) * min(34px, 30cqh, 28cqw));
+  line-height: 0.9;
+}
+
+.hg--S .hg-big--mid {
+  font-size: calc(var(--hg-mid-k) * min(30px, 26cqh, 24cqw));
+}
+
+.hg-svg--S {
+  width: min(30px, 22cqw);
+  height: min(50px, 36cqh);
+}
+
+.hg-s-when {
+  font-size: 10.5px;
+  line-height: 1.35;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+/* ---------- stati vuoti ---------- */
+
+.widget.hg--empty {
+  gap: 8px;
+}
+
+.hg-empty-body {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  overflow: hidden;
+}
+
+.hg-svg--empty {
+  flex: 0 1 auto;
+  min-height: 0;
+  width: min(42px, 30cqw);
+  height: min(70px, 24cqh);
+}
+
+.hg-glass--dashed {
+  stroke-width: 2;
+  stroke-dasharray: 3 3;
+}
+
+.hg-empty-text {
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.hg-empty-hint {
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.hg-btn {
+  all: unset;
+  box-sizing: border-box;
+  flex: none;
+  align-self: stretch;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--hg-btn-radius);
+  background: var(--hg-on-bg);
+  color: var(--hg-on-fg);
+  font-weight: 600;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.widget.hg--M.hg--empty .hg-btn {
+  align-self: center;
+  padding: 0 18px;
+}
+
+/* celle basse: via le spiegazioni, poi la clessidra */
+@container (max-height: 240px) {
+  .hg-empty-hint {
+    display: none;
+  }
+}
+
+@container (max-height: 170px) {
+  .hg-svg--empty {
+    display: none;
+  }
+}
+
+/* ---------- menu "Scadenza mostrata" (nel body: prende il pigmento dalla cella) ---------- */
+
+.ui-pop.hg-pop {
+  width: 220px;
+  max-width: calc(100vw - 16px);
+}
+
+.hg-pop-body {
+  box-sizing: border-box;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  background: var(--hg-pop-bg);
+  border: var(--hg-pop-border);
+  border-radius: var(--hg-pop-radius);
+  box-shadow: var(--shadow-pop);
+  color: var(--text-primary);
+}
+
+.hg-option {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px 10px;
+  border-radius: min(var(--hg-pop-radius), 10px);
+  cursor: pointer;
+}
+
+.hg-option:hover,
+.hg-option[aria-selected="true"] {
+  background: var(--hg-pop-hover);
+}
+
+.hg-option-check {
+  flex: none;
+  width: 14px;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+}
+
+.hg-option-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.hg-option-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hg-option-sub {
+  font-size: 10.5px;
+  color: var(--text-secondary);
+}
+
+/* telefono: tocchi da 44 px */
+:root[data-compact] .hg-choose {
+  width: 44px;
+  height: 44px;
+  margin: -10px -10px -10px 0;
+}
+
+:root[data-compact] .hg-option {
+  min-height: 44px;
+}
+
+:root[data-compact] .hg-btn {
+  height: 44px;
+}
+
+/* ---------- temi ---------- */
+
+:root[data-theme="opaco"] .hg-title {
+  font-weight: 700;
+  font-size: 14px;
+}
+
+:root[data-theme="opaco"] .hg-big,
+:root[data-theme="opaco"] .hg-cell-left {
+  font-weight: 800;
+}
+
+/* Quaderno: titoli a mano (Caveat), più grandi. */
+:root[data-theme="quaderno"] .hg-title {
+  font-size: 20px;
+  line-height: 1.1;
+}
+
+/* Fosforo: maiuscolo monospazio, pulsanti a pillola. */
+:root[data-theme="fosforo"] .hg-title,
+:root[data-theme="fosforo"] .hg-count,
+:root[data-theme="fosforo"] .hg-when,
+:root[data-theme="fosforo"] .hg-s-title,
+:root[data-theme="fosforo"] .hg-btn {
+  text-transform: uppercase;
+}
+
+:root[data-theme="fosforo"] .hg-title {
+  font-size: 12px;
+}
+
+/* in maiuscolo il pulsante della 1×2 vuota non ci starebbe */
+:root[data-theme="fosforo"] .hg--T .hg-btn {
+  font-size: 11px;
+  letter-spacing: -0.02em;
+}

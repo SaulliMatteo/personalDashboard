@@ -192,6 +192,18 @@ test("materia da una versione vecchia (senza giorni né obiettivo): valori di ri
   assert.equal(nuova.row.daily_goal_minutes, 60);
 });
 
+test("categoria del Calendario: il flag della Clessidra viaggia; da una versione vecchia (senza) arriva spento", () => {
+  const sent = rowToData(specOf("calendar_category"), { id: 1, name: "Esami", color: "#f00", position: 0, created_at: 1, show_in_hourglass: 1 }, push("A"));
+  assert.ok(sent);
+  assert.equal(sent.show_in_hourglass, 1);
+  const back = dataToRow("calendar_category", sent, pull("B"));
+  assert.ok(back.ok);
+  assert.equal(back.row.show_in_hourglass, 1);
+  const old = dataToRow("calendar_category", { name: "Lezioni", color: "#0f0", position: 1, created_at: 1 }, pull("B"));
+  assert.ok(old.ok);
+  assert.equal(old.row.show_in_hourglass, 0);
+});
+
 test("elemento arrivato prima di quello a cui punta: rimandato con l'id che manca", () => {
   const result = dataToRow("page", { note_id: "u-nuova", position: 0, content: '<div data-view="u-vista-nuova"></div>', ink: "[]", background: "dots", pdf_ink: "{}", pins: "[]" }, pull("B"));
   assert.deepEqual(result, { ok: false, missing: ["u-nuova", "u-vista-nuova"] });
