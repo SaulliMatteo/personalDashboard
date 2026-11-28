@@ -4,7 +4,7 @@ import type { AppCategory } from "../system/appCategory";
 import { isAndroid } from "../system/platform";
 import { onNotificationTap } from "../system/androidTaps";
 import { postInAppNotification } from "./inbox";
-import { pluginNotify, showNotificationWithImage } from "./notifyApi";
+import { pluginNotify, showNotificationWithActions, showNotificationWithImage, type NotificationButton } from "./notifyApi";
 
 /**
  * Unico punto da cui l'app manda notifiche di sistema. Chi notifica dice COSA è
@@ -31,6 +31,8 @@ import { pluginNotify, showNotificationWithImage } from "./notifyApi";
  * screenLimitNear/screenLimitReached/screenBreak: Tempo al PC (limiti e promemoria della pausa); trayHidden: la prima
  * volta che la X nasconde la finestra (solo notifica di sistema).
  * calendarReminder: un promemoria del Calendario (solo desktop, mandato all'ora giusta dal suo provider).
+ * focusGuard: il Guardiano dello Studio, da troppo su un'app che distrae (solo desktop, con pulsanti su Windows:
+ * `sendActionNotification`).
  */
 export type AppNotificationKind =
   | "pomodoroDone"
@@ -48,7 +50,8 @@ export type AppNotificationKind =
   | "screenLimitReached"
   | "screenBreak"
   | "trayHidden"
-  | "calendarReminder";
+  | "calendarReminder"
+  | "focusGuard";
 
 /**
  * Dove porta il clic sulla notifica: la pagina di un widget, la Stanza comune o una sezione delle Impostazioni.
@@ -124,6 +127,8 @@ const CHANNEL_OF: Record<AppNotificationKind, ChannelId> = {
   trayHidden: "avvisi",
   // il Calendario non manda nulla su Android per ora: la voce serve al tipo
   calendarReminder: "avvisi",
+  // solo desktop: la voce serve al tipo
+  focusGuard: "avvisi",
 };
 
 let channelsReady: Promise<void> | null = null;
@@ -241,6 +246,23 @@ export async function sendAppNotification(n: AppNotification) {
   } catch (error) {
     console.error("Impossibile inviare la notifica di sistema:", error);
   }
+}
+
+/**
+ * Come `sendAppNotification`, con dei pulsanti (solo Windows): il clic arriva a `onNotificationAction` con `tag`.
+ * Ritorna true se i pulsanti ci sono; altrove (macOS) parte la notifica normale e ritorna false: chi chiama mostra le
+ * scelte nell'app.
+ */
+export async function sendActionNotification(n: AppNotification, buttons: NotificationButton[], tag: string): Promise<boolean> {
+  if (!isAndroid()) {
+    const decorated = await decorate(n, true);
+    if (await showNotificationWithActions(decorated.title, decorated.lines, decorated.imageDataUrl ?? "", buttons, tag)) {
+      if (n.inbox !== false) void postInAppNotification({ kind: n.kind, title: n.title, body: n.body, open: n.open });
+      return true;
+    }
+  }
+  await sendAppNotification(n);
+  return false;
 }
 
 /* ---------- Pianificate (solo Android) ---------- */

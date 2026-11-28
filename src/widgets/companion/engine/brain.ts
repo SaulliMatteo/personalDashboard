@@ -112,6 +112,8 @@ const CHAT_POSES = new Set<PoseId>(["idle", "study_break", "bedtime"]);
 const PASSIVE_POSES = new Set<PoseId>(["video_watch", "video_cinema", "app_music", "app_game", "app_spotify", "app_youtube", "app_streaming", "app_live", "app_lol", "app_shooter", "app_minecraft"]);
 /** Pose da video: ogni tanto ride, si sorprende, si spaventa o si commuove. */
 const VIDEO_POSES = new Set<PoseId>(["video_watch", "video_popcorn", "video_cinema", "video_progress", "video_late", "app_youtube", "app_streaming"]);
+/** Le pose del Guardiano dello Studio: la loro frase si dice sempre entrando. */
+const GUARD_POSES = new Set<PoseId>(["guard_glare", "guard_alarm"]);
 /** Pose in cui può trasformarsi col meteo: mai mentre studi, guardi, giochi o dorme. */
 const WEATHER_POSES = new Set<PoseId>(["idle", "study_break", "app_chat", "app_messages", "app_music", "app_spotify", "app_browser", "app_opera", "app_office", "app_design", "app_ai", "app_explorer"]);
 
@@ -309,7 +311,7 @@ export class CompanionBrain {
     // Le attività "passive" (studiare, guardare, ascoltare) vengono PRIMA
     // del sonno: mentre leggi un libro o guardi un film non tocchi il mouse,
     // ma non sei via.
-    if (activity.studying) return this.studyPose();
+    if (activity.studying) return activity.studyGuard && this.isOn("study_guard") ? (activity.studyGuard === "alarm" ? "guard_alarm" : "guard_glare") : this.studyPose();
     if (activity.onBreak) return "study_break";
     if (activity.watchingVideo || this.now() - this.lastVideoAt < VIDEO_GRACE_MS) return this.videoPose();
     if (activity.videoPaused && this.isOn("video_pause")) return "video_paused";
@@ -376,8 +378,8 @@ export class CompanionBrain {
     if (!key) return;
     const last = this.lastSaidAt.get(key);
     if (last !== undefined && t - last < CONTEXT_PHRASE_COOLDOWN_MS) return;
-    // Non a ogni cambio di app: metà delle volte basta l'espressione.
-    if (!VIDEO_POSES.has(pose) && this.random() < 0.5) return;
+    // Non a ogni cambio di app: metà delle volte basta l'espressione (il Guardiano parla sempre).
+    if (!VIDEO_POSES.has(pose) && !GUARD_POSES.has(pose) && this.random() < 0.5) return;
     this.say(key, {}, { spontaneous: false });
   }
 
@@ -433,6 +435,11 @@ export class CompanionBrain {
         if (this.isOn("deadline_near")) this.reactPose("react_deadline", 4500, PRIORITY.event);
         else this.react("focused", 2400, undefined, PRIORITY.event);
         this.say("deadline_near", { what: event.title, left: event.left }, { priority: PRIORITY.event });
+        break;
+      case "guardRelief":
+        if (this.isOn("study_guard")) this.reactPose("react_relief", 2600, PRIORITY.study);
+        else this.react("happy", 1800, undefined, PRIORITY.study);
+        this.say("guard_relief", {}, { priority: PRIORITY.study });
         break;
       case "plannedStudyDone":
         if (this.isOn("study_goal")) this.reactPose("react_goal", 4000, PRIORITY.study);

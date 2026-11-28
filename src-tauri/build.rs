@@ -42,6 +42,7 @@ fn main() {
             "ft_send_file",
             "companion_snapshot",
             "notify_with_image",
+            "notify_with_actions",
             "secure_store_get",
             "secure_store_set",
             "secure_store_remove",

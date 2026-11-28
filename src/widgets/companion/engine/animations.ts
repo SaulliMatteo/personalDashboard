@@ -54,6 +54,7 @@ export const ANIMATIONS: AnimationDef[] = [
   { id: "study_cheer", category: "study", label: "Festeggia il pomodoro", description: "Quando finisce un pomodoro." },
   { id: "study_break", category: "study", label: "Pausa rilassata", description: "Durante la pausa si rilassa e dondola." },
   { id: "study_goal", category: "study", label: "Obiettivo raggiunto", description: "Quando superi l'obiettivo giornaliero." },
+  { id: "study_guard", category: "study", label: "Guardiano", description: "Se mentre studi apri un'app che distrae ti guarda storto, poi spalanca gli occhi; quando torni è sollevato (Guardiano della concentrazione dello Studio)." },
   { id: "deadline_near", category: "study", label: "Scadenza vicina", description: "Quando una scadenza della Clessidra entra nelle ultime 24 ore: tira fuori una clessidrina." },
 
   { id: "video_watch", category: "video", label: "Guarda lo schermo", description: "Occhi spalancati fissi sul video." },
@@ -111,6 +112,9 @@ export const ANIMATION_GALLERY: Partial<Record<AnimationCategory, { label?: stri
         pose("react_pomodoro", "Pomodoro finito"),
         pose("react_goal", "Obiettivo"),
         pose("react_deadline", "Scadenza vicina"),
+        pose("guard_glare", "Ti tiene d'occhio"),
+        pose("guard_alarm", "Ti richiama"),
+        pose("react_relief", "Bentornato"),
       ],
     },
   ],

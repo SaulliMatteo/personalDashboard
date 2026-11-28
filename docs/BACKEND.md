@@ -24,8 +24,8 @@ crea la finestra `main`.
   `core/pixy/engine/animator.ts` (fotogrammi) → `core/pixy/render/` (campo SDF della faccia + costumi; LED in Fosforo,
   pieno negli altri temi), disegnati da `core/pixy/PixyFace.tsx`. Motore e disegno stanno in `core/pixy` perché li usano
   anche i Gruppi (i Pixy dei compagni nella Stanza comune); il cervello resta nel widget.
-- **Notifiche con immagine** (Windows): comando `notify_with_image` (`src/notify.rs`, `tauri-winrt-notification`),
-  chiamato solo da `core/notify/notifyApi.ts`. Resto in `docs/NOTIFICHE.md`.
+- **Notifiche con immagine** (Windows): comandi `notify_with_image` e `notify_with_actions` (pulsanti, evento
+  `notify-action`; `src/notify.rs`, `tauri-winrt-notification`), chiamati solo da `core/notify/notifyApi.ts`. Resto in `docs/NOTIFICHE.md`.
 - **Esporta/Importa i dati**: `core/db/backup.ts` + `src/db_backup.rs` (`VACUUM INTO`, import con controllo di
   intestazione e `user_version`, DB chiuso e pagina ricaricata; restano i `cloud_device_id:*` del dispositivo). Il DB
   sostituito resta accanto come `dashboard.db.prima` (solo l'ultimo): se il file importato era rovinato si recupera

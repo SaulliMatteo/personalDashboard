@@ -1647,3 +1647,45 @@
 :root[data-theme="fosforo"][data-mode="giorno"] [data-pigment] {
   --hg-cap: rgba(42, 18, 21, 0.25);
 }
+
+/* ==========================================================================
+   PIXY GUARDIANO DELLA CONCENTRAZIONE: la variante opposta dei 4 temi. Il resto segue i token di base
+   (carta, testo, accento, --plan-*), che hanno già la loro variante qui sopra.
+   ========================================================================== */
+
+/* Notte giorno: linee e dialog chiari. */
+:root[data-theme="notte"][data-mode="giorno"],
+:root[data-theme="notte"][data-mode="giorno"] [data-pigment] {
+  --guard-line: #C9D1E4;
+  --guard-dialog-bg: #FFFFFF;
+}
+
+/* Quaderno notte: righe sul foglio scuro; il post-it resta chiaro (come .card-postit), quindi dentro inchiostro,
+   faccia e accento tornano quelli del giorno. */
+:root[data-theme="quaderno"][data-mode="notte"],
+:root[data-theme="quaderno"][data-mode="notte"] [data-pigment] {
+  --guard-line: #34405A;
+  --guard-shadow: none;
+  --guard-seg-bg: #252D40;
+  --guard-row-bg: #252D40;
+}
+
+:root[data-theme="quaderno"][data-mode="notte"] .guard-box {
+  --face-on: #1B2433;
+  --guard-sec: var(--note-postit-ink);
+  --guard-focus: #2340A0;
+  --guard-distr: #B23A2E;
+  --guard-distr-fg: #B23A2E;
+  --guard-on-bg: #2340A0;
+  --guard-on-fg: #FFFFFF;
+  --guard-ghost-border: 1.5px solid #2340A0;
+}
+
+/* Fosforo giorno: pozzetti e linee d'inchiostro sulla carta. */
+:root[data-theme="fosforo"][data-mode="giorno"],
+:root[data-theme="fosforo"][data-mode="giorno"] [data-pigment] {
+  --guard-line: rgba(42, 18, 21, 0.22);
+  --guard-well: #F6EEEA;
+  --guard-seg-bg: #F6EEEA;
+  --guard-row-bg: #F6EEEA;
+}

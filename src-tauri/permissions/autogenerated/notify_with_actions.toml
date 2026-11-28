@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-notify-with-actions"
+description = "Enables the notify_with_actions command without any pre-configured scope."
+commands.allow = ["notify_with_actions"]
+
+[[permission]]
+identifier = "deny-notify-with-actions"
+description = "Denies the notify_with_actions command without any pre-configured scope."
+commands.deny = ["notify_with_actions"]

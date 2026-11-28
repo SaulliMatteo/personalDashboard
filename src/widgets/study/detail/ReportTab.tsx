@@ -12,6 +12,7 @@ import { useCompact } from "../../../core/layout/useCompact";
 import { formatHoursMinutes, formatHoursMinutesCompact } from "../lib/format";
 import { buildBuckets, periodRange, type ReportPeriod } from "../lib/report";
 import { useTimer } from "../timer/useTimer";
+import FocusWeek from "../guard/FocusWeek";
 import "./reportTab.css";
 
 const PERIODS: { id: ReportPeriod; label: string }[] = [
@@ -189,6 +190,10 @@ function ReportTab() {
           </div>
         ))}
       </div>
+
+      {period === "week" && (
+        <FocusWeek start={range.start} end={range.end} when={offset === 0 ? "questa settimana" : range.title} version={sessions} />
+      )}
 
       <div className="study-report-table">
         {rows.length === 0 ? (

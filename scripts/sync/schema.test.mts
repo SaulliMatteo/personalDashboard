@@ -213,6 +213,32 @@ test("Clessidra (migrazione 37): il flag della categoria parte spento e accender
   assert.equal(one<{ show_in_hourglass: number }>(old, "SELECT show_in_hourglass FROM calendar_categories").show_in_hourglass, 0);
 });
 
+test("Guardiano (migrazione 38): colonne nuove coi default; cambiarle è una modifica da mandare", () => {
+  const db = upgradedDb();
+  db.exec(`INSERT INTO subjects (name, created_at) VALUES ('Fisica', 1)`);
+  db.exec(`INSERT INTO study_sessions (subject_id, started_at, ended_at, duration_seconds) VALUES (1, 1, 2, 1)`);
+  assert.deepEqual({ ...one(db, "SELECT distraction_seconds, distraction_json FROM study_sessions") }, { distraction_seconds: 0, distraction_json: null });
+  assert.equal(one<{ allowed_apps: string }>(db, "SELECT allowed_apps FROM subjects").allowed_apps, "");
+  db.exec("DELETE FROM sync_outbox");
+  db.exec(`UPDATE subjects SET allowed_apps = '[{"k":"vlc","n":"VLC"}]'`);
+  db.exec(`UPDATE study_sessions SET distraction_seconds = 5, distraction_json = '{}'`);
+  assert.deepEqual(all(db, "SELECT DISTINCT tbl FROM sync_outbox ORDER BY tbl"), [{ tbl: "study_sessions" }, { tbl: "subjects" }]);
+  // le colonne di prima restano tracciate dai trigger rifatti
+  db.exec("DELETE FROM sync_outbox");
+  db.exec("UPDATE subjects SET daily_goal_minutes = 30");
+  db.exec("UPDATE study_sessions SET duration_seconds = 2");
+  assert.equal(count(db, "SELECT count(DISTINCT tbl) FROM sync_outbox"), 2);
+  // una sessione di prima della 38 tiene il suo id globale e resta "senza Guardiano"
+  const old = new DatabaseSync(":memory:");
+  migrate(old, 37);
+  old.exec(`INSERT INTO subjects (name, created_at) VALUES ('Vecchia', 1)`);
+  old.exec(`INSERT INTO study_sessions (subject_id, started_at, ended_at, duration_seconds) VALUES (1, 1, 2, 1)`);
+  const uid = one<{ uid: string }>(old, "SELECT uid FROM sync_map WHERE tbl = 'study_sessions'").uid;
+  migrate(old);
+  assert.equal(one<{ uid: string }>(old, "SELECT uid FROM sync_map WHERE tbl = 'study_sessions'").uid, uid);
+  assert.equal(one<{ distraction_json: string | null }>(old, "SELECT distraction_json FROM study_sessions").distraction_json, null);
+});
+
 test("le tabelle non sincronizzate non finiscono nel registro", () => {
   const db = upgradedDb();
   db.exec("INSERT INTO meta (key, value) VALUES ('x', 'y')");

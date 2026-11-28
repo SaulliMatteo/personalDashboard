@@ -268,6 +268,52 @@ hourglass/
 - **Animazione**: il livello cambia una volta al minuto; il filo si ferma con la finestra nascosta (`data-paused`,
   `core/hooks/useDocumentVisible.ts`), con `data-animations="off"` e con `prefers-reduced-motion`.
 
+## Guardiano della concentrazione (`widgets/study/guard/`, `timer/focusGuard.ts`)
+
+Pixy guarda l'app in primo piano durante il **lavoro** del pomodoro (cronometro compreso) e reagisce alle
+distrazioni. Mockup: tavola "Pixy guardiano" di `docs/mockup/widget/mockup-clessidra-pianificatore-pixy.html` e
+`docs/mockup/widget/guardiano-extra.html` (tre scelte nella dashboard, resoconto, riga "Concentrazione" del report,
+impostazioni, dialog delle app consentite, telefono). Per ora solo Notte, Opaco (pigmento salvia della pagina dello
+Studio; impostazioni e dialog neutri), Quaderno (post-it, che resta chiaro anche di notte) e Fosforo; Vetro e Ombra
+prendono i valori di partenza dei token `--guard-*` (in fondo a `tokens.css` e `tokens-varianti.css`).
+
+```
+study/
+├─ timer/focusGuard.ts    puro: livelli, isDistraction, FocusGuard (sguardo, notifica, sollievo, pezzi di
+│                         distrazione), DistractionLog, formato di distraction_json, chip e app consentite,
+│                         riassunto della settimana (prova scripts/study/focusGuard.test.mts)
+├─ timer/guardApp.ts      app in primo piano → GuardApp (classifyApp + appDisplayName; un sito ha chiave web:<sito>)
+├─ timer/TimerContext.tsx il giro ogni 5 s (lo stesso dello Stop automatico), il registro della fase, le tre scelte
+└─ guard/                 GuardBar (tre scelte), FocusReportCard (resoconto in pausa), FocusWeek (riga del
+                          report), GuardSettings (pannello nella card dello Studio), AllowedAppsDialog, guard.css
+```
+
+- **Acceso** solo con `studyGuardEnabled`, «Osserva l'app in primo piano» di Pixy (`companionWatchForegroundApp`) e i
+  segnali di sistema (Windows, macOS). Sul telefono resta solo la riga che lo dice; i resoconti fatti sul PC arrivano
+  col sync.
+- **Distrazione** = app di una categoria accesa in "Distrazioni durante lo studio" (`studyDistractions`, sincronizzata,
+  default giochi, social, video), non consentita (`studyAllowedApps` per tutte le materie, `subjects.allowed_apps` per
+  una sola) e non una videochiamata se `studyGuardQuietInCalls`. La stessa regola vale per lo **Stop automatico**
+  (prima aveva tre interruttori suoi, convertiti all'aggiornamento).
+- **Livelli** (`studyGuardLevel`, per dispositivo): gentile = sguardo dopo 20 s e niente notifica; normale = 20 s e
+  notifica dopo 2 min; severo = 10 s e 30 s. Lo sguardo è la posa `guard_glare`, la notifica la posa `guard_alarm` +
+  il toast con tre pulsanti (`focusGuard` in `docs/NOTIFICHE.md`); tornando a studiare `react_relief`. Animazione da
+  spegnere: "Guardiano" (`study_guard`).
+- **Tre scelte** (toast su Windows, barra nella pagina dello Studio sempre, su macOS l'unico posto): "Torno a
+  studiare", "Pausa breve" (parte subito la pausa breve del pomodoro, il lavoro fatto si salva; col cronometro mette
+  in pausa), "Serve per studiare" (l'app diventa consentita per quella materia e i suoi pezzi si tolgono).
+- **Cosa si salva**: in `study_sessions.distraction_seconds` e `distraction_json` (solo nome e chiave del programma,
+  mai il titolo della finestra; offset in secondi di studio, quindi giusti anche con le pause). Le distrazioni non
+  tolgono minuti allo Studio. Resoconto a fine pomodoro (solo se finito, nella pausa che segue) e riga
+  "Concentrazione" nel report della settimana (sessioni con `distraction_json` non nullo). Si salva solo se il
+  Guardiano ha guardato almeno l'80% della sessione (`GUARD_MIN_WATCHED_SHARE`: app riaperta a metà, Guardiano acceso
+  a metà, PC sospeso), altrimenti la percentuale direbbe "concentrato" per il tempo non visto. Un buco di 3 minuti tra
+  due controlli (PC sospeso) non è mai distrazione, nemmeno se la fase si chiude prima del giro dopo.
+- Non guarda l'inattività: una finestra di gioco in primo piano col PC lasciato lì conta come distrazione finché lo
+  Stop automatico non ferma il timer.
+- **Impostazioni**: pannello proprio (`settingsPanel` della `WidgetDefinition`), le voci `custom` dello schema non
+  disegnano il controllo standard.
+
 ## File Transfer (`widgets/filetransfer/`)
 
 Riceve file dall'iPad via Wi-Fi: il PC avvia un piccolo server HTTP, l'iPad apre l'indirizzo

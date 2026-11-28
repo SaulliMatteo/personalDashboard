@@ -16,32 +16,53 @@ import {
   type Subject,
   type SubjectMode,
   type SubjectSettingsPatch,
+  type SessionDistraction,
   type TimerState,
 } from "../data/studyRepository";
 import { useSettings } from "../../../core/settings/useSettings";
 import { useLatestRef } from "../../../core/hooks/useLatestRef";
 import { emitActivityEvent, publishActivity } from "../../../core/activity/activityBus";
-import { readSystemSnapshot } from "../../../core/system/systemApi";
+import { readSystemSnapshot, systemSignalsAvailable } from "../../../core/system/systemApi";
 import { onAppReturn, reportsAppReturn } from "../../../core/system/androidAway";
 import { onSyncApplied } from "../../../core/sync/syncEvents";
 import { postInAppNotification } from "../../../core/notify/inbox";
 import {
   canScheduleNotifications,
   scheduleAppNotifications,
+  sendActionNotification,
   sendAppNotification,
   withdrawAppNotifications,
   type AppNotification,
   type NotificationOpen,
 } from "../../../core/notify/notifier";
-import { classifyApp, parseAppCategories, type AppCategory } from "../../../core/system/appCategory";
+import { onNotificationAction } from "../../../core/notify/notifyApi";
+import { requestView } from "../../../core/nav/viewRequests";
+import { parseAppCategories, type AppCategory } from "../../../core/system/appCategory";
 import type { AppSettings } from "../../../core/settings/schema";
 import { colorForSubject, pickUnusedColor } from "../lib/colors";
 import { formatHoursMinutes } from "../lib/format";
 import { todayGoalSeconds as computeTodayGoal } from "../lib/schedule";
 import { playChime } from "./alerts";
 import { AutoStopTracker, type AutoStopResult } from "./autoStop";
+import {
+  DistractionLog,
+  FocusGuard,
+  GUARD_MIN_WATCHED_SHARE,
+  distractionSeconds,
+  focusPercent,
+  isDistraction,
+  isGuardLevel,
+  parseAllowedApps,
+  parseDistractionCategories,
+  serializeAllowedApps,
+  serializeDistraction,
+  type GuardApp,
+  type GuardConfig,
+  type WallSpan,
+} from "./focusGuard";
+import { guardAppOf } from "./guardApp";
 import { IDLE_TIMER, advanceTo, isStopwatch, upcomingEnds, type PhaseEnd } from "./phases";
-import { TimerContext, type AddSubjectResult } from "./useTimer";
+import { TimerContext, type AddSubjectResult, type FocusReport, type GuardPrompt } from "./useTimer";
 
 const IDLE_STATE: TimerState = IDLE_TIMER;
 
@@ -77,19 +98,62 @@ function elapsedSince(runningSince: number): number {
 /** Ogni quanto si legge il sistema per lo stop automatico. */
 const AUTO_STOP_POLL_MS = 5000;
 
-/** Categorie di app che, scelte nelle impostazioni, fermano il timer anche senza inattività. */
-function autoStopCategories(cfg: AppSettings): Set<AppCategory> {
-  const categories = new Set<AppCategory>();
-  if (cfg.studyAutoStopGame) categories.add("game");
-  if (cfg.studyAutoStopVideo) categories.add("video");
-  if (cfg.studyAutoStopChat) categories.add("chat");
-  return categories;
+/** Il Guardiano gira solo dove si vede l'app in primo piano e se Pixy può guardarla (mockup guardiano-extra.html). */
+function guardOn(cfg: AppSettings): boolean {
+  return cfg.studyGuardEnabled && cfg.companionWatchForegroundApp && systemSignalsAvailable();
 }
 
-const AUTO_STOP_REASON: Partial<Record<AppCategory, string>> = {
+/**
+ * Cosa conta come distrazione adesso, per il Guardiano e per lo Stop automatico: le categorie di "Distrazioni durante
+ * lo studio" tranne le app consentite (in tutte le materie e in questa).
+ */
+function guardConfig(cfg: AppSettings, subject: { allowedApps: string } | undefined): GuardConfig {
+  const allowed = new Set<string>();
+  for (const app of parseAllowedApps(cfg.studyAllowedApps)) allowed.add(app.key);
+  for (const app of parseAllowedApps(subject?.allowedApps)) allowed.add(app.key);
+  return {
+    level: isGuardLevel(cfg.studyGuardLevel) ? cfg.studyGuardLevel : "normal",
+    categories: parseDistractionCategories(cfg.studyDistractions),
+    allowed,
+    quietInCalls: cfg.studyGuardQuietInCalls,
+  };
+}
+
+/** I pulsanti della notifica del Guardiano (azioni di `handleGuardAction`). */
+/** Col cronometro non c'è pausa breve: lo stesso pulsante mette in pausa. */
+function guardButtons(canBreak: boolean) {
+  return [
+    { id: "back", label: "Torno a studiare" },
+    { id: "pause", label: canBreak ? "Pausa breve" : "Metti in pausa" },
+    { id: "allow", label: "Serve per studiare" },
+  ];
+}
+
+/** Etichetta a caso di una notifica del Guardiano: il clic su una vecchia non tocca l'episodio di adesso. */
+function guardTag(): string {
+  return `g${Math.random().toString(36).slice(2, 12)}`;
+}
+
+/** "a Fisica", "ad Analisi 1". */
+function toSubject(name: string): string {
+  return /^[aeiouàèéìòù]/i.test(name) ? `ad ${name}` : `a ${name}`;
+}
+
+function minutesText(minutes: number): string {
+  return minutes === 1 ? "1 minuto" : `${minutes} minuti`;
+}
+
+const AUTO_STOP_REASON: Record<AppCategory, string> = {
   game: "Stai giocando",
   video: "Stai guardando video",
   chat: "Sei in chat",
+  social: "Sei sui social",
+  music: "Stai ascoltando musica",
+  browser: "Sei nel browser",
+  design: "Sei in un programma di grafica",
+  coding: "Sei in un'altra app",
+  office: "Sei in un'altra app",
+  other: "Sei in un'altra app",
 };
 
 /** Il perché dello stop automatico, per avviso e notifica. */
@@ -115,12 +179,60 @@ export function TimerProvider({ children }: { children: ReactNode }) {
   const [todayBySubject, setTodayBySubject] = useState<Record<number, number>>({});
   const [dayStart, setDayStart] = useState(() => todayRangeMs().start);
   const [, forceTick] = useState(0);
+  /** Le tre scelte del Guardiano dopo la notifica (barra dello Studio); null = nessuna. */
+  const [guardPrompt, setGuardPrompt] = useState<GuardPrompt | null>(null);
+  /** Il resoconto dell'ultimo pomodoro, mostrato durante la pausa; null = nessuno. */
+  const [focusReport, setFocusReport] = useState<FocusReport | null>(null);
 
   // Ref sempre allineati all'ultimo valore: servono dentro il setInterval e
   // nelle callback async, senza richiudere gli effect a ogni cambio.
   const stateRef = useLatestRef(state);
   const subjectsRef = useLatestRef(subjects);
   const settingsRef = useLatestRef(settings);
+  const guardPromptRef = useLatestRef(guardPrompt);
+
+  /*
+   * Guardiano (focusGuard.ts). `guardLogRef`: i tratti di distrazione della fase di lavoro in corso, anche tra una
+   * pausa e l'altra (null = il Guardiano non l'ha guardata). `guardSegRef`: la scala del tratto in cui il timer corre e
+   * come trasformare i suoi ms in secondi di studio (secondi già fatti all'avvio + tempo da `runningSince`).
+   */
+  const guardLogRef = useRef<DistractionLog | null>(null);
+  const guardSegRef = useRef<{ guard: FocusGuard; runningSince: number; baseSeconds: number } | null>(null);
+
+  function addGuardSpans(spans: WallSpan[]) {
+    const seg = guardSegRef.current;
+    const log = guardLogRef.current;
+    if (!seg || !log) return;
+    const at = (ms: number) => seg.baseSeconds + (ms - seg.runningSince) / 1000;
+    for (const span of spans) log.add(at(span.from), at(span.to), span.app);
+  }
+
+  /** Chiude il tratto in corso della scala (fine fase, pausa breve, stop) e la butta. */
+  function flushGuard(at: number) {
+    const seg = guardSegRef.current;
+    if (seg) addGuardSpans(seg.guard.flush(at));
+    guardSegRef.current = null;
+    publishActivity({ studyGuard: null });
+  }
+
+  /**
+   * I dati del Guardiano per la sessione che si chiude a `endAt`, lunga `durationSeconds` (null = non guardata).
+   * Da chiamare a ogni chiusura di una fase di lavoro, anche se la sessione è troppo corta per registrarla.
+   */
+  function takeDistraction(endAt: number, durationSeconds: number): (SessionDistraction & { report: FocusReport["data"] }) | null {
+    flushGuard(Math.min(endAt, Date.now()));
+    // la fase di lavoro è finita: le tre scelte non valgono più
+    setGuardPrompt(null);
+    const log = guardLogRef.current;
+    guardLogRef.current = null;
+    if (!log) return null;
+    // guardata solo in parte (app riaperta, Guardiano acceso a metà, PC sospeso): niente resoconto né dati
+    if (log.watchedSeconds < durationSeconds * GUARD_MIN_WATCHED_SHARE) return null;
+    const data = log.finish(durationSeconds);
+    const drawn = distractionSeconds(data.spans);
+    const seconds = Math.min(durationSeconds, drawn + log.droppedSeconds);
+    return { seconds, json: serializeDistraction(data), report: data };
+  }
 
   function timingsOf(subjectId: number | null) {
     const sub = subjectsRef.current.find((x) => x.id === subjectId);
@@ -296,12 +408,32 @@ export function TimerProvider({ children }: { children: ReactNode }) {
       const { state: next, ends } = advanceTo(s, timingsOf(s.subjectId), cfg.studyAutoStartNext, now);
       if (next === s) return;
       let logged = false;
+      let report: FocusReport | null = null;
       for (const end of ends) {
-        if (end.kind === "pomodoroDone" && end.from.subjectId !== null && end.from.phaseTotalSeconds >= cfg.studyMinLoggableSeconds) {
-          await logSession(end.from.subjectId, end.at, end.from.phaseTotalSeconds);
+        if (end.kind !== "pomodoroDone") continue;
+        // i dati del Guardiano valgono solo per il primo pomodoro chiuso qui (i seguenti, con l'app congelata, nessuno li ha guardati)
+        const distraction = takeDistraction(end.at, end.from.phaseTotalSeconds);
+        if (end.from.subjectId !== null && end.from.phaseTotalSeconds >= cfg.studyMinLoggableSeconds) {
+          await logSession(end.from.subjectId, end.at, end.from.phaseTotalSeconds, distraction);
           logged = true;
+          const cycles = timingsOf(end.from.subjectId).cyclesBeforeLongBreak;
+          report = distraction
+            ? {
+                subjectName: subjectsRef.current.find((x) => x.id === end.from.subjectId)?.name ?? null,
+                cycle: ((Math.max(1, end.to.cycleCount) - 1) % cycles) + 1,
+                cycles,
+                startedAt: end.at - end.from.phaseTotalSeconds * 1000,
+                endedAt: end.at,
+                durationSeconds: end.from.phaseTotalSeconds,
+                percent: focusPercent(end.from.phaseTotalSeconds, distraction.seconds),
+                distractionSeconds: distraction.seconds,
+                data: distraction.report,
+              }
+            : null;
         }
       }
+      // il resoconto solo dell'ultimo pomodoro, e solo se dopo c'è la sua pausa
+      if (ends.at(-1)?.kind === "pomodoroDone") setFocusReport(report);
       // Fase "work" senza materia (es. materia cancellata): si torna a riposo senza registrare né avvisare.
       setState(next);
       await saveTimerState(next);
@@ -426,6 +558,11 @@ export function TimerProvider({ children }: { children: ReactNode }) {
       runningSince: Date.now(),
       cycleCount: stateRef.current.cycleCount,
     };
+    // fase di lavoro nuova: il Guardiano riparte da zero (e il resoconto di prima non serve più)
+    flushGuard(Date.now());
+    guardLogRef.current = null;
+    setGuardPrompt(null);
+    setFocusReport(null);
     setState(newState);
     await saveTimerState(newState);
     emitActivityEvent({ type: "studyStarted" });
@@ -450,14 +587,21 @@ export function TimerProvider({ children }: { children: ReactNode }) {
   // Chiude la fase "work" registrando lo studio fatto fino a `endAt` (stop automatico: l'inizio dell'assenza; mai prima
   // dell'ultima ripresa, il tempo accumulato prima di una pausa è studio vero; un pomodoro conta al massimo la sua
   // durata). Ritorna i secondi registrati (0 = nessuna sessione).
-  async function finishWork(endAt = Date.now()): Promise<number> {
-    const s = stateRef.current;
+  /** Fin dove e quanto si è studiato nella fase di lavoro se si chiude a `endAt` (vedi finishWork). */
+  function studiedUntil(s: TimerState, endAt: number): { until: number; studied: number } {
     const until = s.runningSince === null ? endAt : Math.max(s.runningSince, endAt);
     const ran = s.runningSince === null ? 0 : Math.max(0, Math.floor((until - s.runningSince) / 1000));
     const studied = isStopwatchState(s) ? s.remainingSeconds + ran : s.phaseTotalSeconds - Math.max(0, s.remainingSeconds - ran);
+    return { until, studied };
+  }
+
+  async function finishWork(endAt = Date.now()): Promise<number> {
+    const s = stateRef.current;
+    const { until, studied } = studiedUntil(s, endAt);
+    const distraction = takeDistraction(until, studied);
     let logged = 0;
     if (s.subjectId !== null && studied >= settingsRef.current.studyMinLoggableSeconds) {
-      await logSession(s.subjectId, until, studied);
+      await logSession(s.subjectId, until, studied, distraction);
       await refreshToday();
       logged = studied;
     }
@@ -538,36 +682,177 @@ export function TimerProvider({ children }: { children: ReactNode }) {
   const autoStopRef = useLatestRef(autoStop);
   const warnAutoStopRef = useLatestRef(warnAutoStop);
 
-  // Controllo dello stop automatico, solo mentre il timer corre. Un tracker nuovo a ogni
-  // avvio, ripresa o cambio di fase. Le app si guardano solo in studio: in pausa si gioca.
-  // Fuori da Tauri o su sistemi non supportati lo snapshot è null e non succede nulla.
+  /** Il Guardiano ha chiamato: notifica (con i pulsanti su Windows) e barra con le tre scelte nello Studio. */
+  function notifyGuard(app: GuardApp, distractedMs: number): boolean {
+    const s = stateRef.current;
+    if (s.phase !== "work" || s.subjectId === null) return false;
+    const subjectName = subjectsRef.current.find((x) => x.id === s.subjectId)?.name ?? null;
+    const minutes = Math.max(1, Math.round(distractedMs / 60_000));
+    const since = distractedMs < 60_000 ? `${Math.max(1, Math.round(distractedMs / 1000))} secondi` : minutesText(minutes);
+    const left = isStopwatchState(s) ? null : Math.max(1, Math.ceil(computeDisplaySeconds(s) / 60));
+    const back = subjectName ? `Torniamo ${toSubject(subjectName)}?` : "Torniamo a studiare?";
+    const prompt: GuardPrompt = {
+      tag: guardTag(),
+      appKey: app.key,
+      appName: app.name,
+      title: `Sei su ${app.name} da ${since}`,
+      body: left === null ? back : `${back} Il pomodoro finisce tra ${minutesText(left)}.`,
+      canBreak: !isStopwatchState(s),
+    };
+    setGuardPrompt(prompt);
+    void sendActionNotification({ kind: "focusGuard", title: prompt.title, body: prompt.body, open: OPEN_STUDY }, guardButtons(prompt.canBreak), prompt.tag);
+    return true;
+  }
+  const notifyGuardRef = useLatestRef(notifyGuard);
+
+  // Controllo dello stop automatico e del Guardiano, solo mentre il timer corre: UNA lettura del sistema ogni 5 s per
+  // tutti e due. Un tracker e una scala nuovi a ogni avvio, ripresa o cambio di fase. Le app si guardano solo in
+  // studio: in pausa si gioca. Fuori da Tauri o su sistemi non supportati lo snapshot è null e non succede nulla.
+  const guarding = guardOn(settings);
   useEffect(() => {
-    if (!settings.studyAutoStopEnabled || state.runningSince === null || state.phase === "idle") return;
+    const autoStopOn = settings.studyAutoStopEnabled;
+    const running = state.runningSince;
+    if ((!autoStopOn && !guarding) || running === null || state.phase === "idle") return;
     const tracker = new AutoStopTracker();
     const working = state.phase === "work";
+    const watch = working && guarding;
+    const seg = watch
+      ? (() => {
+          const s = stateRef.current;
+          const baseSeconds = isStopwatchState(s) ? s.remainingSeconds : Math.max(0, s.phaseTotalSeconds - s.remainingSeconds);
+          return { guard: new FocusGuard(), runningSince: running, baseSeconds };
+        })()
+      : null;
+    if (seg) {
+      guardSegRef.current = seg;
+      guardLogRef.current ??= new DistractionLog();
+    }
+    let shown: "glare" | "alarm" | null = null;
     let busy = false;
     const interval = setInterval(async () => {
       if (busy) return;
       busy = true;
       try {
         const cfg = settingsRef.current;
-        const categories = working ? autoStopCategories(cfg) : new Set<AppCategory>();
-        const snapshot = await readSystemSnapshot(categories.size > 0);
+        const now = Date.now();
+        const subject = subjectsRef.current.find((x) => x.id === stateRef.current.subjectId);
+        const gcfg = guardConfig(cfg, subject);
+        const categories = working && autoStopOn ? gcfg.categories : new Set<AppCategory>();
+        const snapshot = await readSystemSnapshot(watch || categories.size > 0);
         if (snapshot === null) return;
         const fg = snapshot.foreground;
-        const category =
-          categories.size > 0 && fg !== null && !fg.isSelf
-            ? classifyApp(fg.process, fg.description, fg.title, parseAppCategories(cfg.companionAppCategories)).category
-            : null;
-        const hit = tracker.check(Date.now(), { idleSeconds: snapshot.idleSeconds, category }, { minutes: cfg.studyAutoStopMinutes, categories });
-        if (hit?.type === "stop") await autoStopRef.current(hit);
-        else if (hit?.type === "warn") warnAutoStopRef.current(hit);
+        // la dashboard stessa (anche la sua schermata di blocco) non è mai una distrazione
+        const app = working && fg !== null && !fg.isSelf ? guardAppOf(fg, parseAppCategories(cfg.companionAppCategories)) : null;
+        const category = isDistraction(app, gcfg) ? app!.category : null;
+        const hit = autoStopOn ? tracker.check(now, { idleSeconds: snapshot.idleSeconds, category }, { minutes: cfg.studyAutoStopMinutes, categories }) : null;
+        if (hit?.type === "stop") {
+          // lo Stop automatico vince: niente notifica del Guardiano (il timer si ferma)
+          await autoStopRef.current(hit);
+          return;
+        }
+        // scala ancora questa (non buttata da una chiusura di fase nel frattempo)
+        if (seg && guardSegRef.current === seg) {
+          if (app) guardLogRef.current?.see({ key: app.key, name: app.name, category: app.category });
+          const step = seg.guard.check(now, app, gcfg);
+          addGuardSpans(step.spans);
+          const log = guardLogRef.current;
+          if (log) log.watchedSeconds += step.watchedMs / 1000;
+          if (step.event?.type === "glare" && log) log.glares++;
+          // contata solo se è partita davvero (senza materia non parte)
+          if (step.event?.type === "notify" && notifyGuardRef.current(step.event.app, step.event.distractedMs) && log) log.notifies++;
+          if (step.event?.type === "relief") emitActivityEvent({ type: "guardRelief" });
+          const next = step.state === "calm" ? null : step.state;
+          if (next !== shown) {
+            shown = next;
+            publishActivity({ studyGuard: next });
+          }
+        }
+        // un solo avviso per episodio: se il Guardiano ha già chiamato per un'app, niente preavviso dello stop per la stessa
+        if (hit?.type === "warn" && !(hit.reason === "app" && seg?.guard.current === "alarm")) warnAutoStopRef.current(hit);
       } finally {
         busy = false;
       }
     }, AUTO_STOP_POLL_MS);
-    return () => clearInterval(interval);
-  }, [settings.studyAutoStopEnabled, state.runningSince, state.phase]);
+    return () => {
+      clearInterval(interval);
+      // pausa o cambio di fase: il tratto in corso si chiude adesso (se nessuno l'ha già chiuso)
+      if (seg && guardSegRef.current === seg) flushGuard(Date.now());
+    };
+  }, [settings.studyAutoStopEnabled, guarding, state.runningSince, state.phase]);
+
+  /** "Pausa breve": registra lo studio fatto e fa partire subito la pausa breve della materia (il cronometro si mette in pausa). */
+  async function takeShortBreak() {
+    const s = stateRef.current;
+    setGuardPrompt(null);
+    if (s.phase !== "work" || s.subjectId === null) return;
+    if (isStopwatchState(s)) {
+      pause();
+      return;
+    }
+    // pomodoro già scaduto (toast cliccato al risveglio): la pausa la fa partire catchUp, col ciclo giusto
+    if (completingRef.current || computeDisplaySeconds(s) <= 0) return;
+    completingRef.current = true;
+    try {
+      const now = Date.now();
+      const { until, studied } = studiedUntil(s, now);
+      const distraction = takeDistraction(until, studied);
+      if (studied >= settingsRef.current.studyMinLoggableSeconds) {
+        await logSession(s.subjectId, until, studied, distraction);
+        await refreshToday();
+      }
+      const seconds = timingsOf(s.subjectId).shortBreakSeconds;
+      // pomodoro interrotto: nessun resoconto (ce l'hanno solo quelli finiti)
+      setFocusReport(null);
+      const next: TimerState = { subjectId: s.subjectId, phase: "short_break", remainingSeconds: seconds, phaseTotalSeconds: seconds, runningSince: now, cycleCount: s.cycleCount };
+      setState(next);
+      await saveTimerState(next);
+    } finally {
+      completingRef.current = false;
+    }
+  }
+
+  /** "Serve per studiare": l'app diventa consentita per questa materia e i suoi tratti di oggi non contano più. */
+  async function allowGuardApp() {
+    const prompt = guardPromptRef.current;
+    const s = stateRef.current;
+    setGuardPrompt(null);
+    if (!prompt || s.subjectId === null) return;
+    const subject = subjectsRef.current.find((x) => x.id === s.subjectId);
+    if (!subject) return;
+    const list = parseAllowedApps(subject.allowedApps);
+    if (!list.some((a) => a.key === prompt.appKey)) {
+      const text = serializeAllowedApps([...list, { key: prompt.appKey, name: prompt.appName }]);
+      // elenco pieno: l'app non entra, e allora i suoi tratti restano distrazioni
+      if (!parseAllowedApps(text).some((a) => a.key === prompt.appKey)) return;
+      try {
+        await updateSubjectDb(subject.id, { allowedApps: text });
+      } catch (error) {
+        console.error("Studio: app consentita non salvata", error);
+        return;
+      }
+    }
+    guardLogRef.current?.forget(prompt.appKey);
+    // anche il tratto ancora aperto: altrimenti al giro dopo si chiuderebbe come distrazione
+    guardSegRef.current?.guard.forget(prompt.appKey);
+    setSubjects(await listSubjects());
+  }
+
+  function handleGuardAction(action: string) {
+    if (action === "back") setGuardPrompt(null);
+    else if (action === "pause") void takeShortBreak();
+    else if (action === "allow") void allowGuardApp();
+    else if (action === "open") requestView(OPEN_STUDY);
+  }
+  const guardActionRef = useLatestRef(handleGuardAction);
+
+  // Clic sui pulsanti della notifica del Guardiano (Windows): vale solo per l'episodio di adesso.
+  useEffect(
+    () =>
+      onNotificationAction((tag, action) => {
+        if (guardPromptRef.current?.tag === tag) guardActionRef.current(action);
+      }),
+    [guardPromptRef, guardActionRef]
+  );
 
   // Android (niente segnali di sistema): al rientro nell'app, se mentre si studiava il telefono è stato usato in altre
   // app per più della soglia, il timer si ferma all'uscita. Lo schermo spento conta come studio.
@@ -659,6 +944,10 @@ export function TimerProvider({ children }: { children: ReactNode }) {
         todayBySubject,
         dayStart,
         todayGoalSeconds,
+        guardPrompt,
+        guardAction: (action) => handleGuardAction(action),
+        focusReport,
+        dismissFocusReport: () => setFocusReport(null),
         startWork,
         switchSubject,
         pause,

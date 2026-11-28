@@ -30,6 +30,9 @@ export type PhraseKey =
   | "reminder_bubble"
   | "plan_missed"
   | "deadline_near"
+  | "guard_glare"
+  | "guard_alarm"
+  | "guard_relief"
   | "plan_done"
   | "welcome_back"
   | "sleep"
@@ -152,6 +155,9 @@ export const PERSONALITIES: Record<PersonalityId, Personality> = {
       reminder_bubble: ["Promemoria: {what}! 📌", "Ehi{,name}, ricordati: {what}!"],
       plan_missed: ["Era l'ora di {what}! Partiamo?", "{what} ti aspetta{,name}! Avvio il timer?", "Dai, {what}: anche solo un pomodoro!"],
       deadline_near: ["Mancano {left} a {what}! ⏳", "Ehi{,name}, {what} è tra {left}: ce la facciamo!", "Ultime ore per {what}: {left}!"],
+      guard_glare: ["Ehi… ti vedo, sai? 👀", "Mmh, quello non sembra studio…"],
+      guard_alarm: ["Ehi{,name}! Torniamo a studiare? 📚", "Psst! Il pomodoro ti aspetta!"],
+      guard_relief: ["Bentornato! 🎉", "Evviva, si torna a studiare!"],
       plan_done: ["{what} fatto: {min} minuti! 🎉", "Sessione completata! Sei un mito{,name}!", "Piano rispettato! Che orgoglio!"],
       welcome_back: ["Bentornato! Com'è andata con {app}?", "Eccoti{,name}! Tutto bene con {app}?", "Bentornato{,name}!"],
       sleep: ["Zzz…", "Faccio un pisolino…"],
@@ -230,6 +236,9 @@ export const PERSONALITIES: Record<PersonalityId, Personality> = {
       reminder_bubble: ["Promemoria: {what}.", "Ricordati: {what}."],
       plan_missed: ["Era l'ora di {what}. Quando vuoi, si comincia.", "{what} può ancora iniziare."],
       deadline_near: ["Mancano {left} a {what}.", "{what} tra {left}. Un passo alla volta."],
+      guard_glare: ["Ti sto guardando.", "Respira, e torna al lavoro."],
+      guard_alarm: ["È il momento di tornare a studiare.", "Il pomodoro ti aspetta."],
+      guard_relief: ["Bentornato.", "Bene, riprendiamo."],
       plan_done: ["{what}: {min} minuti, come previsto. Bene.", "Sessione completata. Costanza."],
       welcome_back: ["Bentornato.", "Ah, eccoti. Tutto bene con {app}?"],
       sleep: ["Zzz…"],
@@ -308,6 +317,9 @@ export const PERSONALITIES: Record<PersonalityId, Personality> = {
       reminder_bubble: ["*sbadiglio* Promemoria: {what}.", "Mh… ricordati: {what}."],
       plan_missed: ["Anche tu dormi? Era l'ora di {what}.", "{what}… iniziamo e poi facciamo un pisolino?"],
       deadline_near: ["Mh… mancano {left} a {what}.", "{what} tra {left}… niente pisolini, oggi."],
+      guard_glare: ["Mh… ti ho visto, eh.", "Anche io mi distraggo… ma ora no."],
+      guard_alarm: ["*sbadiglio* Torniamo a studiare?", "Sveglia{,name}! Il pomodoro."],
+      guard_relief: ["Oh, bentornato… zzz.", "Bene, si riprende."],
       plan_done: ["{what} fatto. Mi sono svegliato apposta.", "{min} minuti! Ora un riposino ce lo meritiamo."],
       welcome_back: ["Oh, sei tornato. Dormivo un po'.", "Tu con {app}, io con un pisolino."],
       sleep: ["Zzz…", "Zzz… zzz…"],
@@ -386,6 +398,9 @@ export const PERSONALITIES: Record<PersonalityId, Personality> = {
       reminder_bubble: ["Promemoria: {what}. Non dire che non lo sapevi.", "{what}. Te lo ricordo una volta sola."],
       plan_missed: ["Avevi in programma {what}. Lo vedo, sai.", "{what}? Il timer non parte da solo."],
       deadline_near: ["{what} tra {left}. Lo sapevi, vero?", "Mancano {left} a {what}. Niente scuse."],
+      guard_glare: ["Ti ho visto.", "Quella non è roba da studio."],
+      guard_alarm: ["Basta così. Torna a studiare.", "Il pomodoro non si fa da solo."],
+      guard_relief: ["Era ora.", "Bentornato. Finalmente."],
       plan_done: ["{what}: {min} minuti. Ok, piano rispettato.", "Fatto quello che avevi detto. Raro."],
       welcome_back: ["Ah, ti sei ricordato di me. Divertente {app}, eh?", "Bentornato. Ci hai messo."],
       sleep: ["Zzz… (non svegliarmi)"],
@@ -466,6 +481,9 @@ export const PERSONALITIES: Record<PersonalityId, Personality> = {
       reminder_bubble: ["Promemoria: {what}. Non ringraziarmi.", "{what}. Te l'eri appuntato, ricordi?"],
       plan_missed: ["Avevi in programma {what}. Avevi.", "{what} ti sta ancora aspettando. Pazientemente."],
       deadline_near: ["{what} tra {left}. Nessuna fretta, eh.", "Mancano {left} a {what}. Ma tu fai pure con calma."],
+      guard_glare: ["Ah, una pausa non programmata. Interessante.", "Ti vedo, eh. Non che mi importi."],
+      guard_alarm: ["Sì, il pomodoro c'è ancora. Stupito?", "Torniamo a studiare? Dico per dire."],
+      guard_relief: ["Oh, sei tornato. Che sorpresa.", "Bentornato. Lo segno sul calendario."],
       plan_done: ["{what}: {min} minuti. Hai fatto quello che avevi detto. Notevole.", "Piano rispettato. Me lo segno, è raro."],
       welcome_back: ["Bentornato. Com'era {app}? Non dirmelo.", "Eccoti{,name}. {app} ti ha lasciato andare."],
       sleep: ["Zzz… (sto solo riposando gli occhi)", "Mi sciolgo un attimo…"],
@@ -544,6 +562,9 @@ export const PERSONALITIES: Record<PersonalityId, Personality> = {
       reminder_bubble: ["Promemoria: {what}.", "È il momento: {what}."],
       plan_missed: ["Era il momento di {what}. Si può ancora iniziare.", "{what}: anche poco è meglio di niente."],
       deadline_near: ["Mancano {left} a {what}.", "{what} tra {left}: un blocco alla volta."],
+      guard_glare: ["Ti osservo.", "La distrazione passa. Lo studio resta."],
+      guard_alarm: ["Torna a ciò che avevi scelto.", "Il pomodoro attende."],
+      guard_relief: ["Bentornato.", "Si riprende."],
       plan_done: ["{what}: {min} minuti, come previsto. Bene così.", "Hai fatto ciò che avevi deciso. Questo conta."],
       welcome_back: ["Bentornato.", "Eccoti{,name}. Riprendiamo."],
       sleep: ["Riposo.", "La fiamma si abbassa…"],

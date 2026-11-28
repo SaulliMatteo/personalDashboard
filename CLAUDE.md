@@ -62,6 +62,7 @@ Non c'è un test runner: si verifica con build + lint (+ `cargo check`) e con le
 | Notifiche e timer dello Studio | `docs/NOTIFICHE.md` |
 | Griglia della dashboard, Monitor di sistema, Tempo allo schermo, File Transfer, Lavagna | `docs/WIDGET.md` |
 | Pianificatore a ritroso (`widgets/calendar/plan/`, `lib/planner.ts`, `core/calendar/`), "Sei indietro" dello Studio | `docs/WIDGET.md` (Calendario) e `docs/SYNC.md` (id deterministici) |
+| Guardiano della concentrazione (`widgets/study/guard/`, `timer/focusGuard.ts`), "Distrazioni durante lo studio", notifica con pulsanti | `docs/WIDGET.md` (Guardiano), `docs/NOTIFICHE.md` e `docs/SYNC.md` (migrazione 38) |
 | Clessidra delle scadenze (`widgets/hourglass/`, `core/calendar/deadlines.ts`), flag "Mostra nella Clessidra" delle categorie, reazione di Pixy alle scadenze | `docs/WIDGET.md` (Clessidra) e `docs/SYNC.md` (migrazione 37) |
 
 Solo in locale (non nel repo): `docs/mockup/` (`temi/`, `mobile/`, `gruppi/`, `widget/`), `docs/STORIA.md`

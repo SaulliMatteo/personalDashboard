@@ -6,6 +6,7 @@ import StudyProviders from "./StudyProviders";
 import StudyMini from "./mini/StudyMini";
 import RoomTimerControls from "./room/RoomTimerControls";
 import { inviteChatAction } from "./chat";
+import GuardSettings from "./guard/GuardSettings";
 
 export const studyWidget: WidgetDefinition = {
   id: "study",
@@ -18,6 +19,8 @@ export const studyWidget: WidgetDefinition = {
   defaultPlacement: { x: 0, y: 0, w: 2, h: 2 },
   detailComponent: StudyDetail,
   settingsGroup: "study",
+  // il Guardiano della concentrazione ha controlli suoi (chip, livello, app consentite)
+  settingsPanel: GuardSettings,
   mini: StudyMini,
   // nella Stanza comune: avviare e fermare il timer senza uscire
   roomControls: RoomTimerControls,

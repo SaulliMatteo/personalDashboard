@@ -39,6 +39,7 @@ node node_modules/.tmp/gruppi-chat.test.mjs
 | `widgets/youtube/lib/recommender.ts` | `scripts/youtube/recommender.test.mts` |
 | `core/layout/mobileLayout.ts` | `scripts/layout/mobileLayout.test.mts` |
 | `widgets/study/timer/phases.ts` | `scripts/study/phases.test.mts` |
+| Guardiano della concentrazione (`widgets/study/timer/focusGuard.ts`, colonne della 38) | `scripts/study/focusGuard.test.mts`; colonne in `scripts/sync/schema.test.mts` e `records.test.mts` |
 | `widgets/study/lib/` | `scripts/studio/` (piano settimanale, Prospettiva) |
 | `widgets/calendar/lib/` | `scripts/calendar/calendar.test.mts` (bundle con rolldown) |
 | Pianificatore (`widgets/calendar/lib/planner.ts`, `core/calendar/planStatus.ts`, `data/planRepository.ts`) | `scripts/calendar/planner.test.mts` (fuso Europe/Rome, cambio d'ora) e `scripts/sync/round.test.mts` (due dispositivi) |

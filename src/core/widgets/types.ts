@@ -48,6 +48,8 @@ export interface WidgetDefinition {
   detailComponent?: ComponentType;
   /** Gruppo di impostazioni dello schema che appartiene a questo widget (scheda Settings > Widgets). */
   settingsGroup?: SettingsGroup;
+  /** Impostazioni con controlli suoi (es. il Guardiano dello Studio), sotto quelle dello schema nella stessa card. */
+  settingsPanel?: ComponentType;
   /**
    * Versione da intestazione, scelta negli spazi in alto a destra della dashboard:
    * una riga, alta al massimo ~56px, deve funzionare nei 4 temi.

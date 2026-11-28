@@ -137,6 +137,7 @@ pub fn run() {
             file_send::ft_send_file,
             companion::companion_snapshot,
             notify::notify_with_image,
+            notify::notify_with_actions,
             secure_store::secure_store_get,
             secure_store::secure_store_set,
             secure_store::secure_store_remove,

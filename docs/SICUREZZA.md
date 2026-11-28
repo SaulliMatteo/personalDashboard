@@ -52,7 +52,9 @@ titoli delle finestre non vanno mai nei log né nei messaggi di errore.
   nome di file (`is_plain_file_name`: niente separatori, `..` o `:`, che su Windows farebbe uscire dalla cartella);
   `file_open`/`file_share` solo file dentro il vault, dopo `canonicalize`; `ft_send_file` solo URI `content://` del
   selettore e IPv4 privati (non deve poter mandare file dell'app né uscire su internet scavalcando la CSP);
-  `secure_store_*` solo chiavi `[a-z0-9-]{1,64}`.
+  `secure_store_*` solo chiavi `[a-z0-9-]{1,64}`; `notify_with_actions` al massimo 3 pulsanti, azioni `[a-z]{1,16}`
+  (mai `open`, che è del corpo del toast) ed etichetta `[A-Za-z0-9-]{1,32}`: al frontend torna solo un'azione dei
+  pulsanti o `open`, e il frontend la usa solo se l'etichetta è quella della richiesta in corso.
 - **Capability del plugin fs** (desktop): scrittura, rinomina e cancellazione solo in `$DOCUMENT/Notes`. La lettura
   è larga (`$HOME/**` e le cartelle dell'utente) perché una nota accetta file trascinati da qualsiasi cartella; sono
   però negate (`deny`) le cartelle dei dati dell'app (`$APPDATA`, `$APPCONFIG`, `$APPLOCALDATA`: database e, su macOS,

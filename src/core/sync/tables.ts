@@ -73,18 +73,20 @@ export const SYNC_TABLES: readonly TableSpec[] = [
     kind: "subject",
     table: "subjects",
     key: "id",
-    columns: ["name", "created_at", "color", "mode", "work_minutes", "short_break_minutes", "long_break_minutes", "cycles_before_long_break", "archived_at", "study_days", "daily_goal_minutes"],
+    columns: ["name", "created_at", "color", "mode", "work_minutes", "short_break_minutes", "long_break_minutes", "cycles_before_long_break", "archived_at", "study_days", "daily_goal_minutes", "allowed_apps"],
     refs: {},
-    // migrazione 26: senza giorni = ogni giorno, senza obiettivo = 0
-    defaults: { study_days: 0, daily_goal_minutes: 0 },
+    // migrazione 26: senza giorni = ogni giorno, senza obiettivo = 0; migrazione 38: nessuna app consentita
+    defaults: { study_days: 0, daily_goal_minutes: 0, allowed_apps: "" },
   },
   {
     kind: "session",
     table: "study_sessions",
     key: "id",
-    columns: ["subject_id", "started_at", "ended_at", "duration_seconds", "origin_device"],
+    columns: ["subject_id", "started_at", "ended_at", "duration_seconds", "origin_device", "distraction_seconds", "distraction_json"],
     refs: { subject_id: { kind: "subject" } },
     origin: true,
+    // migrazione 38: le versioni vecchie mandano sessioni senza Guardiano
+    defaults: { distraction_seconds: 0, distraction_json: null },
   },
   { kind: "folder", table: "note_folders", key: "id", columns: ["parent_id", "name", "color", "icon", "created_at"], refs: { parent_id: { kind: "folder", nullable: true } } },
   {

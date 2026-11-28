@@ -76,6 +76,8 @@ export interface ActivityStatus {
   studyTodayGoalSeconds: number;
   /** Timer di Studio avviato (anche in pausa); null = fermo. */
   studyTimer: StudyTimerSnapshot | null;
+  /** Guardiano dello Studio: sei su un'app che distrae da un po' ("glare") o è partita la notifica ("alarm"). */
+  studyGuard: "glare" | "alarm" | null;
   /** Progressione dello Studio; null finché non è calcolata. */
   studyProgress: StudyProgressSummary | null;
 }
@@ -97,7 +99,9 @@ export type ActivityEvent =
   /** Calendario: è suonato un promemoria (oltre alla notifica, Pixy lo dice). */
   | { type: "calendarReminder"; title: string }
   /** Clessidra delle scadenze: una scadenza è entrata nelle ultime 24 ore (`left` = "7 h 40", come nella card). */
-  | { type: "deadlineNear"; title: string; left: string };
+  | { type: "deadlineNear"; title: string; left: string }
+  /** Guardiano dello Studio: sei tornato a studiare dopo lo sguardo storto (o la notifica). */
+  | { type: "guardRelief" };
 
 const IDLE: ActivityStatus = {
   studying: false,
@@ -114,6 +118,7 @@ const IDLE: ActivityStatus = {
   studyTodaySpans: [],
   studyTodayGoalSeconds: 0,
   studyTimer: null,
+  studyGuard: null,
   studyProgress: null,
 };
 

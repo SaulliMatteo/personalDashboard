@@ -91,10 +91,12 @@ src/
 │   │                        (lo Studio pubblica anche studyTodaySeconds/Spans per intestazione e sidebar)
 │   ├─ system/               systemApi.ts: invoke("companion_snapshot") → src-tauri/src/companion.rs (inattività
 │   │                        di sistema + app in primo piano; Windows, macOS); appCategory.ts: app → categoria
-│   │                        (pura). Li usano il Companion e lo stop automatico dello Studio
+│   │                        (pura); appName.ts: nome leggibile di un'app. Li usano il Companion, il Tempo allo
+│   │                        schermo e lo Studio (stop automatico e Guardiano)
 │   ├─ notify/               notifier.ts: UNICO punto da cui partono le notifiche (sendAppNotification); un
 │   │                        decoratore registrato dal Companion le firma Pixy. notifyApi.ts: invoke
-│   │                        "notify_with_image" (src-tauri/src/notify.rs, toast con immagine su Windows)
+│   │                        "notify_with_image" / "notify_with_actions" (src-tauri/src/notify.rs, toast con
+│   │                        immagine e pulsanti su Windows)
 │   ├─ updater/              aggiornamenti dell'app (Impostazioni > Generale > Versione e aggiornamenti):
 │   │                        updaterApi.ts = UNICO punto con getVersion/check/download/install/relaunch
 │   │                        (tauri-plugin-updater/process) e invoke("updater_prepare_install") → src-tauri/
@@ -147,7 +149,9 @@ study/
 ├─ components/               TimerRing, ModeToggle, SubjectSettingsPopup, NumberField
 ├─ timer/                    TimerContext (stato e logica), useTimerView (come si DISEGNA il timer),
 │                            alerts.ts (suono di fine fase), autoStop.ts (quando fermarsi da solo:
-│                            inattività o app che distrae, puro con orologio iniettato)
+│                            inattività o app che distrae, puro con orologio iniettato), focusGuard.ts e
+│                            guardApp.ts (Guardiano della concentrazione, docs/WIDGET.md)
+├─ guard/                    barra delle tre scelte, resoconto, riga del report, impostazioni del Guardiano
 ├─ data/studyRepository.ts   tutte le query SQL di Studio
 └─ lib/                      format.ts, colors.ts, report.ts, schedule.ts, progression.ts (funzioni pure)
 ```
@@ -311,6 +315,8 @@ Esempio già fatto: `social/modules/pixy/` (migrazione `supabase/migrations/…_
 ### Aggiungere un'impostazione
 1. `core/settings/schema.ts`: chiave con valore di default in `DEFAULT_SETTINGS`.
 2. Stesso file: una voce in `SETTING_DEFS` (gruppo, sezione, etichetta, tipo). Il controllo compare da solo.
+   Un controllo che lo schema non sa disegnare: `custom: true` nella voce (niente controllo standard) e un pannello
+   proprio nella `settingsPanel` della `WidgetDefinition`, mostrato nella card del catalogo (es. il Guardiano).
 3. Leggila con `useSettings()`. Nessuna migrazione: sono righe chiave/valore e le chiavi mancanti usano il default.
    Valori non validi nel DB vengono sostituiti dal default (`sanitizeSettings`).
 

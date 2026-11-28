@@ -49,6 +49,8 @@ export function pixyLook(n: AppNotification): PixyLook | null {
       return { emotion: "sleepy", glyph: "z", emoji: "😴", phrase: "autostop_idle" };
     case "calendarReminder":
       return { emotion: "surprised", glyph: "exclaim", emoji: "📅", phrase: "calendar_reminder" };
+    case "focusGuard":
+      return { emotion: "surprised", glyph: "exclaim", emoji: "👀", phrase: "guard_alarm" };
   }
 }
 

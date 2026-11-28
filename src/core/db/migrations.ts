@@ -907,4 +907,29 @@ export const MIGRATIONS: Migration[] = [
       ...syncTracking("calendar_categories", "id", ["name", "color", "position", "created_at", "show_in_hourglass"]),
     ],
   },
+  {
+    version: 38,
+    description: "Studio: Pixy guardiano della concentrazione (distrazioni dei pomodori, app consentite per materia)",
+    statements: [
+      // Secondi passati su app che distraggono durante la sessione e i loro tratti (widgets/study/timer/focusGuard.ts):
+      // JSON con inizio e fine in secondi dall'inizio della sessione e il NOME del programma, mai il titolo della
+      // finestra. NULL = sessione senza Guardiano (telefono, Guardiano spento, versioni vecchie). Vanno col sync tra i
+      // propri dispositivi; ai Gruppi arrivano solo i minuti (social/modules/study/ legge solo duration_seconds).
+      // Non tolgono nulla a duration_seconds né alla progressione.
+      `ALTER TABLE study_sessions ADD COLUMN distraction_seconds INTEGER NOT NULL DEFAULT 0`,
+      `ALTER TABLE study_sessions ADD COLUMN distraction_json TEXT`,
+      // App consentite per la materia (JSON [{k, n}], '' = nessuna). Col sync: la materia ha un id diverso su ogni
+      // dispositivo, quindi non può stare in un'impostazione.
+      `ALTER TABLE subjects ADD COLUMN allowed_apps TEXT NOT NULL DEFAULT ''`,
+      // Trigger del sync rifatti con le colonne nuove (core/sync/tables.ts).
+      `DROP TRIGGER IF EXISTS sync_study_sessions_ins`,
+      `DROP TRIGGER IF EXISTS sync_study_sessions_upd`,
+      `DROP TRIGGER IF EXISTS sync_study_sessions_del`,
+      ...syncTracking("study_sessions", "id", ["subject_id", "started_at", "ended_at", "duration_seconds", "distraction_seconds", "distraction_json"]),
+      `DROP TRIGGER IF EXISTS sync_subjects_ins`,
+      `DROP TRIGGER IF EXISTS sync_subjects_upd`,
+      `DROP TRIGGER IF EXISTS sync_subjects_del`,
+      ...syncTracking("subjects", "id", ["name", "created_at", "color", "mode", "work_minutes", "short_break_minutes", "long_break_minutes", "cycles_before_long_break", "archived_at", "study_days", "daily_goal_minutes", "allowed_apps"]),
+    ],
+  },
 ];

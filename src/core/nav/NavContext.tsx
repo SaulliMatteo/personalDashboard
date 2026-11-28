@@ -7,6 +7,7 @@ import { useLatestRef } from "../hooks/useLatestRef";
 import { runBackHandler, useBackHandlerCount } from "./backHandlers";
 import { closeTopOverlay, useOverlayOpen } from "./overlays";
 import { onFriendsPanelShow, requestFriendsPanel } from "./friendsPanel";
+import { onViewRequested } from "./viewRequests";
 import { NavContext, viewOfNotification, type NavContextValue, type AppView } from "./useNav";
 import type { NotificationOpen } from "../notify/notifier";
 
@@ -43,6 +44,9 @@ export function NavProvider({ children }: { children: ReactNode }) {
       }),
     []
   );
+
+  // Un provider dei widget chiede una vista (es. il clic sulla notifica del Guardiano dello Studio).
+  useEffect(() => onViewRequested((open) => showNotification(open, setView)), []);
 
   // Il Rust chiede la pagina di un widget (desktop, es. dalla schermata di blocco di Tempo allo schermo).
   useEffect(() => onOpenWidgetRequested((widgetId) => setView({ type: "widgetDetail", widgetId })), []);

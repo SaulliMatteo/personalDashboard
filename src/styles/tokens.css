@@ -2161,3 +2161,109 @@
   --hg-pad-s: 12px;
   --hg-mid-k: 0.93;
 }
+
+/* ==========================================================================
+   PIXY GUARDIANO DELLA CONCENTRAZIONE (widgets/study/guard, mockup docs/mockup/widget/guardiano-extra.html).
+   Due superfici: quelle dello Studio (barra delle tre scelte, resoconto del pomodoro, riga del report: in Opaco col
+   pigmento salvia della pagina) e quelle neutre delle impostazioni e del dialog delle app consentite. Per ora solo
+   Notte, Opaco, Quaderno e Fosforo: Vetro e Ombra prendono i valori di partenza (la versione di Notte coi loro token).
+   Quasi tutto segue i token di base, che hanno già la loro variante; quelle che cambiano davvero sono in
+   tokens-varianti.css. Dichiarati anche su [data-pigment], come la Clessidra.
+   ========================================================================== */
+
+:root,
+[data-pigment] {
+  --guard-bg: var(--card-bg);
+  --guard-border: var(--card-border);
+  --guard-shadow: var(--card-shadow);
+  --guard-radius: var(--radius-card);
+  --guard-fg: var(--text-primary);
+  --guard-sec: var(--text-secondary);
+  --guard-well: var(--panel-bg);
+  --guard-focus: var(--accent);
+  --guard-distr: var(--plan-late);
+  --guard-distr-fg: var(--plan-warn-fg);
+  --guard-on-bg: var(--accent);
+  --guard-on-fg: var(--on-accent);
+  --guard-ghost-bg: transparent;
+  --guard-ghost-border: 1px solid var(--guard-line);
+  --guard-btn-radius: var(--radius-item);
+  --guard-title-size: 13px;
+  --guard-transform: none;
+  --guard-chip-on-bg: var(--accent);
+  --guard-chip-on-fg: var(--on-accent);
+  --guard-chip-off-border: 1px solid var(--guard-line);
+  --guard-chip-off-fg: var(--text-secondary);
+  --guard-seg-bg: var(--panel-bg);
+  --guard-row-bg: var(--panel-bg);
+  --guard-row-radius: 10px;
+  --guard-dialog-bg: var(--modal-bg);
+  --guard-dialog-border: 1px solid var(--guard-line);
+  --guard-dialog-shadow: var(--shadow-pop);
+  --guard-scrim: var(--overlay);
+  --guard-line: var(--border-subtle);
+}
+
+:root[data-theme="notte"],
+:root[data-theme="notte"] [data-pigment] {
+  --guard-line: #2A3352;
+  --guard-chip-on-bg: color-mix(in srgb, var(--accent) 18%, transparent);
+  --guard-chip-on-fg: var(--accent-strong);
+  --guard-dialog-bg: #10152A;
+}
+
+/* Opaco: impostazioni sulla carta neutra, chip accese d'inchiostro. */
+:root[data-theme="opaco"] {
+  --guard-line: var(--border-subtle);
+  --guard-title-size: 14px;
+  --guard-ghost-border: 1.5px solid var(--guard-line);
+  --guard-chip-off-border: 1.5px solid var(--guard-line);
+  --guard-row-radius: 16px;
+  --guard-dialog-border: 0;
+}
+
+/* Opaco nella pagina dello Studio: tutto nel pigmento salvia; il tratto di distrazione è la carta chiara. */
+:root[data-theme="opaco"] [data-pigment] {
+  --guard-well: var(--pg-mid);
+  --guard-distr: var(--pg-light);
+  --guard-distr-fg: var(--pg-ink);
+  --guard-on-bg: var(--plan-dark);
+  --guard-on-fg: var(--plan-dark-fg);
+  --guard-ghost-bg: transparent;
+  --guard-ghost-border: 1.5px solid currentColor;
+  --guard-line: var(--pg-dark);
+}
+
+/* Quaderno: le superfici dello Studio sono un post-it; impostazioni sul foglio, titoli a mano. */
+:root[data-theme="quaderno"],
+:root[data-theme="quaderno"] [data-pigment] {
+  --guard-line: #C9D3E3;
+  --guard-bg: var(--postit-bg);
+  --guard-border: 0;
+  --guard-shadow: 0 3px 0 rgba(92, 78, 18, 0.14);
+  --guard-radius: 3px;
+  --guard-fg: var(--note-postit-ink);
+  --guard-sec: #7A6A2A;
+  --guard-well: transparent;
+  --guard-distr-fg: var(--plan-late-fg);
+  --guard-ghost-border: 1.5px solid var(--accent);
+  --guard-btn-radius: 6px;
+  --guard-title-size: 20px;
+  --guard-transform: rotate(-0.8deg);
+  --guard-chip-off-border: 1.5px solid var(--guard-line);
+  --guard-seg-bg: #F3F6FB;
+  --guard-row-bg: #F3F6FB;
+  --guard-row-radius: 4px;
+}
+
+/* Fosforo: fondo a LED nei pozzetti, pulsanti a pillola, testi in maiuscolo (nel CSS del Guardiano). */
+:root[data-theme="fosforo"],
+:root[data-theme="fosforo"] [data-pigment] {
+  --guard-line: rgba(255, 214, 206, 0.22);
+  --guard-well: #0C0506;
+  --guard-btn-radius: 999px;
+  --guard-title-size: 12px;
+  --guard-seg-bg: #0C0506;
+  --guard-row-bg: #0C0506;
+  --guard-row-radius: 8px;
+}

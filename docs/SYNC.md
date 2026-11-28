@@ -10,7 +10,7 @@ zero), `round.test.mts` (due dispositivi su SQLite vero e un server finto), `fil
 
 - Le tabelle sincronizzate (`SYNC_TABLES` in `tables.ts`: Studio, Note, Raccolte, Tempo allo schermo, Calendario, piani di preparazione,
   impostazioni) hanno trigger SQLite (migrazione 23; Tempo allo schermo 31, Calendario 34, piani 36, flag della Clessidra sulle
-  categorie 37) che danno a ogni riga un id globale (`sync_map`) e segnano le righe cambiate (`sync_outbox`); tacciono
+  categorie 37, distrazioni e app consentite 38) che danno a ogni riga un id globale (`sync_map`) e segnano le righe cambiate (`sync_outbox`); tacciono
   con `sync_state.applying = 1`.
 - Una colonna nuova in una di quelle tabelle va aggiunta ai trigger (migrazione nuova con DROP/CREATE TRIGGER) e in
   `tables.ts`, altrimenti non viaggia (`schema.test.mts` lo segnala). Nei trigger niente `OR IGNORE`/`OR REPLACE`: con
@@ -24,6 +24,13 @@ zero), `round.test.mts` (due dispositivi su SQLite vero e un server finto), `fil
   Rischio che resta: una versione vecchia dell'app che modifica la categoria (nome, colore) la rimanda senza il flag
   e, vincendo l'ultima modifica, lo spegne su tutti i dispositivi; si riaccende a mano.
   Restano del dispositivo, in `meta`, le scadenze già dette da Pixy (`calendar_deadline_cues_told`).
+- Guardiano (migrazione 38): `study_sessions.distraction_seconds`/`distraction_json` e `subjects.allowed_apps`
+  viaggiano con la riga (trigger rifatti); da una versione vecchia arrivano coi default 0, NULL e `''`. Supabase non
+  cambia. Impostazioni: `studyDistractions` e `studyAllowedApps` sincronizzate, `studyGuardEnabled`, `studyGuardLevel`
+  e `studyGuardQuietInCalls` per dispositivo. Niente va ai Gruppi (`social/` non legge queste colonne).
+  Stesso rischio della 37: una versione vecchia che modifica la materia la rimanda senza `allowed_apps` e la svuota.
+  `allowed_apps` (e `studyAllowedApps`) è un elenco intero: due dispositivi offline che consentono app diverse alla
+  stessa materia tengono solo l'ultima modifica.
 - Il giro (`engine/round.ts`, puro: pull per `seq`, poi push del registro) lo fa partire `SyncProvider`
   (`SyncContext.tsx`, solo con l'account pronto e `syncEnabled`); l'SQL sta tutto in `syncRepository.ts` e la rete in
   `core/cloud/syncApi.ts` (server: `supabase/migrations/…_sync.sql`, righe leggibili solo dal proprio utente).

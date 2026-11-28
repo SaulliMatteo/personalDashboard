@@ -120,9 +120,17 @@ export const DEFAULT_SETTINGS = {
   studyStopwatchLapMinutes: 60,
   studyAutoStopEnabled: true,
   studyAutoStopMinutes: 10,
-  studyAutoStopGame: true,
-  studyAutoStopVideo: false,
-  studyAutoStopChat: false,
+  /** Pixy guardiano della concentrazione (widgets/study/timer/focusGuard.ts). Solo Windows e macOS, per dispositivo. */
+  studyGuardEnabled: true,
+  studyGuardLevel: "normal" as "gentle" | "normal" | "strict",
+  studyGuardQuietInCalls: true,
+  /**
+   * "Distrazioni durante lo studio": categorie separate da virgole (focusGuard.ts), per il Guardiano e per lo Stop
+   * automatico. Sincronizzata. Ha preso il posto delle caselle studyAutoStopGame/Video/Chat (convertLegacySettings).
+   */
+  studyDistractions: "game,social,video",
+  /** App consentite in tutte le materie (JSON [{k, n}], focusGuard.ts). Quelle di una materia: subjects.allowed_apps. */
+  studyAllowedApps: "",
   studyDailyGoalMinutes: 0,
   studyMinLoggableSeconds: 10,
   studySleepHours: 8,
@@ -239,6 +247,8 @@ interface BaseDef {
   systemSignals?: true;
   /** Solo dove si conta il tempo allo schermo: Windows, macOS e Android (`screenUsageAvailable`). */
   screenUsage?: true;
+  /** Lo mostra un pannello del widget (es. GuardSettings dello Studio), non SettingsSection: qui solo la validazione. */
+  custom?: true;
   /** Testi da usare su Android, se lì il campo vuol dire altro (es. lo stop automatico dello Studio). */
   android?: { label: string; description?: string };
 }
@@ -349,10 +359,17 @@ export const SETTING_DEFS: SettingDef[] = [
   { key: "studyStopwatchLapMinutes", group: "study", section: "Timer", type: "number", control: "input", min: 1, max: 240, step: 1, label: "Giro dell'anello del cronometro (min)", description: "Ogni quanti minuti l'anello del cronometro compie un giro." },
 
   { key: "studyAutoStopEnabled", group: "study", section: "Stop automatico", type: "boolean", label: "Ferma il timer se sei inattivo", description: "Senza mouse né tastiera per il tempo qui sotto, il timer si ferma e registra lo studio fino a quando hai smesso. Solo Windows e macOS.", android: { label: "Ferma il timer se usi altre app", description: "Se mentre studi usi il telefono in altre app per il tempo qui sotto, al rientro il timer si ferma e registra lo studio fino a quando sei uscito. Lo schermo spento conta come studio." } },
-  { key: "studyAutoStopMinutes", group: "study", section: "Stop automatico", type: "number", control: "input", min: 1, max: 120, step: 1, dependsOn: "studyAutoStopEnabled", label: "Inattività prima dello stop (min)", description: "Vale anche per le app qui sotto. Le assenze più brevi contano come studio.", android: { label: "Minuti in altre app prima dello stop", description: "Le uscite più brevi contano come studio." } },
-  { key: "studyAutoStopGame", systemSignals: true, group: "study", section: "Stop automatico", type: "boolean", dependsOn: "studyAutoStopEnabled", label: "Ferma anche se stai giocando", description: "Giochi e launcher (Steam, Epic, Riot…) in primo piano, anche se non sei inattivo." },
-  { key: "studyAutoStopVideo", systemSignals: true, group: "study", section: "Stop automatico", type: "boolean", dependsOn: "studyAutoStopEnabled", label: "Ferma anche se guardi video", description: "YouTube, Netflix, Twitch… nel browser o nelle loro app. I video aperti nella dashboard non contano." },
-  { key: "studyAutoStopChat", systemSignals: true, group: "study", section: "Stop automatico", type: "boolean", dependsOn: "studyAutoStopEnabled", label: "Ferma anche se sei in chat", description: "Discord, WhatsApp, Telegram… La categoria di un'app si può cambiare nella pagina di Pixy." },
+  { key: "studyAutoStopMinutes", group: "study", section: "Stop automatico", type: "number", control: "input", min: 1, max: 120, step: 1, dependsOn: "studyAutoStopEnabled", label: "Inattività prima dello stop (min)", description: "Vale anche per le distrazioni scelte nel Guardiano della concentrazione: un'app che distrae per questo tempo ferma il timer. Le assenze più brevi contano come studio.", android: { label: "Minuti in altre app prima dello stop", description: "Le uscite più brevi contano come studio." } },
+
+  // Il Guardiano ha un pannello suo (widgets/study/guard/GuardSettings.tsx): queste definizioni servono alla validazione.
+  { key: "studyGuardEnabled", custom: true, systemSignals: true, group: "study", section: "Guardiano della concentrazione", type: "boolean", label: "Guardiano della concentrazione" },
+  {
+    key: "studyGuardLevel", custom: true, systemSignals: true, group: "study", section: "Guardiano della concentrazione", type: "select", label: "Livello",
+    options: [{ value: "gentle", label: "Gentile" }, { value: "normal", label: "Normale" }, { value: "strict", label: "Severo" }],
+  },
+  { key: "studyGuardQuietInCalls", custom: true, systemSignals: true, group: "study", section: "Guardiano della concentrazione", type: "boolean", label: "Zitto se sono in una videochiamata" },
+  { key: "studyDistractions", custom: true, group: "study", section: "Guardiano della concentrazione", type: "text", maxLength: 120, label: "Distrazioni durante lo studio" },
+  { key: "studyAllowedApps", custom: true, group: "study", section: "Guardiano della concentrazione", type: "text", maxLength: 8000, label: "App consentite in tutte le materie" },
 
   { key: "studySoundEnabled", group: "study", section: "Suoni e notifiche", type: "boolean", label: "Suono a fine fase" },
   { key: "studyVolume", group: "study", section: "Suoni e notifiche", type: "number", control: "slider", min: 5, max: 100, step: 5, unit: "%", dependsOn: "studySoundEnabled", label: "Volume" },
@@ -476,7 +493,7 @@ export const SETTING_DEFS: SettingDef[] = [
   {
     key: "companionWatchForegroundApp", systemSignals: true, group: "companion", section: "Comportamento", type: "boolean",
     label: "Osserva l'app in primo piano (Windows e macOS)",
-    description: "Legge nome e titolo della finestra attiva per capire se stai ascoltando musica, programmando o guardando un video. Tutto resta sul PC: niente viene salvato né inviato.",
+    description: "Legge nome e titolo della finestra attiva per capire se stai ascoltando musica, programmando o guardando un video. I titoli restano sul PC e non vengono mai salvati; il Guardiano della concentrazione salva solo il nome dei programmi aperti durante i pomodori (nello Studio, sincronizzato coi tuoi dispositivi, mai coi Gruppi).",
   },
   {
     key: "companionHotC", group: "companion", section: "Meteo", type: "number", control: "input", min: 15, max: 45, step: 1, label: "Caldo da (°C)",
@@ -526,9 +543,9 @@ export const PER_DEVICE_SETTINGS: ReadonlySet<SettingKey> = new Set<SettingKey>(
   "studyNotificationsEnabled",
   "studyAutoStopEnabled",
   "studyAutoStopMinutes",
-  "studyAutoStopGame",
-  "studyAutoStopVideo",
-  "studyAutoStopChat",
+  "studyGuardEnabled",
+  "studyGuardLevel",
+  "studyGuardQuietInCalls",
   "companionWatchForegroundApp",
   "sysmonMetrics",
   "sysmonInterval",
@@ -597,6 +614,15 @@ const LEGACY_THEMES: Record<string, ThemeId> = { dark: "notte", light: "quaderno
 function convertLegacySettings(raw: Record<string, unknown>): Record<string, unknown> {
   // "Pixel" era il nome predefinito del Companion: chi non l'aveva cambiato diventa Pixy.
   if (raw.companionName === "Pixel") raw = { ...raw, companionName: "Pixy" };
+  // Le caselle dello Stop automatico (giochi acceso, video e chat spenti di default) sono diventate "Distrazioni
+  // durante lo studio", che parte da giochi, social e video: si rispettano le scelte esplicite (giochi spento, chat
+  // accesa); video spento era il vecchio default, quindi non conta come scelta.
+  if (!("studyDistractions" in raw) && (raw.studyAutoStopGame === false || raw.studyAutoStopChat === true)) {
+    const list = ["social", "video"];
+    if (raw.studyAutoStopGame !== false) list.unshift("game");
+    if (raw.studyAutoStopChat === true) list.push("chat");
+    raw = { ...raw, studyDistractions: list.join(",") };
+  }
   const theme = raw.theme;
   if (typeof theme === "string" && !isThemeId(theme) && LEGACY_THEMES[theme]) raw = { ...raw, theme: LEGACY_THEMES[theme] };
   return convertToThemeModes(raw);

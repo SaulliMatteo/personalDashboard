@@ -1,0 +1,545 @@
+/*
+ * Pixy guardiano della concentrazione (mockup docs/mockup/widget/guardiano-extra.html): barra delle tre scelte,
+ * resoconto del pomodoro, riga del report, impostazioni e dialog delle app consentite. Colori dai token --guard-*
+ * (styles/tokens.css e tokens-varianti.css): niente esadecimali qui.
+ */
+
+/* ---------- superfici dello Studio ---------- */
+
+.guard-box {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: var(--guard-radius);
+  background: var(--guard-bg);
+  border: var(--guard-border);
+  box-shadow: var(--guard-shadow);
+  color: var(--guard-fg);
+  transform: var(--guard-transform);
+  flex-shrink: 0;
+}
+
+.guard-title {
+  margin: 0;
+  font-family: var(--font-title);
+  font-weight: var(--title-weight);
+  font-size: var(--guard-title-size);
+  line-height: 1.2;
+  color: inherit;
+}
+
+.guard-sec {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--guard-sec);
+}
+
+.guard-nowrap {
+  flex: none;
+  white-space: nowrap;
+}
+
+.guard-distr-text {
+  color: var(--guard-distr-fg);
+  font-weight: 600;
+}
+
+.guard-note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+/* barra delle tre scelte */
+.guard-bar {
+  max-width: 560px;
+}
+
+.guard-bar-text {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.guard-bar-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.guard-bar-lines .guard-title {
+  font-size: calc(var(--guard-title-size) + 1px);
+}
+
+.guard-face {
+  flex: none;
+  border-radius: 10px;
+  background: var(--guard-well);
+}
+
+.guard-face--bar {
+  width: 52px;
+  height: 40px;
+}
+
+.guard-face--report {
+  width: 44px;
+  height: 34px;
+}
+
+.guard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.guard-btn {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: var(--guard-btn-radius);
+  border: var(--guard-ghost-border);
+  background: var(--guard-ghost-bg);
+  color: var(--guard-fg);
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.guard-btn.is-primary {
+  border: 0;
+  background: var(--guard-on-bg);
+  color: var(--guard-on-fg);
+  font-weight: 600;
+}
+
+.guard-btn.is-small {
+  min-height: 30px;
+  padding: 0 12px;
+  font-size: 12px;
+}
+
+.guard-btn:focus-visible,
+.guard-chip:focus-visible,
+.guard-seg button:focus-visible,
+.guard-x:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* resoconto e riga del report */
+.guard-report {
+  max-width: 380px;
+}
+
+.guard-report-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.guard-report-head .guard-title {
+  min-width: 0;
+}
+
+.guard-big {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+
+.guard-big-num {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
+  font-size: 52px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.guard-big-num--mid {
+  font-size: 36px;
+}
+
+.guard-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.guard-timeline-line {
+  display: flex;
+  gap: 2px;
+  height: 12px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.guard-timeline-piece {
+  flex-basis: 0;
+  min-width: 3px;
+}
+
+.guard-timeline-piece.is-focus {
+  background: var(--guard-focus);
+}
+
+.guard-timeline-piece.is-distr {
+  background: var(--guard-distr);
+}
+
+.guard-timeline-axis {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--guard-sec);
+}
+
+.guard-report-pixy {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.guard-report-pixy p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.guard-report-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.guard-week {
+  max-width: 520px;
+}
+
+.guard-week-bars {
+  display: flex;
+  gap: 6px;
+}
+
+.guard-week-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.guard-week-track {
+  width: 100%;
+  height: 44px;
+  display: flex;
+  align-items: flex-end;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--guard-well);
+}
+
+.guard-week-fill {
+  width: 100%;
+  background: var(--guard-focus);
+}
+
+/* ---------- impostazioni (superfici neutre del tema) ---------- */
+
+/* Impostazioni e dialog stanno sulle superfici neutre del tema, non su quelle dello Studio (es. il post-it di Quaderno). */
+.guard-settings,
+.guard-dialog {
+  --guard-fg: var(--text-primary);
+  --guard-sec: var(--text-secondary);
+}
+
+.guard-settings {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--guard-line);
+  color: var(--text-primary);
+}
+
+.guard-settings .guard-sec {
+  color: var(--text-secondary);
+}
+
+.guard-settings--off {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.guard-set-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.guard-set-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.guard-title--set {
+  font-size: calc(var(--guard-title-size) + 2px);
+}
+
+.guard-subtitle {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.guard-seg {
+  align-self: flex-start;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: min(var(--guard-btn-radius), 12px);
+  background: var(--guard-seg-bg);
+}
+
+.guard-seg button {
+  all: unset;
+  box-sizing: border-box;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: min(var(--guard-btn-radius), 9px);
+  color: var(--text-primary);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.guard-seg button.is-on {
+  background: var(--guard-chip-on-bg);
+  color: var(--guard-chip-on-fg);
+  font-weight: 600;
+}
+
+.guard-seg button:disabled,
+.guard-check:has(input:disabled) {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.guard-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.guard-check input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--guard-on-bg);
+}
+
+.guard-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.guard-chip {
+  all: unset;
+  box-sizing: border-box;
+  height: 32px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  border: var(--guard-chip-off-border);
+  color: var(--guard-chip-off-fg);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.guard-chip[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--guard-chip-on-bg);
+  color: var(--guard-chip-on-fg);
+  font-weight: 600;
+}
+
+.guard-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.guard-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: var(--guard-row-radius);
+  background: var(--guard-row-bg);
+  font-size: 13px;
+}
+
+.guard-row-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.guard-row-side {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.guard-select {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.guard-select select {
+  appearance: none;
+  height: 30px;
+  padding: 0 26px 0 10px;
+  border-radius: min(var(--guard-btn-radius), 8px);
+  border: var(--guard-chip-off-border);
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.guard-select svg {
+  position: absolute;
+  right: 8px;
+  pointer-events: none;
+  font-size: 14px;
+}
+
+.guard-x {
+  all: unset;
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--text-secondary);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+/* dialog delle app consentite */
+.guard-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: var(--guard-scrim);
+}
+
+.guard-dialog {
+  box-sizing: border-box;
+  width: min(440px, 100%);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border-radius: var(--radius-card);
+  background: var(--guard-dialog-bg);
+  border: var(--guard-dialog-border);
+  box-shadow: var(--guard-dialog-shadow);
+  color: var(--text-primary);
+}
+
+.guard-dialog .guard-sec {
+  color: var(--text-secondary);
+}
+
+.guard-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.guard-title--dialog {
+  font-size: calc(var(--guard-title-size) + 2px);
+}
+
+/* ---------- temi ---------- */
+
+:root[data-theme="fosforo"] .guard-title,
+:root[data-theme="fosforo"] .guard-btn,
+:root[data-theme="fosforo"] .guard-chip,
+:root[data-theme="fosforo"] .guard-seg button,
+:root[data-theme="fosforo"] .guard-subtitle,
+:root[data-theme="fosforo"] .guard-big .guard-sec,
+:root[data-theme="fosforo"] .guard-select select {
+  text-transform: uppercase;
+}
+
+/* ---------- telefono ---------- */
+
+:root[data-compact] .guard-settings {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+}
+
+:root[data-compact] .guard-btn,
+:root[data-compact] .guard-chip,
+:root[data-compact] .guard-seg button {
+  min-height: 44px;
+}
+
+:root[data-compact] .guard-bar,
+:root[data-compact] .guard-report,
+:root[data-compact] .guard-week {
+  max-width: none;
+}
+
+:root[data-compact] .guard-row {
+  flex-wrap: wrap;
+}
+
+:root[data-compact] .guard-x {
+  width: 44px;
+  height: 44px;
+}
+
+:root[data-compact] .guard-select select {
+  height: 44px;
+}
+
+:root[data-compact] .guard-check {
+  min-height: 44px;
+}

@@ -6,6 +6,7 @@ import { getSessionsBetween, todayRangeMs } from "../data/studyRepository";
 import { formatHoursMinutes } from "../lib/format";
 import { useTimerView } from "../timer/useTimerView";
 import SubjectList from "./SubjectList";
+import FocusReportCard from "../guard/FocusReportCard";
 import "./timerTab.css";
 
 /** `readySubjectId`: materia da preparare (richiesta dal Calendario), evidenziata nell'elenco. */
@@ -60,6 +61,9 @@ function TimerTab({ readySubjectId = null }: { readySubjectId?: number | null })
           {topToday && <span className="study-stat-sub">{formatHoursMinutes(topToday.seconds)}</span>}
         </div>
       </div>
+
+      {/* in pausa, il resoconto del pomodoro appena finito (Guardiano della concentrazione) */}
+      <FocusReportCard />
 
       <div className="study-detail-main">
         {/* Il timer è la card 2×2 del tema: stesso quadrante e stessi pulsanti della dashboard. */}

@@ -150,6 +150,11 @@ const BASE = {
   react_cold: { label: "Ha freddo", mood: "cold", gaze: "wander", motion: "tremble", costume: "snow" },
   // Clessidra delle scadenze: una scadenza entra nelle ultime 24 ore (lo dice con la frase "deadline_near")
   react_deadline: { label: "Ti ricorda la scadenza", mood: "focused", gaze: "upRight", costume: "hourglass", glyph: null },
+  // Guardiano dello Studio (widgets/study/timer/focusGuard.ts): sguardo storto di lato, poi occhi spalancati col "!",
+  // al ritorno occhi a mezzaluna. Le frasi: guard_glare, guard_alarm, guard_relief.
+  guard_glare: { label: "Ti tiene d'occhio", mood: "bored", gaze: "face", glyph: null, motion: "none", phrase: "guard_glare" },
+  guard_alarm: { label: "Ti richiama allo studio", mood: "surprised", gaze: "face", glyph: "exclaim", phrase: "guard_alarm" },
+  react_relief: { label: "Bentornato!", mood: "happy", gaze: "face", glyph: "spark" },
 } satisfies Record<string, PoseSpec>;
 
 export type PoseId = keyof typeof BASE;
@@ -302,6 +307,22 @@ export const POSE_VARIANTS: Partial<Record<PoseId, Variants>> = {
     calm: { mood: "relaxed", speed: 0.45 },
     sleepy: { mood: "sleepy", speed: 0.6 },
     grumpy: { mood: "angry", speed: 1.7, glyph: "anger" },
+  },
+  guard_glare: {
+    cheerful: { mood: "curious" },
+    calm: { mood: "serious", speed: 0.7 },
+    sleepy: { mood: "sleepy" },
+    grumpy: { mood: "angry", glyph: "anger", motion: "none" },
+  },
+  guard_alarm: {
+    calm: { mood: "serious" },
+    sleepy: { speed: 0.7 },
+    grumpy: { mood: "angry", motion: "shake" },
+  },
+  react_relief: {
+    calm: { mood: "relaxed", glyph: null },
+    sleepy: { mood: "relaxed", glyph: "z" },
+    grumpy: { mood: "proud", glyph: null },
   },
   react_cold: {
     cheerful: { mood: "happy" },

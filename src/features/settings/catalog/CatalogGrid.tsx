@@ -94,6 +94,7 @@ function CatalogGrid({ initialOpenId = null, onAdded }: { initialOpenId?: string
             {open && widget.settingsGroup && (
               <SettingsSection group={widget.settingsGroup} className="widget-catalog-settings" />
             )}
+            {open && widget.settingsPanel && <widget.settingsPanel />}
 
             {present ? (
               <div className="widget-catalog-actions">

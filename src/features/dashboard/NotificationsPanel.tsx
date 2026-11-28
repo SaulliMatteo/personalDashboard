@@ -8,6 +8,7 @@ import {
   MdNotificationsNone,
   MdPeopleOutline,
   MdPersonAddAlt,
+  MdRemoveRedEye,
   MdStarOutline,
   MdSystemUpdateAlt,
   MdTimer,
@@ -33,6 +34,7 @@ const ICON_OF: Record<string, IconType> = {
   friendAccepted: MdPeopleOutline,
   friendMessage: MdChatBubbleOutline,
   calendarReminder: MdEvent,
+  focusGuard: MdRemoveRedEye,
 };
 
 const pad = (n: number) => String(n).padStart(2, "0");

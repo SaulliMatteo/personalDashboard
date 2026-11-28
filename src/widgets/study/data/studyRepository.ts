@@ -20,6 +20,8 @@ export interface Subject {
   studyDays: number;
   /** Obiettivo in minuti, uguale in ogni suo giorno; 0 = nessun obiettivo. */
   dailyGoalMinutes: number;
+  /** App consentite dal Guardiano per questa materia (JSON [{k, n}] di timer/focusGuard.ts; '' = nessuna). */
+  allowedApps: string;
 }
 
 /** Valori con cui nasce una materia (derivati dalle impostazioni dell'app). Giorni e obiettivo nascono a 0. */
@@ -29,7 +31,7 @@ export type NewSubjectInput = Pick<
 >;
 
 /** Campi modificabili di una materia già esistente (tutti tranne id/nome/data). */
-export type SubjectSettingsPatch = Partial<Omit<NewSubjectInput, "name"> & Pick<Subject, "studyDays" | "dailyGoalMinutes">>;
+export type SubjectSettingsPatch = Partial<Omit<NewSubjectInput, "name"> & Pick<Subject, "studyDays" | "dailyGoalMinutes" | "allowedApps">>;
 
 /** Limiti di giorni (7 bit) e obiettivo (come l'obiettivo globale, 12 h). */
 export const STUDY_DAYS_MAX = 127;
@@ -52,10 +54,11 @@ interface SubjectRow {
   archived_at: number | null;
   study_days: number;
   daily_goal_minutes: number;
+  allowed_apps: string | null;
 }
 
 const SUBJECT_COLUMNS = `id, name, created_at, color, mode, work_minutes, short_break_minutes,
-  long_break_minutes, cycles_before_long_break, archived_at, study_days, daily_goal_minutes`;
+  long_break_minutes, cycles_before_long_break, archived_at, study_days, daily_goal_minutes, allowed_apps`;
 
 function mapSubjectRow(r: SubjectRow): Subject {
   return {
@@ -71,6 +74,7 @@ function mapSubjectRow(r: SubjectRow): Subject {
     archivedAt: r.archived_at,
     studyDays: clampInt(r.study_days, 0, STUDY_DAYS_MAX),
     dailyGoalMinutes: clampInt(r.daily_goal_minutes, 0, DAILY_GOAL_MAX_MINUTES),
+    allowedApps: r.allowed_apps ?? "",
   };
 }
 
@@ -80,6 +84,21 @@ export interface StudySession {
   startedAt: number;
   endedAt: number;
   durationSeconds: number;
+}
+
+/** Cosa ha visto il Guardiano in una sessione (timer/focusGuard.ts): `json` = distraction_json, già serializzato. */
+export interface SessionDistraction {
+  seconds: number;
+  json: string;
+}
+
+/** Una sessione col suo resoconto del Guardiano (null = senza Guardiano), per il report e le app viste. */
+export interface GuardedSession {
+  subjectId: number;
+  endedAt: number;
+  durationSeconds: number;
+  distractionSeconds: number;
+  distractionJson: string | null;
 }
 
 export type TimerPhase = "idle" | "work" | "short_break" | "long_break";
@@ -162,6 +181,7 @@ const PATCH_COLUMNS: Record<keyof SubjectSettingsPatch, string> = {
   cyclesBeforeLongBreak: "cycles_before_long_break",
   studyDays: "study_days",
   dailyGoalMinutes: "daily_goal_minutes",
+  allowedApps: "allowed_apps",
 };
 
 export async function updateSubject(id: number, input: SubjectSettingsPatch): Promise<void> {
@@ -207,13 +227,40 @@ export async function restoreSubject(id: number): Promise<void> {
 // Sessioni di studio (scritte solo per fasi "work" completate o interrotte)
 // ---------------------------------------------------------------------
 
-export async function logSession(subjectId: number, endedAt: number, durationSeconds: number): Promise<void> {
+export async function logSession(
+  subjectId: number,
+  endedAt: number,
+  durationSeconds: number,
+  distraction: SessionDistraction | null = null
+): Promise<void> {
   const db = await getDatabase();
   const startedAt = endedAt - durationSeconds * 1000;
   await db.execute(
-    `INSERT INTO study_sessions (subject_id, started_at, ended_at, duration_seconds) VALUES (?, ?, ?, ?)`,
-    [subjectId, startedAt, endedAt, durationSeconds]
+    `INSERT INTO study_sessions (subject_id, started_at, ended_at, duration_seconds, distraction_seconds, distraction_json)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+    [subjectId, startedAt, endedAt, durationSeconds, Math.max(0, Math.round(distraction?.seconds ?? 0)), distraction?.json ?? null]
   );
+}
+
+/** Le sessioni col Guardiano finite in [startMs, endMs): concentrazione nel report e "Viste nei tuoi pomodori". */
+export async function getGuardedSessionsBetween(startMs: number, endMs: number): Promise<GuardedSession[]> {
+  const db = await getDatabase();
+  const rows = await db.select<
+    { subject_id: number; ended_at: number; duration_seconds: number; distraction_seconds: number; distraction_json: string | null }[]
+  >(
+    `SELECT subject_id, ended_at, duration_seconds, distraction_seconds, distraction_json
+     FROM study_sessions
+     WHERE ended_at >= ? AND ended_at < ? AND distraction_json IS NOT NULL
+     ORDER BY ended_at ASC`,
+    [startMs, endMs]
+  );
+  return rows.map((r) => ({
+    subjectId: r.subject_id,
+    endedAt: r.ended_at,
+    durationSeconds: r.duration_seconds,
+    distractionSeconds: r.distraction_seconds ?? 0,
+    distractionJson: r.distraction_json,
+  }));
 }
 
 /** Istante (ms) della sessione più vecchia, o null se non ce ne sono: il report lo usa per non farti tornare indietro nel vuoto. */
