@@ -104,7 +104,9 @@ export type ActivityEvent =
   | { type: "guardRelief" }
   /** Pixy sul desktop: un colpetto (clic sul corpo) o un doppio clic (saltello contento). */
   | { type: "deskPoke" }
-  | { type: "deskHop" };
+  | { type: "deskHop" }
+  /** Pixy sul desktop: lanciato, caduto (finestra sparita o scossa), atterrato forte, finestra scossa. */
+  | { type: "deskTumble"; kind: "thrown" | "fell" | "dizzy" | "shaken" };
 
 const IDLE: ActivityStatus = {
   studying: false,

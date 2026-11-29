@@ -2,8 +2,10 @@
 //!
 //! Il cervello vive nella finestra principale (widgets/companion): lei manda qui le scelte (`deskpixy_config`) e alla
 //! finestra `pixy` lo snapshot da disegnare (evento `deskpixy:state`). Qui sta ciò che riguarda lo schermo e deve
-//! correre anche con la principale nascosta: un thread (`deskpixy`) crea e sposta la finestra, la fa camminare sulla
-//! barra, la segue col mouse mentre la trascini, lascia passare i clic tranne sul corpo, e la
+//! correre anche con la principale nascosta: un thread (`deskpixy`) crea e sposta la finestra, la fa muovere
+//! (`motion.rs`: sulla barra saltella, in "Esplora" rotola, sale i fianchi delle finestre, scende col filo, salta, cade
+//! se scuoti o chiudi la finestra su cui sta; `world.rs` ricava bordi e fianchi da `windows_list.rs`), la segue col
+//! mouse mentre la trascini (e la lancia se la lasci andare in corsa), lascia passare i clic tranne sul corpo, e la
 //! nasconde con un'app a schermo intero sul suo monitor o, se scelto, con la dashboard aperta.
 //!
 //! La finestra `pixy` (pixy.html, src/pixy-main.tsx) è trasparente, senza bordi, sempre in primo piano, fuori dalla
@@ -20,8 +22,14 @@
 
 #![cfg_attr(not(desktop), allow(dead_code, unused_variables, unused_imports))]
 
-use std::sync::{Arc, Mutex, MutexGuard};
+mod motion;
+mod windows_list;
+mod world;
+
+use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 use std::time::{Duration, Instant};
+
+use motion::{Event, Input, Lcg, Motion, Mover, Pose};
 
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager, State};
@@ -32,12 +40,16 @@ pub const WINDOW_LABEL: &str = "pixy";
 const BUBBLE_SPACE: f64 = 96.0;
 /// Larghezza minima della finestra (il fumetto è più largo del corpo).
 const MIN_WIDTH: f64 = 230.0;
+/// Larghezza della finestra in lati del corpo: rotolando sullo spigolo il corpo sporge di un lato.
+const WIDTH_SIDES: f64 = 3.4;
+/// Spazio per il filo sopra il corpo (il filo più lungo è 160 px).
+const THREAD_ROOM: f64 = 170.0;
+/// Col cursore entro questa distanza dal corpo gli occhi lo seguono.
+const POINTER_RANGE: f64 = 420.0;
+/// Ogni quanto si rilegge l'elenco delle finestre in "Esplora".
+const WINDOWS_EVERY: Duration = Duration::from_millis(250);
 /// Margine dai bordi dell'area di lavoro per la prima posizione "In un angolo".
 const CORNER_MARGIN: f64 = 16.0;
-/// Velocità della camminata, pixel logici al secondo.
-const WALK_SPEED: f64 = 36.0;
-/// Col mouse più vicino di così al corpo Pixy si ferma (mockup: "così non è mai sotto il puntatore").
-const NEAR_POINTER: f64 = 140.0;
 
 /// Le scelte della finestra principale (impostazioni `deskPixy*` per dispositivo e stato del momento).
 #[derive(Deserialize, Clone, Debug, PartialEq)]
@@ -47,7 +59,7 @@ pub struct Config {
     enabled: bool,
     /// Acceso ma da nascondere adesso (per un'ora, videochiamata).
     hidden: bool,
-    /// "bar" o "corner".
+    /// "bar", "corner" o "explore".
     place: String,
     walk: bool,
     drag: bool,
@@ -75,15 +87,17 @@ struct CssLayout {
     body_left: f64,
     body_top: f64,
     body_size: f64,
+    /// Il fumetto va sotto il corpo (appeso o vicino al bordo alto dello schermo).
+    bubble_below: bool,
+    /// Appeso al filo: da dove parte il filo (y in pixel CSS), sopra il corpo.
+    thread_top: Option<f64>,
 }
 
-/// Camminata, per le gambe (evento `deskpixy:motion`).
+/// Occhi verso il cursore, -1..1 come `pointer` di FaceAnimator (evento `deskpixy:pointer`; null = lontano).
 #[derive(Serialize, Clone, Copy, Debug, PartialEq)]
-#[serde(rename_all = "camelCase")]
-struct Motion {
-    walking: bool,
-    /// -1 verso sinistra, 1 verso destra.
-    dir: i8,
+struct Pointer {
+    x: f64,
+    y: f64,
 }
 
 #[derive(Default)]
@@ -92,7 +106,8 @@ struct Inner {
     running: bool,
     /// Centro-x e fondo del corpo, in pixel fisici dello schermo. None = da calcolare dalla posizione salvata.
     anchor: Option<(f64, f64)>,
-    dir: f64,
+    /// Il movimento sulla barra e in "Esplora" (None "In un angolo").
+    mover: Option<Mover>,
     /// Trascinamento in corso: distanza tra il cursore e l'ancora.
     drag: Option<(f64, f64)>,
     /// Dove stava l'ancora alla pressione: un clic senza spostamento non salva la posizione.
@@ -109,6 +124,12 @@ pub struct DeskPixyState(Arc<Mutex<Inner>>);
 
 fn lock(shared: &Mutex<Inner>) -> MutexGuard<'_, Inner> {
     shared.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+/// Secondi da quando è partito il primo Pixy (l'orologio del movimento).
+fn clock() -> f64 {
+    static START: OnceLock<Instant> = OnceLock::new();
+    START.get_or_init(Instant::now).elapsed().as_secs_f64()
 }
 
 fn body_size(size: &str) -> f64 {
@@ -179,6 +200,9 @@ pub fn deskpixy_drag(app: AppHandle, state: State<'_, DeskPixyState>, start: boo
     let (Some((ax, ay)), Ok(cursor)) = (inner.anchor, window.cursor_position()) else { return };
     inner.drag = Some((cursor.x - ax, cursor.y - ay));
     inner.drag_from = Some((ax, ay));
+    if let Some(m) = inner.mover.as_mut() {
+        m.grab(clock());
+    }
 }
 
 /// Le sole cose che la finestra `pixy` può chiedere: le interazioni col corpo. La principale le passa al cervello.
@@ -299,22 +323,44 @@ struct Geometry {
     css: CssLayout,
 }
 
-fn geometry(cfg: &Config, area: Area, (cx, bottom): (f64, f64)) -> Geometry {
+/// Come sta adesso: fumetto sotto e filo (da dove parte, y fisica).
+#[derive(Clone, Copy, Debug, Default)]
+struct Look {
+    below: bool,
+    thread_from: Option<f64>,
+}
+
+fn geometry(cfg: &Config, area: Area, (cx, bottom): (f64, f64), look: Look) -> Geometry {
     let s = area.scale;
     let b = body_size(&cfg.size);
-    let (w, h) = ((b * 2.4).max(MIN_WIDTH), b + BUBBLE_SPACE);
-    let (win_w, win_h) = (w * s, h * s);
-    let body_top = h - b;
+    let w = (b * WIDTH_SIDES).max(MIN_WIDTH);
+    // margine per schiacciarsi, rotolare e girare nel salto, dalla parte opposta al fumetto
+    let pad = (b * 0.3).round();
+    let (top_space, bottom_space) = if look.below { (pad, BUBBLE_SPACE) } else { (BUBBLE_SPACE, pad) };
+    let win_w = w * s;
     // finestra centrata sul corpo ma dentro l'area di lavoro: vicino al bordo il corpo non è al centro
     let win_x = (cx - win_w / 2.0).clamp(area.x, (area.x + area.w - win_w).max(area.x));
-    let win_y = bottom - h * s;
+    // appeso: la finestra parte dal punto del filo e non si muove mentre il filo si allunga
+    let (win_y, h) = match look.thread_from {
+        Some(ty) => (ty - 2.0 * s, 2.0 + THREAD_ROOM + b + bottom_space),
+        None => (bottom - (top_space + b) * s, top_space + b + bottom_space),
+    };
     // centesimi di pixel: senza il rumore della virgola la disposizione non si rimanda a ogni passo
-    let body_left = ((cx - win_x) / s - b / 2.0) * 100.0;
-    let body_left = body_left.round() / 100.0;
+    let cents = |v: f64| (v * 100.0).round() / 100.0;
+    let body_left = cents((cx - win_x) / s - b / 2.0);
+    let body_top = cents((bottom - win_y) / s - b);
     Geometry {
-        window: (win_x, win_y, win_w, win_h),
+        window: (win_x, win_y, win_w, h * s),
         body: (win_x + body_left * s, win_y + body_top * s, b * s, b * s),
-        css: CssLayout { width: w, height: h, body_left, body_top, body_size: b },
+        css: CssLayout {
+            width: w,
+            height: h,
+            body_left,
+            body_top,
+            body_size: b,
+            bubble_below: look.below,
+            thread_top: look.thread_from.map(|ty| cents((ty - win_y) / s)),
+        },
     }
 }
 
@@ -332,9 +378,19 @@ fn end_drag(app: &AppHandle, shared: &Arc<Mutex<Inner>>) {
     let (Some(cfg), Some((x, y))) = (cfg, anchor) else { return };
     let Some((name, area, _)) = monitor_at(app, x, y - 1.0) else { return };
     // un clic (o un tremolio di pochi pixel) non sposta Pixy e non riscrive la posizione
-    if let Some((fx, fy)) = from {
-        if (x - fx).hypot(y - fy) < 4.0 * area.scale {
-            lock(shared).anchor = Some((fx, fy));
+    let still = from.is_some_and(|(fx, fy)| (x - fx).hypot(y - fy) < 4.0 * area.scale);
+    {
+        let mut inner = lock(shared);
+        if let Some(m) = inner.mover.as_mut() {
+            // sulla barra e in Esplora: lasciato andare cade o vola; la posizione si salva quando è di nuovo fermo
+            if m.release(clock(), area.scale, !still) == Some(Event::Thrown) {
+                drop(inner);
+                let _ = app.emit_to("main", "deskpixy:event", Event::Thrown);
+            }
+            return;
+        }
+        if still {
+            inner.anchor = from;
             return;
         }
     }
@@ -347,13 +403,12 @@ fn end_drag(app: &AppHandle, shared: &Arc<Mutex<Inner>>) {
 #[cfg(not(desktop))]
 fn end_drag(_app: &AppHandle, _shared: &Arc<Mutex<Inner>>) {}
 
-/// Piccolo generatore per le soste della camminata (niente dipendenze per due numeri a caso).
-struct Lcg(u64);
-impl Lcg {
-    fn next(&mut self, lo: u64, hi: u64) -> u64 {
-        self.0 = self.0.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
-        lo + (self.0 >> 33) % (hi - lo).max(1)
-    }
+/// Salva la posizione (fermo di nuovo dopo un trascinamento o un lancio, sulla barra e in Esplora).
+#[cfg(desktop)]
+fn save_position(app: &AppHandle, (cx, bottom): (f64, f64)) {
+    let Some((name, area, _)) = monitor_at(app, cx, bottom - 1.0) else { return };
+    let saved = SavedPosition { monitor: name, x: ((cx - area.x) / area.w).clamp(0.0, 1.0), y: ((bottom - area.y) / area.h).clamp(0.0, 1.0) };
+    let _ = app.emit_to("main", "deskpixy:moved", saved);
 }
 
 #[cfg(desktop)]
@@ -362,15 +417,19 @@ fn run(app: AppHandle, shared: Arc<Mutex<Inner>>) {
     let mut last_check = Instant::now() - Duration::from_secs(5);
     let mut covered = false;
     let mut rng = Lcg(std::process::id() as u64 ^ 0x9e37_79b9);
-    let mut rest_until = Instant::now();
-    let mut walk_until = Instant::now() + Duration::from_secs(rng.next(6, 14));
     let mut applied: Option<(f64, f64, f64, f64)> = None;
     let mut last_scale = 0.0;
+    // il mondo di Esplora: finestre (riletto ogni 250 ms) e bordi/fianchi ricavati
+    let mut windows: Vec<world::Win> = Vec::new();
+    let mut last_list = Instant::now() - WINDOWS_EVERY;
+    let mut built: Option<(world::World, (i64, i64, i64, i64), u64, bool)> = None;
+    let mut last_pointer: Option<Option<(i32, i32)>> = None;
 
     loop {
         let now = Instant::now();
         let dt = now.duration_since(last).as_secs_f64().min(0.25);
         last = now;
+        let t = clock();
 
         let (cfg, running) = {
             let inner = lock(&shared);
@@ -392,6 +451,7 @@ fn run(app: AppHandle, shared: Arc<Mutex<Inner>>) {
             inner.ignoring = None;
             inner.drag = None;
             inner.motion = None;
+            inner.mover = None;
             inner.css = CssLayout::default();
             return;
         };
@@ -401,6 +461,7 @@ fn run(app: AppHandle, shared: Arc<Mutex<Inner>>) {
             None => match create_window(&app) {
                 Ok(w) => {
                     applied = None;
+                    last_pointer = None;
                     let mut inner = lock(&shared);
                     inner.shown = false;
                     inner.ignoring = None;
@@ -449,9 +510,12 @@ fn run(app: AppHandle, shared: Arc<Mutex<Inner>>) {
 
         let dragging = lock(&shared).drag;
         let visible = !cfg.hidden && !covered;
+        let b = body_size(&cfg.size) * area.scale;
+        let physics = cfg.place != "corner";
+        let explore = cfg.place == "explore";
+        let mut events: Vec<Event> = Vec::new();
 
         // trascinamento: il corpo segue il cursore (su Windows finisce anche se il rilascio non arriva alla pagina)
-        let mut moving = false;
         let mut dragging_now = dragging.is_some();
         if let (Some((ox, oy)), Some((px, py))) = (dragging, cursor) {
             if !button_down() {
@@ -462,49 +526,85 @@ fn run(app: AppHandle, shared: Arc<Mutex<Inner>>) {
             } else {
                 anchor = (px - ox, py - oy);
                 lock(&shared).anchor = Some(anchor);
-                moving = true;
             }
         }
 
-        // camminata sulla barra, con le soste
-        let mut motion = Motion { walking: false, dir: if lock(&shared).dir > 0.0 { 1 } else { -1 } };
-        if visible && !dragging_now && cfg.place == "bar" && cfg.walk {
-            let b = body_size(&cfg.size) * area.scale;
-            let near = cursor.is_some_and(|(px, py)| {
-                let (dx, dy) = (px - anchor.0, py - (anchor.1 - b / 2.0));
-                (dx * dx + dy * dy).sqrt() < NEAR_POINTER * area.scale
-            });
-            if now >= walk_until {
-                rest_until = now + Duration::from_secs(rng.next(3, 9));
-                walk_until = rest_until + Duration::from_secs(rng.next(6, 15));
+        // sulla barra e in Esplora: il movimento (motion.rs) nel mondo del monitor (world.rs)
+        let mut motion = Motion { pose: Pose::Rest, dir: -1, step: 0, dur_ms: 0, part: 1.0 };
+        let mut look = Look::default();
+        if physics {
+            let area_rect = world::Rect { x: area.x, y: area.y, w: area.w, h: area.h };
+            if explore && visible && now.duration_since(last_list) >= WINDOWS_EVERY {
+                last_list = now;
+                windows = windows_list::list();
+                built = None;
             }
-            if !near && now >= rest_until {
-                let mut inner = lock(&shared);
-                if inner.dir == 0.0 {
-                    inner.dir = -1.0;
+            if !explore {
+                windows.clear();
+            }
+            let key = (area.x as i64, area.y as i64, area.w as i64, area.h as i64);
+            // mondo nuovo (elenco delle finestre, area di lavoro, grandezza o scelta cambiata): si ricontrolla
+            // dove sta, anche sulla barra (barra delle app più alta o più bassa, da Esplora alla barra)
+            let mut rebuilt = false;
+            if built.as_ref().is_none_or(|(_, k, size, e)| *k != key || *size != b.to_bits() || *e != explore) {
+                built = Some((world::build(area_rect, &windows, b, explore), key, b.to_bits(), explore));
+                rebuilt = true;
+            }
+            let world_now = &built.as_ref().expect("appena costruito").0;
+            let mut inner = lock(&shared);
+            let mover = inner.mover.get_or_insert_with(|| Mover::new(anchor.0, anchor.1, t, rng.next(1, u64::MAX)));
+            if dragging_now {
+                if !mover.dragged() {
+                    mover.grab(t);
                 }
-                let (lo, hi) = (area.x + b / 2.0, area.x + area.w - b / 2.0);
-                let mut x = anchor.0 + inner.dir * WALK_SPEED * area.scale * dt;
-                if x <= lo {
-                    x = lo;
-                    inner.dir = 1.0;
-                } else if x >= hi {
-                    x = hi;
-                    inner.dir = -1.0;
+                mover.drag_to(t, anchor.0, anchor.1);
+                motion.pose = Pose::Dragged;
+            } else if visible {
+                if rebuilt {
+                    mover.check_support(world_now, &mut events);
                 }
-                anchor = (x, area.y + area.h);
+                if let Some(id) = mover.owner_id() {
+                    mover.track(t, windows_list::rect_of(id), area.scale, &mut events);
+                }
+                let input = Input {
+                    t,
+                    dt,
+                    world: world_now,
+                    size: b,
+                    scale: area.scale,
+                    explore,
+                    walk: cfg.walk,
+                    pointer: cursor,
+                };
+                motion = mover.step(&input, &mut events);
+            }
+            anchor = (mover.cx, mover.bottom);
+            look = Look {
+                below: mover.hanging() || anchor.1 - b - BUBBLE_SPACE * area.scale < area.y,
+                thread_from: mover.thread_top(&area_rect),
+            };
+            inner.anchor = Some(anchor);
+        } else {
+            let mut inner = lock(&shared);
+            inner.mover = None;
+            if !dragging_now {
+                anchor = clamp_anchor(&cfg, area, anchor);
                 inner.anchor = Some(anchor);
-                motion = Motion { walking: true, dir: if inner.dir > 0.0 { 1 } else { -1 } };
-                moving = true;
+            }
+            if dragging_now {
+                motion.pose = Pose::Dragged;
             }
         }
-        if !dragging_now {
-            anchor = clamp_anchor(&cfg, area, anchor);
-            lock(&shared).anchor = Some(anchor);
+        for event in events {
+            if event == Event::Settled {
+                save_position(&app, anchor);
+            } else {
+                let _ = app.emit_to("main", "deskpixy:event", event);
+            }
         }
 
         // finestra, disposizione e clic che passano
-        let geo = geometry(&cfg, area, anchor);
+        let geo = geometry(&cfg, area, anchor, look);
         let (wx, wy, ww, wh) = geo.window;
         let rounded = (wx.round(), wy.round(), ww.round(), wh.round());
         if applied != Some(rounded) {
@@ -543,9 +643,21 @@ fn run(app: AppHandle, shared: Arc<Mutex<Inner>>) {
             }
         }
 
+        // occhi verso il cursore quando è vicino (a passi di 0,05: niente eventi per ogni pixel)
+        let (bx, by, bw, bh) = geo.body;
+        let (bcx, bcy) = (bx + bw / 2.0, by + bh / 2.0);
+        let pointer = cursor.filter(|(px, py)| (px - bcx).hypot(py - bcy) < POINTER_RANGE * area.scale).map(|(px, py)| {
+            let reach = bw / 2.0 + 160.0 * area.scale;
+            ((((px - bcx) / reach).clamp(-1.0, 1.0) * 20.0).round() as i32, (((py - bcy) / reach).clamp(-0.8, 0.8) * 20.0).round() as i32)
+        });
+        if visible && last_pointer != Some(pointer) {
+            last_pointer = Some(pointer);
+            let payload = pointer.map(|(x, y)| Pointer { x: x as f64 / 20.0, y: y as f64 / 20.0 });
+            let _ = app.emit_to(WINDOW_LABEL, "deskpixy:pointer", payload);
+        }
+
         let over = cursor.is_some_and(|(px, py)| inside(geo.body, px, py));
         let ignore = !(over || dragging_now);
-        let near_window = cursor.is_some_and(|(px, py)| inside((wx - 60.0, wy - 60.0, ww + 120.0, wh + 120.0), px, py));
         {
             let mut inner = lock(&shared);
             if inner.ignoring != Some(ignore) {
@@ -555,10 +667,12 @@ fn run(app: AppHandle, shared: Arc<Mutex<Inner>>) {
             }
         }
 
-        // ritmo: fluido mentre si muove o col mouse vicino, lento altrimenti
+        // ritmo: fluido mentre si muove, sta su una finestra (per seguirla e sentire la scossa) o col mouse vicino
+        let on_window = lock(&shared).mover.as_ref().is_some_and(|m| m.owner_id().is_some());
+        let still = matches!(motion.pose, Pose::Rest | Pose::Peek | Pose::Dizzy);
         let tick = if !visible {
             250
-        } else if moving || dragging_now || near_window {
+        } else if !still || dragging_now || on_window || pointer.is_some() {
             16
         } else {
             120
@@ -658,7 +772,7 @@ mod tests {
 
     #[test]
     fn finestra_dentro_lo_schermo_vicino_al_bordo() {
-        let g = geometry(&cfg("bar"), AREA, (1878.0, 1032.0));
+        let g = geometry(&cfg("bar"), AREA, (1878.0, 1032.0), Look::default());
         let (x, _, w, _) = g.window;
         assert!(x + w <= 1920.0);
         // il corpo resta dove deve anche se la finestra non è centrata
@@ -668,7 +782,7 @@ mod tests {
     #[test]
     fn con_la_scala_al_150_per_cento() {
         let area = Area { scale: 1.5, ..AREA };
-        let g = geometry(&cfg("bar"), area, (900.0, 1032.0));
+        let g = geometry(&cfg("bar"), area, (900.0, 1032.0), Look::default());
         assert_eq!(g.body.2, 84.0 * 1.5);
         assert_eq!(g.css.body_size, 84.0);
     }
@@ -676,8 +790,22 @@ mod tests {
     #[test]
     fn nell_angolo_resta_il_posto_del_fumetto() {
         let (_, bottom) = clamp_anchor(&cfg("corner"), AREA, (500.0, 0.0));
-        let g = geometry(&cfg("corner"), AREA, (500.0, bottom));
+        let g = geometry(&cfg("corner"), AREA, (500.0, bottom), Look::default());
         assert!(g.window.1 >= AREA.y);
+        assert_eq!(g.css.body_top, BUBBLE_SPACE);
+    }
+
+    #[test]
+    fn fumetto_sopra_o_sotto_ha_il_suo_posto() {
+        let pad = (84.0f64 * 0.3).round();
+        let g = geometry(&cfg("bar"), AREA, (900.0, 1032.0), Look::default());
+        assert_eq!(g.css.body_top, BUBBLE_SPACE);
+        assert_eq!(g.css.height - g.css.body_top - 84.0, pad);
+        assert_eq!(g.body.1 + g.body.3, 1032.0);
+        let g = geometry(&cfg("bar"), AREA, (900.0, 600.0), Look { below: true, thread_from: None });
+        assert_eq!(g.css.body_top, pad);
+        assert_eq!(g.css.height - g.css.body_top - 84.0, BUBBLE_SPACE);
+        assert_eq!(g.body.1 + g.body.3, 600.0);
     }
 
     #[test]
@@ -687,15 +815,15 @@ mod tests {
         let (cx, bottom) = clamp_anchor(&cfg("bar"), area, (-1900.0, 10.0));
         assert_eq!(bottom, 1080.0);
         assert!(cx >= area.x + 84.0 * 1.25 / 2.0);
-        let g = geometry(&cfg("bar"), area, (cx, bottom));
+        let g = geometry(&cfg("bar"), area, (cx, bottom), Look::default());
         assert!(g.window.0 >= area.x);
         assert!((g.body.0 + g.body.2 / 2.0 - cx).abs() < 0.05);
     }
 
     #[test]
     fn disposizione_stabile_mentre_cammina() {
-        let a = geometry(&cfg("bar"), AREA, (900.123456, 1032.0));
-        let b = geometry(&cfg("bar"), AREA, (900.987654, 1032.0));
+        let a = geometry(&cfg("bar"), AREA, (900.123456, 1032.0), Look::default());
+        let b = geometry(&cfg("bar"), AREA, (900.987654, 1032.0), Look::default());
         assert_eq!(a.css, b.css);
     }
 

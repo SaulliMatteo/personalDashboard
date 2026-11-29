@@ -27,9 +27,10 @@ Questo file ha solo le regole che valgono sempre e l'indice. Il resto sta nelle 
 - Ogni nuovo widget funziona nei 6 temi (Notte, Opaco, Quaderno, Fosforo, Vetro, Ombra), giorno e notte, e ha una
   taglia 1×1. Le varianti giorno/notte cambiano solo i colori, tranne in Ombra (forme, testi e Pixy per variante,
   con `perMode`): `docs/TEMI.md`.
-  **Eccezione temporanea** (Pianificatore a ritroso, Clessidra delle scadenze, Pixy guardiano, Pixy sul desktop): per
-  ora card e pagine solo in Notte, Opaco, Quaderno e Fosforo; Vetro e Ombra usano la versione di Notte con i loro
-  token. È lavoro aperto: vanno fatti quando arrivano i loro mockup.
+  **Eccezione temporanea** (Pianificatore a ritroso, Clessidra delle scadenze, Pixy guardiano, e di Pixy sul desktop
+  solo pulsantino e riquadro "è uscito" della card): per ora card e pagine solo in Notte, Opaco, Quaderno e Fosforo;
+  Vetro e Ombra usano la versione di Notte con i loro token. È lavoro aperto: vanno fatti quando arrivano i loro
+  mockup. Il Pixy sul desktop (la finestra `pixy`) è già in tutti e 6 i temi.
 - SQL solo nei `*Repository.ts`; migrazioni solo aggiunte in fondo, mai modificare una migrazione rilasciata.
 - Un widget non importa un altro widget; `social` non importa i widget; la rete dei Gruppi passa solo da `core/cloud/`.
 - Git: si lavora su `dev`, PR verso `main`.
@@ -63,7 +64,7 @@ Non c'è un test runner: si verifica con build + lint (+ `cargo check`) e con le
 | Griglia della dashboard, Monitor di sistema, Tempo allo schermo, File Transfer, Lavagna | `docs/WIDGET.md` |
 | Pianificatore a ritroso (`widgets/calendar/plan/`, `lib/planner.ts`, `core/calendar/`), "Sei indietro" dello Studio | `docs/WIDGET.md` (Calendario) e `docs/SYNC.md` (id deterministici) |
 | Guardiano della concentrazione (`widgets/study/guard/`, `timer/focusGuard.ts`), "Distrazioni durante lo studio", notifica con pulsanti | `docs/WIDGET.md` (Guardiano), `docs/NOTIFICHE.md` e `docs/SYNC.md` (migrazione 38) |
-| Pixy sul desktop (`widgets/companion/desk/`, `src-tauri/src/desk_pixy.rs`, `pixy.html`), finestra `pixy` e la sua capability | `docs/WIDGET.md` (Pixy sul desktop), `docs/SICUREZZA.md` e `docs/BACKEND.md` |
+| Pixy sul desktop (`widgets/companion/desk/`, `src-tauri/src/desk_pixy/`, `pixy.html`), finestra `pixy` e la sua capability | `docs/WIDGET.md` (Pixy sul desktop), `docs/SICUREZZA.md` e `docs/BACKEND.md` |
 | Clessidra delle scadenze (`widgets/hourglass/`, `core/calendar/deadlines.ts`), flag "Mostra nella Clessidra" delle categorie, reazione di Pixy alle scadenze | `docs/WIDGET.md` (Clessidra) e `docs/SYNC.md` (migrazione 37) |
 
 Solo in locale (non nel repo): `docs/mockup/` (`temi/`, `mobile/`, `gruppi/`, `widget/`), `docs/STORIA.md`

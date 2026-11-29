@@ -37,6 +37,10 @@ export type PhraseKey =
   | "desk_poke_more"
   | "desk_poke_annoyed"
   | "desk_hop"
+  | "desk_thrown"
+  | "desk_fell"
+  | "desk_dizzy"
+  | "desk_shaken"
   | "plan_done"
   | "welcome_back"
   | "sleep"
@@ -166,6 +170,10 @@ export const PERSONALITIES: Record<PersonalityId, Personality> = {
       desk_poke_more: ["Hihi, solletico!", "Ancora! 😆", "Ahah, smettila!"],
       desk_poke_annoyed: ["Ok, basta adesso! 😤", "Ehi, così mi stordisci!"],
       desk_hop: ["Yuppi! 🎉", "Hop!"],
+      desk_thrown: ["Wiiii! 🚀", "Si vola!"],
+      desk_fell: ["Aiuto, cado! 😱", "Ehi, dov'è finita la finestra?!"],
+      desk_dizzy: ["Che botta… gira tutto 💫", "Le stelline…"],
+      desk_shaken: ["Ehi, non scuotere! 😵", "Tieni ferma la finestra!"],
       plan_done: ["{what} fatto: {min} minuti! 🎉", "Sessione completata! Sei un mito{,name}!", "Piano rispettato! Che orgoglio!"],
       welcome_back: ["Bentornato! Com'è andata con {app}?", "Eccoti{,name}! Tutto bene con {app}?", "Bentornato{,name}!"],
       sleep: ["Zzz…", "Faccio un pisolino…"],
@@ -251,6 +259,10 @@ export const PERSONALITIES: Record<PersonalityId, Personality> = {
       desk_poke_more: ["Va bene, va bene.", "Sono qui, tranquillo."],
       desk_poke_annoyed: ["Basta così, per favore.", "Ora lasciami stare un po'."],
       desk_hop: ["Hop.", "Un saltello."],
+      desk_thrown: ["Oh… volo.", "Che viaggio."],
+      desk_fell: ["Ops, sono caduto.", "La finestra se n'è andata."],
+      desk_dizzy: ["Mi gira un po' la testa.", "Piano piano mi riprendo."],
+      desk_shaken: ["Piano, per favore.", "Così mi fai cadere."],
       plan_done: ["{what}: {min} minuti, come previsto. Bene.", "Sessione completata. Costanza."],
       welcome_back: ["Bentornato.", "Ah, eccoti. Tutto bene con {app}?"],
       sleep: ["Zzz…"],
@@ -336,6 +348,10 @@ export const PERSONALITIES: Record<PersonalityId, Personality> = {
       desk_poke_more: ["Mh… cinque minuti…", "Zzz… eh?"],
       desk_poke_annoyed: ["Lasciami dormire…", "Basta, ho sonno…"],
       desk_hop: ["Hop… ah, che fatica.", "Un saltino… zzz."],
+      desk_thrown: ["Ehi… ero comodo…", "Volo… zzz…"],
+      desk_fell: ["Mmh… caduto. Fa niente…", "Il letto è sparito…"],
+      desk_dizzy: ["Zzz… ahia… le stelle…", "Tutto gira… dormo qui…"],
+      desk_shaken: ["Il lettino trema…", "Stavo dormendo…"],
       plan_done: ["{what} fatto. Mi sono svegliato apposta.", "{min} minuti! Ora un riposino ce lo meritiamo."],
       welcome_back: ["Oh, sei tornato. Dormivo un po'.", "Tu con {app}, io con un pisolino."],
       sleep: ["Zzz…", "Zzz… zzz…"],
@@ -421,6 +437,10 @@ export const PERSONALITIES: Record<PersonalityId, Personality> = {
       desk_poke_more: ["Smettila.", "Ancora?"],
       desk_poke_annoyed: ["BASTA.", "Ora mi arrabbio sul serio."],
       desk_hop: ["…hop. Contento?", "Salto. Visto?"],
+      desk_thrown: ["Ehi! Mettimi giù!", "Non sono una palla!"],
+      desk_fell: ["Grazie tante, eh.", "Chi ha tolto la finestra?!"],
+      desk_dizzy: ["Ahia. Contento adesso?", "Tutto gira. Grazie."],
+      desk_shaken: ["Smettila di scuotere!", "Ma ti sembra il modo?"],
       plan_done: ["{what}: {min} minuti. Ok, piano rispettato.", "Fatto quello che avevi detto. Raro."],
       welcome_back: ["Ah, ti sei ricordato di me. Divertente {app}, eh?", "Bentornato. Ci hai messo."],
       sleep: ["Zzz… (non svegliarmi)"],
@@ -508,6 +528,10 @@ export const PERSONALITIES: Record<PersonalityId, Personality> = {
       desk_poke_more: ["Sì, sono ancora qui.", "Continua pure, ho tutto il giorno."],
       desk_poke_annoyed: ["Record di clic battuto. Complimenti.", "Hai finito? Chiedo per un amico."],
       desk_hop: ["Guarda, salto. Applausi.", "Hop. Spettacolare, lo so."],
+      desk_thrown: ["Ah sì, lanciamo il compagno. Geniale.", "Volo di linea. Niente bagagli."],
+      desk_fell: ["Ottimo, chiudi la finestra con me sopra.", "Caduto. Come la mia stima per te."],
+      desk_dizzy: ["Vedo le stelle. Romantico.", "Atterraggio perfetto. Quasi."],
+      desk_shaken: ["Terremoto. Che sorpresa.", "Shaker umano, ora?"],
       plan_done: ["{what}: {min} minuti. Hai fatto quello che avevi detto. Notevole.", "Piano rispettato. Me lo segno, è raro."],
       welcome_back: ["Bentornato. Com'era {app}? Non dirmelo.", "Eccoti{,name}. {app} ti ha lasciato andare."],
       sleep: ["Zzz… (sto solo riposando gli occhi)", "Mi sciolgo un attimo…"],
@@ -593,6 +617,10 @@ export const PERSONALITIES: Record<PersonalityId, Personality> = {
       desk_poke_more: ["Calma.", "Ricevuto."],
       desk_poke_annoyed: ["Basta.", "Fermo."],
       desk_hop: ["Hop.", "Pronto."],
+      desk_thrown: ["In volo.", "Traiettoria ricevuta."],
+      desk_fell: ["Caduto.", "Superficie persa."],
+      desk_dizzy: ["Assorbo l'urto.", "Un momento."],
+      desk_shaken: ["Scossa rilevata.", "Mi tengo."],
       plan_done: ["{what}: {min} minuti, come previsto. Bene così.", "Hai fatto ciò che avevi deciso. Questo conta."],
       welcome_back: ["Bentornato.", "Eccoti{,name}. Riprendiamo."],
       sleep: ["Riposo.", "La fiamma si abbassa…"],

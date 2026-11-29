@@ -314,14 +314,18 @@ study/
 - **Impostazioni**: pannello proprio (`settingsPanel` della `WidgetDefinition`), le voci `custom` dello schema non
   disegnano il controllo standard.
 
-## Pixy sul desktop (`widgets/companion/desk/`, `src-tauri/src/desk_pixy.rs`)
+## Pixy sul desktop (`widgets/companion/desk/`, `src-tauri/src/desk_pixy/`)
 
-Pixy esce dalla finestra e cammina sopra la barra delle app (o sta fermo in un angolo), sopra le altre app. Solo
+Pixy esce dalla finestra e sta sopra le altre app: saltella sulla barra delle app, sta fermo in un angolo o, in
+"Esplora", gira per lo schermo arrampicandosi sulle finestre. Solo
 Windows e macOS; su Linux e sul telefono l'opzione non c'è (sul telefono la pagina di Pixy lo dice). Mockup: tavole
 "Pixy sul desktop" e "impostazioni e menu" di `docs/mockup/widget/mockup-clessidra-pianificatore-pixy.html` e
 `docs/mockup/widget/pixy-desktop-extra.html` (pulsante nella card 2×2 e nella pagina, card "è uscito"; le scelte
-stanno nella scheda "Sul desktop" della pagina). Per ora solo Notte, Opaco (pigmento blu polvere di Pixy), Quaderno
-(post-it) e Fosforo; Vetro e Ombra prendono i valori di partenza dei token `--desk-*` (in fondo a `tokens.css` e `tokens-varianti.css`).
+stanno nella scheda "Sul desktop" della pagina) e `docs/mockup/widget/pixy-desktop-vivo.html` (seconda versione,
+approvata: **solo il quadratino**, niente braccia né gambe, e come si muove). Tutti e 6 i temi: Notte, Opaco
+(pigmento blu polvere di Pixy), Quaderno (post-it), Fosforo, Vetro (vetro lucido col riflesso, `--desk-sheen`) e Ombra
+(il corpo lo disegna la faccia, ombra o fiamma, e il guscio sparisce). Token `--desk-*` in fondo a `tokens.css` e
+`tokens-varianti.css`.
 
 ```
 companion/desk/
@@ -329,7 +333,8 @@ companion/desk/
 │                         (prova scripts/companion/desk.test.mts)
 ├─ useDeskPixyBridge.ts   nella principale (dentro CompanionProvider): scelte al Rust, stato alla finestra "pixy",
 │                         colpetti e doppi clic al cervello (eventi deskPoke/deskHop dell'activityBus)
-├─ DeskPixyWindow.tsx     la finestra "pixy" (pixy.html → src/pixy-main.tsx): corpo, fumetto, saltello
+├─ DeskPixyWindow.tsx     la finestra "pixy" (pixy.html → src/pixy-main.tsx): quadratino con la posa, filo, fumetto
+│                         (sopra o sotto), occhi verso il cursore, saltello del colpetto
 ├─ DeskCardParts.tsx      pulsantino della card 2×2, riquadro "è uscito", pulsante e scheda "Sul desktop" della pagina
 ├─ DeskOptions.tsx        le scelte, con le righe delle altre impostazioni (settingsFields.css: menu e interruttori),
 │                         in pagina e nelle impostazioni
@@ -341,25 +346,56 @@ companion/desk/
   di JS, niente DB, sync, dashboard né splash): riceve lo snapshot e le impostazioni di disegno (`deskpixy:state`) e
   anima la faccia con un `FaceAnimator` suo (gli istanti del cervello sono `Date.now()`, uguali nelle due finestre).
   Quando è pronta chiama `deskpixy_ready` e la principale le rimanda lo stato.
-- **Il Rust muove la finestra** (thread `deskpixy`): posizione, camminata sulla barra (36 px/s, soste a caso, si
-  ferma col mouse a meno di 140 px), trascinamento (segue il cursore: la finestra non prende mai il focus, quindi il
+- **Il Rust muove la finestra** (thread `deskpixy`, `desk_pixy/mod.rs`): posizione, movimento (`motion.rs`, sotto),
+  trascinamento (segue il cursore: la finestra non prende mai il focus, quindi il
   trascinamento di sistema non partirebbe; su Windows finisce anche col tasto rilasciato fuori, `GetAsyncKeyState`),
   clic che passano (`set_ignore_cursor_events` tranne sul corpo), e il nascondersi con un'app a
   schermo intero **sul monitor di Pixy** (finestra in primo piano che lo copre tutto e non è solo ingrandita: con la
   barra a scomparsa anche una finestra ingrandita copre il monitor) o con la dashboard aperta. Un clic senza spostamento
-  non salva la posizione. Manda alla pagina dove disegnare (`deskpixy:layout`, pixel CSS) e se cammina (`deskpixy:motion`).
-  La finestra è grande quanto corpo + fumetto. "In un angolo" non sale oltre il posto del fumetto. Geometrie provate con `cargo test --lib desk_pixy`.
+  non sposta Pixy (a metà salita o appeso al filo resta com'era). Manda alla pagina dove disegnare (`deskpixy:layout`,
+  pixel CSS, col fumetto sotto e il punto del filo), la posa (`deskpixy:motion`) e dove guardare (`deskpixy:pointer`,
+  -1..1 come nella card, solo col cursore entro 420 px, a passi di 0,05). La finestra è larga 3,4 lati (rotolando il
+  corpo sporge di un lato) e alta corpo + fumetto + un margine; appeso al filo parte dal punto del filo e non si muove
+  mentre il filo si allunga. "In un angolo" non sale oltre il posto del fumetto. Prove: `cargo test --lib desk_pixy`.
+- **Come si muove** (`motion.rs`, puro, mockup `pixy-desktop-vivo.html`). Pose (`data-pose` in `desk.css`): `rest`,
+  `look` (si piega verso il mouse vicino, a meno di 140 px), `hop` (sulla barra: saltelli continui a 36 px/s), `roll`
+  (in Esplora: un quarto di giro sullo spigolo davanti in 0,5 s, poi il Rust sposta il corpo di un lato e
+  l'animazione riparte da capo: lo spostamento si fa **alla fine** del passo, `pending`; l'ultimo passo, più corto di
+  un lato, scivola di quella frazione, `part` → `data-part` e `--dk-frac`), `climb` (sale il fianco come un
+  bruco: si allunga, poi è il 35% del lato più su, un gradino ogni 0,6 s), `peek` (inclinato sul bordo), `thread` (scende
+  dal bordo di una finestra con un filo, 60-160 px, e risale), `hang` (in cima al bordo dello schermo resta appeso a
+  testa in giù per 4-9 s, fumetto sotto, poi si lascia cadere), `jump` (capriola verso un bordo entro 420 px e 260 px
+  più su, o per afferrare un fianco che comincia fino a 300 px più su), `shake`, `thrown` (gira), `fall` (allungato),
+  `land` (schiacciato), `dizzy` (atterrato oltre 1500 px/s: ondeggia e il cervello mette le stelline), `dragged`. Ogni
+  passo di rotolata, salita o salto incrementa `step`: `data-step` alternato fa ripartire l'animazione. In Ombra
+  rotolare diventa scivolare (stesso tratto, con un'onda). Animazioni spente o movimento ridotto: le pose restano ferme
+  (capovolto, inclinato), il corpo si sposta a scatti. Ogni tanto va incontro al mouse se è alla sua altezza.
+- **Esplora** (`world.rs`, puro): dall'elenco delle finestre (`windows_list.rs`, ogni 250 ms) e dall'area di lavoro
+  del monitor ricava i **bordi** su cui stare (il fondo, il bordo alto di ogni finestra con posto sopra, meno i pezzi
+  coperti da finestre davanti, almeno un lato di lunghezza) e i **fianchi** su cui salire (i due lati di ogni
+  finestra dalla cima fino alla prima finestra davanti, e i bordi dello schermo, che portano al soffitto). Su Windows
+  `EnumWindows` in ordine z, visibili, non ridotte, non nascoste da DWM (`DWMWA_CLOAKED`), non tool window, non di
+  questa app, almeno 200×100, rettangolo da `DWMWA_EXTENDED_FRAME_BOUNDS`; solo rettangoli, mai titoli. Su macOS per
+  ora nessuna finestra (restano fondo e bordi dello schermo). Mentre sta su una finestra (o ci sale, o è appeso al suo
+  filo) ne rilegge il rettangolo **ogni 16 ms**: se si sposta piano Pixy viaggia con lei; con almeno 3 inversioni di
+  direzione in 1 s e un'ampiezza oltre 30 px **molla la presa** e cade con la spinta della finestra; cade anche se la
+  finestra si chiude, si riduce, sparisce o gliene finisce davanti un'altra (controllo a ogni elenco nuovo). Lasciato
+  andare in corsa (velocità degli ultimi 100 ms oltre 450 px/s) **vola**: gravità, rimbalzi sui bordi dello schermo,
+  atterra sul primo bordo sotto. "Sulla barra" usa lo stesso movimento senza finestre (cade e si lancia anche lì).
+  Al cervello arrivano `deskpixy:event` → evento `deskTumble` dell'activityBus (`thrown` contento, `fell` e `shaken`
+  spaventato, `dizzy` confuso con le stelline; frasi `desk_thrown`, `desk_fell`, `desk_dizzy`, `desk_shaken`). Dopo un
+  trascinamento o un lancio, quando è di nuovo fermo, si salva la posizione (non a ogni salto da solo).
 - **Clic sul corpo** = colpetto, subito (niente attesa del doppio clic): saltello di spavento nella finestra e
   reazione del cervello (evento `deskPoke`: spavento al primo, ride se continui, seccato oltre 5 in 10 s, frasi
   `desk_poke*` delle personalità). **Doppio clic** = saltello contento (`deskHop`; il primo clic ha già dato il
   colpetto; conta anche lui tra i colpetti). Una pressione oltre 600 ms senza muoversi non è un colpetto. "Nascosto
-  fino alle…" si ricontrolla ogni 30 s (dopo una sospensione i timer del WebView arrivano in ritardo). **Tieni premuto** = trascina (se "Posso trascinarlo"). Lasciato, si appoggia alla barra ("Sulla barra") o
+  fino alle…" si ricontrolla ogni 30 s (dopo una sospensione i timer del WebView arrivano in ritardo). **Tieni premuto** = trascina (se "Posso trascinarlo"). Lasciato, cade (o vola, se lanciato) sulla barra e in Esplora, o
   resta dove l'hai messo ("In un angolo"); la posizione si salva come monitor + frazioni dell'area di lavoro
   (`deskPixyPosition`). Il clic destro non fa niente.
 - **Scheda "Sul desktop"** della pagina di Pixy (solo Windows e macOS; altrove la riga che lo dice): Vai sul desktop /
   Richiamalo qui, Nascondi per un'ora / Mostralo di nuovo, e le scelte di `DeskOptions`, che valgono subito anche con
   Pixy fuori (la principale rimanda la `Config` al Rust). La finestra `pixy` non cambia nessuna scelta: le sue azioni
-  sono un elenco chiuso (`Action` in `desk_pixy.rs`: `poke`, `doubleClick`).
+  sono un elenco chiuso (`Action` in `desk_pixy/mod.rs`: `poke`, `doubleClick`).
 - **Fumetti**: "Importanti" = priorità ≥ 1 del cervello (tutti tranne le chiacchiere spontanee).
 - **Si nasconde**: "Nascondi per un'ora" (`deskPixyHiddenUntil`), videochiamata = app di categoria "call" in primo
   piano (serve «Osserva l'app in primo piano»; la condivisione dello schermo in sé non si vede), schermo intero,
@@ -367,7 +403,8 @@ companion/desk/
 - **Impostazioni** `deskPixy*`: tutte **per dispositivo** (`PER_DEVICE_SETTINGS`, mai sincronizzate: dipendono dagli
   schermi di questo computer), `custom` (si cambiano da DeskOptions, nella scheda "Sul desktop" e in DeskPixySettings). Nessuna tabella.
 - **Sicurezza**: capability `pixy.json`, vedi `docs/SICUREZZA.md`.
-- Da fare: "Sulla finestra attiva" (nel mockup) è una fase a parte; macOS mai provato dal vivo.
+- Da fare: "Sulla finestra attiva" (nel mockup) è una fase a parte; macOS mai provato dal vivo (e senza finestre
+  in Esplora: `CGWindowListCopyWindowInfo` darebbe i rettangoli senza permessi, da provare su un Mac).
 
 ## File Transfer (`widgets/filetransfer/`)
 

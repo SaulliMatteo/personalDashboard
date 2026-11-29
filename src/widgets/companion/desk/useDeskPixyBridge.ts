@@ -11,6 +11,7 @@ import {
   EVENT_MOVED,
   EVENT_READY,
   EVENT_STATE,
+  EVENT_TUMBLE,
   deskConfig,
   deskPixySupported,
   parsePosition,
@@ -19,6 +20,7 @@ import {
   type DeskConfig,
   type DeskPosition,
   type DeskState,
+  type DeskTumble,
   type DrawSettings,
 } from "./deskApi";
 
@@ -43,7 +45,7 @@ export interface DeskPixyControls {
 
 /**
  * Nella finestra principale, dentro il CompanionProvider (sempre montato): tiene in pari la finestra "pixy" di
- * Pixy sul desktop (src-tauri/src/desk_pixy.rs) con le impostazioni e lo snapshot del cervello, e passa al cervello
+ * Pixy sul desktop (src-tauri/src/desk_pixy/) con le impostazioni e lo snapshot del cervello, e passa al cervello
  * colpetti e doppi clic sul corpo. `foreground` serve per nascondersi in videochiamata (app "call" in primo piano).
  */
 export function useDeskPixyBridge(snapshot: BrainSnapshot, foreground: ForegroundApp | null): DeskPixyControls {
@@ -130,7 +132,7 @@ export function useDeskPixyBridge(snapshot: BrainSnapshot, foreground: Foregroun
     readyTick,
   ]);
 
-  // eventi dal Rust: pronta, spostato, colpetti e doppi clic (li fa reagire il cervello, con la faccia e i fumetti)
+  // eventi dal Rust: pronta, spostato, colpetti e doppi clic, lanci e cadute (li fa reagire il cervello)
   useEffect(() => {
     if (!supported) return;
     const offs = [
@@ -139,6 +141,11 @@ export function useDeskPixyBridge(snapshot: BrainSnapshot, foreground: Foregroun
       listen<DeskAction>(EVENT_ACTION, (e) => {
         if (e.payload.kind === "poke") emitActivityEvent({ type: "deskPoke" });
         else if (e.payload.kind === "doubleClick") emitActivityEvent({ type: "deskHop" });
+      }),
+      listen<DeskTumble>(EVENT_TUMBLE, (e) => {
+        if (e.payload === "thrown" || e.payload === "fell" || e.payload === "dizzy" || e.payload === "shaken") {
+          emitActivityEvent({ type: "deskTumble", kind: e.payload });
+        }
       }),
     ];
     return () => {

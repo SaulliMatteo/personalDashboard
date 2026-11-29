@@ -1,4 +1,4 @@
-/* Pixy sul desktop (mockup docs/mockup/widget/pixy-desktop-extra.html): parti della card e della pagina, finestra
+/* Pixy sul desktop (mockup docs/mockup/widget/pixy-desktop-extra.html e pixy-desktop-vivo.html): parti della card e della pagina, finestra
    "pixy" (corpo e fumetto), scelte nella pagina e nelle impostazioni. Colori e forme dai token --desk-* (tokens.css). */
 
 /* ==================== Card e pagina ==================== */
@@ -175,19 +175,28 @@ html.dk-doc #root {
   100% { transform: none; }
 }
 
-/* Corpo a monitor (85% della larghezza, 77% dell'altezza) e due gambe sotto, come nel mockup (80×70). */
+/* Il quadratino (mockup docs/mockup/widget/pixy-desktop-vivo.html): guscio che riempie il riquadro, bordo chiaro
+   intorno (--desk-body-rim) e ombra per vederlo su sfondi scuri e chiari; lo schermo dentro, con la faccia. */
 .dk-shell {
   position: absolute;
-  left: 7.5%;
-  top: 2.8%;
-  width: 85%;
-  height: 77%;
-  padding: 8.75%;
-  border-radius: var(--desk-body-radius);
-  border: 1.5px solid var(--desk-body-line);
+  inset: 6%;
+  padding: 8%;
+  /* raggi e bordi scalano con la grandezza: --dk-k = lato / 84 (DeskBody) */
+  border-radius: calc(var(--desk-body-radius) * var(--dk-k, 1));
+  border: calc(1.5px * var(--dk-k, 1)) solid var(--desk-body-line);
   background: var(--desk-body);
   transform: var(--desk-body-transform);
-  box-shadow: var(--desk-body-shadow);
+  box-shadow: 0 0 0 calc(1.5px * var(--dk-k, 1)) var(--desk-body-rim), var(--desk-body-shadow);
+}
+
+/* Vetro: il riflesso sul vetro. */
+.dk-shell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--desk-sheen);
+  pointer-events: none;
 }
 
 .dk-screen {
@@ -195,8 +204,28 @@ html.dk-doc #root {
   height: 100%;
   overflow: hidden;
   display: flex;
-  border-radius: var(--desk-display-radius);
+  border-radius: calc(var(--desk-display-radius) * var(--dk-k, 1));
   background: var(--display-texture), var(--desk-display);
+}
+
+/* Ombra: il corpo (l'ombra o la fiamma) lo disegna la faccia stessa (ombraRenderer), senza guscio né schermo. */
+:root[data-theme="ombra"] .dk-shell {
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  transform: none;
+}
+
+:root[data-theme="ombra"] .dk-shell::after {
+  display: none;
+}
+
+:root[data-theme="ombra"] .dk-screen {
+  overflow: visible;
+  border-radius: 0;
+  background: none;
 }
 
 .dk-face {
@@ -205,52 +234,231 @@ html.dk-doc #root {
   min-height: 0;
 }
 
-.dk-leg {
+/* Il filo: scende dal bordo di una finestra (o dal soffitto) fino alla testa. */
+.dk-thread {
   position: absolute;
-  top: 78%;
-  width: 10%;
-  height: 18.5%;
-  border-radius: 999px;
-  border: 1.5px solid var(--desk-body-line);
-  background: var(--desk-body);
+  width: 1.6px;
+  margin-left: -0.8px;
+  background: var(--desk-thread);
+  pointer-events: none;
+}
+
+/* ==================== Le pose (data-pose dal Rust, desk_pixy/motion.rs) ====================
+   Si muove tutto il quadrato: rotola sugli spigoli, si schiaccia e si allunga, salta, gira. --dk-step è la durata di
+   un passo; data-step alternato fa ripartire l'animazione a ogni passo (rotolata e salita finiscono dove il Rust
+   sposta il corpo, poi ripartono da capo). */
+
+.dk-move {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+}
+
+.dk-body[data-dir="1"] {
+  --dk-dir: 1;
+}
+
+.dk-body[data-dir="-1"] {
+  --dk-dir: -1;
+}
+
+/* Rotola: un quarto di giro sullo spigolo davanti. */
+.dk-body[data-pose="roll"] .dk-move {
+  transform-origin: calc(50% + var(--dk-dir) * 50%) 100%;
+}
+.dk-body[data-pose="roll"][data-step="0"] .dk-move {
+  animation: dk-roll-a var(--dk-step) cubic-bezier(0.5, 0, 0.4, 1) forwards;
+}
+.dk-body[data-pose="roll"][data-step="1"] .dk-move {
+  animation: dk-roll-b var(--dk-step) cubic-bezier(0.5, 0, 0.4, 1) forwards;
+}
+@keyframes dk-roll-a {
+  from { transform: none; }
+  to { transform: rotate(calc(var(--dk-dir) * 90deg)); }
+}
+@keyframes dk-roll-b {
+  from { transform: none; }
+  to { transform: rotate(calc(var(--dk-dir) * 90deg)); }
+}
+
+/* Ombra non rotola: scivola (l'ombra) o galleggia (la fiamma) per lo stesso tratto, con un'onda. */
+:root[data-theme="ombra"] .dk-body[data-pose="roll"] .dk-move {
+  transform-origin: 50% 100%;
+}
+:root[data-theme="ombra"] .dk-body[data-pose="roll"][data-step="0"] .dk-move {
+  animation: dk-slide-a var(--dk-step) ease-in-out forwards;
+}
+:root[data-theme="ombra"] .dk-body[data-pose="roll"][data-step="1"] .dk-move {
+  animation: dk-slide-b var(--dk-step) ease-in-out forwards;
+}
+/* L'ultimo passo, più corto di un lato (data-part, --dk-frac), scivola invece di rotolare: un quarto di giro
+   porterebbe il corpo un lato intero più in là e alla fine salterebbe indietro. */
+.dk-body[data-pose="roll"][data-part] .dk-move {
+  transform-origin: 50% 100%;
+}
+.dk-body[data-pose="roll"][data-part][data-step="0"] .dk-move {
+  animation: dk-slide-a var(--dk-step) ease-in-out forwards;
+}
+.dk-body[data-pose="roll"][data-part][data-step="1"] .dk-move {
+  animation: dk-slide-b var(--dk-step) ease-in-out forwards;
+}
+@keyframes dk-slide-a {
+  from { transform: translate(0, 0) scale(1, 1); }
+  50% { transform: translate(calc(var(--dk-dir) * var(--dk-frac, 1) * 50%), -6%) scale(1.04, 0.96); }
+  to { transform: translate(calc(var(--dk-dir) * var(--dk-frac, 1) * 100%), 0) scale(1, 1); }
+}
+@keyframes dk-slide-b {
+  from { transform: translate(0, 0) scale(1, 1); }
+  50% { transform: translate(calc(var(--dk-dir) * var(--dk-frac, 1) * 50%), -6%) scale(1.04, 0.96); }
+  to { transform: translate(calc(var(--dk-dir) * var(--dk-frac, 1) * 100%), 0) scale(1, 1); }
+}
+
+/* Sale il fianco come un bruco: si allunga in su, poi si ritira un gradino più in alto (35% del lato). */
+.dk-body[data-pose="climb"][data-step="0"] .dk-move {
+  animation: dk-inch-a var(--dk-step) ease-in-out forwards;
+}
+.dk-body[data-pose="climb"][data-step="1"] .dk-move {
+  animation: dk-inch-b var(--dk-step) ease-in-out forwards;
+}
+@keyframes dk-inch-a {
+  0% { transform: none; }
+  45% { transform: scale(0.86, 1.38); }
+  100% { transform: translateY(-35%); }
+}
+@keyframes dk-inch-b {
+  0% { transform: none; }
+  45% { transform: scale(0.86, 1.38); }
+  100% { transform: translateY(-35%); }
+}
+
+/* Sulla barra: saltella, schiacciandosi a ogni passo. */
+.dk-body[data-pose="hop"] .dk-move {
+  animation: dk-hopwalk 0.5s ease-in-out infinite;
+}
+@keyframes dk-hopwalk {
+  0%, 100% { transform: scale(1.08, 0.9); }
+  25%, 75% { transform: none; }
+  50% { transform: translateY(-11%) scale(0.96, 1.05); }
+}
+
+/* Guarda il mouse: si piega verso di lui. */
+.dk-body[data-pose="look"] .dk-move {
+  transform: skewX(calc(var(--dk-dir) * -6deg));
+  transition: transform 0.3s ease-out;
+}
+
+/* Si affaccia dal bordo: inclinato sullo spigolo davanti, guarda giù. */
+.dk-body[data-pose="peek"] .dk-move {
+  transform-origin: calc(50% + var(--dk-dir) * 50%) 100%;
+  transform: rotate(calc(var(--dk-dir) * 12deg));
+  animation: dk-peek 2.6s ease-in-out infinite alternate;
+}
+@keyframes dk-peek {
+  from { transform: rotate(calc(var(--dk-dir) * 4deg)); }
+  to { transform: rotate(calc(var(--dk-dir) * 18deg)); }
+}
+
+/* Il filo e a testa in giù: dondola appeso. */
+.dk-body[data-pose="thread"] .dk-move {
   transform-origin: 50% 0;
+  animation: dk-sway 1.6s ease-in-out infinite alternate;
+}
+@keyframes dk-sway {
+  from { transform: rotate(-6deg); }
+  to { transform: rotate(6deg); }
 }
 
-.dk-leg--l {
-  left: 27.5%;
+.dk-body[data-pose="hang"] .dk-move {
+  transform-origin: 50% 50%;
+  transform: rotate(180deg);
+  animation: dk-hang 2s ease-in-out infinite alternate;
+}
+@keyframes dk-hang {
+  from { transform: rotate(174deg); }
+  to { transform: rotate(186deg); }
 }
 
-.dk-leg--r {
-  right: 27.5%;
+/* Salto: si schiaccia, salta con una capriola. */
+.dk-body[data-pose="jump"] .dk-move {
+  transform-origin: 50% 50%;
+}
+.dk-body[data-pose="jump"][data-step="0"] .dk-move {
+  animation: dk-flip-a var(--dk-step) ease-in-out forwards;
+}
+.dk-body[data-pose="jump"][data-step="1"] .dk-move {
+  animation: dk-flip-b var(--dk-step) ease-in-out forwards;
+}
+@keyframes dk-flip-a {
+  /* stesse funzioni in ogni passo: con liste diverse il browser interpola le matrici e la capriola non gira */
+  0% { transform: rotate(0deg) scale(1.12, 0.86); }
+  15% { transform: rotate(0deg) scale(0.94, 1.08); }
+  85%, 100% { transform: rotate(calc(var(--dk-dir) * 360deg)) scale(1, 1); }
+}
+@keyframes dk-flip-b {
+  /* stesse funzioni in ogni passo: con liste diverse il browser interpola le matrici e la capriola non gira */
+  0% { transform: rotate(0deg) scale(1.12, 0.86); }
+  15% { transform: rotate(0deg) scale(0.94, 1.08); }
+  85%, 100% { transform: rotate(calc(var(--dk-dir) * 360deg)) scale(1, 1); }
 }
 
-/* Camminata: le gambe si alternano (si fermano con le animazioni spente o il movimento ridotto). */
-.dk-body[data-walking] .dk-leg--l {
-  animation: dk-step 0.6s ease-in-out infinite alternate;
+/* Tieni forte: trema con la finestra. */
+.dk-body[data-pose="shake"] .dk-move {
+  animation: dk-wobble 0.32s ease-in-out infinite alternate;
+}
+@keyframes dk-wobble {
+  from { transform: rotate(-7deg); }
+  to { transform: rotate(7deg); }
 }
 
-.dk-body[data-walking] .dk-leg--r {
-  animation: dk-step 0.6s ease-in-out infinite alternate-reverse;
+/* Lanciato: gira su sé stesso. Cade: si allunga. Atterra: si schiaccia. Stordito: ondeggia. */
+.dk-body[data-pose="thrown"] .dk-move {
+  transform-origin: 50% 50%;
+  animation: dk-spin 0.7s linear infinite;
+}
+@keyframes dk-spin {
+  to { transform: rotate(calc(var(--dk-dir) * 360deg)); }
 }
 
-@keyframes dk-step {
-  from {
-    transform: rotate(18deg);
-  }
-  to {
-    transform: rotate(-18deg);
-  }
+.dk-body[data-pose="fall"] .dk-move {
+  transform-origin: 50% 50%;
+  transform: scale(0.88, 1.18);
+  transition: transform 0.15s ease-out;
 }
 
-:root[data-animations="off"] .dk-leg,
+.dk-body[data-pose="land"] .dk-move {
+  animation: dk-land 0.35s ease-out;
+}
+@keyframes dk-land {
+  0% { transform: scale(1.3, 0.68); }
+  50% { transform: scale(0.95, 1.06); }
+  100% { transform: none; }
+}
+
+.dk-body[data-pose="dizzy"] .dk-move {
+  animation: dk-dizzy 0.6s ease-in-out infinite alternate;
+}
+@keyframes dk-dizzy {
+  from { transform: rotate(-4deg); }
+  to { transform: rotate(4deg); }
+}
+
+.dk-body[data-pose="dragged"] .dk-move {
+  transform: scale(0.96, 1.05);
+}
+
+/* Animazioni spente o movimento ridotto: restano le pose ferme (appeso resta capovolto, affacciato inclinato). */
+:root[data-animations="off"] .dk-move,
 :root[data-animations="off"] .dk-hop {
   animation: none !important;
+  transition: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dk-leg,
-  .dk-hop {
+  .dk-move,
+  .dk-hop,
+  .dk-bubble {
     animation: none !important;
+    transition: none !important;
   }
 }
 

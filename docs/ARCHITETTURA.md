@@ -51,7 +51,7 @@ reagire agli altri.
 
 `src-tauri/src/lib.rs` registra plugin e comandi e crea la finestra `main` (in `tauri.conf.json` ha `create: false`). Su Windows c'è una seconda finestra, `blocco`
 (Tempo allo schermo, `src/screen_block.rs`), creata dal Rust quando serve; su Windows e macOS la finestra `pixy` (Pixy
-sul desktop, `src/desk_pixy.rs`, pagina `pixy.html` con ingresso `src/pixy-main.tsx`, build a due pagine in
+sul desktop, `src/desk_pixy/`, pagina `pixy.html` con ingresso `src/pixy-main.tsx`, build a due pagine in
 `vite.config.ts`).
 Lato frontend ogni widget chiama `invoke()` da un solo file `data/*Api.ts` (segnali di sistema condivisi da
 `core/system/systemApi.ts`). Sui sistemi non supportati (oggi: Linux) l'app deve compilare e i widget mostrano un

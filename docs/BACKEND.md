@@ -48,11 +48,15 @@ crea la finestra `main`.
   sono bersagli), non da un comando. Il `CloseRequested` globale di `lib.rs` la esclude (Alt+F4 la nasconde soltanto,
   senza fermare server e conteggio) e la chiusura vera la distrugge (`screen_block::shutdown`), altrimenti l'app
   resterebbe aperta con una finestra nascosta. Test: `cargo test --lib screen_block`.
-- **Pixy sul desktop** (`src/desk_pixy.rs`, Windows e macOS; su Linux `deskpixy_supported` dice no): thread
+- **Pixy sul desktop** (`src/desk_pixy/`: `mod.rs` thread e comandi, `motion.rs` e `world.rs` puri, `windows_list.rs`
+  le finestre delle altre app; Windows e macOS; su Linux `deskpixy_supported` dice no): thread
   `deskpixy`, acceso finché `deskpixy_config` dice `enabled`, che crea la finestra `pixy` (trasparente, senza bordi,
   sempre in primo piano, fuori dalla barra, `focusable(false)` = WS_EX_NOACTIVATE, mai il focus), la sposta, la fa
-  camminare, la segue nel trascinamento e decide i clic che passano (`set_ignore_cursor_events`). Ritmo: 16 ms mentre
-  si muove o col mouse vicino, 120 ms fermo, 250 ms nascosto; schermo intero e dashboard aperta ogni 500 ms. Stesse
+  muovere (`docs/WIDGET.md`), la segue nel trascinamento e decide i clic che passano (`set_ignore_cursor_events`).
+  Ritmo: 16 ms mentre si muove, sta su una finestra (per seguirla e sentire la scossa) o col mouse vicino, 120 ms
+  fermo, 250 ms nascosto (nascosto il movimento si ferma); elenco delle finestre ogni 250 ms solo in "Esplora";
+  schermo intero e dashboard aperta ogni 500 ms. Feature `Win32_Graphics_Dwm` di windows-sys per
+  `DwmGetWindowAttribute` (rettangolo senza il bordo invisibile, finestre nascoste da DWM). Stesse
   insidie del blocco: finestra creata dal thread (mai da un comando sincrono: su Windows si blocca tutto), lucchetto
   lasciato prima di toccare la finestra, esclusa dal `CloseRequested` globale (Alt+F4 non la chiude) e distrutta in
   `desk_pixy::shutdown`. Spento, la finestra si distrugge (libera la seconda WebView). La pagina si apre con

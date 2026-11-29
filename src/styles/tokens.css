@@ -2270,20 +2270,21 @@
 
 /* ==========================================================================
    PIXY SUL DESKTOP (widgets/companion/desk, mockup docs/mockup/widget/pixy-desktop-extra.html).
-   Il corpo a monitor con le gambe e il fumetto della finestra "pixy"; il pulsantino della card e
-   il riquadro "è uscito". Per ora solo Notte, Opaco, Quaderno e Fosforo: Vetro e Ombra prendono i valori di partenza
-   (la versione di Notte coi loro token). Opaco usa il pigmento di Pixy (blu polvere): la finestra "pixy" mette
-   data-pigment sul suo contenitore. Le varianti giorno/notte sono in tokens-varianti.css.
+   Il quadratino (mockup pixy-desktop-vivo.html: guscio, bordo chiaro intorno, schermo, filo) e il fumetto della
+   finestra "pixy"; il pulsantino della card e il riquadro "è uscito". Vetro ha il suo vetro lucido; in Ombra il corpo
+   lo disegna la faccia (ombraRenderer: ombra o fiamma) e il guscio sparisce (desk.css). Opaco usa il pigmento di
+   Pixy (blu polvere): la finestra "pixy" mette data-pigment sul suo contenitore. Varianti in tokens-varianti.css.
    ========================================================================== */
 
 :root,
 [data-pigment] {
   --desk-body: var(--modal-bg);
   --desk-body-line: var(--border-subtle);
-  --desk-body-radius: 14px;
+  /* raggi in pixel per il corpo Medio (84 px): desk.css li scala con la grandezza (--dk-k) */
+  --desk-body-radius: 15px;
   --desk-body-transform: none;
   --desk-display: var(--panel-bg);
-  --desk-display-radius: 9px;
+  --desk-display-radius: 9.5px;
   --desk-fg: var(--text-primary);
   --desk-sec: var(--text-secondary);
   --desk-line: var(--border-subtle);
@@ -2300,12 +2301,18 @@
   --desk-send-bg: var(--panel-bg);
   --desk-body-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
   --desk-bubble-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  /* bordo sottile intorno al guscio, per staccarlo da sfondi del suo stesso colore */
+  --desk-body-rim: rgba(255, 255, 255, 0.18);
+  /* riflesso sul guscio (solo Vetro) */
+  --desk-sheen: none;
+  /* il filo: lo stesso inchiostro della faccia */
+  --desk-thread: var(--face-on);
 }
 
 :root[data-theme="notte"],
 :root[data-theme="notte"] [data-pigment] {
   --desk-body: #151B2E;
-  --desk-body-line: #2A3352;
+  --desk-body-line: #3A4670;
   --desk-display: #0B0F1C;
   --desk-line: #1F2740;
   --desk-ghost-border: 1px solid #2A3352;
@@ -2313,14 +2320,15 @@
   --desk-bubble-fg: var(--text-primary);
   --desk-out-border: 2px dashed #1F2740;
   --desk-send-bg: #151B2E;
+  --desk-body-rim: rgba(142, 166, 255, 0.35);
 }
 
 /* Opaco: tutto nel pigmento di Pixy; pulsanti e scelte accese d'inchiostro scuro. */
 :root[data-theme="opaco"],
 :root[data-theme="opaco"] [data-pigment] {
   --desk-body: var(--pg-bg);
-  --desk-body-line: var(--pg-bg);
-  --desk-body-radius: 18px;
+  --desk-body-line: color-mix(in srgb, var(--pg-bg) 82%, var(--pg-ink));
+  --desk-body-radius: 18.5px;
   --desk-display: var(--pg-mid);
   --desk-display-radius: 12px;
   --desk-fg: var(--pg-ink);
@@ -2335,6 +2343,7 @@
   --desk-bubble-size: 13.5px;
   --desk-out-border: 2px dashed var(--pg-ink);
   --desk-send-bg: var(--pg-bg);
+  --desk-body-rim: color-mix(in srgb, var(--pg-ink) 25%, transparent);
 }
 
 /* Quaderno: il corpo è un post-it; inchiostro blu, titoli a mano. */
@@ -2357,6 +2366,7 @@
   --desk-bubble-fg: #2340A0;
   --desk-bubble-radius: 4px;
   --desk-bubble-size: 19px;
+  --desk-body-rim: rgba(27, 36, 51, 0.18);
   --desk-out-border: 2px dashed #E6D37A;
   --desk-send-bg: #FFFFFF;
 }
@@ -2365,7 +2375,7 @@
 :root[data-theme="fosforo"],
 :root[data-theme="fosforo"] [data-pigment] {
   --desk-body: #1A0D0F;
-  --desk-body-line: rgba(255, 214, 206, 0.25);
+  --desk-body-line: rgba(255, 214, 206, 0.3);
   --desk-body-radius: 10px;
   --desk-display: #0C0506;
   --desk-display-radius: 5px;
@@ -2380,4 +2390,17 @@
   --desk-bubble-size: 12px;
   --desk-out-border: 2px dashed rgba(255, 214, 206, 0.22);
   --desk-send-bg: rgba(26, 13, 15, 0.96);
+  --desk-body-rim: rgba(255, 214, 206, 0.22);
+}
+
+/* Vetro: un monitor di vetro lucido, col riflesso. */
+:root[data-theme="vetro"],
+:root[data-theme="vetro"] [data-pigment] {
+  --desk-body: rgba(255, 255, 255, 0.34);
+  --desk-body-line: rgba(255, 255, 255, 0.85);
+  --desk-body-rim: rgba(40, 30, 20, 0.38);
+  --desk-body-radius: 20px;
+  --desk-display: rgba(255, 255, 255, 0.22);
+  --desk-display-radius: 12.5px;
+  --desk-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 45%);
 }

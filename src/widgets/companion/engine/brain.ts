@@ -479,6 +479,22 @@ export class CompanionBrain {
         }
         break;
       }
+      case "deskTumble":
+        // Pixy sul desktop: lanciato (contento), caduto o scosso (spaventato), atterrato forte (stordito, stelline)
+        if (event.kind === "thrown") {
+          this.react("excited", 1800, undefined, PRIORITY.user);
+          this.say("desk_thrown", {}, { priority: PRIORITY.user, cooldownMs: 6000 });
+        } else if (event.kind === "fell") {
+          this.react("surprised", 1600, "sweat", PRIORITY.user);
+          this.say("desk_fell", {}, { priority: PRIORITY.user, cooldownMs: 6000 });
+        } else if (event.kind === "dizzy") {
+          this.react("confused", 2200, "star", PRIORITY.user);
+          this.say("desk_dizzy", {}, { priority: PRIORITY.user, cooldownMs: 6000 });
+        } else {
+          this.react("surprised", 1400, "sweat", PRIORITY.user);
+          this.say("desk_shaken", {}, { priority: PRIORITY.user, cooldownMs: 8000 });
+        }
+        break;
       case "plannedStudyDone":
         if (this.isOn("study_goal")) this.reactPose("react_goal", 4000, PRIORITY.study);
         else this.react("proud", 2600, undefined, PRIORITY.study);

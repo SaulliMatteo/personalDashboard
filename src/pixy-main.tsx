@@ -15,7 +15,7 @@ import "./styles/tokens-varianti.css";
 
 import DeskPixyWindow from "./widgets/companion/desk/DeskPixyWindow";
 
-// Pixy sul desktop (pixy.html): la finestra "pixy" di src-tauri/src/desk_pixy.rs. Riceve tutto dalla principale.
+// Pixy sul desktop (pixy.html): la finestra "pixy" di src-tauri/src/desk_pixy/. Riceve tutto dalla principale.
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <DeskPixyWindow />

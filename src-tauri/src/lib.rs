@@ -201,7 +201,7 @@ pub fn run() {
                 let app = window.app_handle();
                 // La schermata di blocco di Tempo allo schermo (src/screen_block.rs) non si chiude con Alt+F4: si
                 // nasconde, e se l'app finita è ancora davanti torna al giro dopo. Non ferma nulla dell'app.
-                // Pixy sul desktop (src/desk_pixy.rs): Alt+F4 non lo chiude, si spegne dalla pagina di Pixy o dal widget.
+                // Pixy sul desktop (src/desk_pixy/): Alt+F4 non lo chiude, si spegne dalla pagina di Pixy o dal widget.
                 if window.label() == desk_pixy::WINDOW_LABEL {
                     api.prevent_close();
                     return;

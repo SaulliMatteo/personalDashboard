@@ -1,13 +1,21 @@
 import { useId, type ReactNode } from "react";
 import type { AppSettings } from "../../../core/settings/schema";
 import { useSettings } from "../../../core/settings/useSettings";
+import { isMac } from "../../../core/system/platform";
 import "../../../core/settings/components/settingsFields.css";
 import "./desk.css";
 
 const PLACES = [
   { value: "bar", label: "Sulla barra" },
   { value: "corner", label: "In un angolo" },
+  { value: "explore", label: "Esplora" },
 ] as const;
+const PLACE_NOTES = {
+  bar: "Cammina sopra la barra delle app.",
+  corner: "Fermo, lo trascini dove vuoi.",
+  explore: "Si arrampica sulle finestre e sui bordi dello schermo, salta, scende col filo. Se scuoti la finestra su cui sta, cade.",
+} as const;
+const EXPLORE_MAC = "Sul Mac per ora si arrampica solo sui bordi dello schermo e sale sul soffitto.";
 const SIZES = [
   { value: "small", label: "Piccolo" },
   { value: "medium", label: "Medio" },
@@ -28,7 +36,8 @@ type BoolKey = "deskPixyWalk" | "deskPixyDrag" | "deskPixyHideFullscreen" | "des
  */
 export function DeskOptions() {
   const { settings, updateSetting } = useSettings();
-  const onBar = settings.deskPixyPlace === "bar";
+  const place = settings.deskPixyPlace;
+  const moves = place !== "corner";
   const toggle = (key: BoolKey, label: string, description?: string, disabled = false) => (
     <Row label={label} description={description} disabled={disabled}>
       {(id) => (
@@ -65,14 +74,22 @@ export function DeskOptions() {
 
   return (
     <div className="settings-fields">
-      {choice("deskPixyPlace", "Dove sta", PLACES, onBar ? "Cammina sopra la barra delle app." : "Fermo, lo trascini dove vuoi.")}
+      {choice("deskPixyPlace", "Dove sta", PLACES, place === "explore" && isMac() ? EXPLORE_MAC : PLACE_NOTES[place])}
       {toggle(
         "deskPixyWalk",
         "Cammina da solo",
-        onBar ? "Va avanti e indietro sulla barra; si ferma se avvicini il mouse." : "Solo quando sta sulla barra.",
-        !onBar
+        place === "explore"
+          ? "Gira da solo per lo schermo; si ferma e ti guarda se avvicini il mouse."
+          : moves
+            ? "Va avanti e indietro sulla barra; si ferma se avvicini il mouse."
+            : "Solo sulla barra o in Esplora.",
+        !moves
       )}
-      {toggle("deskPixyDrag", "Posso trascinarlo", "Tieni premuto e spostalo; lasciato, si appoggia alla barra o all'angolo.")}
+      {toggle(
+        "deskPixyDrag",
+        "Posso trascinarlo",
+        moves ? "Tieni premuto e spostalo; lascialo andare in corsa e lo lanci." : "Tieni premuto e spostalo; resta dove lo lasci."
+      )}
       {toggle("deskPixyHideFullscreen", "Nascondi a schermo intero", "Quando un'app è a schermo intero (giochi, film, presentazioni).")}
       {toggle(
         "deskPixyHideInCalls",

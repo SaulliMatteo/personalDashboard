@@ -179,11 +179,11 @@ export const DEFAULT_SETTINGS = {
   /** Categorie scelte a mano per le app, "processo=categoria;…". Si modifica dalla pagina del Companion e da Tempo allo
    *  schermo: nessuna voce in SETTING_DEFS. Sincronizzata: vale anche per le righe arrivate dagli altri dispositivi. */
   companionAppCategories: "",
-  // Pixy sul desktop (widgets/companion/desk/, src-tauri/src/desk_pixy.rs): tutte per dispositivo, solo Windows e macOS.
+  // Pixy sul desktop (widgets/companion/desk/, src-tauri/src/desk_pixy/): tutte per dispositivo, solo Windows e macOS.
   // Si cambiano dalla scheda "Sul desktop" della pagina di Pixy e da DeskPixySettings (DeskOptions): nessun
   // controllo automatico (`custom`).
   deskPixyEnabled: false,
-  deskPixyPlace: "bar" as "bar" | "corner",
+  deskPixyPlace: "bar" as "bar" | "corner" | "explore",
   deskPixyWalk: true,
   deskPixyDrag: true,
   deskPixySize: "medium" as "small" | "medium" | "large",
@@ -514,7 +514,7 @@ export const SETTING_DEFS: SettingDef[] = [
   { key: "deskPixyEnabled", custom: true, desktopOnly: true, group: "companion", section: "Pixy sul desktop", type: "boolean", label: "Pixy sul desktop" },
   {
     key: "deskPixyPlace", custom: true, desktopOnly: true, group: "companion", section: "Pixy sul desktop", type: "select", label: "Dove sta",
-    options: [{ value: "bar", label: "Sulla barra" }, { value: "corner", label: "In un angolo" }],
+    options: [{ value: "bar", label: "Sulla barra" }, { value: "corner", label: "In un angolo" }, { value: "explore", label: "Esplora" }],
   },
   { key: "deskPixyWalk", custom: true, desktopOnly: true, group: "companion", section: "Pixy sul desktop", type: "boolean", label: "Cammina da solo" },
   { key: "deskPixyDrag", custom: true, desktopOnly: true, group: "companion", section: "Pixy sul desktop", type: "boolean", label: "Posso trascinarlo" },

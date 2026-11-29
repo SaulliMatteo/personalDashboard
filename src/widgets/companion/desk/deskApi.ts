@@ -6,7 +6,7 @@ import { isAndroid, isMac, isWindows } from "../../../core/system/platform";
 
 /*
  * Pixy sul desktop (docs/WIDGET.md "Pixy sul desktop", mockup docs/mockup/widget/pixy-desktop-extra.html): comandi di
- * src-tauri/src/desk_pixy.rs ed eventi tra la finestra principale (dove vive il cervello, useDeskPixyBridge) e la
+ * src-tauri/src/desk_pixy/ ed eventi tra la finestra principale (dove vive il cervello, useDeskPixyBridge) e la
  * finestra "pixy" (pixy.html, DeskPixyWindow). La finestra "pixy" non ha DB né impostazioni: riceve tutto qui sotto.
  */
 
@@ -55,16 +55,48 @@ export interface DeskLayout {
   bodyLeft: number;
   bodyTop: number;
   bodySize: number;
+  /** Il fumetto va sotto il corpo (appeso, o vicino al bordo alto dello schermo). */
+  bubbleBelow: boolean;
+  /** Appeso al filo: da dove parte il filo (y in pixel CSS, sopra il corpo); null = niente filo. */
+  threadTop: number | null;
 }
 
-/** Dal Rust: sta camminando e in che verso (evento `deskpixy:motion`). */
+/** Le pose (`Pose` in desk_pixy/motion.rs, mockup docs/mockup/widget/pixy-desktop-vivo.html). */
+export type DeskPose =
+  | "rest"
+  | "look"
+  | "hop"
+  | "roll"
+  | "climb"
+  | "peek"
+  | "thread"
+  | "hang"
+  | "jump"
+  | "shake"
+  | "thrown"
+  | "fall"
+  | "land"
+  | "dizzy"
+  | "dragged";
+
+/** Dal Rust: posa, verso, passo (ogni passo fa ripartire l'animazione) e durata (evento `deskpixy:motion`). */
 export interface DeskMotion {
-  walking: boolean;
+  pose: DeskPose;
   dir: -1 | 1;
+  step: number;
+  durMs: number;
+  /** Rotolata: frazione di lato del passo in corso (1 = un lato intero; meno = l'ultimo passo, che scivola). */
+  part: number;
 }
+
+/** Dal Rust: dove guardare (-1..1, come `pointer` di FaceAnimator); null = cursore lontano (evento `deskpixy:pointer`). */
+export type DeskPointer = { x: number; y: number } | null;
+
+/** Dal Rust alla principale: cose successe da far commentare al cervello (`Event` in motion.rs). */
+export type DeskTumble = "thrown" | "fell" | "dizzy" | "shaken";
 
 /**
- * Le sole azioni che la finestra "pixy" può chiedere (`Action` in desk_pixy.rs): le interazioni col corpo, che la
+ * Le sole azioni che la finestra "pixy" può chiedere (`Action` in desk_pixy/mod.rs): le interazioni col corpo, che la
  * principale passa al cervello. Le scelte si cambiano dalla pagina di Pixy nell'app (DeskSection).
  */
 export type DeskAction = { kind: "poke" } | { kind: "doubleClick" };
@@ -76,7 +108,7 @@ export interface DeskPosition {
   y: number;
 }
 
-/** Le scelte per il Rust (`Config` in desk_pixy.rs). */
+/** Le scelte per il Rust (`Config` in desk_pixy/mod.rs). */
 export interface DeskConfig {
   enabled: boolean;
   hidden: boolean;
@@ -93,6 +125,8 @@ export const EVENT_STATE = "deskpixy:state";
 export const EVENT_READY = "deskpixy:ready";
 export const EVENT_LAYOUT = "deskpixy:layout";
 export const EVENT_MOTION = "deskpixy:motion";
+export const EVENT_POINTER = "deskpixy:pointer";
+export const EVENT_TUMBLE = "deskpixy:event";
 export const EVENT_ACTION = "deskpixy:action";
 export const EVENT_MOVED = "deskpixy:moved";
 

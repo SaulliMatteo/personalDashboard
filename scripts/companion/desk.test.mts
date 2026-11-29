@@ -7,7 +7,7 @@
  */
 import assert from "node:assert/strict";
 import { parsePosition, serializePosition, showsBubble } from "../../src/widgets/companion/desk/deskApi";
-import { DEFAULT_SETTINGS, PER_DEVICE_SETTINGS } from "../../src/core/settings/schema";
+import { DEFAULT_SETTINGS, PER_DEVICE_SETTINGS, isValidSetting } from "../../src/core/settings/schema";
 import { getActivity } from "../../src/core/activity/activityBus";
 import { CompanionBrain } from "../../src/widgets/companion/engine/brain";
 
@@ -103,5 +103,23 @@ for (let i = 0; i < 5; i++) {
 t += 300;
 brain.handleEvent({ type: "deskHop" });
 assert.equal(brain.snapshot().reaction?.emotion, "angry");
+
+// lanci e cadute dal Rust (deskpixy:event): ognuno la sua faccia, il fumetto passa con «Solo importanti»
+const tumble = (kind: "thrown" | "fell" | "dizzy" | "shaken") => {
+  t += 20_000;
+  brain.handleEvent({ type: "deskTumble", kind });
+  return brain.snapshot();
+};
+assert.equal(tumble("thrown").reaction?.emotion, "excited");
+assert.equal(tumble("fell").reaction?.emotion, "surprised");
+const dizzy = tumble("dizzy");
+assert.equal(dizzy.reaction?.emotion, "confused");
+assert.equal(dizzy.reaction?.glyph, "star", "stordito: le stelline");
+assert.ok(dizzy.bubble && showsBubble("important", dizzy.bubble.priority));
+assert.equal(tumble("shaken").reaction?.emotion, "surprised");
+
+// "Esplora" è una scelta valida di "Dove sta"
+assert.ok(isValidSetting("deskPixyPlace", "explore"));
+assert.ok(!isValidSetting("deskPixyPlace", "ovunque"));
 
 console.log("ok: Pixy sul desktop");

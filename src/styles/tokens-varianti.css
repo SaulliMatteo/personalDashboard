@@ -1697,8 +1697,9 @@
 :root[data-theme="notte"][data-mode="giorno"],
 :root[data-theme="notte"][data-mode="giorno"] [data-pigment] {
   --desk-body: #FFFFFF;
-  --desk-body-line: #DCE2EE;
-  --desk-display: #F4F6FB;
+  --desk-body-line: #C9D2E6;
+  --desk-body-rim: rgba(20, 26, 46, 0.16);
+  --desk-display: #EEF2FA;
   --desk-line: #DCE2EE;
   --desk-ghost-border: 1px solid #C9D1E4;
   --desk-bubble-bg: #FFFFFF;
@@ -1719,6 +1720,7 @@
 :root[data-theme="quaderno"][data-mode="notte"],
 :root[data-theme="quaderno"][data-mode="notte"] [data-pigment] {
   --desk-body-line: #C9BA6E;
+  --desk-body-rim: rgba(230, 234, 242, 0.25);
   --desk-sec: #4A5468;
   --desk-line: #C9BA6E;
   --desk-bubble-bg: #F3F0E4;
@@ -1729,7 +1731,8 @@
 :root[data-theme="fosforo"][data-mode="giorno"],
 :root[data-theme="fosforo"][data-mode="giorno"] [data-pigment] {
   --desk-body: #FDFAF8;
-  --desk-body-line: rgba(70, 24, 28, 0.22);
+  --desk-body-line: rgba(70, 24, 28, 0.25);
+  --desk-body-rim: rgba(42, 18, 21, 0.18);
   --desk-display: #E5DDD7;
   --desk-line: rgba(70, 24, 28, 0.12);
   --desk-primary-bg: #2A1215;
@@ -1740,4 +1743,13 @@
   --desk-send-bg: #FDFAF8;
   --desk-body-shadow: 0 6px 16px rgba(42, 18, 21, 0.18);
   --desk-bubble-shadow: 0 6px 18px rgba(42, 18, 21, 0.14);
+}
+
+:root[data-theme="vetro"][data-mode="notte"],
+:root[data-theme="vetro"][data-mode="notte"] [data-pigment] {
+  --desk-body: rgba(28, 24, 20, 0.46);
+  --desk-body-line: rgba(255, 255, 255, 0.3);
+  --desk-body-rim: rgba(255, 255, 255, 0.18);
+  --desk-display: rgba(255, 255, 255, 0.06);
+  --desk-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 45%);
 }

@@ -13,6 +13,7 @@ import { useSystemDark } from "../../../core/theme/useSystemDark";
 import {
   EVENT_LAYOUT,
   EVENT_MOTION,
+  EVENT_POINTER,
   EVENT_STATE,
   deskAction,
   deskDrag,
@@ -21,6 +22,7 @@ import {
   type DeskAction,
   type DeskLayout,
   type DeskMotion,
+  type DeskPointer,
   type DeskState,
 } from "./deskApi";
 import "./desk.css";
@@ -35,7 +37,7 @@ const DOUBLE_CLICK_MS = 320;
 const HOP_MS = 450;
 
 /**
- * La finestra "pixy" di Pixy sul desktop (pixy.html, src-tauri/src/desk_pixy.rs). Non legge il DB: disegna lo
+ * La finestra "pixy" di Pixy sul desktop (pixy.html, src-tauri/src/desk_pixy/). Non legge il DB: disegna lo
  * snapshot e le impostazioni che manda la principale (`deskpixy:state`) dove dice il Rust (`deskpixy:layout`).
  */
 function DeskPixyWindow() {
@@ -43,7 +45,8 @@ function DeskPixyWindow() {
   // quando è arrivato lo stato: il fumetto dura quanto gli resta da lì
   const [receivedAt, setReceivedAt] = useState(0);
   const [layout, setLayout] = useState<DeskLayout | null>(null);
-  const [motion, setMotion] = useState<DeskMotion>({ walking: false, dir: -1 });
+  const [motion, setMotion] = useState<DeskMotion>({ pose: "rest", dir: -1, step: 0, durMs: 0, part: 1 });
+  const [pointer, setPointer] = useState<DeskPointer>(null);
   // fumetto finito: lo toglie un timer, non la dissolvenza CSS (che con le animazioni spente non c'è)
   const [expiredBubble, setExpiredBubble] = useState(0);
   const bubble = state?.snapshot.bubble ?? null;
@@ -61,6 +64,7 @@ function DeskPixyWindow() {
       }),
       listen<DeskLayout>(EVENT_LAYOUT, (e) => setLayout(e.payload)),
       listen<DeskMotion>(EVENT_MOTION, (e) => setMotion(e.payload)),
+      listen<DeskPointer>(EVENT_POINTER, (e) => setPointer(e.payload)),
     ];
     // in ascolto: la principale e il Rust possono mandare tutto
     void Promise.all(offs).then(() => deskReady().catch(() => {}));
@@ -87,28 +91,40 @@ function DeskPixyWindow() {
     <SettingsContext.Provider value={ctx}>
       <div className="dk-root" data-pigment={state.pigment} style={{ width: layout.width, height: layout.height }}>
         <DeskBubble state={state} layout={layout} hidden={expiredBubble === bubble?.id} now={receivedAt} />
-        <DeskBody state={state} layout={layout} motion={motion} act={act} />
+        {layout.threadTop !== null && (
+          <span
+            className="dk-thread"
+            aria-hidden="true"
+            style={{ left: layout.bodyLeft + layout.bodySize / 2, top: layout.threadTop, height: Math.max(0, layout.bodyTop - layout.threadTop) }}
+          />
+        )}
+        <DeskBody state={state} layout={layout} motion={motion} pointer={pointer} act={act} />
       </div>
     </SettingsContext.Provider>
   );
 }
 
 /** Un animatore suo per ogni faccia disegnata, dallo snapshot ricevuto (gli istanti sono Date.now(), come nella principale). */
-function useSnapshotSample(snapshot: BrainSnapshot, still: boolean) {
+function useSnapshotSample(snapshot: BrainSnapshot, still: boolean, pointer: DeskPointer) {
   const [animator] = useState(() => new FaceAnimator());
   const snapRef = useLatestRef(snapshot);
   const stillRef = useLatestRef(still);
+  const pointerRef = useLatestRef(pointer);
   return useCallback(
     (t: number): FaceFrame => {
       const snap = snapRef.current;
-      return animator.advance(t, snap, { blinkMs: PERSONALITIES[snap.personality].blinkMs, pointer: null, still: stillRef.current });
+      return animator.advance(t, snap, {
+        blinkMs: PERSONALITIES[snap.personality].blinkMs,
+        pointer: pointerRef.current,
+        still: stillRef.current,
+      });
     },
-    [animator, snapRef, stillRef]
+    [animator, snapRef, stillRef, pointerRef]
   );
 }
 
-function DeskFace({ state, padding }: { state: DeskState; padding?: number }) {
-  const sample = useSnapshotSample(state.snapshot, !state.draw.animationsEnabled);
+function DeskFace({ state, pointer, padding }: { state: DeskState; pointer: DeskPointer; padding?: number }) {
+  const sample = useSnapshotSample(state.snapshot, !state.draw.animationsEnabled, pointer);
   return (
     <PixyFace
       sample={sample}
@@ -125,14 +141,17 @@ interface BodyProps {
   state: DeskState;
   layout: DeskLayout;
   motion: DeskMotion;
+  pointer: DeskPointer;
   act: (action: DeskAction) => void;
 }
 
 /**
- * Il corpo a monitor con le gambe. Clic = colpetto, subito (saltello di spavento, la faccia la decide il cervello),
- * doppio clic = saltello contento, tieni premuto = trascina. Le scelte stanno nella pagina di Pixy nell'app.
+ * Il quadratino (mockup docs/mockup/widget/pixy-desktop-vivo.html): niente braccia né gambe, si muove tutto il corpo.
+ * La posa la dice il Rust (`data-pose`, desk.css); ogni passo di rotolata o salita fa ripartire l'animazione
+ * (`data-step` alternato). Clic = colpetto, subito (saltello di spavento, la faccia la decide il cervello), doppio
+ * clic = saltello contento, tieni premuto = trascina (lasciato in corsa vola). Le scelte stanno nella pagina di Pixy.
  */
-function DeskBody({ state, layout, motion, act }: BodyProps) {
+function DeskBody({ state, layout, motion, pointer, act }: BodyProps) {
   const press = useRef<{ x: number; y: number; at: number; moved: boolean } | null>(null);
   const lastClick = useRef(0);
   const [hop, setHop] = useState<{ kind: "poke" | "joy"; n: number } | null>(null);
@@ -162,9 +181,21 @@ function DeskBody({ state, layout, motion, act }: BodyProps) {
   return (
     <div
       className="dk-body"
-      data-walking={motion.walking ? "true" : undefined}
+      data-pose={motion.pose}
       data-dir={motion.dir}
-      style={{ left: layout.bodyLeft, top: layout.bodyTop, width: layout.bodySize, height: layout.bodySize }}
+      data-step={motion.step % 2}
+      data-part={motion.part < 0.99 ? "true" : undefined}
+      style={
+        {
+          left: layout.bodyLeft,
+          top: layout.bodyTop,
+          width: layout.bodySize,
+          height: layout.bodySize,
+          "--dk-step": `${Math.max(1, motion.durMs)}ms`,
+          "--dk-frac": motion.part,
+          "--dk-k": layout.bodySize / 84,
+        } as React.CSSProperties
+      }
       role="button"
       aria-label={`${state.name}: clic per dargli un colpetto${state.drag ? ", tieni premuto per spostarlo" : ""}`}
       onPointerDown={(e) => {
@@ -190,13 +221,13 @@ function DeskBody({ state, layout, motion, act }: BodyProps) {
       }}
       onContextMenu={(e) => e.preventDefault()}
     >
-      {/* due nomi di animazione alternati: un colpetto nuovo fa ripartire il saltello senza rimontare la faccia */}
-      <div className="dk-hop" data-hop={hop?.kind} data-hop-alt={hop ? hop.n % 2 : undefined}>
-        <span className="dk-leg dk-leg--l" aria-hidden="true" />
-        <span className="dk-leg dk-leg--r" aria-hidden="true" />
-        <div className="dk-shell">
-          <div className="dk-screen">
-            <DeskFace state={state} padding={1} />
+      {/* la posa muove .dk-move; due nomi di animazione alternati fanno ripartire il saltello senza rimontare la faccia */}
+      <div className="dk-move">
+        <div className="dk-hop" data-hop={hop?.kind} data-hop-alt={hop ? hop.n % 2 : undefined}>
+          <div className="dk-shell">
+            <div className="dk-screen">
+              <DeskFace state={state} pointer={pointer} padding={1} />
+            </div>
           </div>
         </div>
       </div>
@@ -209,13 +240,16 @@ function DeskBubble({ state, layout, hidden, now }: { state: DeskState; layout: 
   const bubble = state.snapshot.bubble;
   if (hidden || !bubble || bubble.until <= now || !showsBubble(state.bubbles, bubble.priority)) return null;
   const center = layout.bodyLeft + layout.bodySize / 2;
+  // sopra il corpo, o sotto quando è appeso o vicino al bordo alto dello schermo
+  const place = layout.bubbleBelow ? { top: layout.bodyTop + layout.bodySize + 8 } : { bottom: layout.height - layout.bodyTop + 6 };
   return (
     <span
       key={bubble.id}
       className="dk-bubble"
+      data-below={layout.bubbleBelow ? "true" : undefined}
       role="status"
       style={{
-        bottom: layout.height - layout.bodyTop + 6,
+        ...place,
         left: Math.max(4, Math.min(center - 100, layout.width - 204)),
         animationDuration: `${Math.max(500, bubble.until - now)}ms`,
       }}
