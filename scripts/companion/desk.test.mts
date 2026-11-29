@@ -1,6 +1,6 @@
 /*
  * Prove di Pixy sul desktop (widgets/companion/desk/deskApi.ts): posizione salvata (lettura di valori rovinati,
- * frazioni fuori da 0..1, andata e ritorno) e filtro dei fumetti. Le geometrie della finestra sono provate in Rust
+ * frazioni fuori da 0..1, andata e ritorno), filtro dei fumetti e reazioni del cervello ai colpetti. Le geometrie della finestra sono provate in Rust
  * (`cargo test --lib desk_pixy`). Lancio (dalla cartella del repo):
  *   npx rolldown scripts/companion/desk.test.mts --file node_modules/.tmp/companion-desk.test.mjs --platform node
  *   node node_modules/.tmp/companion-desk.test.mjs
@@ -8,6 +8,8 @@
 import assert from "node:assert/strict";
 import { parsePosition, serializePosition, showsBubble } from "../../src/widgets/companion/desk/deskApi";
 import { DEFAULT_SETTINGS, PER_DEVICE_SETTINGS } from "../../src/core/settings/schema";
+import { getActivity } from "../../src/core/activity/activityBus";
+import { CompanionBrain } from "../../src/widgets/companion/engine/brain";
 
 // posizione: vuota, rovinata, campi sbagliati
 assert.equal(parsePosition(""), null);
@@ -39,5 +41,67 @@ const keys = Object.keys(DEFAULT_SETTINGS).filter((k) => k.startsWith("deskPixy"
 assert.equal(keys.length, 11);
 for (const k of keys) assert.ok(PER_DEVICE_SETTINGS.has(k as keyof typeof DEFAULT_SETTINGS), `${k} per dispositivo`);
 assert.equal(DEFAULT_SETTINGS.deskPixyEnabled, false);
+
+// colpetti: spavento al primo, ride dal secondo al quinto, seccato oltre (in 10 s); dopo 10 s si riparte
+let t = 1_000_000;
+const brain = new CompanionBrain({
+  now: () => t,
+  random: () => 0.3,
+  config: {
+    personality: "cheerful",
+    disabled: new Set(),
+    bubbles: true,
+    bubbleRate: "normal",
+    randomEmotes: false,
+    emoteRate: "normal",
+    idleMinutes: 10,
+    userName: "",
+    hotC: 30,
+    coldC: 5,
+  },
+  input: { activity: getActivity(), foreground: null, idleSeconds: 0, appFocused: false, hour: 10 },
+});
+const poke = () => {
+  brain.handleEvent({ type: "deskPoke" });
+  return brain.snapshot();
+};
+let snap = poke();
+assert.equal(snap.reaction?.emotion, "surprised");
+assert.ok(snap.bubble && snap.bubble.priority >= 1, "il fumetto passa anche con «Solo importanti»");
+for (let i = 2; i <= 5; i++) {
+  t += 500;
+  snap = poke();
+  assert.equal(snap.reaction?.pose, "react_poke", `colpetto ${i}`);
+}
+t += 500;
+assert.equal(poke().reaction?.emotion, "angry");
+t += 11_000;
+assert.equal(poke().reaction?.emotion, "surprised", "dopo 10 s si riparte dallo spavento");
+t += 2000;
+brain.handleEvent({ type: "deskHop" });
+assert.equal(brain.snapshot().reaction?.emotion, "excited");
+// finestra scorrevole: escono solo i colpetti più vecchi di 10 s, non tutti insieme
+t += 20_000;
+poke();
+t += 9000;
+assert.equal(poke().reaction?.pose, "react_poke", "secondo colpetto entro 10 s");
+t += 1500;
+assert.equal(poke().reaction?.pose, "react_poke", "il primo è uscito, il secondo no: non si riparte dallo spavento");
+// la stessa frase non si ripete entro il suo cooldown (3 s per desk_poke_more)
+t += 20_000;
+poke();
+t += 500;
+const said = poke().bubble?.id;
+t += 500;
+assert.equal(poke().bubble?.id, said, "nessun fumetto nuovo entro 3 s");
+// anche i doppi clic contano: 6 gesti in 10 s → seccato
+t += 20_000;
+for (let i = 0; i < 5; i++) {
+  t += 300;
+  brain.handleEvent({ type: i % 2 ? "deskHop" : "deskPoke" });
+}
+t += 300;
+brain.handleEvent({ type: "deskHop" });
+assert.equal(brain.snapshot().reaction?.emotion, "angry");
 
 console.log("ok: Pixy sul desktop");

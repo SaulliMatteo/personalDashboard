@@ -1,5 +1,5 @@
 /* Pixy sul desktop (mockup docs/mockup/widget/pixy-desktop-extra.html): parti della card e della pagina, finestra
-   "pixy" (corpo, fumetto, mini schermata) e impostazioni. Colori e forme dai token --desk-* (tokens.css). */
+   "pixy" (corpo e fumetto), scelte nella pagina e nelle impostazioni. Colori e forme dai token --desk-* (tokens.css). */
 
 /* ==================== Card e pagina ==================== */
 
@@ -129,6 +129,52 @@ html.dk-doc #root {
   cursor: grabbing;
 }
 
+/* Tutto il corpo: si muove insieme nel saltello del colpetto (spavento) e del doppio clic (contento). */
+.dk-hop {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+}
+
+.dk-hop[data-hop="poke"][data-hop-alt="0"] {
+  animation: dk-poke-a 0.45s ease-out;
+}
+.dk-hop[data-hop="poke"][data-hop-alt="1"] {
+  animation: dk-poke-b 0.45s ease-out;
+}
+.dk-hop[data-hop="joy"][data-hop-alt="0"] {
+  animation: dk-joy-a 0.45s ease-out;
+}
+.dk-hop[data-hop="joy"][data-hop-alt="1"] {
+  animation: dk-joy-b 0.45s ease-out;
+}
+
+/* due copie con nomi diversi: cambiare nome fa ripartire l'animazione a ogni colpetto */
+@keyframes dk-poke-a {
+  0% { transform: none; }
+  25% { transform: translateY(-14%) scale(0.94, 1.06); }
+  55% { transform: translateY(0) scale(1.06, 0.92); }
+  100% { transform: none; }
+}
+@keyframes dk-poke-b {
+  0% { transform: none; }
+  25% { transform: translateY(-14%) scale(0.94, 1.06); }
+  55% { transform: translateY(0) scale(1.06, 0.92); }
+  100% { transform: none; }
+}
+@keyframes dk-joy-a {
+  0% { transform: none; }
+  40% { transform: translateY(-24%) rotate(-6deg); }
+  70% { transform: translateY(0) scale(1.05, 0.94); }
+  100% { transform: none; }
+}
+@keyframes dk-joy-b {
+  0% { transform: none; }
+  40% { transform: translateY(-24%) rotate(6deg); }
+  70% { transform: translateY(0) scale(1.05, 0.94); }
+  100% { transform: none; }
+}
+
 /* Corpo a monitor (85% della larghezza, 77% dell'altezza) e due gambe sotto, come nel mockup (80×70). */
 .dk-shell {
   position: absolute;
@@ -196,12 +242,14 @@ html.dk-doc #root {
   }
 }
 
-:root[data-animations="off"] .dk-leg {
+:root[data-animations="off"] .dk-leg,
+:root[data-animations="off"] .dk-hop {
   animation: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dk-leg {
+  .dk-leg,
+  .dk-hop {
     animation: none !important;
   }
 }
@@ -241,95 +289,8 @@ html.dk-doc #root {
   }
 }
 
-:root[data-theme="quaderno"] .dk-bubble,
-:root[data-theme="quaderno"] .dk-panel-name {
+:root[data-theme="quaderno"] .dk-bubble {
   font-family: var(--font-title);
-}
-
-/* Mini schermata */
-.dk-panel {
-  position: absolute;
-  overflow-y: auto;
-  width: 300px;
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  border-radius: var(--desk-pop-radius);
-  border: var(--desk-pop-border);
-  background: var(--desk-pop-bg);
-  box-shadow: var(--desk-pop-shadow);
-  color: var(--desk-fg);
-}
-
-.dk-panel-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.dk-panel-face {
-  flex: none;
-  width: 40px;
-  height: 40px;
-  display: flex;
-  overflow: hidden;
-  border-radius: var(--desk-display-radius);
-  background: var(--display-texture), var(--desk-display);
-}
-
-.dk-panel-who {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-
-.dk-panel-name {
-  font-family: var(--font-title);
-  font-size: var(--desk-title-size);
-  font-weight: var(--desk-title-weight);
-  text-transform: var(--desk-transform-text);
-}
-
-.dk-panel-who .dk-sec {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.dk-close {
-  flex: none;
-  width: 28px;
-  height: 28px;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--desk-sec);
-  font-size: 16px;
-  cursor: pointer;
-}
-
-.dk-panel-actions {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.dk-panel-actions--split {
-  justify-content: space-between;
-}
-
-/* Le righe di pulsanti: su una linea se ci stanno, altrimenti uno per riga a tutta larghezza (Opaco, Fosforo). */
-.dk-panel-actions .dk-btn {
-  flex: 1 1 auto;
-  padding: 0 11px;
-}
-
-.dk-line {
-  height: 1px;
-  background: var(--desk-line);
 }
 
 .dk-sec {
@@ -355,43 +316,6 @@ html.dk-doc #root {
 .dk-row-title {
   font-size: 13px;
   font-weight: 600;
-}
-
-.dk-switch {
-  position: relative;
-  flex: none;
-  width: 44px;
-  height: 26px;
-  padding: 0;
-  border: 0;
-  border-radius: 13px;
-  background: var(--desk-sw-off);
-  cursor: pointer;
-}
-
-.dk-switch[aria-checked="true"] {
-  background: var(--desk-primary-bg);
-}
-
-.dk-switch:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.dk-knob {
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--desk-knob-off);
-}
-
-.dk-switch[aria-checked="true"] .dk-knob {
-  left: auto;
-  right: 3px;
-  background: var(--desk-primary-fg);
 }
 
 .dk-field {
@@ -437,23 +361,48 @@ html.dk-doc #root {
   font-weight: 600;
 }
 
-.dk-panel-note {
-  margin: 0;
-  font-size: 11px;
-  line-height: 1.4;
-}
-
-.dk-link {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font-size: inherit;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
 /* ==================== Impostazioni (DeskPixySettings) ==================== */
+
+/* Scheda "Sul desktop" della pagina (DeskSection): stesse scelte, coi colori dell'app. */
+.dk-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dk-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.dk-section-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dk-section .dk-btn {
+  height: 36px;
+}
+
+.dk-section .dk-sec {
+  color: var(--text-secondary);
+}
+
+.dk-section .dk-seg,
+.dk-settings .dk-seg {
+  --desk-seg-bg: var(--panel-bg);
+  --desk-seg-border: 0;
+  --desk-primary-bg: var(--accent);
+  --desk-primary-fg: var(--on-accent);
+  --desk-fg: var(--text-primary);
+  max-width: 420px;
+}
 
 .dk-settings {
   display: flex;
@@ -502,11 +451,6 @@ html.dk-doc #root {
   box-shadow: inset 0 0 0 1px var(--accent);
 }
 
-.dk-place:disabled {
-  opacity: 0.55;
-  cursor: default;
-}
-
 .dk-checks {
   display: flex;
   flex-direction: column;
@@ -525,11 +469,3 @@ html.dk-doc #root {
   font-size: 13px;
 }
 
-.dk-settings .dk-seg {
-  --desk-seg-bg: var(--panel-bg);
-  --desk-seg-border: 0;
-  --desk-primary-bg: var(--accent);
-  --desk-primary-fg: var(--on-accent);
-  --desk-fg: var(--text-primary);
-  max-width: 420px;
-}

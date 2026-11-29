@@ -46,19 +46,15 @@ export interface DeskState {
   drag: boolean;
   size: DeskSize;
   bubbles: DeskBubbles;
-  /** "Pomodoro · Analisi 1" o, a timer avviato, "Studio · Analisi 1"; null = nessuna materia scelta. */
-  pomodoro: { label: string; running: boolean } | null;
 }
 
-/** Dal Rust alla finestra "pixy": dove disegnare corpo e mini schermata, in pixel CSS (evento `deskpixy:layout`). */
+/** Dal Rust alla finestra "pixy": dove disegnare il corpo, in pixel CSS (evento `deskpixy:layout`). */
 export interface DeskLayout {
   width: number;
   height: number;
   bodyLeft: number;
   bodyTop: number;
   bodySize: number;
-  /** `height`: spazio per la mini schermata; se è più alta scorre. */
-  panel: { left: number; top: number; below: boolean; height: number } | null;
 }
 
 /** Dal Rust: sta camminando e in che verso (evento `deskpixy:motion`). */
@@ -67,18 +63,11 @@ export interface DeskMotion {
   dir: -1 | 1;
 }
 
-/** Le sole azioni che la finestra "pixy" può chiedere (`Action` in desk_pixy.rs): le esegue la principale. */
-export type DeskAction =
-  | { kind: "openDashboard" }
-  | { kind: "startPomodoro" }
-  | { kind: "hideForHour" }
-  | { kind: "backToWidget" }
-  | { kind: "openSettings" }
-  | { kind: "setWalk"; value: boolean }
-  | { kind: "setDrag"; value: boolean }
-  | { kind: "setPlace"; value: DeskPlace }
-  | { kind: "setSize"; value: DeskSize }
-  | { kind: "setBubbles"; value: DeskBubbles };
+/**
+ * Le sole azioni che la finestra "pixy" può chiedere (`Action` in desk_pixy.rs): le interazioni col corpo, che la
+ * principale passa al cervello. Le scelte si cambiano dalla pagina di Pixy nell'app (DeskSection).
+ */
+export type DeskAction = { kind: "poke" } | { kind: "doubleClick" };
 
 /** Posizione salvata (impostazione `deskPixyPosition`), come la manda il Rust alla fine di un trascinamento. */
 export interface DeskPosition {
@@ -106,8 +95,6 @@ export const EVENT_LAYOUT = "deskpixy:layout";
 export const EVENT_MOTION = "deskpixy:motion";
 export const EVENT_ACTION = "deskpixy:action";
 export const EVENT_MOVED = "deskpixy:moved";
-/** Dal Rust: clic fuori da Pixy con la mini schermata aperta (solo Windows). */
-export const EVENT_OUTSIDE = "deskpixy:outside";
 
 export function parsePosition(raw: string): DeskPosition | null {
   if (!raw) return null;
@@ -140,5 +127,4 @@ export const deskConfig = (config: DeskConfig) => invoke<void>("deskpixy_config"
 // --- comandi della finestra "pixy" ---
 export const deskReady = () => invoke<void>("deskpixy_ready");
 export const deskDrag = (start: boolean) => invoke<void>("deskpixy_drag", { start });
-export const deskPanel = (open: boolean, width: number, height: number) => invoke<void>("deskpixy_panel", { open, width, height });
 export const deskAction = (action: DeskAction) => invoke<void>("deskpixy_action", { action });

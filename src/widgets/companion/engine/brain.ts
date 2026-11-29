@@ -74,6 +74,10 @@ const POPCORN_CHANCE = 0.35;
 const WEATHER_FORM_MS = 6000;
 const WEATHER_EVERY_MS: [number, number] = [3 * 60_000, 6 * 60_000];
 
+/** Pixy sul desktop: colpetti contati in questa finestra di tempo; oltre DESK_POKE_ANNOYED si secca. */
+const DESK_POKE_WINDOW_MS = 10_000;
+const DESK_POKE_ANNOYED = 5;
+
 /** Priorità delle reazioni: una più importante non viene coperta da una minore. */
 const PRIORITY = { random: 0, event: 1, study: 2, goal: 3, user: 4 } as const;
 type Priority = (typeof PRIORITY)[keyof typeof PRIORITY];
@@ -186,6 +190,8 @@ export class CompanionBrain {
 
   private pose: PoseId = "idle";
   private reaction: Reaction | null = null;
+  /** Colpetti su Pixy sul desktop negli ultimi 10 s. */
+  private deskPokes: number[] = [];
   private bubble: Bubble | null = null;
   private bubbleSeq = 0;
   private lastPhrase = new Map<PhraseKey, string>();
@@ -441,6 +447,38 @@ export class CompanionBrain {
         else this.react("happy", 1800, undefined, PRIORITY.study);
         this.say("guard_relief", {}, { priority: PRIORITY.study });
         break;
+      case "deskPoke": {
+        // Pixy sul desktop: spavento al primo colpetto, ride se continui, seccato se insisti (più di 5 in 10 s)
+        const t = this.now();
+        this.deskPokes = this.deskPokes.filter((at) => t - at < DESK_POKE_WINDOW_MS);
+        this.deskPokes.push(t);
+        const n = this.deskPokes.length;
+        if (n === 1) {
+          this.react("surprised", 1400, "exclaim", PRIORITY.user);
+          this.say("desk_poke", {}, { priority: PRIORITY.user, cooldownMs: 4000 });
+        } else if (n <= DESK_POKE_ANNOYED) {
+          this.reactPose("react_poke", 1800, PRIORITY.user);
+          this.say("desk_poke_more", {}, { priority: PRIORITY.user, cooldownMs: 3000 });
+        } else {
+          this.react("angry", 2200, undefined, PRIORITY.user);
+          this.say("desk_poke_annoyed", {}, { priority: PRIORITY.user, cooldownMs: 4000 });
+        }
+        break;
+      }
+      case "deskHop": {
+        // anche il doppio clic conta tra i colpetti: a forza di cliccare si secca lo stesso
+        const t = this.now();
+        this.deskPokes = this.deskPokes.filter((at) => t - at < DESK_POKE_WINDOW_MS);
+        this.deskPokes.push(t);
+        if (this.deskPokes.length > DESK_POKE_ANNOYED) {
+          this.react("angry", 2200, undefined, PRIORITY.user);
+          this.say("desk_poke_annoyed", {}, { priority: PRIORITY.user, cooldownMs: 4000 });
+        } else {
+          this.react("excited", 1500, undefined, PRIORITY.user);
+          this.say("desk_hop", {}, { priority: PRIORITY.user, cooldownMs: 8000 });
+        }
+        break;
+      }
       case "plannedStudyDone":
         if (this.isOn("study_goal")) this.reactPose("react_goal", 4000, PRIORITY.study);
         else this.react("proud", 2600, undefined, PRIORITY.study);

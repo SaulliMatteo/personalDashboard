@@ -1,9 +1,11 @@
 import { useCompanion } from "../useCompanion";
+import { DeskOptions } from "./DeskOptions";
 import "./desk.css";
 
 /*
  * Pixy sul desktop nella dashboard (mockup docs/mockup/widget/pixy-desktop-extra.html): il pulsantino della card 2×2,
- * il riquadro "è uscito" al posto della faccia e il pulsante della pagina. Fuori da Windows e macOS non compaiono.
+ * il riquadro "è uscito" al posto della faccia, il pulsante della pagina e la scheda "Sul desktop" della pagina. Fuori
+ * da Windows e macOS non compaiono.
  */
 
 export function DeskIcon() {
@@ -75,8 +77,59 @@ export function DeskPageAction() {
         </button>
       )}
       <p className="dk-page-note">
-        {desk.out ? "Pixy è sul desktop, sopra le altre app." : "Pixy esce dalla finestra e resta sopra le altre app. Lo richiami dal suo menu o da qui."}
+        {desk.out
+          ? "Pixy è sul desktop, sopra le altre app. Le sue scelte sono nella scheda «Sul desktop»."
+          : "Pixy esce dalla finestra e resta sopra le altre app. Lo richiami da qui."}
       </p>
+    </div>
+  );
+}
+
+/** Fino a che ora resta nascosto ("14:35"). */
+function hiddenTill(until: number): string {
+  return new Date(until).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
+}
+
+/** Scheda "Sul desktop" della pagina di Pixy: mandarlo fuori o richiamarlo, nasconderlo e tutte le scelte. */
+export function DeskSection() {
+  const { desk } = useCompanion();
+  return (
+    <div className="dk-section">
+      <div className="dk-section-head">
+        <span className="dk-row-text">
+          <span className="dk-row-title">{desk.out ? "Pixy è sul desktop" : "Pixy è nella dashboard"}</span>
+          <span className="dk-sec">
+            {!desk.out
+              ? "Esce dalla finestra e resta sopra le altre app. Puoi cambiare tutto anche mentre è fuori."
+              : desk.hiddenUntil > 0
+                ? `Nascosto fino alle ${hiddenTill(desk.hiddenUntil)}.`
+                : "Le scelte qui sotto valgono subito."}
+          </span>
+        </span>
+        <div className="dk-section-actions">
+          {desk.out ? (
+            <>
+              {desk.hiddenUntil > 0 ? (
+                <button type="button" className="dk-btn" onClick={desk.unhide}>
+                  Mostralo di nuovo
+                </button>
+              ) : (
+                <button type="button" className="dk-btn" onClick={desk.hideForHour}>
+                  Nascondi per un'ora
+                </button>
+              )}
+              <button type="button" className="dk-btn dk-btn--primary" onClick={desk.callBack}>
+                Richiamalo qui
+              </button>
+            </>
+          ) : (
+            <button type="button" className="dk-btn dk-btn--primary" onClick={desk.sendOut}>
+              Vai sul desktop
+            </button>
+          )}
+        </div>
+      </div>
+      <DeskOptions />
     </div>
   );
 }

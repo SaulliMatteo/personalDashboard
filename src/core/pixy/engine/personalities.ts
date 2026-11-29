@@ -33,6 +33,10 @@ export type PhraseKey =
   | "guard_glare"
   | "guard_alarm"
   | "guard_relief"
+  | "desk_poke"
+  | "desk_poke_more"
+  | "desk_poke_annoyed"
+  | "desk_hop"
   | "plan_done"
   | "welcome_back"
   | "sleep"
@@ -158,6 +162,10 @@ export const PERSONALITIES: Record<PersonalityId, Personality> = {
       guard_glare: ["Ehi… ti vedo, sai? 👀", "Mmh, quello non sembra studio…"],
       guard_alarm: ["Ehi{,name}! Torniamo a studiare? 📚", "Psst! Il pomodoro ti aspetta!"],
       guard_relief: ["Bentornato! 🎉", "Evviva, si torna a studiare!"],
+      desk_poke: ["Ehi! Mi hai spaventato! 😄", "Oh! Ciao!"],
+      desk_poke_more: ["Hihi, solletico!", "Ancora! 😆", "Ahah, smettila!"],
+      desk_poke_annoyed: ["Ok, basta adesso! 😤", "Ehi, così mi stordisci!"],
+      desk_hop: ["Yuppi! 🎉", "Hop!"],
       plan_done: ["{what} fatto: {min} minuti! 🎉", "Sessione completata! Sei un mito{,name}!", "Piano rispettato! Che orgoglio!"],
       welcome_back: ["Bentornato! Com'è andata con {app}?", "Eccoti{,name}! Tutto bene con {app}?", "Bentornato{,name}!"],
       sleep: ["Zzz…", "Faccio un pisolino…"],
@@ -239,6 +247,10 @@ export const PERSONALITIES: Record<PersonalityId, Personality> = {
       guard_glare: ["Ti sto guardando.", "Respira, e torna al lavoro."],
       guard_alarm: ["È il momento di tornare a studiare.", "Il pomodoro ti aspetta."],
       guard_relief: ["Bentornato.", "Bene, riprendiamo."],
+      desk_poke: ["Oh. Ciao.", "Mi hai colto di sorpresa."],
+      desk_poke_more: ["Va bene, va bene.", "Sono qui, tranquillo."],
+      desk_poke_annoyed: ["Basta così, per favore.", "Ora lasciami stare un po'."],
+      desk_hop: ["Hop.", "Un saltello."],
       plan_done: ["{what}: {min} minuti, come previsto. Bene.", "Sessione completata. Costanza."],
       welcome_back: ["Bentornato.", "Ah, eccoti. Tutto bene con {app}?"],
       sleep: ["Zzz…"],
@@ -320,6 +332,10 @@ export const PERSONALITIES: Record<PersonalityId, Personality> = {
       guard_glare: ["Mh… ti ho visto, eh.", "Anche io mi distraggo… ma ora no."],
       guard_alarm: ["*sbadiglio* Torniamo a studiare?", "Sveglia{,name}! Il pomodoro."],
       guard_relief: ["Oh, bentornato… zzz.", "Bene, si riprende."],
+      desk_poke: ["Eh?! Ero sveglio…", "Mh? Chi è?"],
+      desk_poke_more: ["Mh… cinque minuti…", "Zzz… eh?"],
+      desk_poke_annoyed: ["Lasciami dormire…", "Basta, ho sonno…"],
+      desk_hop: ["Hop… ah, che fatica.", "Un saltino… zzz."],
       plan_done: ["{what} fatto. Mi sono svegliato apposta.", "{min} minuti! Ora un riposino ce lo meritiamo."],
       welcome_back: ["Oh, sei tornato. Dormivo un po'.", "Tu con {app}, io con un pisolino."],
       sleep: ["Zzz…", "Zzz… zzz…"],
@@ -401,6 +417,10 @@ export const PERSONALITIES: Record<PersonalityId, Personality> = {
       guard_glare: ["Ti ho visto.", "Quella non è roba da studio."],
       guard_alarm: ["Basta così. Torna a studiare.", "Il pomodoro non si fa da solo."],
       guard_relief: ["Era ora.", "Bentornato. Finalmente."],
+      desk_poke: ["Ehi! Giù le mani.", "Che vuoi?"],
+      desk_poke_more: ["Smettila.", "Ancora?"],
+      desk_poke_annoyed: ["BASTA.", "Ora mi arrabbio sul serio."],
+      desk_hop: ["…hop. Contento?", "Salto. Visto?"],
       plan_done: ["{what}: {min} minuti. Ok, piano rispettato.", "Fatto quello che avevi detto. Raro."],
       welcome_back: ["Ah, ti sei ricordato di me. Divertente {app}, eh?", "Bentornato. Ci hai messo."],
       sleep: ["Zzz… (non svegliarmi)"],
@@ -484,6 +504,10 @@ export const PERSONALITIES: Record<PersonalityId, Personality> = {
       guard_glare: ["Ah, una pausa non programmata. Interessante.", "Ti vedo, eh. Non che mi importi."],
       guard_alarm: ["Sì, il pomodoro c'è ancora. Stupito?", "Torniamo a studiare? Dico per dire."],
       guard_relief: ["Oh, sei tornato. Che sorpresa.", "Bentornato. Lo segno sul calendario."],
+      desk_poke: ["Wow, un clic. Emozionante.", "Oh, mi hai trovato."],
+      desk_poke_more: ["Sì, sono ancora qui.", "Continua pure, ho tutto il giorno."],
+      desk_poke_annoyed: ["Record di clic battuto. Complimenti.", "Hai finito? Chiedo per un amico."],
+      desk_hop: ["Guarda, salto. Applausi.", "Hop. Spettacolare, lo so."],
       plan_done: ["{what}: {min} minuti. Hai fatto quello che avevi detto. Notevole.", "Piano rispettato. Me lo segno, è raro."],
       welcome_back: ["Bentornato. Com'era {app}? Non dirmelo.", "Eccoti{,name}. {app} ti ha lasciato andare."],
       sleep: ["Zzz… (sto solo riposando gli occhi)", "Mi sciolgo un attimo…"],
@@ -565,6 +589,10 @@ export const PERSONALITIES: Record<PersonalityId, Personality> = {
       guard_glare: ["Ti osservo.", "La distrazione passa. Lo studio resta."],
       guard_alarm: ["Torna a ciò che avevi scelto.", "Il pomodoro attende."],
       guard_relief: ["Bentornato.", "Si riprende."],
+      desk_poke: ["Sì?", "Ci sono."],
+      desk_poke_more: ["Calma.", "Ricevuto."],
+      desk_poke_annoyed: ["Basta.", "Fermo."],
+      desk_hop: ["Hop.", "Pronto."],
       plan_done: ["{what}: {min} minuti, come previsto. Bene così.", "Hai fatto ciò che avevi deciso. Questo conta."],
       welcome_back: ["Bentornato.", "Eccoti{,name}. Riprendiamo."],
       sleep: ["Riposo.", "La fiamma si abbassa…"],

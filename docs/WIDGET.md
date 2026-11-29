@@ -101,7 +101,7 @@ focus e serie, limiti, pause e sessioni, settimana, etichette delle date, dispos
   (`blockTargets` in `lib/limits.ts`; per una categoria `limitApps` in `lib/summary.ts`: app viste ieri e oggi, scelte
   a mano e, per Browser, i browser noti); il Rust (`src-tauri/src/screen_block.rs`) guarda l'app davanti ogni secondo e
   mette sopra la finestra `blocco` (`?view=blocco` in `main.tsx` → `block/BlockScreen.tsx`, senza DB: tema e testi
-  dal Rust). "Chiudi" = `WM_CLOSE` come la X; "Altri 15 minuti" una volta al giorno per limite
+  dal Rust; `main.tsx` toglie subito la splash di `index.html`, che lì nessun BootGate toglierebbe). "Chiudi" = `WM_CLOSE` come la X; "Altri 15 minuti" una volta al giorno per limite
   (`screentime_block_extensions` in `meta`, salvata dall'evento `screenblock:extended`; lo controlla anche il Rust);
   "Apri la dashboard" = evento `app:open-widget` → `NavContext`. Un'app di una categoria mai vista oggi viene presa al
   salvataggio dopo (≤ ~1 min). Nel widget l'avviso più urgente diventa "bloccata fino a mezzanotte" o "N min in più,
@@ -319,19 +319,20 @@ study/
 Pixy esce dalla finestra e cammina sopra la barra delle app (o sta fermo in un angolo), sopra le altre app. Solo
 Windows e macOS; su Linux e sul telefono l'opzione non c'è (sul telefono la pagina di Pixy lo dice). Mockup: tavole
 "Pixy sul desktop" e "impostazioni e menu" di `docs/mockup/widget/mockup-clessidra-pianificatore-pixy.html` e
-`docs/mockup/widget/pixy-desktop-extra.html` (pulsante nella card 2×2 e nella pagina, card "è uscito", mini
-schermata). Per ora solo Notte, Opaco (pigmento blu polvere di Pixy), Quaderno (post-it) e Fosforo; Vetro e Ombra
-prendono i valori di partenza dei token `--desk-*` (in fondo a `tokens.css` e `tokens-varianti.css`).
+`docs/mockup/widget/pixy-desktop-extra.html` (pulsante nella card 2×2 e nella pagina, card "è uscito"; le scelte
+stanno nella scheda "Sul desktop" della pagina). Per ora solo Notte, Opaco (pigmento blu polvere di Pixy), Quaderno
+(post-it) e Fosforo; Vetro e Ombra prendono i valori di partenza dei token `--desk-*` (in fondo a `tokens.css` e `tokens-varianti.css`).
 
 ```
 companion/desk/
 ├─ deskApi.ts             comandi ed eventi tra le due finestre, tipi, posizione salvata, filtro dei fumetti
 │                         (prova scripts/companion/desk.test.mts)
 ├─ useDeskPixyBridge.ts   nella principale (dentro CompanionProvider): scelte al Rust, stato alla finestra "pixy",
-│                         azioni della mini schermata
-├─ DeskPixyWindow.tsx     la finestra "pixy" (pixy.html → src/pixy-main.tsx): corpo, fumetto, mini schermata
-├─ DeskCardParts.tsx      pulsantino della card 2×2, riquadro "è uscito", pulsante della pagina
-└─ DeskPixySettings.tsx   pannello nelle impostazioni di Pixy (settingsPanel)
+│                         colpetti e doppi clic al cervello (eventi deskPoke/deskHop dell'activityBus)
+├─ DeskPixyWindow.tsx     la finestra "pixy" (pixy.html → src/pixy-main.tsx): corpo, fumetto, saltello
+├─ DeskCardParts.tsx      pulsantino della card 2×2, riquadro "è uscito", pulsante e scheda "Sul desktop" della pagina
+├─ DeskOptions.tsx        le scelte (dove sta, cammina, trascina, si nasconde, grandezza, fumetti), in pagina e impostazioni
+└─ DeskPixySettings.tsx   pannello nelle impostazioni di Pixy (settingsPanel): acceso + DeskOptions
 ```
 
 - **Due finestre, un cervello.** Il cervello resta nella principale (CompanionProvider, attivo anche senza card in
@@ -342,27 +343,28 @@ companion/desk/
 - **Il Rust muove la finestra** (thread `deskpixy`): posizione, camminata sulla barra (36 px/s, soste a caso, si
   ferma col mouse a meno di 140 px), trascinamento (segue il cursore: la finestra non prende mai il focus, quindi il
   trascinamento di sistema non partirebbe; su Windows finisce anche col tasto rilasciato fuori, `GetAsyncKeyState`),
-  clic che passano (`set_ignore_cursor_events` tranne sul corpo e sulla mini schermata), e il nascondersi con un'app a
+  clic che passano (`set_ignore_cursor_events` tranne sul corpo), e il nascondersi con un'app a
   schermo intero **sul monitor di Pixy** (finestra in primo piano che lo copre tutto e non è solo ingrandita: con la
   barra a scomparsa anche una finestra ingrandita copre il monitor) o con la dashboard aperta. Un clic senza spostamento
-  non salva la posizione; nascosto, la mini schermata si chiude. Manda alla pagina dove disegnare (`deskpixy:layout`, pixel CSS) e se cammina (`deskpixy:motion`).
-  La finestra è grande quanto corpo + fumetto; con la mini schermata aperta si allarga e la mette dal lato con più posto
-  (di solito sopra); se non ci sta è più bassa e scorre. "In un angolo" non sale oltre il posto del fumetto. Geometrie provate con `cargo test --lib desk_pixy`.
-- **Clic sul corpo** = mini schermata (anche col clic destro), **doppio clic** = dashboard, **tieni premuto** = trascina
-  (se "Posso trascinarlo"). Lasciato, si appoggia alla barra ("Sulla barra") o resta dove l'hai messo ("In un
-  angolo"); la posizione si salva come monitor + frazioni dell'area di lavoro (`deskPixyPosition`). Un clic fuori
-  chiude la mini schermata (solo Windows).
-- **Mini schermata**: Apri la dashboard, "Pomodoro · materia" (l'ultima scelta nel timer, `studyLastSubject`
-  dell'activityBus: parte subito se il timer è fermo, con l'intent `study.openTimer` + `start`, che il timer ascolta
-  con `onWidgetIntent` anche a pagina aperta; a timer avviato "Studio · materia" apre solo lo Studio; senza materia
-  "Apri lo Studio"), Cammina da solo, Posso trascinarlo, Dove sta, Grandezza, Fumetti, Nascondi per un'ora, Torna nel
-  widget. Le azioni sono un elenco chiuso (`Action` in `desk_pixy.rs`) che la principale esegue.
+  non salva la posizione. Manda alla pagina dove disegnare (`deskpixy:layout`, pixel CSS) e se cammina (`deskpixy:motion`).
+  La finestra è grande quanto corpo + fumetto. "In un angolo" non sale oltre il posto del fumetto. Geometrie provate con `cargo test --lib desk_pixy`.
+- **Clic sul corpo** = colpetto, subito (niente attesa del doppio clic): saltello di spavento nella finestra e
+  reazione del cervello (evento `deskPoke`: spavento al primo, ride se continui, seccato oltre 5 in 10 s, frasi
+  `desk_poke*` delle personalità). **Doppio clic** = saltello contento (`deskHop`; il primo clic ha già dato il
+  colpetto; conta anche lui tra i colpetti). Una pressione oltre 600 ms senza muoversi non è un colpetto. "Nascosto
+  fino alle…" si ricontrolla ogni 30 s (dopo una sospensione i timer del WebView arrivano in ritardo). **Tieni premuto** = trascina (se "Posso trascinarlo"). Lasciato, si appoggia alla barra ("Sulla barra") o
+  resta dove l'hai messo ("In un angolo"); la posizione si salva come monitor + frazioni dell'area di lavoro
+  (`deskPixyPosition`). Il clic destro non fa niente.
+- **Scheda "Sul desktop"** della pagina di Pixy (solo Windows e macOS; altrove la riga che lo dice): Vai sul desktop /
+  Richiamalo qui, Nascondi per un'ora / Mostralo di nuovo, e le scelte di `DeskOptions`, che valgono subito anche con
+  Pixy fuori (la principale rimanda la `Config` al Rust). La finestra `pixy` non cambia nessuna scelta: le sue azioni
+  sono un elenco chiuso (`Action` in `desk_pixy.rs`: `poke`, `doubleClick`).
 - **Fumetti**: "Importanti" = priorità ≥ 1 del cervello (tutti tranne le chiacchiere spontanee).
 - **Si nasconde**: "Nascondi per un'ora" (`deskPixyHiddenUntil`), videochiamata = app di categoria "call" in primo
   piano (serve «Osserva l'app in primo piano»; la condivisione dello schermo in sé non si vede), schermo intero,
   dashboard aperta (spento di default).
 - **Impostazioni** `deskPixy*`: tutte **per dispositivo** (`PER_DEVICE_SETTINGS`, mai sincronizzate: dipendono dagli
-  schermi di questo computer), `custom` (si cambiano dalla mini schermata e da DeskPixySettings). Nessuna tabella.
+  schermi di questo computer), `custom` (si cambiano da DeskOptions, nella scheda "Sul desktop" e in DeskPixySettings). Nessuna tabella.
 - **Sicurezza**: capability `pixy.json`, vedi `docs/SICUREZZA.md`.
 - Da fare: "Sulla finestra attiva" (nel mockup) è una fase a parte; macOS mai provato dal vivo.
 

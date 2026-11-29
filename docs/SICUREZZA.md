@@ -148,10 +148,10 @@ concede la sola lettura del singolo file. Dettagli in `docs/ANDROID.md`.
   aggirarla (basta Gestione attività): è un aiuto per chi la accende.
 - Pixy sul desktop (Windows e macOS, `src-tauri/src/desk_pixy.rs`): seconda finestra, `pixy` (`pixy.html`, ingresso
   leggero senza DB), con lo stesso `is_app_url` della principale e una capability sua (`capabilities/pixy.json`: solo
-  gli eventi e `deskpixy_ready`, `_drag`, `_panel`, `_action`; con `remote.urls` di localhost:14321 per macOS). Non
+  gli eventi e `deskpixy_ready`, `_drag`, `_action`; con `remote.urls` di localhost:14321 per macOS). Non
   legge né scrive dati: riceve dalla principale solo lo snapshot di Pixy e le impostazioni di disegno. Le azioni sono
-  un elenco chiuso (`Action`, valori controllati nel Rust) che la principale esegue; la grandezza della mini schermata
-  è limitata. `deskpixy_config` e `deskpixy_supported` sono solo della principale. `macOSPrivateApi` (feature
+  un elenco chiuso (`Action`: colpetto e doppio clic) che la principale passa al cervello; le scelte non si
+  cambiano dalla finestra `pixy`, solo dalla principale. `deskpixy_config` e `deskpixy_supported` sono solo della principale. `macOSPrivateApi` (feature
   `macos-private-api`) serve alla finestra trasparente su macOS: non dà permessi alla pagina, ma esclude l'App Store.
 - Tempo allo schermo: il titolo della finestra non va mai su disco, nei log né nel sync (`docs/WIDGET.md`). Sul
   telefono il permesso `PACKAGE_USAGE_STATS` (plugin `usage-stats`, comandi `screentime_usage_*` solo in

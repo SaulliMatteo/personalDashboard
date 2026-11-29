@@ -1,8 +1,6 @@
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { emitTo, listen } from "@tauri-apps/api/event";
-import { getActivity, subscribeActivity } from "../../../core/activity/activityBus";
-import { requestWidgetIntent } from "../../../core/nav/intents";
-import { requestView } from "../../../core/nav/viewRequests";
+import { emitActivityEvent } from "../../../core/activity/activityBus";
 import type { BrainSnapshot } from "../../../core/pixy/engine/snapshot";
 import type { ForegroundApp } from "../../../core/system/appCategory";
 import { useSettings } from "../../../core/settings/useSettings";
@@ -25,6 +23,7 @@ import {
 } from "./deskApi";
 
 const HOUR_MS = 60 * 60 * 1000;
+const HIDDEN_CHECK_MS = 30_000;
 const WINDOW_LABEL = "pixy";
 
 /** Pixy sul desktop visto dalla dashboard: per la card ("è uscito"), il pulsante e la pagina. */
@@ -33,26 +32,32 @@ export interface DeskPixyControls {
   supported: boolean;
   /** Acceso: Pixy è fuori, sul desktop. */
   out: boolean;
+  /** Fuori ma nascosto per un'ora: fino a quando (ms), altrimenti 0. */
+  hiddenUntil: number;
   sendOut: () => void;
   callBack: () => void;
+  hideForHour: () => void;
+  /** Torna subito visibile (annulla "Nascondi per un'ora"). */
+  unhide: () => void;
 }
 
 /**
  * Nella finestra principale, dentro il CompanionProvider (sempre montato): tiene in pari la finestra "pixy" di
- * Pixy sul desktop (src-tauri/src/desk_pixy.rs) con le impostazioni, lo snapshot del cervello e il timer, ed esegue
- * le azioni della mini schermata. `foreground` serve per nascondersi in videochiamata (app "call" in primo piano).
+ * Pixy sul desktop (src-tauri/src/desk_pixy.rs) con le impostazioni e lo snapshot del cervello, e passa al cervello
+ * colpetti e doppi clic sul corpo. `foreground` serve per nascondersi in videochiamata (app "call" in primo piano).
  */
 export function useDeskPixyBridge(snapshot: BrainSnapshot, foreground: ForegroundApp | null): DeskPixyControls {
   const { settings, updateSetting } = useSettings();
   const supported = deskPixySupported();
   const enabled = supported && settings.deskPixyEnabled;
 
-  // "Nascondi per un'ora": quando scade si ricalcola
+  // "Nascondi per un'ora": quando scade si ricalcola. Al massimo ogni 30 s, non un timer solo fino alla scadenza:
+  // dopo una sospensione del PC i timer del WebView possono scattare con ore di ritardo.
   const [now, setNow] = useState(() => Date.now());
   const hiddenUntil = settings.deskPixyHiddenUntil;
   useEffect(() => {
     if (!enabled || hiddenUntil <= Date.now()) return;
-    const id = window.setTimeout(() => setNow(Date.now()), Math.min(hiddenUntil - Date.now() + 500, 2 ** 31 - 1));
+    const id = window.setTimeout(() => setNow(Date.now()), Math.min(hiddenUntil - Date.now() + 500, HIDDEN_CHECK_MS));
     return () => window.clearTimeout(id);
   }, [enabled, hiddenUntil, now]);
 
@@ -91,10 +96,6 @@ export function useDeskPixyBridge(snapshot: BrainSnapshot, foreground: Foregroun
   }, [supported, config]);
 
   // stato per la finestra "pixy": solo quando cambia qualcosa (lo snapshot cambia oggetto solo se cambia l'aspetto)
-  const activity = useSyncExternalStore(subscribeActivity, getActivity);
-  const subject = activity.studyLastSubject;
-  const running = activity.studyTimer !== null;
-  const pomodoroLabel = running ? (activity.studySubjectName ?? subject?.name ?? null) : (subject?.name ?? null);
   const [readyTick, setReadyTick] = useState(0);
   // le impostazioni cambiano oggetto a ogni modifica: un oggetto nuovo solo se cambiano quelle del disegno
   const drawJson = JSON.stringify(DRAW_KEYS.map((k) => settings[k]));
@@ -114,7 +115,6 @@ export function useDeskPixyBridge(snapshot: BrainSnapshot, foreground: Foregroun
       drag: settings.deskPixyDrag,
       size: settings.deskPixySize,
       bubbles: settings.deskPixyBubbles,
-      pomodoro: pomodoroLabel ? { label: pomodoroLabel, running } : null,
     };
     void emitTo(WINDOW_LABEL, EVENT_STATE, state).catch(() => {});
   }, [
@@ -127,73 +127,38 @@ export function useDeskPixyBridge(snapshot: BrainSnapshot, foreground: Foregroun
     settings.deskPixyDrag,
     settings.deskPixySize,
     settings.deskPixyBubbles,
-    pomodoroLabel,
-    running,
     readyTick,
   ]);
 
-  // eventi dal Rust: pronta, spostato, azioni della mini schermata
+  // eventi dal Rust: pronta, spostato, colpetti e doppi clic (li fa reagire il cervello, con la faccia e i fumetti)
   useEffect(() => {
     if (!supported) return;
     const offs = [
       listen(EVENT_READY, () => setReadyTick((n) => n + 1)),
       listen<DeskPosition>(EVENT_MOVED, (e) => updateSetting("deskPixyPosition", serializePosition(e.payload))),
-      listen<DeskAction>(EVENT_ACTION, (e) => runAction(e.payload)),
+      listen<DeskAction>(EVENT_ACTION, (e) => {
+        if (e.payload.kind === "poke") emitActivityEvent({ type: "deskPoke" });
+        else if (e.payload.kind === "doubleClick") emitActivityEvent({ type: "deskHop" });
+      }),
     ];
     return () => {
       for (const off of offs) void off.then((f) => f());
     };
-
-    function runAction(action: DeskAction): void {
-      switch (action.kind) {
-        case "openDashboard":
-          // la finestra la mostra già il Rust (anche dal tray), sulla vista in cui era
-          return;
-        case "startPomodoro": {
-          const a = getActivity();
-          const id = a.studyLastSubject?.id ?? null;
-          if (a.studyTimer === null && id !== null) requestWidgetIntent("study", { type: "openTimer", subjectId: id, start: true });
-          requestView({ type: "widget", widgetId: "study" });
-          return;
-        }
-        case "hideForHour":
-          updateSetting("deskPixyHiddenUntil", Date.now() + HOUR_MS);
-          return;
-        case "backToWidget":
-          updateSetting("deskPixyEnabled", false);
-          return;
-        case "openSettings":
-          requestView({ type: "settings", section: "widgets" });
-          return;
-        case "setWalk":
-          updateSetting("deskPixyWalk", action.value);
-          return;
-        case "setDrag":
-          updateSetting("deskPixyDrag", action.value);
-          return;
-        case "setPlace":
-          updateSetting("deskPixyPlace", action.value);
-          return;
-        case "setSize":
-          updateSetting("deskPixySize", action.value);
-          return;
-        case "setBubbles":
-          updateSetting("deskPixyBubbles", action.value);
-          return;
-      }
-    }
   }, [supported, updateSetting]);
 
   return useMemo(
     () => ({
       supported,
       out: enabled,
+      hiddenUntil: hiddenUntil > now ? hiddenUntil : 0,
       sendOut: () => {
         updateSetting("deskPixyHiddenUntil", 0);
         updateSetting("deskPixyEnabled", true);
       },
       callBack: () => updateSetting("deskPixyEnabled", false),
+      hideForHour: () => updateSetting("deskPixyHiddenUntil", Date.now() + HOUR_MS),
+      unhide: () => updateSetting("deskPixyHiddenUntil", 0),
     }),
-    [supported, enabled, updateSetting]
+    [supported, enabled, hiddenUntil, now, updateSetting]
   );
 }

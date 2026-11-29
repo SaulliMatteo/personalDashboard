@@ -66,8 +66,6 @@ export interface ActivityStatus {
   studySubjectName: string | null;
   /** Id della materia del timer di Studio avviato (null = nessuna). Il Calendario lo confronta col pianificato. */
   studySubjectId: number | null;
-  /** L'ultima materia scelta nel timer di Studio, anche a timer fermo (null = nessuna): "Pomodoro · materia" di Pixy. */
-  studyLastSubject: { id: number; name: string } | null;
   /** Temperatura attuale del widget Meteo, in °C (null = meteo spento o non ancora arrivato). */
   weatherTemperature: number | null;
   /** Secondi di studio registrati oggi (sessioni concluse). Li usano intestazione e barra laterale. */
@@ -103,7 +101,10 @@ export type ActivityEvent =
   /** Clessidra delle scadenze: una scadenza è entrata nelle ultime 24 ore (`left` = "7 h 40", come nella card). */
   | { type: "deadlineNear"; title: string; left: string }
   /** Guardiano dello Studio: sei tornato a studiare dopo lo sguardo storto (o la notifica). */
-  | { type: "guardRelief" };
+  | { type: "guardRelief" }
+  /** Pixy sul desktop: un colpetto (clic sul corpo) o un doppio clic (saltello contento). */
+  | { type: "deskPoke" }
+  | { type: "deskHop" };
 
 const IDLE: ActivityStatus = {
   studying: false,
@@ -115,7 +116,6 @@ const IDLE: ActivityStatus = {
   videoDurationSeconds: null,
   studySubjectName: null,
   studySubjectId: null,
-  studyLastSubject: null,
   weatherTemperature: null,
   studyTodaySeconds: 0,
   studyTodaySpans: [],

@@ -16,7 +16,8 @@ import { APP_CATEGORIES, type AppCategory } from "../../core/system/appCategory"
 import { systemSignalsAvailable } from "../../core/system/systemApi";
 import { isMac } from "../../core/system/platform";
 import "./CompanionDetail.css";
-import { DeskPageAction } from "./desk/DeskCardParts";
+import { DeskPageAction, DeskSection } from "./desk/DeskCardParts";
+import { deskPixySupported } from "./desk/deskApi";
 
 const CATEGORY_LABELS: Record<AppCategory, string> = {
   coding: "programmazione",
@@ -31,18 +32,20 @@ const CATEGORY_LABELS: Record<AppCategory, string> = {
   other: "altro",
 };
 
-type Tab = "animations" | "personality" | "apps" | "settings";
+type Tab = "animations" | "personality" | "apps" | "desk" | "settings";
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "animations", label: "Animazioni" },
   { id: "personality", label: "Personalità" },
   { id: "apps", label: "App viste" },
+  { id: "desk", label: "Sul desktop" },
   { id: "settings", label: "Impostazioni" },
 ];
 
 /** Senza segnali di sistema (Android, Linux) Pixy vede solo l'app: niente "App viste" né pose per le app. */
 const SYSTEM_SIGNALS = systemSignalsAvailable();
-const VISIBLE_TABS = SYSTEM_SIGNALS ? TABS : TABS.filter((t) => t.id !== "apps");
+/** "Sul desktop" solo su Windows e macOS: altrove la pagina ha la riga che lo dice. */
+const VISIBLE_TABS = TABS.filter((t) => (t.id !== "apps" || SYSTEM_SIGNALS) && (t.id !== "desk" || deskPixySupported()));
 const VISIBLE_CATEGORIES = SYSTEM_SIGNALS ? ANIMATION_CATEGORIES : ANIMATION_CATEGORIES.filter((c) => c.id !== "apps");
 
 const DEFAULT_SUBTITLE = "Il tuo compagno di scrivania: personalità, animazioni e comportamento.";
@@ -519,6 +522,12 @@ function CompanionDetail() {
                     })}
                   </ul>
                 )}
+              </section>
+            )}
+
+            {tab === "desk" && (
+              <section className="companion-card">
+                <DeskSection />
               </section>
             )}
 

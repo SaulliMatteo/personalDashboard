@@ -180,7 +180,8 @@ export const DEFAULT_SETTINGS = {
    *  schermo: nessuna voce in SETTING_DEFS. Sincronizzata: vale anche per le righe arrivate dagli altri dispositivi. */
   companionAppCategories: "",
   // Pixy sul desktop (widgets/companion/desk/, src-tauri/src/desk_pixy.rs): tutte per dispositivo, solo Windows e macOS.
-  // Si cambiano dalla mini schermata di Pixy sul desktop e da DeskPixySettings: nessun controllo automatico (`custom`).
+  // Si cambiano dalla scheda "Sul desktop" della pagina di Pixy e da DeskPixySettings (DeskOptions): nessun
+  // controllo automatico (`custom`).
   deskPixyEnabled: false,
   deskPixyPlace: "bar" as "bar" | "corner",
   deskPixyWalk: true,

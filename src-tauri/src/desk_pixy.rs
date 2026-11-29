@@ -3,7 +3,7 @@
 //! Il cervello vive nella finestra principale (widgets/companion): lei manda qui le scelte (`deskpixy_config`) e alla
 //! finestra `pixy` lo snapshot da disegnare (evento `deskpixy:state`). Qui sta ciò che riguarda lo schermo e deve
 //! correre anche con la principale nascosta: un thread (`deskpixy`) crea e sposta la finestra, la fa camminare sulla
-//! barra, la segue col mouse mentre la trascini, lascia passare i clic tranne sul corpo e sulla mini schermata, e la
+//! barra, la segue col mouse mentre la trascini, lascia passare i clic tranne sul corpo, e la
 //! nasconde con un'app a schermo intero sul suo monitor o, se scelto, con la dashboard aperta.
 //!
 //! La finestra `pixy` (pixy.html, src/pixy-main.tsx) è trasparente, senza bordi, sempre in primo piano, fuori dalla
@@ -11,9 +11,9 @@
 //! trascinamento non lo fa il sistema (non partirebbe): lo fa questo thread seguendo il cursore.
 //!
 //! Difese (docs/SICUREZZA.md): la finestra carica solo l'app (`is_app_url`) e ha una capability sua
-//! (`capabilities/pixy.json`) con i soli comandi `deskpixy_ready`, `deskpixy_drag`, `deskpixy_panel` e
-//! `deskpixy_action`; le azioni sono un elenco chiuso (`Action`), controllato qui, che la principale esegue. Niente DB,
-//! file, rete o altri comandi.
+//! (`capabilities/pixy.json`) con i soli comandi `deskpixy_ready`, `deskpixy_drag` e `deskpixy_action`; le azioni
+//! sono un elenco chiuso (`Action`: colpetto e doppio clic) che la principale passa al cervello. Niente DB, file,
+//! rete o altri comandi.
 //!
 //! macOS: un'app a schermo intero sta in uno Spazio suo, dove una finestra normale (anche sempre in primo piano) non
 //! compare: lì basta non chiedere di stare in tutti gli Spazi. Linux: non supportato (`deskpixy_supported`).
@@ -30,17 +30,14 @@ use tauri::{AppHandle, Emitter, Manager, State};
 pub const WINDOW_LABEL: &str = "pixy";
 /// Spazio sopra il corpo per il fumetto, in pixel logici.
 const BUBBLE_SPACE: f64 = 96.0;
-/// Larghezza minima della finestra a mini schermata chiusa (il fumetto è più largo del corpo).
+/// Larghezza minima della finestra (il fumetto è più largo del corpo).
 const MIN_WIDTH: f64 = 230.0;
-/// Distanza tra il corpo e la mini schermata.
-const PANEL_GAP: f64 = 10.0;
 /// Margine dai bordi dell'area di lavoro per la prima posizione "In un angolo".
 const CORNER_MARGIN: f64 = 16.0;
 /// Velocità della camminata, pixel logici al secondo.
 const WALK_SPEED: f64 = 36.0;
 /// Col mouse più vicino di così al corpo Pixy si ferma (mockup: "così non è mai sotto il puntatore").
 const NEAR_POINTER: f64 = 140.0;
-const MAX_PANEL: f64 = 900.0;
 
 /// Le scelte della finestra principale (impostazioni `deskPixy*` per dispositivo e stato del momento).
 #[derive(Deserialize, Clone, Debug, PartialEq)]
@@ -69,7 +66,7 @@ pub struct SavedPosition {
     y: f64,
 }
 
-/// Dove disegnare corpo e mini schermata dentro la finestra, in pixel CSS (evento `deskpixy:layout`).
+/// Dove disegnare il corpo dentro la finestra, in pixel CSS (evento `deskpixy:layout`).
 #[derive(Serialize, Clone, Debug, PartialEq, Default)]
 #[serde(rename_all = "camelCase")]
 struct CssLayout {
@@ -78,19 +75,6 @@ struct CssLayout {
     body_left: f64,
     body_top: f64,
     body_size: f64,
-    /// null = mini schermata chiusa.
-    panel: Option<PanelPlace>,
-}
-
-#[derive(Serialize, Clone, Debug, PartialEq)]
-#[serde(rename_all = "camelCase")]
-struct PanelPlace {
-    left: f64,
-    top: f64,
-    /// La mini schermata sta sotto il corpo (Pixy vicino al bordo alto).
-    below: bool,
-    /// Altezza disponibile: se la mini schermata è più alta scorre.
-    height: f64,
 }
 
 /// Camminata, per le gambe (evento `deskpixy:motion`).
@@ -113,8 +97,6 @@ struct Inner {
     drag: Option<(f64, f64)>,
     /// Dove stava l'ancora alla pressione: un clic senza spostamento non salva la posizione.
     drag_from: Option<(f64, f64)>,
-    /// Mini schermata aperta: larghezza e altezza in pixel CSS.
-    panel: Option<(f64, f64)>,
     css: CssLayout,
     motion: Option<Motion>,
     shown: bool,
@@ -169,9 +151,7 @@ pub fn deskpixy_config(app: AppHandle, state: State<'_, DeskPixyState>, config: 
 #[tauri::command]
 pub fn deskpixy_ready(app: AppHandle, state: State<'_, DeskPixyState>) {
     let (css, motion) = {
-        let mut inner = lock(&state.0);
-        // pagina (ri)caricata: la mini schermata è chiusa, anche se prima della ricarica era aperta
-        inner.panel = None;
+        let inner = lock(&state.0);
         (inner.css.clone(), inner.motion)
     };
     let _ = app.emit_to(WINDOW_LABEL, "deskpixy:layout", css);
@@ -193,7 +173,7 @@ pub fn deskpixy_drag(app: AppHandle, state: State<'_, DeskPixyState>, start: boo
         }
         return;
     }
-    if !inner.config.as_ref().is_some_and(|c| c.drag) || inner.panel.is_some() {
+    if !inner.config.as_ref().is_some_and(|c| c.drag) {
         return;
     }
     let (Some((ax, ay)), Ok(cursor)) = (inner.anchor, window.cursor_position()) else { return };
@@ -201,54 +181,18 @@ pub fn deskpixy_drag(app: AppHandle, state: State<'_, DeskPixyState>, start: boo
     inner.drag_from = Some((ax, ay));
 }
 
-/// Dalla finestra `pixy`: mini schermata aperta (con la sua grandezza in pixel CSS) o chiusa.
-#[tauri::command]
-pub fn deskpixy_panel(state: State<'_, DeskPixyState>, open: bool, width: f64, height: f64) {
-    let mut inner = lock(&state.0);
-    inner.panel = if open && width.is_finite() && height.is_finite() {
-        Some((width.clamp(120.0, 600.0), height.clamp(80.0, MAX_PANEL)))
-    } else {
-        None
-    };
-}
-
-/// Le sole cose che la finestra `pixy` può chiedere (mini schermata, doppio clic). Le esegue la principale.
+/// Le sole cose che la finestra `pixy` può chiedere: le interazioni col corpo. La principale le passa al cervello.
 #[derive(Deserialize, Serialize, Clone, Debug)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum Action {
-    OpenDashboard,
-    StartPomodoro,
-    HideForHour,
-    BackToWidget,
-    OpenSettings,
-    SetWalk { value: bool },
-    SetDrag { value: bool },
-    SetPlace { value: String },
-    SetSize { value: String },
-    SetBubbles { value: String },
-}
-
-impl Action {
-    fn valid(&self) -> bool {
-        match self {
-            Action::SetPlace { value } => matches!(value.as_str(), "bar" | "corner"),
-            Action::SetSize { value } => matches!(value.as_str(), "small" | "medium" | "large"),
-            Action::SetBubbles { value } => matches!(value.as_str(), "important" | "all" | "never"),
-            _ => true,
-        }
-    }
+    /// Clic sul corpo: un colpetto.
+    Poke,
+    /// Doppio clic: un saltello contento.
+    DoubleClick,
 }
 
 #[tauri::command]
 pub fn deskpixy_action(app: AppHandle, action: Action) {
-    if !action.valid() {
-        return;
-    }
-    // le azioni che portano alla dashboard la mostrano subito, anche se la principale sta nel tray
-    if matches!(action, Action::OpenDashboard | Action::StartPomodoro | Action::OpenSettings) {
-        #[cfg(desktop)]
-        crate::app_tray::show_main(&app);
-    }
     let _ = app.emit_to("main", "deskpixy:action", action);
 }
 
@@ -348,49 +292,29 @@ fn clamp_anchor(cfg: &Config, area: Area, (x, y): (f64, f64)) -> (f64, f64) {
     (cx, bottom)
 }
 
-/// Rettangoli (fisici) di finestra, corpo e mini schermata, e la disposizione CSS da mandare alla pagina.
+/// Rettangoli (fisici) di finestra e corpo, e la disposizione CSS da mandare alla pagina.
 struct Geometry {
     window: (f64, f64, f64, f64),
     body: (f64, f64, f64, f64),
-    panel: Option<(f64, f64, f64, f64)>,
     css: CssLayout,
 }
 
-fn geometry(cfg: &Config, area: Area, (cx, bottom): (f64, f64), panel: Option<(f64, f64)>) -> Geometry {
+fn geometry(cfg: &Config, area: Area, (cx, bottom): (f64, f64)) -> Geometry {
     let s = area.scale;
     let b = body_size(&cfg.size);
-    let base_w = (b * 2.4).max(MIN_WIDTH);
-    // la mini schermata va dal lato con più posto (sopra di solito); se non ci sta, è più bassa e scorre
-    let panel = panel.map(|(pw, ph)| {
-        let room_above = (bottom - area.y) / s - b - PANEL_GAP;
-        let room_below = (area.y + area.h - bottom) / s - PANEL_GAP;
-        let below = room_above < ph && room_below > room_above;
-        let room = if below { room_below } else { room_above };
-        (pw, ph.min((room - 8.0).max(80.0)), below)
-    });
-    let (w, h, below) = match panel {
-        None => (base_w, b + BUBBLE_SPACE, false),
-        Some((pw, ph, below)) => (base_w.max(pw + 16.0), b + PANEL_GAP + ph, below),
-    };
+    let (w, h) = ((b * 2.4).max(MIN_WIDTH), b + BUBBLE_SPACE);
     let (win_w, win_h) = (w * s, h * s);
-    let body_top = if below { 0.0 } else { h - b };
+    let body_top = h - b;
     // finestra centrata sul corpo ma dentro l'area di lavoro: vicino al bordo il corpo non è al centro
     let win_x = (cx - win_w / 2.0).clamp(area.x, (area.x + area.w - win_w).max(area.x));
-    let win_y = bottom - (body_top + b) * s;
+    let win_y = bottom - h * s;
     // centesimi di pixel: senza il rumore della virgola la disposizione non si rimanda a ogni passo
-    let round = |v: f64| (v * 100.0).round() / 100.0;
-    let body_left = round((cx - win_x) / s - b / 2.0);
-    let css_panel = panel.map(|(pw, ph, _)| {
-        let left = round((body_left + b / 2.0 - pw / 2.0).clamp(8.0, (w - pw - 8.0).max(8.0)));
-        let top = if below { b + PANEL_GAP } else { h - b - PANEL_GAP - ph };
-        PanelPlace { left, top, below, height: round(ph) }
-    });
-    let panel_rect = css_panel.as_ref().zip(panel).map(|(p, (pw, ph, _))| (win_x + p.left * s, win_y + p.top * s, pw * s, ph * s));
+    let body_left = ((cx - win_x) / s - b / 2.0) * 100.0;
+    let body_left = body_left.round() / 100.0;
     Geometry {
         window: (win_x, win_y, win_w, win_h),
         body: (win_x + body_left * s, win_y + body_top * s, b * s, b * s),
-        panel: panel_rect,
-        css: CssLayout { width: w, height: h, body_left, body_top, body_size: b, panel: css_panel },
+        css: CssLayout { width: w, height: h, body_left, body_top, body_size: b },
     }
 }
 
@@ -441,7 +365,6 @@ fn run(app: AppHandle, shared: Arc<Mutex<Inner>>) {
     let mut rest_until = Instant::now();
     let mut walk_until = Instant::now() + Duration::from_secs(rng.next(6, 14));
     let mut applied: Option<(f64, f64, f64, f64)> = None;
-    let mut was_down = false;
     let mut last_scale = 0.0;
 
     loop {
@@ -468,7 +391,6 @@ fn run(app: AppHandle, shared: Arc<Mutex<Inner>>) {
             inner.shown = false;
             inner.ignoring = None;
             inner.drag = None;
-            inner.panel = None;
             inner.motion = None;
             inner.css = CssLayout::default();
             return;
@@ -525,10 +447,7 @@ fn run(app: AppHandle, shared: Arc<Mutex<Inner>>) {
             covered = fullscreen || dashboard;
         }
 
-        let (dragging, panel) = {
-            let inner = lock(&shared);
-            (inner.drag, inner.panel)
-        };
+        let dragging = lock(&shared).drag;
         let visible = !cfg.hidden && !covered;
 
         // trascinamento: il corpo segue il cursore (su Windows finisce anche se il rilascio non arriva alla pagina)
@@ -549,7 +468,7 @@ fn run(app: AppHandle, shared: Arc<Mutex<Inner>>) {
 
         // camminata sulla barra, con le soste
         let mut motion = Motion { walking: false, dir: if lock(&shared).dir > 0.0 { 1 } else { -1 } };
-        if visible && !dragging_now && panel.is_none() && cfg.place == "bar" && cfg.walk {
+        if visible && !dragging_now && cfg.place == "bar" && cfg.walk {
             let b = body_size(&cfg.size) * area.scale;
             let near = cursor.is_some_and(|(px, py)| {
                 let (dx, dy) = (px - anchor.0, py - (anchor.1 - b / 2.0));
@@ -585,7 +504,7 @@ fn run(app: AppHandle, shared: Arc<Mutex<Inner>>) {
         }
 
         // finestra, disposizione e clic che passano
-        let geo = geometry(&cfg, area, anchor, panel);
+        let geo = geometry(&cfg, area, anchor);
         let (wx, wy, ww, wh) = geo.window;
         let rounded = (wx.round(), wy.round(), ww.round(), wh.round());
         if applied != Some(rounded) {
@@ -617,25 +536,14 @@ fn run(app: AppHandle, shared: Arc<Mutex<Inner>>) {
                 let _ = window.set_always_on_top(true);
             } else {
                 let _ = window.hide();
-                // nascosto: niente trascinamento a metà e la mini schermata si chiude (non riappare aperta)
-                {
-                    let mut inner = lock(&shared);
-                    inner.drag = None;
-                    inner.drag_from = None;
-                    inner.panel = None;
-                }
-                let _ = app.emit_to(WINDOW_LABEL, "deskpixy:outside", ());
+                // nascosto: niente trascinamento a metà
+                let mut inner = lock(&shared);
+                inner.drag = None;
+                inner.drag_from = None;
             }
         }
 
-        let over = cursor.is_some_and(|(px, py)| inside(geo.body, px, py) || geo.panel.is_some_and(|r| inside(r, px, py)));
-        // clic fuori con la mini schermata aperta: la pagina la chiude (solo dove si legge il tasto, Windows)
-        if let Some(down) = button_state() {
-            if down && !was_down && panel.is_some() && !over && visible {
-                let _ = app.emit_to(WINDOW_LABEL, "deskpixy:outside", ());
-            }
-            was_down = down;
-        }
+        let over = cursor.is_some_and(|(px, py)| inside(geo.body, px, py));
         let ignore = !(over || dragging_now);
         let near_window = cursor.is_some_and(|(px, py)| inside((wx - 60.0, wy - 60.0, ww + 120.0, wh + 120.0), px, py));
         {
@@ -647,11 +555,10 @@ fn run(app: AppHandle, shared: Arc<Mutex<Inner>>) {
             }
         }
 
-        // ritmo: fluido mentre si muove, col mouse vicino o la mini schermata aperta (il clic fuori dura ~100 ms),
-        // lento altrimenti
+        // ritmo: fluido mentre si muove o col mouse vicino, lento altrimenti
         let tick = if !visible {
             250
-        } else if moving || dragging_now || near_window || panel.is_some() {
+        } else if moving || dragging_now || near_window {
             16
         } else {
             120
@@ -675,15 +582,6 @@ fn button_down() -> bool {
 #[cfg(not(windows))]
 fn button_down() -> bool {
     true
-}
-
-/// Tasto premuto, dove si può sapere (Windows); None altrove.
-fn button_state() -> Option<bool> {
-    if cfg!(windows) {
-        Some(button_down())
-    } else {
-        None
-    }
 }
 
 /// Un'app a schermo intero sul monitor dato (x, y, larghezza, altezza fisici): la finestra in primo piano lo copre
@@ -759,18 +657,8 @@ mod tests {
     }
 
     #[test]
-    fn mini_schermata_sopra_o_sotto() {
-        let g = geometry(&cfg("bar"), AREA, (1000.0, 1032.0), Some((300.0, 500.0)));
-        assert!(!g.css.panel.unwrap().below);
-        assert_eq!(g.css.body_top + g.css.body_size, g.css.height);
-        let g = geometry(&cfg("corner"), AREA, (1000.0, 200.0), Some((300.0, 500.0)));
-        assert!(g.css.panel.unwrap().below);
-        assert_eq!(g.css.body_top, 0.0);
-    }
-
-    #[test]
     fn finestra_dentro_lo_schermo_vicino_al_bordo() {
-        let g = geometry(&cfg("bar"), AREA, (1878.0, 1032.0), None);
+        let g = geometry(&cfg("bar"), AREA, (1878.0, 1032.0));
         let (x, _, w, _) = g.window;
         assert!(x + w <= 1920.0);
         // il corpo resta dove deve anche se la finestra non è centrata
@@ -780,33 +668,15 @@ mod tests {
     #[test]
     fn con_la_scala_al_150_per_cento() {
         let area = Area { scale: 1.5, ..AREA };
-        let g = geometry(&cfg("bar"), area, (900.0, 1032.0), None);
+        let g = geometry(&cfg("bar"), area, (900.0, 1032.0));
         assert_eq!(g.body.2, 84.0 * 1.5);
         assert_eq!(g.css.body_size, 84.0);
     }
 
     #[test]
-    fn mini_schermata_troppo_alta_dal_lato_piu_libero_e_accorciata() {
-        // portatile al 200%: area di 540 px CSS, mini schermata da 620
-        let area = Area { x: 0.0, y: 0.0, w: 3840.0, h: 1080.0, scale: 2.0 };
-        let g = geometry(&cfg("bar"), area, (1900.0, 1080.0), Some((300.0, 620.0)));
-        let p = g.css.panel.unwrap();
-        assert!(!p.below);
-        assert!(p.height < 620.0);
-        let (_, y, _, _) = g.window;
-        assert!(y >= area.y);
-        // in un angolo vicino al bordo alto: sotto, e dentro lo schermo
-        let g = geometry(&cfg("corner"), area, (1900.0, 380.0), Some((300.0, 620.0)));
-        let p = g.css.panel.unwrap();
-        assert!(p.below);
-        let (_, y, _, h) = g.window;
-        assert!(y + h <= area.y + area.h + 0.01);
-    }
-
-    #[test]
     fn nell_angolo_resta_il_posto_del_fumetto() {
         let (_, bottom) = clamp_anchor(&cfg("corner"), AREA, (500.0, 0.0));
-        let g = geometry(&cfg("corner"), AREA, (500.0, bottom), None);
+        let g = geometry(&cfg("corner"), AREA, (500.0, bottom));
         assert!(g.window.1 >= AREA.y);
     }
 
@@ -817,15 +687,15 @@ mod tests {
         let (cx, bottom) = clamp_anchor(&cfg("bar"), area, (-1900.0, 10.0));
         assert_eq!(bottom, 1080.0);
         assert!(cx >= area.x + 84.0 * 1.25 / 2.0);
-        let g = geometry(&cfg("bar"), area, (cx, bottom), None);
+        let g = geometry(&cfg("bar"), area, (cx, bottom));
         assert!(g.window.0 >= area.x);
         assert!((g.body.0 + g.body.2 / 2.0 - cx).abs() < 0.05);
     }
 
     #[test]
     fn disposizione_stabile_mentre_cammina() {
-        let a = geometry(&cfg("bar"), AREA, (900.123456, 1032.0), None);
-        let b = geometry(&cfg("bar"), AREA, (900.987654, 1032.0), None);
+        let a = geometry(&cfg("bar"), AREA, (900.123456, 1032.0));
+        let b = geometry(&cfg("bar"), AREA, (900.987654, 1032.0));
         assert_eq!(a.css, b.css);
     }
 
@@ -837,16 +707,16 @@ mod tests {
         .unwrap();
         assert_eq!(c.place, "corner");
         assert!(c.position.is_some());
-        let a: Action = serde_json::from_str(r#"{"kind":"setSize","value":"small"}"#).unwrap();
-        assert!(a.valid());
-        let a: Action = serde_json::from_str(r#"{"kind":"hideForHour"}"#).unwrap();
-        assert!(matches!(a, Action::HideForHour));
+        let a: Action = serde_json::from_str(r#"{"kind":"poke"}"#).unwrap();
+        assert!(matches!(a, Action::Poke));
+        let a: Action = serde_json::from_str(r#"{"kind":"doubleClick"}"#).unwrap();
+        assert!(matches!(a, Action::DoubleClick));
     }
 
     #[test]
     fn azioni_controllate() {
-        assert!(!Action::SetPlace { value: "window".into() }.valid());
-        assert!(Action::SetSize { value: "large".into() }.valid());
-        assert!(!Action::SetBubbles { value: "x".into() }.valid());
+        // la finestra pixy non può chiedere altro: le vecchie azioni della mini schermata non passano
+        assert!(serde_json::from_str::<Action>(r#"{"kind":"openDashboard"}"#).is_err());
+        assert!(serde_json::from_str::<Action>(r#"{"kind":"setSize","value":"small"}"#).is_err());
     }
 }

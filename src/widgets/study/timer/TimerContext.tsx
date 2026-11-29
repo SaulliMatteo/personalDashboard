@@ -37,7 +37,6 @@ import {
 } from "../../../core/notify/notifier";
 import { onNotificationAction } from "../../../core/notify/notifyApi";
 import { requestView } from "../../../core/nav/viewRequests";
-import { onWidgetIntent } from "../../../core/nav/intents";
 import { parseAppCategories, type AppCategory } from "../../../core/system/appCategory";
 import type { AppSettings } from "../../../core/settings/schema";
 import { colorForSubject, pickUnusedColor } from "../lib/colors";
@@ -302,14 +301,6 @@ export function TimerProvider({ children }: { children: ReactNode }) {
     });
   }, [state.phase, state.runningSince, state.subjectId, subjects]);
 
-  // L'ultima materia scelta, anche a timer fermo: "Pomodoro · materia" di Pixy sul desktop (widgets/companion/desk/).
-  const lastSubjectName = subjects.find((x) => x.id === state.subjectId)?.name ?? null;
-  useEffect(() => {
-    publishActivity({
-      studyLastSubject: state.subjectId !== null && lastSubjectName !== null ? { id: state.subjectId, name: lastSubjectName } : null,
-    });
-  }, [state.subjectId, lastSubjectName]);
-
   // Il timer per chi deve ricostruirlo altrove (i Gruppi): un oggetto nuovo solo quando cambia lo stato.
   useEffect(() => {
     if (state.phase === "idle") {
@@ -538,16 +529,6 @@ export function TimerProvider({ children }: { children: ReactNode }) {
     if (canScheduleNotifications() && ready) rescheduleRef.current();
     // si ripianifica quando cambia ciò che decide le fine fase e i loro testi (le materie: durate e nomi)
   }, [ready, state, subjects, studyNotificationsEnabled, studyAutoStartNext, rescheduleRef]);
-
-  // "Pomodoro · materia" da Pixy sul desktop: parte subito, solo a timer fermo (anche con la pagina già aperta).
-  const startWorkRef = useLatestRef(startWork);
-  useEffect(
-    () =>
-      onWidgetIntent("study", (intent) => {
-        if (intent.start && intent.subjectId !== null) void startWorkRef.current(intent.subjectId);
-      }),
-    [startWorkRef]
-  );
 
   async function startWork(subjectId: number) {
     // Un solo timer alla volta: per cambiare materia a timer attivo c'è switchSubject.

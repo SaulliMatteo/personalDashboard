@@ -39,6 +39,8 @@ installExternalLinks();
 // La finestra "blocco" di Tempo allo schermo (Windows, src-tauri/src/screen_block.rs) carica lo stesso frontend con
 // `?view=blocco` e mostra solo la schermata di blocco: niente DB, impostazioni o sync.
 const blockView = new URLSearchParams(window.location.search).get("view") === "blocco";
+// La splash di index.html la toglie solo BootGate, che qui non c'è: senza toglierla coprirebbe la schermata di blocco.
+if (blockView) document.getElementById("splash")?.remove();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>{blockView ? <BlockScreen pigment={widgetPigment("screentime")} /> : <App />}</StrictMode>

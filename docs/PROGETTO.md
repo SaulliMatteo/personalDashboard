@@ -41,7 +41,7 @@ node node_modules/.tmp/gruppi-chat.test.mjs
 | `widgets/study/timer/phases.ts` | `scripts/study/phases.test.mts` |
 | Guardiano della concentrazione (`widgets/study/timer/focusGuard.ts`, colonne della 38) | `scripts/study/focusGuard.test.mts`; colonne in `scripts/sync/schema.test.mts` e `records.test.mts` |
 | `widgets/study/lib/` | `scripts/studio/` (piano settimanale, Prospettiva) |
-| Pixy sul desktop (`widgets/companion/desk/`, `src-tauri/src/desk_pixy.rs`) | `scripts/companion/desk.test.mts`, `cargo test --lib desk_pixy`; dal vivo: camminata, trascinamento, mini schermata, schermo intero su un altro monitor |
+| Pixy sul desktop (`widgets/companion/desk/`, `src-tauri/src/desk_pixy.rs`) | `scripts/companion/desk.test.mts`, `cargo test --lib desk_pixy`; dal vivo: camminata, trascinamento, colpetti e doppio clic, scelte cambiate dalla scheda "Sul desktop" con Pixy fuori, schermo intero su un altro monitor |
 | `widgets/calendar/lib/` | `scripts/calendar/calendar.test.mts` (bundle con rolldown) |
 | Pianificatore (`widgets/calendar/lib/planner.ts`, `core/calendar/planStatus.ts`, `data/planRepository.ts`) | `scripts/calendar/planner.test.mts` (fuso Europe/Rome, cambio d'ora) e `scripts/sync/round.test.mts` (due dispositivi) |
 | Clessidra (`core/calendar/deadlines.ts`, `deadlineReadRepository.ts`, `widgets/hourglass/`) | `scripts/calendar/deadlines.test.mts` (fuso Europe/Rome, mezzanotte, cambio d'ora); flag della categoria in `scripts/sync/schema.test.mts` e `records.test.mts` |

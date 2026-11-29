@@ -73,7 +73,6 @@ fn main() {
             "deskpixy_config",
             "deskpixy_ready",
             "deskpixy_drag",
-            "deskpixy_panel",
             "deskpixy_action",
             "app_set_close_to_tray",
             "app_quit",

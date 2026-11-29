@@ -1699,12 +1699,8 @@
   --desk-body: #FFFFFF;
   --desk-body-line: #DCE2EE;
   --desk-display: #F4F6FB;
-  --desk-pop-bg: linear-gradient(180deg, #FFFFFF 0%, #F8FAFD 100%);
-  --desk-pop-border: 1px solid #DCE2EE;
-  --desk-pop-shadow: 0 18px 40px rgba(20, 26, 46, 0.18);
   --desk-line: #DCE2EE;
   --desk-ghost-border: 1px solid #C9D1E4;
-  --desk-sw-off: #C9D1E4;
   --desk-bubble-bg: #FFFFFF;
   --desk-out-border: 2px dashed #C9D1E4;
   --desk-send-bg: #FFFFFF;
@@ -1712,7 +1708,7 @@
   --desk-bubble-shadow: 0 6px 18px rgba(20, 26, 46, 0.14);
 }
 
-/* Quaderno di notte, finestra di Pixy sul desktop: corpo e mini schermata sono post-it, dentro faccia e inchiostro
+/* Quaderno di notte, finestra di Pixy sul desktop: il corpo è un post-it, dentro faccia e inchiostro
    tornano scuri come in .card-postit. */
 :root[data-theme="quaderno"][data-mode="notte"] .dk-root {
   --face-on: #1B2433;
@@ -1723,11 +1719,8 @@
 :root[data-theme="quaderno"][data-mode="notte"],
 :root[data-theme="quaderno"][data-mode="notte"] [data-pigment] {
   --desk-body-line: #C9BA6E;
-  --desk-pop-border: 1px solid #C9BA6E;
-  --desk-pop-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
   --desk-sec: #4A5468;
   --desk-line: #C9BA6E;
-  --desk-sw-off: #B9AE78;
   --desk-bubble-bg: #F3F0E4;
   --desk-out-border: 2px dashed #6E7A92;
   --desk-send-bg: #F3F0E4;
@@ -1738,15 +1731,11 @@
   --desk-body: #FDFAF8;
   --desk-body-line: rgba(70, 24, 28, 0.22);
   --desk-display: #E5DDD7;
-  --desk-pop-bg: rgba(253, 250, 248, 0.97);
-  --desk-pop-border: 1px solid rgba(70, 24, 28, 0.12);
-  --desk-pop-shadow: 0 18px 40px rgba(42, 18, 21, 0.2);
   --desk-line: rgba(70, 24, 28, 0.12);
   --desk-primary-bg: #2A1215;
   --desk-primary-fg: #EFE9E5;
   --desk-ghost-border: 1px solid rgba(42, 18, 21, 0.22);
   --desk-seg-border: 1px solid rgba(42, 18, 21, 0.22);
-  --desk-sw-off: rgba(42, 18, 21, 0.22);
   --desk-bubble-bg: #FDFAF8;
   --desk-out-border: 2px dashed rgba(42, 18, 21, 0.22);
   --desk-send-bg: #FDFAF8;
