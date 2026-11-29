@@ -354,21 +354,19 @@ companion/desk/
   barra a scomparsa anche una finestra ingrandita copre il monitor) o con la dashboard aperta. Un clic senza spostamento
   non sposta Pixy (a metà salita o appeso al filo resta com'era). Manda alla pagina dove disegnare (`deskpixy:layout`,
   pixel CSS, col fumetto sotto e il punto del filo), la posa (`deskpixy:motion`) e dove guardare (`deskpixy:pointer`,
-  -1..1 come nella card, solo col cursore entro 420 px, a passi di 0,05). La finestra è larga 3,4 lati (rotolando il
-  corpo sporge di un lato) e alta corpo + fumetto + un margine; appeso al filo parte dal punto del filo e non si muove
+  -1..1 come nella card, solo col cursore entro 420 px, a passi di 0,05). La finestra è larga 3,4 lati (margine per
+  la capriola, il lancio e lo schiacciarsi) e alta corpo + fumetto + un margine; appeso al filo parte dal punto del filo e non si muove
   mentre il filo si allunga. "In un angolo" non sale oltre il posto del fumetto. Prove: `cargo test --lib desk_pixy`.
 - **Come si muove** (`motion.rs`, puro, mockup `pixy-desktop-vivo.html`). Pose (`data-pose` in `desk.css`): `rest`,
-  `look` (si piega verso il mouse vicino, a meno di 140 px), `hop` (sulla barra: saltelli continui a 36 px/s), `roll`
-  (in Esplora: un quarto di giro sullo spigolo davanti in 0,5 s, poi il Rust sposta il corpo di un lato e
-  l'animazione riparte da capo: lo spostamento si fa **alla fine** del passo, `pending`; l'ultimo passo, più corto di
-  un lato, scivola di quella frazione, `part` → `data-part` e `--dk-frac`), `climb` (sale il fianco come un
-  bruco: si allunga, poi è il 35% del lato più su, un gradino ogni 0,6 s), `peek` (inclinato sul bordo), `thread` (scende
+  `look` (si piega verso il mouse vicino, a meno di 140 px), `hop` (cammina, sulla barra e in Esplora: saltelli
+  continui a 36 px/s; **niente rotolata**, tolta dall'utente; in Ombra scivola o galleggia con un'onda, `dk-glide`),
+  `climb` (sale il fianco come un bruco: si allunga, poi è il 35% del lato più su, un gradino ogni 0,6 s; lo
+  spostamento si fa **alla fine** del gradino, `pending`, così l'animazione finisce dove va il corpo), `peek` (inclinato sul bordo), `thread` (scende
   dal bordo di una finestra con un filo, 60-160 px, e risale), `hang` (in cima al bordo dello schermo resta appeso a
   testa in giù per 4-9 s, fumetto sotto, poi si lascia cadere), `jump` (capriola verso un bordo entro 420 px e 260 px
   più su, o per afferrare un fianco che comincia fino a 300 px più su), `shake`, `thrown` (gira), `fall` (allungato),
   `land` (schiacciato), `dizzy` (atterrato oltre 1500 px/s: ondeggia e il cervello mette le stelline), `dragged`. Ogni
-  passo di rotolata, salita o salto incrementa `step`: `data-step` alternato fa ripartire l'animazione. In Ombra
-  rotolare diventa scivolare (stesso tratto, con un'onda). Animazioni spente o movimento ridotto: le pose restano ferme
+  gradino o salto incrementa `step`: `data-step` alternato fa ripartire l'animazione. Animazioni spente o movimento ridotto: le pose restano ferme
   (capovolto, inclinato), il corpo si sposta a scatti. Ogni tanto va incontro al mouse se è alla sua altezza.
 - **Esplora** (`world.rs`, puro): dall'elenco delle finestre (`windows_list.rs`, ogni 250 ms) e dall'area di lavoro
   del monitor ricava i **bordi** su cui stare (il fondo, il bordo alto di ogni finestra con posto sopra, meno i pezzi
@@ -396,6 +394,19 @@ companion/desk/
   Richiamalo qui, Nascondi per un'ora / Mostralo di nuovo, e le scelte di `DeskOptions`, che valgono subito anche con
   Pixy fuori (la principale rimanda la `Config` al Rust). La finestra `pixy` non cambia nessuna scelta: le sue azioni
   sono un elenco chiuso (`Action` in `desk_pixy/mod.rs`: `poke`, `doubleClick`).
+- **Le azioni una per una** (scheda "Sul desktop", gruppi Come si muove / Con il mouse / Con te / Quando si
+  nasconde): oltre a Cammina e Trascina, `deskPixyClimb`, `Jump`, `Thread`, `Hang`, `Peek` (si vedono solo con
+  "Esplora"), `Approach`, `Look` (occhi verso il cursore e fermarsi a guardarlo), `Throw`, `Shake` (solo Esplora),
+  `Poke`, `DoubleClick`; tutte accese di default. Arrivano al Rust come `moves` della `Config` (`Moves` in
+  `motion.rs`; senza `moves` = tutte accese): un'azione spenta non viene più scelta e quella scelta ma non ancora iniziata si lascia perdere (`allowed`); a metà
+  salita, spenta la salita o passato alla barra, molla e cade; filo, salto e appeso già iniziati finiscono.
+  Senza "Si appende" non sale i bordi dello schermo (porterebbero solo in cima); senza "Mi guarda" il Rust non manda
+  `deskpixy:pointer`; senza lancio, lasciato in corsa cade dritto; senza scossa segue la finestra senza mollare.
+  Colpetti e doppio clic li filtra la finestra `pixy` (`poke`/`doubleClick` in `DeskState`): senza doppio clic ogni
+  clic è un colpetto.
+- **La faccia** nel quadratino ha 4 punti di margine (`FACE_MARGIN` in `DeskPixyWindow.tsx`: cuffie, cappelli e
+  simboli che salgono escono dalla faccia di 3-4 punti) e in Fosforo e Vetro i punti scendono sotto i 3 px
+  (`minPointSize={1}`), se no nel Piccolo la faccia è più larga dello schermo e gli occhi si tagliano.
 - **Fumetti**: "Importanti" = priorità ≥ 1 del cervello (tutti tranne le chiacchiere spontanee).
 - **Si nasconde**: "Nascondi per un'ora" (`deskPixyHiddenUntil`), videochiamata = app di categoria "call" in primo
   piano (serve «Osserva l'app in primo piano»; la condivisione dello schermo in sé non si vede), schermo intero,

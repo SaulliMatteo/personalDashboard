@@ -6,7 +6,7 @@
  *   node node_modules/.tmp/companion-desk.test.mjs
  */
 import assert from "node:assert/strict";
-import { parsePosition, serializePosition, showsBubble } from "../../src/widgets/companion/desk/deskApi";
+import { MOVE_KEYS, parsePosition, serializePosition, showsBubble } from "../../src/widgets/companion/desk/deskApi";
 import { DEFAULT_SETTINGS, PER_DEVICE_SETTINGS, isValidSetting } from "../../src/core/settings/schema";
 import { getActivity } from "../../src/core/activity/activityBus";
 import { CompanionBrain } from "../../src/widgets/companion/engine/brain";
@@ -38,7 +38,7 @@ assert.equal(showsBubble("never", 4), false);
 
 // impostazioni: tutte per dispositivo, spento all'inizio
 const keys = Object.keys(DEFAULT_SETTINGS).filter((k) => k.startsWith("deskPixy"));
-assert.equal(keys.length, 11);
+assert.equal(keys.length, 22);
 for (const k of keys) assert.ok(PER_DEVICE_SETTINGS.has(k as keyof typeof DEFAULT_SETTINGS), `${k} per dispositivo`);
 assert.equal(DEFAULT_SETTINGS.deskPixyEnabled, false);
 
@@ -121,5 +121,13 @@ assert.equal(tumble("shaken").reaction?.emotion, "surprised");
 // "Esplora" è una scelta valida di "Dove sta"
 assert.ok(isValidSetting("deskPixyPlace", "explore"));
 assert.ok(!isValidSetting("deskPixyPlace", "ovunque"));
+
+// le azioni una per una: accese di default, per dispositivo, una per ogni voce di `Moves` (motion.rs)
+for (const key of [...Object.values(MOVE_KEYS), "deskPixyPoke", "deskPixyDoubleClick"] as const) {
+  assert.equal(DEFAULT_SETTINGS[key], true, key);
+  assert.ok(PER_DEVICE_SETTINGS.has(key), key);
+  assert.ok(isValidSetting(key, false), key);
+}
+assert.deepEqual(Object.keys(MOVE_KEYS), ["climb", "thread", "jump", "hang", "peek", "approach", "look", "throw", "shake"]);
 
 console.log("ok: Pixy sul desktop");

@@ -46,6 +46,9 @@ export interface DeskState {
   drag: boolean;
   size: DeskSize;
   bubbles: DeskBubbles;
+  /** "Reagisce ai colpetti" e "Saltello col doppio clic": spenti, il clic sul corpo non fa niente. */
+  poke: boolean;
+  doubleClick: boolean;
 }
 
 /** Dal Rust alla finestra "pixy": dove disegnare il corpo, in pixel CSS (evento `deskpixy:layout`). */
@@ -66,7 +69,6 @@ export type DeskPose =
   | "rest"
   | "look"
   | "hop"
-  | "roll"
   | "climb"
   | "peek"
   | "thread"
@@ -85,8 +87,6 @@ export interface DeskMotion {
   dir: -1 | 1;
   step: number;
   durMs: number;
-  /** Rotolata: frazione di lato del passo in corso (1 = un lato intero; meno = l'ultimo passo, che scivola). */
-  part: number;
 }
 
 /** Dal Rust: dove guardare (-1..1, come `pointer` di FaceAnimator); null = cursore lontano (evento `deskpixy:pointer`). */
@@ -108,6 +108,32 @@ export interface DeskPosition {
   y: number;
 }
 
+/** Le azioni che si possono spegnere una per una (`Moves` in desk_pixy/motion.rs). */
+export interface DeskMoves {
+  climb: boolean;
+  thread: boolean;
+  jump: boolean;
+  hang: boolean;
+  peek: boolean;
+  approach: boolean;
+  look: boolean;
+  throw: boolean;
+  shake: boolean;
+}
+
+/** Impostazione → azione: le righe di DeskOptions e la `Config` del Rust. */
+export const MOVE_KEYS = {
+  climb: "deskPixyClimb",
+  thread: "deskPixyThread",
+  jump: "deskPixyJump",
+  hang: "deskPixyHang",
+  peek: "deskPixyPeek",
+  approach: "deskPixyApproach",
+  look: "deskPixyLook",
+  throw: "deskPixyThrow",
+  shake: "deskPixyShake",
+} as const satisfies Record<keyof DeskMoves, string>;
+
 /** Le scelte per il Rust (`Config` in desk_pixy/mod.rs). */
 export interface DeskConfig {
   enabled: boolean;
@@ -115,6 +141,7 @@ export interface DeskConfig {
   place: DeskPlace;
   walk: boolean;
   drag: boolean;
+  moves: DeskMoves;
   size: DeskSize;
   hideFullscreen: boolean;
   hideWithDashboard: boolean;

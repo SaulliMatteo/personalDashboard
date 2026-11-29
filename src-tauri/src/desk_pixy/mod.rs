@@ -3,7 +3,7 @@
 //! Il cervello vive nella finestra principale (widgets/companion): lei manda qui le scelte (`deskpixy_config`) e alla
 //! finestra `pixy` lo snapshot da disegnare (evento `deskpixy:state`). Qui sta ciò che riguarda lo schermo e deve
 //! correre anche con la principale nascosta: un thread (`deskpixy`) crea e sposta la finestra, la fa muovere
-//! (`motion.rs`: sulla barra saltella, in "Esplora" rotola, sale i fianchi delle finestre, scende col filo, salta, cade
+//! (`motion.rs`: sulla barra saltella, in "Esplora" saltella anche lui, sale i fianchi delle finestre, scende col filo, salta, cade
 //! se scuoti o chiudi la finestra su cui sta; `world.rs` ricava bordi e fianchi da `windows_list.rs`), la segue col
 //! mouse mentre la trascini (e la lancia se la lasci andare in corsa), lascia passare i clic tranne sul corpo, e la
 //! nasconde con un'app a schermo intero sul suo monitor o, se scelto, con la dashboard aperta.
@@ -29,7 +29,7 @@ mod world;
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 use std::time::{Duration, Instant};
 
-use motion::{Event, Input, Lcg, Motion, Mover, Pose};
+use motion::{Event, Input, Lcg, Motion, Mover, Moves, Pose};
 
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager, State};
@@ -40,7 +40,7 @@ pub const WINDOW_LABEL: &str = "pixy";
 const BUBBLE_SPACE: f64 = 96.0;
 /// Larghezza minima della finestra (il fumetto è più largo del corpo).
 const MIN_WIDTH: f64 = 230.0;
-/// Larghezza della finestra in lati del corpo: rotolando sullo spigolo il corpo sporge di un lato.
+/// Larghezza della finestra in lati del corpo: margine per la capriola, il lancio e lo schiacciarsi.
 const WIDTH_SIDES: f64 = 3.4;
 /// Spazio per il filo sopra il corpo (il filo più lungo è 160 px).
 const THREAD_ROOM: f64 = 170.0;
@@ -63,6 +63,9 @@ pub struct Config {
     place: String,
     walk: bool,
     drag: bool,
+    /// Le azioni accese (una pagina vecchia che non le manda = tutte accese).
+    #[serde(default)]
+    moves: Moves,
     /// "small", "medium" o "large".
     size: String,
     hide_fullscreen: bool,
@@ -334,7 +337,7 @@ fn geometry(cfg: &Config, area: Area, (cx, bottom): (f64, f64), look: Look) -> G
     let s = area.scale;
     let b = body_size(&cfg.size);
     let w = (b * WIDTH_SIDES).max(MIN_WIDTH);
-    // margine per schiacciarsi, rotolare e girare nel salto, dalla parte opposta al fumetto
+    // margine per schiacciarsi e girare nel salto, dalla parte opposta al fumetto
     let pad = (b * 0.3).round();
     let (top_space, bottom_space) = if look.below { (pad, BUBBLE_SPACE) } else { (BUBBLE_SPACE, pad) };
     let win_w = w * s;
@@ -383,7 +386,7 @@ fn end_drag(app: &AppHandle, shared: &Arc<Mutex<Inner>>) {
         let mut inner = lock(shared);
         if let Some(m) = inner.mover.as_mut() {
             // sulla barra e in Esplora: lasciato andare cade o vola; la posizione si salva quando è di nuovo fermo
-            if m.release(clock(), area.scale, !still) == Some(Event::Thrown) {
+            if m.release(clock(), area.scale, !still, cfg.moves.throw) == Some(Event::Thrown) {
                 drop(inner);
                 let _ = app.emit_to("main", "deskpixy:event", Event::Thrown);
             }
@@ -530,7 +533,7 @@ fn run(app: AppHandle, shared: Arc<Mutex<Inner>>) {
         }
 
         // sulla barra e in Esplora: il movimento (motion.rs) nel mondo del monitor (world.rs)
-        let mut motion = Motion { pose: Pose::Rest, dir: -1, step: 0, dur_ms: 0, part: 1.0 };
+        let mut motion = Motion { pose: Pose::Rest, dir: -1, step: 0, dur_ms: 0 };
         let mut look = Look::default();
         if physics {
             let area_rect = world::Rect { x: area.x, y: area.y, w: area.w, h: area.h };
@@ -564,7 +567,7 @@ fn run(app: AppHandle, shared: Arc<Mutex<Inner>>) {
                     mover.check_support(world_now, &mut events);
                 }
                 if let Some(id) = mover.owner_id() {
-                    mover.track(t, windows_list::rect_of(id), area.scale, &mut events);
+                    mover.track(t, windows_list::rect_of(id), area.scale, cfg.moves.shake, &mut events);
                 }
                 let input = Input {
                     t,
@@ -575,6 +578,7 @@ fn run(app: AppHandle, shared: Arc<Mutex<Inner>>) {
                     explore,
                     walk: cfg.walk,
                     pointer: cursor,
+                    moves: cfg.moves,
                 };
                 motion = mover.step(&input, &mut events);
             }
@@ -646,7 +650,8 @@ fn run(app: AppHandle, shared: Arc<Mutex<Inner>>) {
         // occhi verso il cursore quando è vicino (a passi di 0,05: niente eventi per ogni pixel)
         let (bx, by, bw, bh) = geo.body;
         let (bcx, bcy) = (bx + bw / 2.0, by + bh / 2.0);
-        let pointer = cursor.filter(|(px, py)| (px - bcx).hypot(py - bcy) < POINTER_RANGE * area.scale).map(|(px, py)| {
+        // "Mi guarda" spento: niente occhi verso il cursore
+        let pointer = cursor.filter(|(px, py)| cfg.moves.look && (px - bcx).hypot(py - bcy) < POINTER_RANGE * area.scale).map(|(px, py)| {
             let reach = bw / 2.0 + 160.0 * area.scale;
             ((((px - bcx) / reach).clamp(-1.0, 1.0) * 20.0).round() as i32, (((py - bcy) / reach).clamp(-0.8, 0.8) * 20.0).round() as i32)
         });
@@ -747,6 +752,7 @@ mod tests {
             place: place.into(),
             walk: true,
             drag: true,
+            moves: Moves::default(),
             size: "medium".into(),
             hide_fullscreen: true,
             hide_with_dashboard: false,
@@ -835,6 +841,13 @@ mod tests {
         .unwrap();
         assert_eq!(c.place, "corner");
         assert!(c.position.is_some());
+        // senza "moves" (pagina vecchia): tutte accese
+        assert_eq!(c.moves, Moves::default());
+        let c: Config = serde_json::from_str(
+            r#"{"enabled":true,"hidden":false,"place":"explore","walk":true,"drag":true,"moves":{"climb":false,"thread":true,"jump":true,"hang":false,"peek":true,"approach":true,"look":false,"throw":false,"shake":true},"size":"small","hideFullscreen":true,"hideWithDashboard":false,"position":null}"#,
+        )
+        .unwrap();
+        assert!(!c.moves.climb && !c.moves.hang && !c.moves.look && !c.moves.throw && c.moves.shake);
         let a: Action = serde_json::from_str(r#"{"kind":"poke"}"#).unwrap();
         assert!(matches!(a, Action::Poke));
         let a: Action = serde_json::from_str(r#"{"kind":"doubleClick"}"#).unwrap();

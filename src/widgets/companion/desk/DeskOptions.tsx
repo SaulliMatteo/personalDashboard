@@ -27,7 +27,9 @@ const BUBBLES = [
   { value: "never", label: "Mai" },
 ] as const;
 
-type BoolKey = "deskPixyWalk" | "deskPixyDrag" | "deskPixyHideFullscreen" | "deskPixyHideInCalls" | "deskPixyHideWithDashboard";
+type BoolKey = {
+  [K in keyof AppSettings]: K extends `deskPixy${string}` ? (AppSettings[K] extends boolean ? K : never) : never;
+}[keyof AppSettings];
 
 /**
  * Le scelte di Pixy sul desktop, con le stesse righe delle altre impostazioni (testo a sinistra, interruttore o menu
@@ -38,6 +40,7 @@ export function DeskOptions() {
   const { settings, updateSetting } = useSettings();
   const place = settings.deskPixyPlace;
   const moves = place !== "corner";
+  const explore = place === "explore";
   const toggle = (key: BoolKey, label: string, description?: string, disabled = false) => (
     <Row label={label} description={description} disabled={disabled}>
       {(id) => (
@@ -72,24 +75,48 @@ export function DeskOptions() {
     </Row>
   );
 
+  const wanders = moves && settings.deskPixyWalk;
+  const title = (text: string) => <h4 className="settings-section-title dk-options-group">{text}</h4>;
+
   return (
     <div className="settings-fields">
-      {choice("deskPixyPlace", "Dove sta", PLACES, place === "explore" && isMac() ? EXPLORE_MAC : PLACE_NOTES[place])}
+      {choice("deskPixyPlace", "Dove sta", PLACES, explore && isMac() ? EXPLORE_MAC : PLACE_NOTES[place])}
+      {choice("deskPixySize", "Grandezza", SIZES)}
+      {choice("deskPixyBubbles", "Fumetti sul desktop", BUBBLES)}
+
+      {title("Come si muove")}
       {toggle(
         "deskPixyWalk",
         "Cammina da solo",
-        place === "explore"
-          ? "Gira da solo per lo schermo; si ferma e ti guarda se avvicini il mouse."
+        explore
+          ? "Gira da solo per lo schermo, a saltellini."
           : moves
-            ? "Va avanti e indietro sulla barra; si ferma se avvicini il mouse."
+            ? "Va avanti e indietro sulla barra, a saltellini."
             : "Solo sulla barra o in Esplora.",
         !moves
       )}
-      {toggle(
-        "deskPixyDrag",
-        "Posso trascinarlo",
-        moves ? "Tieni premuto e spostalo; lascialo andare in corsa e lo lanci." : "Tieni premuto e spostalo; resta dove lo lasci."
+      {explore && (
+        <>
+          {toggle("deskPixyClimb", "Si arrampica sui fianchi", "Sale i lati delle finestre e dello schermo.", !wanders)}
+          {toggle("deskPixyJump", "Salta tra le finestre", "Con una capriola, da un bordo all'altro.", !wanders)}
+          {toggle("deskPixyThread", "Scende col filo", "Dal bordo di una finestra, e poi risale.", !wanders)}
+          {toggle("deskPixyHang", "Si appende in alto", "In cima allo schermo, a testa in giù, poi si lascia cadere.", !wanders || !settings.deskPixyClimb)}
+          {toggle("deskPixyPeek", "Si affaccia dal bordo", "Si sporge a guardare giù dal bordo di una finestra.", !wanders)}
+        </>
       )}
+
+      {title("Con il mouse")}
+      {toggle("deskPixyApproach", "Viene verso di me", "Ogni tanto va incontro al mouse.", !wanders)}
+      {toggle("deskPixyLook", "Mi guarda", "Gli occhi seguono il mouse; se passi vicino si ferma e si piega verso di te.")}
+
+      {title("Con te")}
+      {toggle("deskPixyDrag", "Posso trascinarlo", moves ? "Tieni premuto e spostalo." : "Tieni premuto e spostalo; resta dove lo lasci.")}
+      {moves && toggle("deskPixyThrow", "Posso lanciarlo", "Lascialo andare mentre lo sposti: vola e rimbalza.", !settings.deskPixyDrag)}
+      {explore && toggle("deskPixyShake", "Cade se scuoto la finestra", "Scuoti la finestra su cui sta e molla la presa.")}
+      {toggle("deskPixyPoke", "Reagisce ai colpetti", "Un clic sul corpo: salta per lo spavento.")}
+      {toggle("deskPixyDoubleClick", "Saltello col doppio clic", "Un saltello contento.")}
+
+      {title("Quando si nasconde")}
       {toggle("deskPixyHideFullscreen", "Nascondi a schermo intero", "Quando un'app è a schermo intero (giochi, film, presentazioni).")}
       {toggle(
         "deskPixyHideInCalls",
@@ -99,11 +126,8 @@ export function DeskOptions() {
           : "Serve «Osserva l'app in primo piano», nelle impostazioni di Pixy."
       )}
       {toggle("deskPixyHideWithDashboard", "Nascondi con la dashboard aperta", "Resta solo nel widget.")}
-      {choice("deskPixySize", "Grandezza", SIZES)}
-      {choice("deskPixyBubbles", "Fumetti sul desktop", BUBBLES)}
       <p className="settings-field-description dk-options-note">
-        I clic passano attraverso Pixy, tranne sul suo corpo. Clic per dargli un colpetto, doppio clic per farlo saltare,
-        tieni premuto per spostarlo. Non prende mai il focus dalla finestra in cui stai scrivendo.
+        I clic passano attraverso Pixy, tranne sul suo corpo. Non prende mai il focus dalla finestra in cui stai scrivendo.
       </p>
     </div>
   );

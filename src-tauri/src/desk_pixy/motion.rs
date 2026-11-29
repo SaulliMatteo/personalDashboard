@@ -1,20 +1,18 @@
 //! Come si muove Pixy sulla barra e in "Esplora" (puro, provato con `cargo test`; mockup
-//! docs/mockup/widget/pixy-desktop-vivo.html). Niente braccia né gambe: rotola sugli spigoli (un quarto di giro per
-//! passo, poi il corpo è un lato più in là), sale i fianchi a gradini, scende col filo, salta, cade, vola lanciato.
+//! docs/mockup/widget/pixy-desktop-vivo.html). Niente braccia né gambe: si sposta a saltellini (in Ombra scivola),
+//! sale i fianchi a gradini, scende col filo, salta, cade, vola lanciato.
 //!
 //! Tempi in secondi (`t` cresce sempre), posizioni in pixel fisici: `cx` = centro, `bottom` = fondo del corpo.
 //! Le velocità e le distanze sono in pixel logici e si moltiplicano per la scala del monitor.
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use super::world::{Ledge, Rect, Side, Wall, World};
 
-/// Un passo di rotolata (deve combaciare con desk.css: lo dice `dur_ms` del movimento).
-pub const ROLL_S: f64 = 0.5;
 /// Un gradino della salita: il corpo si allunga e si ritira, sale di un terzo abbondante del lato.
 pub const CLIMB_S: f64 = 0.6;
 const CLIMB_STEP: f64 = 0.35;
-/// Camminata a saltelli sulla barra, pixel logici al secondo.
+/// Camminata a saltelli (sulla barra e in Esplora), pixel logici al secondo.
 pub const HOP_SPEED: f64 = 36.0;
 const GRAVITY: f64 = 2600.0;
 const MAX_SPEED: f64 = 4200.0;
@@ -47,7 +45,6 @@ pub enum Pose {
     Rest,
     Look,
     Hop,
-    Roll,
     Climb,
     Peek,
     Thread,
@@ -71,8 +68,6 @@ pub struct Motion {
     pub step: u32,
     /// Durata di un passo o del salto, in millisecondi.
     pub dur_ms: u32,
-    /// Rotolata: frazione di lato del passo (1 = intero; l'ultimo, più corto, scivola invece di rotolare).
-    pub part: f64,
 }
 
 /// Cose successe che il cervello fa commentare (evento `deskpixy:event` alla principale).
@@ -193,6 +188,36 @@ enum Mode {
     Dragged,
 }
 
+/// Le azioni che si possono spegnere una per una (impostazioni `deskPixy*` di DeskOptions); tutte accese di default.
+#[derive(Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
+#[serde(default)]
+pub struct Moves {
+    /// Sale i fianchi delle finestre e dello schermo.
+    pub climb: bool,
+    /// Scende col filo dal bordo di una finestra.
+    pub thread: bool,
+    /// Salta da un bordo all'altro.
+    pub jump: bool,
+    /// Si appende in cima allo schermo (senza, non sale i bordi dello schermo: porterebbero solo lì).
+    pub hang: bool,
+    /// Si affaccia dal bordo di una finestra.
+    pub peek: bool,
+    /// Ogni tanto va incontro al mouse.
+    pub approach: bool,
+    /// Si ferma e guarda il mouse vicino, e gli occhi lo seguono.
+    pub look: bool,
+    /// Lasciato andare in corsa vola; senza, cade e basta.
+    pub throw: bool,
+    /// Scuotendo la finestra su cui sta molla la presa.
+    pub shake: bool,
+}
+
+impl Default for Moves {
+    fn default() -> Self {
+        Moves { climb: true, thread: true, jump: true, hang: true, peek: true, approach: true, look: true, throw: true, shake: true }
+    }
+}
+
 /// Ciò che serve a un passo del movimento.
 pub struct Input<'a> {
     pub t: f64,
@@ -207,6 +232,7 @@ pub struct Input<'a> {
     pub walk: bool,
     /// Il cursore, in pixel fisici.
     pub pointer: Option<(f64, f64)>,
+    pub moves: Moves,
 }
 
 pub struct Mover {
@@ -225,12 +251,10 @@ pub struct Mover {
     save_on_land: bool,
     /// Trascinamento: gli ultimi punti (t, x, y) per la velocità del lancio.
     drag_samples: Vec<(f64, f64, f64)>,
-    /// Lo spostamento del passo in corso (rotolata o gradino), fatto alla fine del passo: l'animazione parte dal
+    /// Lo spostamento del gradino in corso (salita), fatto alla fine del passo: l'animazione parte dal
     /// posto di prima e finisce dove va il corpo (desk.css).
     pending: (f64, f64),
     pending_at: f64,
-    /// Frazione di lato della rotolata in corso.
-    part: f64,
     /// Com'era prima della pressione: un clic senza spostamento lo rimette com'era.
     before_grab: Option<(Mode, f64, f64, Option<(isize, Rect)>)>,
 }
@@ -253,7 +277,6 @@ impl Mover {
             drag_samples: Vec::new(),
             pending: (0.0, 0.0),
             pending_at: 0.0,
-            part: 1.0,
             before_grab: None,
         }
     }
@@ -326,9 +349,9 @@ impl Mover {
         self.drag_samples.retain(|s| t - s.0 <= 0.1);
     }
 
-    /// Lasciato andare: con la velocità degli ultimi 100 ms vola (lancio) o cade. `moved` false = era un clic: torna
-    /// com'era (anche a metà salita o appeso al filo).
-    pub fn release(&mut self, t: f64, scale: f64, moved: bool) -> Option<Event> {
+    /// Lasciato andare: con la velocità degli ultimi 100 ms vola (lancio, se `throw`) o cade. `moved` false = era un
+    /// clic: torna com'era (anche a metà salita o appeso al filo).
+    pub fn release(&mut self, t: f64, scale: f64, moved: bool, throw: bool) -> Option<Event> {
         let before = self.before_grab.take();
         if !moved {
             if let Some((mode, cx, bottom, owner)) = before {
@@ -350,7 +373,7 @@ impl Mover {
         };
         let max = MAX_SPEED * scale;
         let (vx, vy) = (vx.clamp(-max, max), vy.clamp(-max, max));
-        let thrown = vx.hypot(vy) >= THROWN_MIN * scale;
+        let thrown = throw && vx.hypot(vy) >= THROWN_MIN * scale;
         self.save_on_land = true;
         if thrown {
             self.fall(vx, vy, true);
@@ -361,8 +384,9 @@ impl Mover {
         }
     }
 
-    /// La finestra su cui sta, riletta adesso (None = chiusa, ridotta o nascosta): la segue, o cade.
-    pub fn track(&mut self, t: f64, rect: Option<Rect>, scale: f64, events: &mut Vec<Event>) {
+    /// La finestra su cui sta, riletta adesso (None = chiusa, ridotta o nascosta): la segue, o cade. `shake` false =
+    /// scossa, la segue senza mollare la presa.
+    pub fn track(&mut self, t: f64, rect: Option<Rect>, scale: f64, shake: bool, events: &mut Vec<Event>) {
         let Some((id, last)) = self.owner else { return };
         let Some(r) = rect else {
             self.fall(0.0, 0.0, false);
@@ -401,6 +425,7 @@ impl Mover {
             }
         }
         let (shaking, let_go) = self.shake.feed(t, r.x, r.y, scale);
+        let (shaking, let_go) = (shaking && shake, let_go && shake);
         if shaking && !self.shaking {
             events.push(Event::Shaken);
         }
@@ -541,6 +566,11 @@ impl Mover {
                     }
                 }
             }
+            // passato da Esplora alla barra (o salita spenta) a metà salita: molla e cade
+            Mode::Climb { wall, .. } if !input.explore || !input.moves.climb || (wall.owner.is_none() && !input.moves.hang) => {
+                self.fall(0.0, 0.0, false);
+                pose = Pose::Fall;
+            }
             Mode::Climb { wall, next_step } => {
                 pose = Pose::Climb;
                 dur = CLIMB_S;
@@ -625,17 +655,16 @@ impl Mover {
         // mai fuori dall'area di lavoro in orizzontale
         let half = size / 2.0;
         self.cx = self.cx.clamp(area.x + half, (area.right() - half).max(area.x + half));
-        let part = if pose == Pose::Roll { (self.part * 100.0).round() / 100.0 } else { 1.0 };
-        Motion { pose, dir: if self.dir > 0.0 { 1 } else { -1 }, step: self.step, dur_ms: (dur * 1000.0).round() as u32, part }
+        Motion { pose, dir: if self.dir > 0.0 { 1 } else { -1 }, step: self.step, dur_ms: (dur * 1000.0).round() as u32 }
     }
 
     fn ground_step(&mut self, input: &Input, events: &mut Vec<Event>, dur: &mut f64) -> Pose {
         let _ = events;
-        let Input { t, dt, world, size, scale, explore, walk, pointer } = *input;
+        let Input { t, dt, size, scale, walk, pointer, moves, .. } = *input;
         let Mode::Ground { ledge, mut goal, mut next_step, peek_until } = self.mode else { return Pose::Rest };
         let (lo, hi) = (ledge.x0 + size / 2.0, ledge.x1 - size / 2.0);
         let center_y = self.bottom - size / 2.0;
-        let near = pointer.is_some_and(|(px, py)| (px - self.cx).hypot(py - center_y) < NEAR_POINTER * scale);
+        let near = moves.look && pointer.is_some_and(|(px, py)| (px - self.cx).hypot(py - center_y) < NEAR_POINTER * scale);
 
         if t < peek_until {
             return Pose::Peek;
@@ -645,11 +674,9 @@ impl Mover {
             goal = self.think(input, &ledge, lo, hi);
             next_step = t;
         }
-        if self.pending != (0.0, 0.0) {
-            // a metà rotolata: finisce il passo
-            *dur = ROLL_S;
-            self.mode = Mode::Ground { ledge, goal, next_step, peek_until };
-            return Pose::Roll;
+        // un'azione scelta prima che la spegnessi (o prima di passare da Esplora alla barra) non si fa più
+        if !Self::allowed(&goal, input) {
+            goal = Goal::None;
         }
         if near {
             // col mouse vicino si ferma e lo guarda (il cammino riprende quando si allontana)
@@ -678,34 +705,28 @@ impl Mover {
             return self.arrive(goal, ledge, input);
         }
         self.dir = remaining.signum();
-        if !explore {
-            // sulla barra: a saltelli, continuo
-            let step = HOP_SPEED * scale * dt;
-            self.cx += step.min(remaining.abs()) * self.dir;
-            if matches!(goal, Goal::Wander(_)) && ((self.dir > 0.0 && self.cx >= hi) || (self.dir < 0.0 && self.cx <= lo)) {
-                self.dir = -self.dir;
-            }
-            self.mode = Mode::Ground { ledge, goal, next_step, peek_until };
-            return Pose::Hop;
+        // a saltelli, continuo (sulla barra e in Esplora); vagando, in fondo al bordo torna indietro
+        let step = HOP_SPEED * scale * dt;
+        self.cx += step.min(remaining.abs()) * self.dir;
+        if matches!(goal, Goal::Wander(_)) && ((self.dir > 0.0 && self.cx >= hi) || (self.dir < 0.0 && self.cx <= lo)) {
+            self.dir = -self.dir;
         }
-        // in Esplora rotola: ogni passo un quarto di giro sullo spigolo, poi è un lato più in là
-        *dur = ROLL_S;
-        if t >= next_step {
-            let d = remaining.abs().min(size);
-            self.pending = (d * self.dir, 0.0);
-            self.pending_at = t + ROLL_S;
-            self.part = d / size;
-            self.step = self.step.wrapping_add(1);
-            next_step = t + ROLL_S;
-            let after = self.cx + d * self.dir;
-            if matches!(goal, Goal::Wander(_)) && ((self.dir > 0.0 && after >= hi - 1.0) || (self.dir < 0.0 && after <= lo + 1.0)) {
-                goal = Goal::None;
-                self.think_at = t + ROLL_S;
-            }
-        }
+        let _ = dur;
         self.mode = Mode::Ground { ledge, goal, next_step, peek_until };
-        let _ = world;
-        Pose::Roll
+        Pose::Hop
+    }
+
+    /// Un obiettivo si può ancora fare con le scelte di adesso.
+    fn allowed(goal: &Goal, input: &Input) -> bool {
+        let (m, explore) = (input.moves, input.explore);
+        match goal {
+            Goal::Climb(w) => explore && m.climb && (m.hang || w.owner.is_some()),
+            Goal::Jump(_, _) => explore && m.jump,
+            Goal::Thread(_) => explore && m.thread,
+            Goal::Peek(_) => explore && m.peek,
+            Goal::Toward(_) => m.approach,
+            Goal::None | Goal::Wander(_) => true,
+        }
     }
 
     fn arrive(&mut self, goal: Goal, ledge: Ledge, input: &Input) -> Pose {
@@ -760,13 +781,13 @@ impl Mover {
     }
 
     fn think(&mut self, input: &Input, ledge: &Ledge, lo: f64, hi: f64) -> Goal {
-        let Input { t, world, size, scale, explore, walk, pointer, .. } = *input;
+        let Input { t, world, size, scale, explore, walk, pointer, moves, .. } = *input;
         self.think_at = t + self.rng.secs(3.0, 8.0);
         if !walk {
             return Goal::None;
         }
         // ogni tanto va incontro al mouse, se è più o meno alla sua altezza
-        if let Some((px, py)) = pointer {
+        if let Some((px, py)) = pointer.filter(|_| moves.approach) {
             let dx = px - self.cx;
             if (py - (self.bottom - size / 2.0)).abs() < 250.0 * scale
                 && dx.abs() > NEAR_POINTER * scale
@@ -778,12 +799,14 @@ impl Mover {
         }
         let mut options: Vec<(u64, Goal)> = vec![(3, Goal::Wander(t + self.rng.secs(3.0, 8.0))), (2, Goal::None)];
         if explore {
-            let walls = world.walls_from(ledge, size, WALL_REACH * scale);
+            // i bordi dello schermo portano solo in cima, ad appendersi
+            let walls: Vec<Wall> =
+                world.walls_from(ledge, size, WALL_REACH * scale).into_iter().filter(|w| moves.climb && (moves.hang || w.owner.is_some())).collect();
             if !walls.is_empty() {
                 let w = walls[self.rng.next(0, walls.len() as u64) as usize];
                 options.push((2, Goal::Climb(w)));
             }
-            let jumps = world.jumps_from(ledge, size, JUMP_DX * scale, JUMP_UP * scale);
+            let jumps = if moves.jump { world.jumps_from(ledge, size, JUMP_DX * scale, JUMP_UP * scale) } else { Vec::new() };
             if !jumps.is_empty() {
                 let (l, x) = jumps[self.rng.next(0, jumps.len() as u64) as usize];
                 options.push((2, Goal::Jump(l, x)));
@@ -791,8 +814,12 @@ impl Mover {
             if ledge.owner.is_some() {
                 let right = self.rng.next(0, 2) == 1;
                 let edge = if right { hi } else { lo };
-                options.push((1, Goal::Thread(edge)));
-                options.push((1, Goal::Peek(edge)));
+                if moves.thread {
+                    options.push((1, Goal::Thread(edge)));
+                }
+                if moves.peek {
+                    options.push((1, Goal::Peek(edge)));
+                }
             }
         }
         let total: u64 = options.iter().map(|o| o.0).sum();
@@ -838,7 +865,7 @@ mod tests {
     const SIZE: f64 = 84.0;
 
     fn input<'a>(world: &'a World, t: f64, explore: bool) -> Input<'a> {
-        Input { t, dt: 0.016, world, size: SIZE, scale: 1.0, explore, walk: true, pointer: None }
+        Input { t, dt: 0.016, world, size: SIZE, scale: 1.0, explore, walk: true, pointer: None, moves: Moves::default() }
     }
 
     /// Fa girare il movimento per `secs` secondi a 60 passi al secondo.
@@ -889,7 +916,7 @@ mod tests {
         m.grab(0.0);
         m.drag_to(0.05, 1760.0, 980.0);
         m.drag_to(0.1, 1820.0, 930.0);
-        assert_eq!(m.release(0.1, 1.0, true), Some(Event::Thrown));
+        assert_eq!(m.release(0.1, 1.0, true, true), Some(Event::Thrown));
         let (_, events, poses) = run(&mut m, &w, 0.1, 4.0, true);
         assert!(poses.contains(&Pose::Thrown));
         assert!(m.cx + SIZE / 2.0 <= 1920.0 && m.cx - SIZE / 2.0 >= 0.0);
@@ -905,7 +932,7 @@ mod tests {
         let mut m = Mover::new(wall.body_x(SIZE), 800.0, 0.0, 1);
         m.mode = Mode::Climb { wall, next_step: 1.0 };
         m.grab(0.5);
-        assert_eq!(m.release(0.6, 1.0, false), None);
+        assert_eq!(m.release(0.6, 1.0, false, true), None);
         assert!(matches!(m.mode, Mode::Climb { .. }));
         assert_eq!(m.bottom, 800.0);
     }
@@ -916,7 +943,7 @@ mod tests {
         m.grab(0.0);
         m.drag_to(0.05, 502.0, 1032.0);
         m.drag_to(0.1, 503.0, 1032.0);
-        assert_eq!(m.release(0.1, 1.0, true), None);
+        assert_eq!(m.release(0.1, 1.0, true, true), None);
     }
 
     #[test]
@@ -926,7 +953,7 @@ mod tests {
         m.grab(0.0);
         m.drag_to(0.05, 500.0, 1040.0);
         m.drag_to(0.1, 500.0, 1045.0);
-        m.release(0.1, 1.0, true);
+        m.release(0.1, 1.0, true, true);
         let (_, events, _) = run(&mut m, &w, 0.1, 1.0, true);
         assert_eq!(m.bottom, 1032.0);
         assert!(events.contains(&Event::Settled));
@@ -982,8 +1009,8 @@ mod tests {
         let mut ev = Vec::new();
         m.step(&input(&w, 0.016, true), &mut ev);
         assert_eq!(m.owner_id(), Some(7));
-        m.track(0.03, Some(r), 1.0, &mut ev);
-        m.track(0.05, None, 1.0, &mut ev);
+        m.track(0.03, Some(r), 1.0, true, &mut ev);
+        m.track(0.05, None, 1.0, true, &mut ev);
         assert_eq!(ev, vec![Event::Fell]);
         assert_eq!(m.owner_id(), None);
     }
@@ -997,12 +1024,157 @@ mod tests {
         m.step(&input(&w, 0.016, true), &mut ev);
         let mut t = 0.03;
         for i in 0..30 {
-            m.track(t, Some(Rect { x: 300.0 + i as f64 * 3.0, y: 700.0 - i as f64, ..r }), 1.0, &mut ev);
+            m.track(t, Some(Rect { x: 300.0 + i as f64 * 3.0, y: 700.0 - i as f64, ..r }), 1.0, true, &mut ev);
             t += 0.016;
         }
         assert!(ev.is_empty());
         assert_eq!(m.cx, 500.0 + 29.0 * 3.0);
         assert_eq!(m.bottom, 700.0 - 29.0);
+    }
+
+    #[test]
+    fn senza_lancio_cade_e_basta() {
+        let mut m = Mover::new(1700.0, 1032.0, 0.0, 1);
+        m.think_at = 1e9;
+        m.grab(0.0);
+        m.drag_to(0.05, 1760.0, 980.0);
+        m.drag_to(0.1, 1820.0, 930.0);
+        assert_eq!(m.release(0.1, 1.0, true, false), None);
+        let w = build(AREA, &[], SIZE, true);
+        // cade dritto dove l'hai lasciato (in 0,35 s è giù, prima che riprenda a camminare)
+        let (_, events, poses) = run(&mut m, &w, 0.1, 1.0, true);
+        assert!(!poses.contains(&Pose::Thrown));
+        assert_eq!((m.cx, m.bottom), (1820.0, 1032.0));
+        // la posizione si salva lo stesso
+        assert!(events.contains(&Event::Settled));
+    }
+
+    #[test]
+    fn senza_scossa_resta_sulla_finestra() {
+        let r = Rect { x: 300.0, y: 700.0, w: 600.0, h: 300.0 };
+        let w = build(AREA, &[Win { id: 7, rect: r }], SIZE, true);
+        let mut m = Mover::new(500.0, 700.0, 0.0, 1);
+        let mut ev = Vec::new();
+        m.step(&input(&w, 0.016, true), &mut ev);
+        let mut t = 0.03;
+        for i in 0..40 {
+            let x = 300.0 + if (i / 5) % 2 == 0 { 0.0 } else { 40.0 };
+            m.track(t, Some(Rect { x, ..r }), 1.0, false, &mut ev);
+            t += 0.016;
+        }
+        assert!(ev.is_empty());
+        assert_eq!(m.owner_id(), Some(7));
+    }
+
+    #[test]
+    fn azioni_spente_in_esplora_solo_saltelli() {
+        // finestre a portata di salto, salita e filo: con tutto spento cammina e basta
+        let wins = [Win { id: 7, rect: Rect { x: 300.0, y: 700.0, w: 600.0, h: 300.0 } }, Win { id: 8, rect: Rect { x: 1000.0, y: 800.0, w: 500.0, h: 200.0 } }];
+        let w = build(AREA, &wins, SIZE, true);
+        let off = Moves { climb: false, thread: false, jump: false, hang: false, peek: false, approach: false, look: false, throw: false, shake: false };
+        for seed in 1..6 {
+            let mut m = Mover::new(500.0, 700.0, 0.0, seed);
+            let mut ev = Vec::new();
+            let mut t = 0.0;
+            while t < 60.0 {
+                t += 0.016;
+                let mut inp = input(&w, t, true);
+                inp.moves = off;
+                inp.pointer = Some((m.cx + 300.0, m.bottom - 40.0));
+                let pose = m.step(&inp, &mut ev).pose;
+                assert!(matches!(pose, Pose::Rest | Pose::Hop), "posa {pose:?} con le azioni spente");
+            }
+            assert_eq!(m.bottom, 700.0);
+        }
+        // controprova: con le azioni accese, nelle stesse condizioni, ne fa almeno una
+        let mut did = false;
+        for seed in 1..6 {
+            let mut m = Mover::new(500.0, 700.0, 0.0, seed);
+            let mut ev = Vec::new();
+            let mut t = 0.0;
+            while t < 60.0 && !did {
+                t += 0.016;
+                let mut inp = input(&w, t, true);
+                inp.pointer = Some((m.cx + 300.0, m.bottom - 40.0));
+                did = matches!(m.step(&inp, &mut ev).pose, Pose::Climb | Pose::Jump | Pose::Thread | Pose::Peek);
+            }
+        }
+        assert!(did);
+    }
+
+    #[test]
+    fn senza_mi_guarda_non_si_ferma_col_mouse_vicino() {
+        let w = build(AREA, &[], SIZE, true);
+        let moves = Moves { look: false, ..Moves::default() };
+        let mut m = Mover::new(1000.0, 1032.0, 0.0, 3);
+        let mut ev = Vec::new();
+        let mut t = 0.0;
+        while t < 20.0 {
+            t += 0.016;
+            let mut inp = input(&w, t, true);
+            inp.moves = moves;
+            inp.pointer = Some((m.cx + 60.0, m.bottom - 40.0));
+            assert_ne!(m.step(&inp, &mut ev).pose, Pose::Look);
+        }
+    }
+
+    #[test]
+    fn azione_gia_scelta_e_poi_spenta_non_si_fa() {
+        let wins = [Win { id: 7, rect: Rect { x: 300.0, y: 500.0, w: 600.0, h: 480.0 } }];
+        let w = build(AREA, &wins, SIZE, true);
+        let wall = *w.walls.iter().find(|x| x.owner == Some(7) && x.side == Side::Right).unwrap();
+        let mut m = Mover::new(100.0, 1032.0, 0.0, 1);
+        m.mode = Mode::Ground { ledge: w.ledges[0], goal: Goal::Climb(wall), next_step: 0.0, peek_until: 0.0 };
+        m.think_at = 1e9;
+        let moves = Moves { climb: false, ..Moves::default() };
+        let mut ev = Vec::new();
+        let mut t = 0.0;
+        while t < 10.0 {
+            t += 0.016;
+            let mut inp = input(&w, t, true);
+            inp.moves = moves;
+            assert!(!matches!(m.step(&inp, &mut ev).pose, Pose::Climb | Pose::Jump));
+        }
+        assert_eq!(m.bottom, 1032.0);
+    }
+
+    #[test]
+    fn da_esplora_alla_barra_a_meta_salita_cade() {
+        let w = build(AREA, &[], SIZE, true);
+        let wall = w.walls[0];
+        let mut m = Mover::new(SIZE / 2.0, 800.0, 0.0, 1);
+        m.mode = Mode::Climb { wall, next_step: 0.0 };
+        let bar = build(AREA, &[], SIZE, false);
+        let (_, _, poses) = run(&mut m, &bar, 0.0, 2.0, false);
+        assert!(poses.contains(&Pose::Fall));
+        assert!(!poses.contains(&Pose::Hang));
+        assert_eq!(m.bottom, 1032.0);
+    }
+
+    #[test]
+    fn senza_appendersi_non_sale_i_bordi_dello_schermo() {
+        let w = build(AREA, &[], SIZE, true);
+        let moves = Moves { hang: false, ..Moves::default() };
+        for seed in 1..6 {
+            let mut m = Mover::new(1000.0, 1032.0, 0.0, seed);
+            let mut ev = Vec::new();
+            let mut t = 0.0;
+            while t < 60.0 {
+                t += 0.016;
+                let mut inp = input(&w, t, true);
+                inp.moves = moves;
+                let pose = m.step(&inp, &mut ev).pose;
+                assert!(!matches!(pose, Pose::Climb | Pose::Hang));
+            }
+        }
+        // controprova: senza finestre gli unici fianchi sono i bordi dello schermo, e con "si appende" ci sale
+        let mut climbed = false;
+        for seed in 1..10 {
+            let mut m = Mover::new(1000.0, 1032.0, 0.0, seed);
+            let (_, _, poses) = run(&mut m, &w, 0.0, 90.0, true);
+            climbed |= poses.contains(&Pose::Climb);
+        }
+        assert!(climbed);
     }
 
     #[test]
@@ -1016,7 +1188,7 @@ mod tests {
         for i in 0..40 {
             // 40 px avanti e indietro ogni 5 passi
             let x = 300.0 + if (i / 5) % 2 == 0 { 0.0 } else { 40.0 };
-            m.track(t, Some(Rect { x, ..r }), 1.0, &mut ev);
+            m.track(t, Some(Rect { x, ..r }), 1.0, true, &mut ev);
             t += 0.016;
             if m.owner_id().is_none() {
                 break;
@@ -1052,7 +1224,7 @@ mod tests {
                 t += 0.016;
                 m.step(&input(&w, t, true), &mut ev);
                 if m.owner_id().is_some() {
-                    m.track(t, Some(r), 1.0, &mut ev);
+                    m.track(t, Some(r), 1.0, true, &mut ev);
                 }
                 if m.bottom == 600.0 {
                     reached = true;
@@ -1072,27 +1244,32 @@ mod tests {
         let mut m = Mover::new(1000.0, 1032.0, 0.0, 3);
         let (_, _, poses) = run(&mut m, &w, 0.0, 40.0, false);
         assert!(poses.contains(&Pose::Hop));
-        assert!(!poses.contains(&Pose::Roll) && !poses.contains(&Pose::Climb));
+        assert!(!poses.contains(&Pose::Climb));
         assert_eq!(m.bottom, 1032.0);
     }
 
     #[test]
-    fn rotola_di_un_lato_per_passo() {
+    fn in_esplora_cammina_a_saltelli() {
         let w = build(AREA, &[], SIZE, true);
         let mut m = Mover::new(1000.0, 1032.0, 0.0, 3);
         let mut ev = Vec::new();
-        let mut xs = Vec::new();
+        let mut moved = 0;
         let mut t = 0.0;
         while t < 60.0 {
             t += 0.016;
             let before = m.cx;
-            if m.step(&input(&w, t, true), &mut ev).pose == Pose::Roll && m.cx != before {
-                xs.push((m.cx - before).abs());
+            let mut inp = input(&w, t, true);
+            // solo la camminata: senza salite (il primo gradino sposta il corpo sul fianco restando giù)
+            inp.moves = Moves { climb: false, ..Moves::default() };
+            let pose = m.step(&inp, &mut ev).pose;
+            if m.cx != before && m.bottom == 1032.0 {
+                // sul fondo si sposta solo saltellando, a piccoli tratti continui
+                assert_eq!(pose, Pose::Hop);
+                assert!((m.cx - before).abs() <= HOP_SPEED * 0.016 + 1e-9);
+                moved += 1;
             }
         }
-        assert!(!xs.is_empty());
-        // ogni passo è un lato intero (l'ultimo, all'arrivo, può essere più corto)
-        assert!(xs.iter().filter(|d| (**d - SIZE).abs() < 0.01).count() * 2 >= xs.len());
+        assert!(moved > 0);
     }
 
     #[test]

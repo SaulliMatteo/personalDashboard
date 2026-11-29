@@ -244,8 +244,8 @@ html.dk-doc #root {
 }
 
 /* ==================== Le pose (data-pose dal Rust, desk_pixy/motion.rs) ====================
-   Si muove tutto il quadrato: rotola sugli spigoli, si schiaccia e si allunga, salta, gira. --dk-step è la durata di
-   un passo; data-step alternato fa ripartire l'animazione a ogni passo (rotolata e salita finiscono dove il Rust
+   Si muove tutto il quadrato: saltella, si schiaccia e si allunga, salta, gira. --dk-step è la durata di
+   un passo; data-step alternato fa ripartire l'animazione a ogni passo (la salita finisce dove il Rust
    sposta il corpo, poi ripartono da capo). */
 
 .dk-move {
@@ -260,57 +260,6 @@ html.dk-doc #root {
 
 .dk-body[data-dir="-1"] {
   --dk-dir: -1;
-}
-
-/* Rotola: un quarto di giro sullo spigolo davanti. */
-.dk-body[data-pose="roll"] .dk-move {
-  transform-origin: calc(50% + var(--dk-dir) * 50%) 100%;
-}
-.dk-body[data-pose="roll"][data-step="0"] .dk-move {
-  animation: dk-roll-a var(--dk-step) cubic-bezier(0.5, 0, 0.4, 1) forwards;
-}
-.dk-body[data-pose="roll"][data-step="1"] .dk-move {
-  animation: dk-roll-b var(--dk-step) cubic-bezier(0.5, 0, 0.4, 1) forwards;
-}
-@keyframes dk-roll-a {
-  from { transform: none; }
-  to { transform: rotate(calc(var(--dk-dir) * 90deg)); }
-}
-@keyframes dk-roll-b {
-  from { transform: none; }
-  to { transform: rotate(calc(var(--dk-dir) * 90deg)); }
-}
-
-/* Ombra non rotola: scivola (l'ombra) o galleggia (la fiamma) per lo stesso tratto, con un'onda. */
-:root[data-theme="ombra"] .dk-body[data-pose="roll"] .dk-move {
-  transform-origin: 50% 100%;
-}
-:root[data-theme="ombra"] .dk-body[data-pose="roll"][data-step="0"] .dk-move {
-  animation: dk-slide-a var(--dk-step) ease-in-out forwards;
-}
-:root[data-theme="ombra"] .dk-body[data-pose="roll"][data-step="1"] .dk-move {
-  animation: dk-slide-b var(--dk-step) ease-in-out forwards;
-}
-/* L'ultimo passo, più corto di un lato (data-part, --dk-frac), scivola invece di rotolare: un quarto di giro
-   porterebbe il corpo un lato intero più in là e alla fine salterebbe indietro. */
-.dk-body[data-pose="roll"][data-part] .dk-move {
-  transform-origin: 50% 100%;
-}
-.dk-body[data-pose="roll"][data-part][data-step="0"] .dk-move {
-  animation: dk-slide-a var(--dk-step) ease-in-out forwards;
-}
-.dk-body[data-pose="roll"][data-part][data-step="1"] .dk-move {
-  animation: dk-slide-b var(--dk-step) ease-in-out forwards;
-}
-@keyframes dk-slide-a {
-  from { transform: translate(0, 0) scale(1, 1); }
-  50% { transform: translate(calc(var(--dk-dir) * var(--dk-frac, 1) * 50%), -6%) scale(1.04, 0.96); }
-  to { transform: translate(calc(var(--dk-dir) * var(--dk-frac, 1) * 100%), 0) scale(1, 1); }
-}
-@keyframes dk-slide-b {
-  from { transform: translate(0, 0) scale(1, 1); }
-  50% { transform: translate(calc(var(--dk-dir) * var(--dk-frac, 1) * 50%), -6%) scale(1.04, 0.96); }
-  to { transform: translate(calc(var(--dk-dir) * var(--dk-frac, 1) * 100%), 0) scale(1, 1); }
 }
 
 /* Sale il fianco come un bruco: si allunga in su, poi si ritira un gradino più in alto (35% del lato). */
@@ -331,14 +280,24 @@ html.dk-doc #root {
   100% { transform: translateY(-35%); }
 }
 
-/* Sulla barra: saltella, schiacciandosi a ogni passo. */
+/* Cammina (sulla barra e in Esplora): saltella, schiacciandosi a ogni passo. */
 .dk-body[data-pose="hop"] .dk-move {
   animation: dk-hopwalk 0.5s ease-in-out infinite;
 }
 @keyframes dk-hopwalk {
-  0%, 100% { transform: scale(1.08, 0.9); }
-  25%, 75% { transform: none; }
+  0%, 100% { transform: translateY(0) scale(1.08, 0.9); }
+  25%, 75% { transform: translateY(0) scale(1, 1); }
   50% { transform: translateY(-11%) scale(0.96, 1.05); }
+}
+
+/* Ombra non saltella: scivola (l'ombra) o galleggia (la fiamma), con un'onda e piegato in avanti. */
+:root[data-theme="ombra"] .dk-body[data-pose="hop"] .dk-move {
+  transform-origin: 50% 100%;
+  animation: dk-glide 1.2s ease-in-out infinite;
+}
+@keyframes dk-glide {
+  0%, 100% { transform: translateY(0) skewX(calc(var(--dk-dir) * -5deg)); }
+  50% { transform: translateY(-6%) skewX(calc(var(--dk-dir) * -9deg)); }
 }
 
 /* Guarda il mouse: si piega verso di lui. */
@@ -520,6 +479,13 @@ html.dk-doc #root {
 }
 
 /* ==================== Impostazioni (DeskPixySettings) ==================== */
+
+/* Titoletti dei gruppi di scelte (Come si muove, Con il mouse, Con te, Quando si nasconde). */
+.settings-fields .dk-options-group {
+  padding-top: 18px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
 
 .dk-options-note {
   margin: 0;

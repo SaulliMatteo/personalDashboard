@@ -45,7 +45,7 @@ function DeskPixyWindow() {
   // quando è arrivato lo stato: il fumetto dura quanto gli resta da lì
   const [receivedAt, setReceivedAt] = useState(0);
   const [layout, setLayout] = useState<DeskLayout | null>(null);
-  const [motion, setMotion] = useState<DeskMotion>({ pose: "rest", dir: -1, step: 0, durMs: 0, part: 1 });
+  const [motion, setMotion] = useState<DeskMotion>({ pose: "rest", dir: -1, step: 0, durMs: 0 });
   const [pointer, setPointer] = useState<DeskPointer>(null);
   // fumetto finito: lo toglie un timer, non la dissolvenza CSS (che con le animazioni spente non c'è)
   const [expiredBubble, setExpiredBubble] = useState(0);
@@ -123,7 +123,13 @@ function useSnapshotSample(snapshot: BrainSnapshot, still: boolean, pointer: Des
   );
 }
 
-function DeskFace({ state, pointer, padding }: { state: DeskState; pointer: DeskPointer; padding?: number }) {
+/**
+ * Margine intorno alla faccia, in punti: cuffie, cappelli e simboli che salgono (zZ, stelline, gocce) escono dai 30×20
+ * punti della faccia di 3-4 punti, e lo schermo del quadratino li taglierebbe.
+ */
+const FACE_MARGIN = 4;
+
+function DeskFace({ state, pointer }: { state: DeskState; pointer: DeskPointer }) {
   const sample = useSnapshotSample(state.snapshot, !state.draw.animationsEnabled, pointer);
   return (
     <PixyFace
@@ -131,7 +137,9 @@ function DeskFace({ state, pointer, padding }: { state: DeskState; pointer: Desk
       color={state.draw.companionColor === "accent" ? "accent" : "face"}
       showMouth={state.draw.companionShowMouth}
       bubble={null}
-      padding={padding}
+      padding={FACE_MARGIN}
+      // Fosforo e Vetro: i punti scendono sotto i 3 px, se no nel quadratino Piccolo la faccia è più larga dello schermo
+      minPointSize={1}
       className="dk-face"
     />
   );
@@ -147,7 +155,7 @@ interface BodyProps {
 
 /**
  * Il quadratino (mockup docs/mockup/widget/pixy-desktop-vivo.html): niente braccia né gambe, si muove tutto il corpo.
- * La posa la dice il Rust (`data-pose`, desk.css); ogni passo di rotolata o salita fa ripartire l'animazione
+ * La posa la dice il Rust (`data-pose`, desk.css); ogni gradino di salita o salto fa ripartire l'animazione
  * (`data-step` alternato). Clic = colpetto, subito (saltello di spavento, la faccia la decide il cervello), doppio
  * clic = saltello contento, tieni premuto = trascina (lasciato in corsa vola). Le scelte stanno nella pagina di Pixy.
  */
@@ -172,8 +180,10 @@ function DeskBody({ state, layout, motion, pointer, act }: BodyProps) {
     const moved = p.moved || Math.hypot(e.screenX - p.x, e.screenY - p.y) > CLICK_SLOP;
     const t = e.timeStamp;
     if (moved || e.button !== 0 || t - p.at > CLICK_MAX_MS) return;
-    const double = lastClick.current > 0 && t - lastClick.current < DOUBLE_CLICK_MS;
+    // "Saltello col doppio clic" spento: ogni clic è un colpetto; "Reagisce ai colpetti" spento: il clic singolo non fa niente
+    const double = state.doubleClick && lastClick.current > 0 && t - lastClick.current < DOUBLE_CLICK_MS;
     lastClick.current = double ? 0 : t;
+    if (!double && !state.poke) return;
     act({ kind: double ? "doubleClick" : "poke" });
     setHop((h) => ({ kind: double ? "joy" : "poke", n: (h?.n ?? 0) + 1 }));
   };
@@ -184,7 +194,6 @@ function DeskBody({ state, layout, motion, pointer, act }: BodyProps) {
       data-pose={motion.pose}
       data-dir={motion.dir}
       data-step={motion.step % 2}
-      data-part={motion.part < 0.99 ? "true" : undefined}
       style={
         {
           left: layout.bodyLeft,
@@ -192,7 +201,6 @@ function DeskBody({ state, layout, motion, pointer, act }: BodyProps) {
           width: layout.bodySize,
           height: layout.bodySize,
           "--dk-step": `${Math.max(1, motion.durMs)}ms`,
-          "--dk-frac": motion.part,
           "--dk-k": layout.bodySize / 84,
         } as React.CSSProperties
       }
@@ -226,7 +234,7 @@ function DeskBody({ state, layout, motion, pointer, act }: BodyProps) {
         <div className="dk-hop" data-hop={hop?.kind} data-hop-alt={hop ? hop.n % 2 : undefined}>
           <div className="dk-shell">
             <div className="dk-screen">
-              <DeskFace state={state} pointer={pointer} padding={1} />
+              <DeskFace state={state} pointer={pointer} />
             </div>
           </div>
         </div>

@@ -12,12 +12,14 @@ import {
   EVENT_READY,
   EVENT_STATE,
   EVENT_TUMBLE,
+  MOVE_KEYS,
   deskConfig,
   deskPixySupported,
   parsePosition,
   serializePosition,
   type DeskAction,
   type DeskConfig,
+  type DeskMoves,
   type DeskPosition,
   type DeskState,
   type DeskTumble,
@@ -65,6 +67,12 @@ export function useDeskPixyBridge(snapshot: BrainSnapshot, foreground: Foregroun
 
   const inCall = settings.deskPixyHideInCalls && foreground?.appId === "call";
   const position = useMemo(() => parsePosition(settings.deskPixyPosition), [settings.deskPixyPosition]);
+  // un oggetto nuovo solo quando cambia un interruttore delle azioni
+  const movesJson = JSON.stringify(Object.values(MOVE_KEYS).map((k) => settings[k]));
+  const moves = useMemo(() => {
+    const values = JSON.parse(movesJson) as boolean[];
+    return Object.fromEntries(Object.keys(MOVE_KEYS).map((k, i) => [k, values[i]])) as unknown as DeskMoves;
+  }, [movesJson]);
   const config: DeskConfig = useMemo(
     () => ({
       enabled,
@@ -72,6 +80,7 @@ export function useDeskPixyBridge(snapshot: BrainSnapshot, foreground: Foregroun
       place: settings.deskPixyPlace,
       walk: settings.deskPixyWalk,
       drag: settings.deskPixyDrag,
+      moves,
       size: settings.deskPixySize,
       hideFullscreen: settings.deskPixyHideFullscreen,
       hideWithDashboard: settings.deskPixyHideWithDashboard,
@@ -85,6 +94,7 @@ export function useDeskPixyBridge(snapshot: BrainSnapshot, foreground: Foregroun
       settings.deskPixyPlace,
       settings.deskPixyWalk,
       settings.deskPixyDrag,
+      moves,
       settings.deskPixySize,
       settings.deskPixyHideFullscreen,
       settings.deskPixyHideWithDashboard,
@@ -117,6 +127,8 @@ export function useDeskPixyBridge(snapshot: BrainSnapshot, foreground: Foregroun
       drag: settings.deskPixyDrag,
       size: settings.deskPixySize,
       bubbles: settings.deskPixyBubbles,
+      poke: settings.deskPixyPoke,
+      doubleClick: settings.deskPixyDoubleClick,
     };
     void emitTo(WINDOW_LABEL, EVENT_STATE, state).catch(() => {});
   }, [
@@ -129,6 +141,8 @@ export function useDeskPixyBridge(snapshot: BrainSnapshot, foreground: Foregroun
     settings.deskPixyDrag,
     settings.deskPixySize,
     settings.deskPixyBubbles,
+    settings.deskPixyPoke,
+    settings.deskPixyDoubleClick,
     readyTick,
   ]);
 
