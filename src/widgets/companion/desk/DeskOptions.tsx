@@ -1,10 +1,12 @@
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
+import type { AppSettings } from "../../../core/settings/schema";
 import { useSettings } from "../../../core/settings/useSettings";
+import "../../../core/settings/components/settingsFields.css";
 import "./desk.css";
 
 const PLACES = [
-  { value: "bar", title: "Sulla barra", sub: "cammina sopra la barra delle app" },
-  { value: "corner", title: "In un angolo", sub: "fermo, lo trascini dove vuoi" },
+  { value: "bar", label: "Sulla barra" },
+  { value: "corner", label: "In un angolo" },
 ] as const;
 const SIZES = [
   { value: "small", label: "Piccolo" },
@@ -17,125 +19,91 @@ const BUBBLES = [
   { value: "never", label: "Mai" },
 ] as const;
 
+type BoolKey = "deskPixyWalk" | "deskPixyDrag" | "deskPixyHideFullscreen" | "deskPixyHideInCalls" | "deskPixyHideWithDashboard";
+
 /**
- * Le scelte di Pixy sul desktop (tavola "Pixy sul desktop — impostazioni e menu" del mockup pixy-desktop-extra.html):
- * nella scheda "Sul desktop" della pagina di Pixy (DeskSection) e nelle Impostazioni (DeskPixySettings). Si possono
- * cambiare mentre è fuori: il Rust le applica subito. Tutto per dispositivo.
+ * Le scelte di Pixy sul desktop, con le stesse righe delle altre impostazioni (testo a sinistra, interruttore o menu
+ * a destra, settingsFields.css): nella scheda "Sul desktop" della pagina di Pixy (DeskSection) e nelle Impostazioni
+ * (DeskPixySettings). Si possono cambiare mentre è fuori: il Rust le applica subito. Tutto per dispositivo.
  */
 export function DeskOptions() {
   const { settings, updateSetting } = useSettings();
   const onBar = settings.deskPixyPlace === "bar";
-  return (
-    <>
-      <span className="dk-label">Dove sta</span>
-      <div className="dk-places" role="radiogroup" aria-label="Dove sta">
-        {PLACES.map((p) => (
-          <button
-            key={p.value}
-            type="button"
-            role="radio"
-            aria-checked={settings.deskPixyPlace === p.value}
-            className="dk-place"
-            onClick={() => updateSetting("deskPixyPlace", p.value)}
-          >
-            <span className="dk-row-title">{p.title}</span>
-            <span className="dk-sec">{p.sub}</span>
-          </button>
-        ))}
-      </div>
-
-      <DeskSwitch
-        title="Cammina da solo"
-        sub={onBar ? "va avanti e indietro sulla barra; si ferma se avvicini il mouse" : "solo quando sta sulla barra"}
-        checked={settings.deskPixyWalk && onBar}
-        disabled={!onBar}
-        onChange={(v) => updateSetting("deskPixyWalk", v)}
-      />
-      <DeskSwitch
-        title="Posso trascinarlo"
-        sub="tieni premuto e spostalo; lasciato, si appoggia alla barra o all'angolo"
-        checked={settings.deskPixyDrag}
-        onChange={(v) => updateSetting("deskPixyDrag", v)}
-      />
-
-      <span className="dk-label">Si nasconde quando</span>
-      <div className="dk-checks">
-        <label className="dk-check">
-          <input type="checkbox" checked={settings.deskPixyHideFullscreen} onChange={(e) => updateSetting("deskPixyHideFullscreen", e.target.checked)} />
-          un'app è a schermo intero (giochi, film, presentazioni)
-        </label>
-        <label className="dk-check">
-          <input type="checkbox" checked={settings.deskPixyHideInCalls} onChange={(e) => updateSetting("deskPixyHideInCalls", e.target.checked)} />
-          condivido lo schermo o sono in videochiamata (l'app della chiamata è in primo piano)
-        </label>
-        <label className="dk-check">
-          <input type="checkbox" checked={settings.deskPixyHideWithDashboard} onChange={(e) => updateSetting("deskPixyHideWithDashboard", e.target.checked)} />
-          la dashboard è aperta (resta solo nel widget)
-        </label>
-      </div>
-      {settings.deskPixyHideInCalls && !settings.companionWatchForegroundApp && (
-        <p className="dk-sec">Per accorgersi delle videochiamate serve «Osserva l'app in primo piano», nelle impostazioni di Pixy.</p>
+  const toggle = (key: BoolKey, label: string, description?: string, disabled = false) => (
+    <Row label={label} description={description} disabled={disabled}>
+      {(id) => (
+        <input
+          id={id}
+          type="checkbox"
+          role="switch"
+          className="settings-switch"
+          checked={settings[key] && !disabled}
+          disabled={disabled}
+          onChange={(e) => updateSetting(key, e.target.checked)}
+        />
       )}
+    </Row>
+  );
+  const choice = <K extends "deskPixyPlace" | "deskPixySize" | "deskPixyBubbles">(
+    key: K,
+    label: string,
+    items: readonly { value: AppSettings[K]; label: string }[],
+    description?: string
+  ) => (
+    <Row label={label} description={description}>
+      {(id) => (
+        <select id={id} value={settings[key]} onChange={(e) => updateSetting(key, e.target.value as AppSettings[K])}>
+          {items.map((it) => (
+            <option key={it.value} value={it.value}>
+              {it.label}
+            </option>
+          ))}
+        </select>
+      )}
+    </Row>
+  );
 
-      <div className="dk-field">
-        <span className="dk-label">Grandezza</span>
-        <div className="dk-seg" role="radiogroup" aria-label="Grandezza">
-          {SIZES.map((s) => (
-            <button key={s.value} type="button" role="radio" aria-checked={settings.deskPixySize === s.value} onClick={() => updateSetting("deskPixySize", s.value)}>
-              {s.label}
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className="dk-field">
-        <span className="dk-label">Fumetti sul desktop</span>
-        <div className="dk-seg" role="radiogroup" aria-label="Fumetti sul desktop">
-          {BUBBLES.map((b) => (
-            <button key={b.value} type="button" role="radio" aria-checked={settings.deskPixyBubbles === b.value} onClick={() => updateSetting("deskPixyBubbles", b.value)}>
-              {b.label}
-            </button>
-          ))}
-        </div>
-      </div>
-      <p className="dk-sec">
-        I clic passano attraverso Pixy, tranne sul suo corpo. Clic per dargli un colpetto, doppio clic per farlo saltare, tieni premuto per spostarlo.
-        Non prende mai il focus dalla finestra in cui stai scrivendo.
+  return (
+    <div className="settings-fields">
+      {choice("deskPixyPlace", "Dove sta", PLACES, onBar ? "Cammina sopra la barra delle app." : "Fermo, lo trascini dove vuoi.")}
+      {toggle(
+        "deskPixyWalk",
+        "Cammina da solo",
+        onBar ? "Va avanti e indietro sulla barra; si ferma se avvicini il mouse." : "Solo quando sta sulla barra.",
+        !onBar
+      )}
+      {toggle("deskPixyDrag", "Posso trascinarlo", "Tieni premuto e spostalo; lasciato, si appoggia alla barra o all'angolo.")}
+      {toggle("deskPixyHideFullscreen", "Nascondi a schermo intero", "Quando un'app è a schermo intero (giochi, film, presentazioni).")}
+      {toggle(
+        "deskPixyHideInCalls",
+        "Nascondi in videochiamata",
+        settings.companionWatchForegroundApp
+          ? "Quando l'app della chiamata è in primo piano (anche mentre condividi lo schermo)."
+          : "Serve «Osserva l'app in primo piano», nelle impostazioni di Pixy."
+      )}
+      {toggle("deskPixyHideWithDashboard", "Nascondi con la dashboard aperta", "Resta solo nel widget.")}
+      {choice("deskPixySize", "Grandezza", SIZES)}
+      {choice("deskPixyBubbles", "Fumetti sul desktop", BUBBLES)}
+      <p className="settings-field-description dk-options-note">
+        I clic passano attraverso Pixy, tranne sul suo corpo. Clic per dargli un colpetto, doppio clic per farlo saltare,
+        tieni premuto per spostarlo. Non prende mai il focus dalla finestra in cui stai scrivendo.
       </p>
-    </>
+    </div>
   );
 }
 
-function DeskSwitch({
-  title,
-  sub,
-  checked,
-  disabled,
-  onChange,
-}: {
-  title: string;
-  sub: string;
-  checked: boolean;
-  disabled?: boolean;
-  onChange: (v: boolean) => void;
-}) {
+/** Una riga come quelle di SettingsField: etichetta e descrizione a sinistra, controllo a destra. */
+function Row({ label, description, disabled, children }: { label: string; description?: string; disabled?: boolean; children: (id: string) => ReactNode }) {
   const id = useId();
   return (
-    <div className="dk-row">
-      <div className="dk-row-text">
-        <label htmlFor={id} className="dk-row-title">
-          {title}
+    <div className={`settings-field${disabled ? " is-disabled" : ""}`}>
+      <div className="settings-field-text">
+        <label htmlFor={id} className="settings-field-label">
+          {label}
         </label>
-        <span className="dk-sec">{sub}</span>
+        {description && <p className="settings-field-description">{description}</p>}
       </div>
-      <input
-        id={id}
-        type="checkbox"
-        role="switch"
-        className="settings-switch"
-        checked={checked}
-        disabled={disabled}
-        onChange={(e) => onChange(e.target.checked)}
-      />
+      <div className="settings-field-control">{children(id)}</div>
     </div>
   );
 }

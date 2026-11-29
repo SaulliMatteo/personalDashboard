@@ -331,7 +331,8 @@ companion/desk/
 │                         colpetti e doppi clic al cervello (eventi deskPoke/deskHop dell'activityBus)
 ├─ DeskPixyWindow.tsx     la finestra "pixy" (pixy.html → src/pixy-main.tsx): corpo, fumetto, saltello
 ├─ DeskCardParts.tsx      pulsantino della card 2×2, riquadro "è uscito", pulsante e scheda "Sul desktop" della pagina
-├─ DeskOptions.tsx        le scelte (dove sta, cammina, trascina, si nasconde, grandezza, fumetti), in pagina e impostazioni
+├─ DeskOptions.tsx        le scelte, con le righe delle altre impostazioni (settingsFields.css: menu e interruttori),
+│                         in pagina e nelle impostazioni
 └─ DeskPixySettings.tsx   pannello nelle impostazioni di Pixy (settingsPanel): acceso + DeskOptions
 ```
 
