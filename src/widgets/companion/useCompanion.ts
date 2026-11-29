@@ -3,6 +3,7 @@ import type { BrainSnapshot } from "../../core/pixy/engine/snapshot";
 import type { FaceFrame } from "../../core/pixy/engine/animator";
 import type { AppCategory, ForegroundApp } from "../../core/system/appCategory";
 import type { PoseId } from "../../core/pixy/engine/poses";
+import type { DeskPixyControls } from "./desk/useDeskPixyBridge";
 
 /* Contesto e hook separati dal provider: così l'aggiornamento a caldo di Vite non crea
    un secondo contesto quando cambia il file del provider (o qualcosa che importa). */
@@ -42,6 +43,8 @@ export interface CompanionContextValue {
   setAnimationEnabled: (id: string | string[], enabled: boolean) => void;
   /** La pagina di dettaglio lo chiama finché è aperta: tiene vivo il polling anche senza widget in dashboard. */
   retain: () => () => void;
+  /** Pixy sul desktop (desk/): se c'è su questo sistema, se è fuori, mandalo fuori e richiamalo. */
+  desk: DeskPixyControls;
 }
 
 export const CompanionContext = createContext<CompanionContextValue | undefined>(undefined);

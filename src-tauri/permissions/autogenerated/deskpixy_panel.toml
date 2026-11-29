@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-deskpixy-panel"
+description = "Enables the deskpixy_panel command without any pre-configured scope."
+commands.allow = ["deskpixy_panel"]
+
+[[permission]]
+identifier = "deny-deskpixy-panel"
+description = "Denies the deskpixy_panel command without any pre-configured scope."
+commands.deny = ["deskpixy_panel"]

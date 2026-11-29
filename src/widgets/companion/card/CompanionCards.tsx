@@ -2,6 +2,7 @@ import type { SizeKey } from "../../../core/widgets/sizes";
 import { useSettings } from "../../../core/settings/useSettings";
 import { useCompanion } from "../useCompanion";
 import CompanionFace from "../components/CompanionFace";
+import { DeskOutPanel, DeskSendButton } from "../desk/DeskCardParts";
 import "./companionCards.css";
 
 /**
@@ -14,12 +15,15 @@ interface CardProps {
 }
 
 function useCompanionCard() {
-  const { snapshot } = useCompanion();
+  const { snapshot, desk } = useCompanion();
   const { settings } = useSettings();
+  // Pixy sul desktop (desk/): nella card resta il riquadro "è uscito"
+  const out = desk.supported && desk.out;
   return {
     name: settings.companionName || "Pixy",
-    status: snapshot.status,
+    status: out ? "sul desktop" : snapshot.status,
     bubble: snapshot.bubble,
+    out,
   };
 }
 
@@ -40,7 +44,7 @@ function Face({ className = "" }: { className?: string }) {
 
 /** Notte: faccia in un pannello interno con un alone tenue, nome e stato sotto. */
 export function CompanionCardNotte({ size }: CardProps) {
-  const { name, status } = useCompanionCard();
+  const { name, status, out } = useCompanionCard();
   if (size === "S") {
     return (
       <article className="widget cn cn--S">
@@ -50,11 +54,16 @@ export function CompanionCardNotte({ size }: CardProps) {
   }
   return (
     <article className={`widget cn cn--${size}`}>
-      <div className="cn-panel">
-        <span className="cn-halo" aria-hidden="true" />
-        <Face />
-        {size === "M" && <Bubble className="cn-bubble" />}
-      </div>
+      {size === "M" && out ? (
+        <DeskOutPanel />
+      ) : (
+        <div className="cn-panel">
+          <span className="cn-halo" aria-hidden="true" />
+          <Face />
+          {size === "M" && <Bubble className="cn-bubble" />}
+          {size === "M" && <DeskSendButton />}
+        </div>
+      )}
       <footer className="cn-foot">
         <div className="cn-name">{name}</div>
         <div className="cn-status">{status}</div>
@@ -65,7 +74,7 @@ export function CompanionCardNotte({ size }: CardProps) {
 
 /** Opaco: faccia in inchiostro direttamente sul blu polvere, nome grande in alto. */
 export function CompanionCardOpaco({ size }: CardProps) {
-  const { name, status } = useCompanionCard();
+  const { name, status, out } = useCompanionCard();
   if (size === "S") {
     return (
       <article className="widget co co--S">
@@ -85,22 +94,29 @@ export function CompanionCardOpaco({ size }: CardProps) {
     );
   }
   return (
-    <article className="widget co co--M">
+    <article className="widget co co--M dk-host">
       <header className="co-head">
         <h2>{name}</h2>
         <span className="co-status">{status}</span>
       </header>
-      <Face />
-      <div className="co-bubble-slot">
-        <Bubble className="co-bubble" />
-      </div>
+      {out ? (
+        <DeskOutPanel />
+      ) : (
+        <>
+          <Face />
+          <div className="co-bubble-slot">
+            <Bubble className="co-bubble" />
+          </div>
+          <DeskSendButton />
+        </>
+      )}
     </article>
   );
 }
 
 /** Quaderno: la card è un post-it ruotato; il fumetto è scritto a mano. */
 export function CompanionCardQuaderno({ size }: CardProps) {
-  const { name, status } = useCompanionCard();
+  const { name, status, out } = useCompanionCard();
   if (size === "S") {
     return (
       <article className="widget cq cq--S">
@@ -120,11 +136,18 @@ export function CompanionCardQuaderno({ size }: CardProps) {
     );
   }
   return (
-    <article className="widget cq cq--M">
-      <div className="cq-bubble-slot">
-        <Bubble className="cq-bubble" />
-      </div>
-      <Face />
+    <article className="widget cq cq--M dk-host">
+      {out ? (
+        <DeskOutPanel />
+      ) : (
+        <>
+          <div className="cq-bubble-slot">
+            <Bubble className="cq-bubble" />
+          </div>
+          <Face />
+          <DeskSendButton />
+        </>
+      )}
       <footer className="cq-foot">
         <span className="cq-name">{name}</span>
         <span className="cq-status">{status}</span>
@@ -138,7 +161,7 @@ export function CompanionCardQuaderno({ size }: CardProps) {
  * fumetto di vetro e, sotto, nome e stato. 1×1: solo il riquadro.
  */
 export function CompanionCardVetro({ size }: CardProps) {
-  const { name, status } = useCompanionCard();
+  const { name, status, out } = useCompanionCard();
   if (size === "S") {
     return (
       <article className="widget cv cv--S">
@@ -150,9 +173,14 @@ export function CompanionCardVetro({ size }: CardProps) {
   }
   return (
     <article className={`widget cv cv--${size}`}>
-      <div className="cv-box">
-        <Face />
-      </div>
+      {size === "M" && out ? (
+        <DeskOutPanel />
+      ) : (
+        <div className="cv-box">
+          <Face />
+          {size === "M" && <DeskSendButton />}
+        </div>
+      )}
       <div className="cv-text">
         <div className="cv-bubble-slot">
           <Bubble className="cv-bubble" />
@@ -169,7 +197,7 @@ export function CompanionCardVetro({ size }: CardProps) {
  * con un filo a sinistra e, sotto, nome e stato. La faccia è il corpo di Ombra (ombraRenderer.ts): ombra di notte, fiamma di giorno.
  */
 export function CompanionCardOmbra({ size }: CardProps) {
-  const { name, status } = useCompanionCard();
+  const { name, status, out } = useCompanionCard();
   if (size === "S") {
     return (
       <article className="widget cm cm--S">
@@ -178,8 +206,9 @@ export function CompanionCardOmbra({ size }: CardProps) {
     );
   }
   return (
-    <article className={`widget cm cm--${size}`}>
-      <Face className="cm-face" />
+    <article className={`widget cm cm--${size} dk-host`}>
+      {size === "M" && out ? <DeskOutPanel /> : <Face className="cm-face" />}
+      {size === "M" && !out && <DeskSendButton />}
       <div className="cm-text">
         <div className="cm-bubble-slot">
           <Bubble className="cm-bubble" />
@@ -193,7 +222,7 @@ export function CompanionCardOmbra({ size }: CardProps) {
 
 /** Fosforo: faccia a punti dentro una "lente" sul display. */
 export function CompanionCardFosforo({ size }: CardProps) {
-  const { name, status } = useCompanionCard();
+  const { name, status, out } = useCompanionCard();
   if (size === "S") {
     return (
       <article className="widget cf cf--S">
@@ -220,12 +249,17 @@ export function CompanionCardFosforo({ size }: CardProps) {
         <span>{name}</span>
         <span className="cf-status">{status}</span>
       </header>
-      <div className="cf-screen">
-        <span className="cf-lens-ring" aria-hidden="true" />
-        <span className="cf-lens" aria-hidden="true" />
-        <Face />
-        <Bubble className="cf-bubble" />
-      </div>
+      {out ? (
+        <DeskOutPanel />
+      ) : (
+        <div className="cf-screen">
+          <span className="cf-lens-ring" aria-hidden="true" />
+          <span className="cf-lens" aria-hidden="true" />
+          <Face />
+          <Bubble className="cf-bubble" />
+          <DeskSendButton />
+        </div>
+      )}
     </article>
   );
 }

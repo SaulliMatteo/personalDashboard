@@ -18,7 +18,8 @@ zero), `round.test.mts` (due dispositivi su SQLite vero e un server finto), `fil
 - Gli id locali dentro i contenuti (`data-view`, `data-ref-row`, campi delle righe e delle viste) li traduce
   `engine/records.ts`: un riferimento nuovo a un id va aggiunto lì.
 - Impostazioni del singolo dispositivo: `PER_DEVICE_SETTINGS` in `core/settings/schema.ts` (es. `hourglassEventId`, la
-  scadenza della 1×2 della Clessidra: è un id locale, diverso su ogni dispositivo).
+  scadenza della 1×2 della Clessidra: è un id locale, diverso su ogni dispositivo; tutte le `deskPixy*` di Pixy sul
+  desktop: dipendono dagli schermi del computer).
 - `calendar_categories.show_in_hourglass` (migrazione 37) viaggia con la categoria; da una versione vecchia arriva
   senza e prende il default 0 (`defaults` in `tables.ts`). Supabase non cambia: il tipo `calendar_category` c'era già.
   Rischio che resta: una versione vecchia dell'app che modifica la categoria (nome, colore) la rimanda senza il flag

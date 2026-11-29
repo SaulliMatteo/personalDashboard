@@ -9,6 +9,13 @@ const host = process.env.TAURI_DEV_HOST
 export default defineConfig({
   plugins: [react(), tailwindcss()],
 
+  // Due pagine: l'app (index.html) e Pixy sul desktop (pixy.html, finestra leggera di src-tauri/src/desk_pixy.rs).
+  build: {
+    rollupOptions: {
+      input: { main: 'index.html', pixy: 'pixy.html' },
+    },
+  },
+
   server: {
     // La stessa di `devUrl` in tauri.conf.json: se è occupata meglio fermarsi che aprirne un'altra.
     port: 5173,

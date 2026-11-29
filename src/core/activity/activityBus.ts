@@ -66,6 +66,8 @@ export interface ActivityStatus {
   studySubjectName: string | null;
   /** Id della materia del timer di Studio avviato (null = nessuna). Il Calendario lo confronta col pianificato. */
   studySubjectId: number | null;
+  /** L'ultima materia scelta nel timer di Studio, anche a timer fermo (null = nessuna): "Pomodoro · materia" di Pixy. */
+  studyLastSubject: { id: number; name: string } | null;
   /** Temperatura attuale del widget Meteo, in °C (null = meteo spento o non ancora arrivato). */
   weatherTemperature: number | null;
   /** Secondi di studio registrati oggi (sessioni concluse). Li usano intestazione e barra laterale. */
@@ -113,6 +115,7 @@ const IDLE: ActivityStatus = {
   videoDurationSeconds: null,
   studySubjectName: null,
   studySubjectId: null,
+  studyLastSubject: null,
   weatherTemperature: null,
   studyTodaySeconds: 0,
   studyTodaySpans: [],

@@ -1,0 +1,16 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "pixy",
+  "description": "Pixy sul desktop (src/desk_pixy.rs, Windows e macOS): solo gli eventi in ascolto e i quattro comandi della sua finestra (pronta, trascina, mini schermata, azioni di un elenco chiuso). Niente DB, file, rete ne' altri comandi dell'app.",
+  "platforms": ["windows", "macOS"],
+  "windows": ["pixy"],
+  "remote": { "urls": ["http://localhost:14321"] },
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "allow-deskpixy-ready",
+    "allow-deskpixy-drag",
+    "allow-deskpixy-panel",
+    "allow-deskpixy-action"
+  ]
+}

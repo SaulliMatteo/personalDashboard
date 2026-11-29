@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-deskpixy-drag"
+description = "Enables the deskpixy_drag command without any pre-configured scope."
+commands.allow = ["deskpixy_drag"]
+
+[[permission]]
+identifier = "deny-deskpixy-drag"
+description = "Denies the deskpixy_drag command without any pre-configured scope."
+commands.deny = ["deskpixy_drag"]

@@ -48,6 +48,18 @@ crea la finestra `main`.
   sono bersagli), non da un comando. Il `CloseRequested` globale di `lib.rs` la esclude (Alt+F4 la nasconde soltanto,
   senza fermare server e conteggio) e la chiusura vera la distrugge (`screen_block::shutdown`), altrimenti l'app
   resterebbe aperta con una finestra nascosta. Test: `cargo test --lib screen_block`.
+- **Pixy sul desktop** (`src/desk_pixy.rs`, Windows e macOS; su Linux `deskpixy_supported` dice no): thread
+  `deskpixy`, acceso finché `deskpixy_config` dice `enabled`, che crea la finestra `pixy` (trasparente, senza bordi,
+  sempre in primo piano, fuori dalla barra, `focusable(false)` = WS_EX_NOACTIVATE, mai il focus), la sposta, la fa
+  camminare, la segue nel trascinamento e decide i clic che passano (`set_ignore_cursor_events`). Ritmo: 16 ms mentre
+  si muove o col mouse vicino, 120 ms fermo, 250 ms nascosto; schermo intero e dashboard aperta ogni 500 ms. Stesse
+  insidie del blocco: finestra creata dal thread (mai da un comando sincrono: su Windows si blocca tutto), lucchetto
+  lasciato prima di toccare la finestra, esclusa dal `CloseRequested` globale (Alt+F4 non la chiude) e distrutta in
+  `desk_pixy::shutdown`. Spento, la finestra si distrugge (libera la seconda WebView). La pagina si apre con
+  `app_page_url` (`lib.rs`: su macOS installato `http://localhost:14321/pixy.html`). Test: `cargo test --lib desk_pixy`.
+  Timer della principale: su Windows con Tauri 2.11 una finestra nascosta o ridotta non rallenta (wry non chiama
+  `SetIsVisible(false)`, misurato); su macOS la principale ha `backgroundThrottling: "disabled"` (macOS 14+), così il
+  cervello di Pixy e il timer dello Studio non si fermano col dashboard nel tray.
 - **Icona vicino all'orologio** (`src/app_tray.rs`, feature `tray-icon` di tauri): menu Apri / tempo di oggi / Esci.
   `CloseRequested` nasconde la finestra solo se il frontend ha acceso `closeToTray` (`app_set_close_to_tray`; finché
   non lo dice la X chiude come prima). **Uscita con salvataggio**: "Esci" manda `app:quitting`, il frontend finisce i
@@ -68,6 +80,9 @@ crea la finestra `main`.
   portachiavi risulta "non disponibile").
 - `on_navigation` vede anche le navigazioni degli iframe: un iframe nuovo da un altro host va in `is_embed_url`,
   altrimenti viene annullato e aperto nel browser.
+- `macOSPrivateApi: true` (`tauri.conf.json`) con la feature `macos-private-api`: serve alla finestra trasparente di
+  Pixy sul desktop. Una finestra a schermo intero sta in uno Spazio suo: Pixy non chiede di stare in tutti gli Spazi,
+  così lì non compare. Mai provato su un Mac.
 - Il codice macOS non si compila da Windows: lo prova solo la CI della release o un Mac.
 
 ## Aggiornamenti

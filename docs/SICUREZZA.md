@@ -146,6 +146,13 @@ concede la sola lettura del singolo file. Dettagli in `docs/ANDROID.md`.
   ricerca, schermata di blocco, UAC…): non toglierli. I bersagli da `screenblock_set` sono controllati (nome senza
   separatori né `:`, al massimo 500, testi corti senza caratteri di controllo). Non è una difesa contro chi vuole
   aggirarla (basta Gestione attività): è un aiuto per chi la accende.
+- Pixy sul desktop (Windows e macOS, `src-tauri/src/desk_pixy.rs`): seconda finestra, `pixy` (`pixy.html`, ingresso
+  leggero senza DB), con lo stesso `is_app_url` della principale e una capability sua (`capabilities/pixy.json`: solo
+  gli eventi e `deskpixy_ready`, `_drag`, `_panel`, `_action`; con `remote.urls` di localhost:14321 per macOS). Non
+  legge né scrive dati: riceve dalla principale solo lo snapshot di Pixy e le impostazioni di disegno. Le azioni sono
+  un elenco chiuso (`Action`, valori controllati nel Rust) che la principale esegue; la grandezza della mini schermata
+  è limitata. `deskpixy_config` e `deskpixy_supported` sono solo della principale. `macOSPrivateApi` (feature
+  `macos-private-api`) serve alla finestra trasparente su macOS: non dà permessi alla pagina, ma esclude l'App Store.
 - Tempo allo schermo: il titolo della finestra non va mai su disco, nei log né nel sync (`docs/WIDGET.md`). Sul
   telefono il permesso `PACKAGE_USAGE_STATS` (plugin `usage-stats`, comandi `screentime_usage_*` solo in
   `capabilities/mobile.json`) dà solo pacchetto, tipo di evento e istante; si salvano app, categoria e secondi come

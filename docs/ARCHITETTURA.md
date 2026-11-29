@@ -50,7 +50,9 @@ reagire agli altri.
 ## Backend nativo, in breve
 
 `src-tauri/src/lib.rs` registra plugin e comandi e crea la finestra `main` (in `tauri.conf.json` ha `create: false`). Su Windows c'è una seconda finestra, `blocco`
-(Tempo allo schermo, `src/screen_block.rs`), creata dal Rust quando serve.
+(Tempo allo schermo, `src/screen_block.rs`), creata dal Rust quando serve; su Windows e macOS la finestra `pixy` (Pixy
+sul desktop, `src/desk_pixy.rs`, pagina `pixy.html` con ingresso `src/pixy-main.tsx`, build a due pagine in
+`vite.config.ts`).
 Lato frontend ogni widget chiama `invoke()` da un solo file `data/*Api.ts` (segnali di sistema condivisi da
 `core/system/systemApi.ts`). Sui sistemi non supportati (oggi: Linux) l'app deve compilare e i widget mostrano un
 errore chiaro. Moduli, macOS, aggiornamenti e release: `docs/BACKEND.md`; cosa serve per un comando nuovo:
@@ -61,6 +63,7 @@ errore chiaro. Moduli, macOS, aggiornamenti e release: `docs/BACKEND.md`; cosa s
 ```
 src/
 ├─ main.tsx                  entry point: importa gli stili e monta <App/> (con `?view=blocco` solo la schermata di blocco)
+├─ pixy-main.tsx             entry di pixy.html: solo la finestra di Pixy sul desktop (widgets/companion/desk/)
 ├─ app/                      guscio dell'applicazione
 │   ├─ App.tsx               albero dei provider + vista corrente
 │   ├─ DatabaseGate.tsx      non monta nulla finché le migrazioni DB non sono finite
@@ -239,6 +242,8 @@ companion/
 │   └─ subjectKind.ts        nome della materia → tipo (matematica, scienze, lingue…)
 ├─ notify/                   notifiche firmate da Pixy: pixyNotifications.ts (espressione, emoji, frase per tipo,
 │                            puro), renderNotificationFace.ts (faccia nello stile del tema → PNG)
+├─ desk/                     Pixy sul desktop: ponte nella principale, finestra "pixy", parti di card e pagina,
+│                            impostazioni (docs/WIDGET.md)
 └─ (segnali di sistema e categorie delle app: core/system/, condivisi con lo Studio)
 
 (motore e disegno di Pixy stanno in core/pixy/, così li usano anche i Gruppi per i Pixy dei compagni:)

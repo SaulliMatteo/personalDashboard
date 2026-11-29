@@ -1,0 +1,535 @@
+/* Pixy sul desktop (mockup docs/mockup/widget/pixy-desktop-extra.html): parti della card e della pagina, finestra
+   "pixy" (corpo, fumetto, mini schermata) e impostazioni. Colori e forme dai token --desk-* (tokens.css). */
+
+/* ==================== Card e pagina ==================== */
+
+.dk-host {
+  position: relative;
+}
+
+.dk-icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dk-send {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: var(--desk-ghost-border);
+  border-radius: var(--desk-btn-radius);
+  background: var(--desk-send-bg);
+  color: var(--desk-fg);
+  cursor: pointer;
+}
+
+/* Opaco: in alto c'è l'intestazione col nome e lo stato, il pulsante va sotto, sul bordo della faccia. */
+.co--M .dk-send {
+  top: 74px;
+  right: 22px;
+}
+
+.dk-send::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+}
+
+.dk-out {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px;
+  text-align: center;
+  border-radius: var(--radius-panel);
+  border: var(--desk-out-border);
+  color: var(--desk-fg);
+}
+
+.dk-out-text {
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.dk-btn {
+  height: 32px;
+  padding: 0 12px;
+  border: var(--desk-ghost-border);
+  border-radius: var(--desk-btn-radius);
+  background: transparent;
+  color: var(--desk-fg);
+  font-size: 12.5px;
+  text-transform: var(--desk-transform-text);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.dk-btn--primary {
+  border: 0;
+  background: var(--desk-primary-bg);
+  color: var(--desk-primary-fg);
+  font-weight: 600;
+}
+
+.dk-btn--tall {
+  height: 36px;
+  padding: 0 14px;
+  align-self: flex-start;
+}
+
+.dk-page {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dk-page-note {
+  margin: 0;
+  font-size: max(11.5px, var(--fs-min));
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+/* ==================== Finestra "pixy" ==================== */
+
+html.dk-doc,
+html.dk-doc body,
+html.dk-doc #root {
+  background: transparent;
+  overflow: hidden;
+  user-select: none;
+}
+
+.dk-root {
+  position: relative;
+  font-family: var(--font-family);
+  color: var(--desk-fg);
+}
+
+.dk-body {
+  position: absolute;
+  cursor: grab;
+  touch-action: none;
+}
+
+.dk-body:active {
+  cursor: grabbing;
+}
+
+/* Corpo a monitor (85% della larghezza, 77% dell'altezza) e due gambe sotto, come nel mockup (80×70). */
+.dk-shell {
+  position: absolute;
+  left: 7.5%;
+  top: 2.8%;
+  width: 85%;
+  height: 77%;
+  padding: 8.75%;
+  border-radius: var(--desk-body-radius);
+  border: 1.5px solid var(--desk-body-line);
+  background: var(--desk-body);
+  transform: var(--desk-body-transform);
+  box-shadow: var(--desk-body-shadow);
+}
+
+.dk-screen {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  border-radius: var(--desk-display-radius);
+  background: var(--display-texture), var(--desk-display);
+}
+
+.dk-face {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+.dk-leg {
+  position: absolute;
+  top: 78%;
+  width: 10%;
+  height: 18.5%;
+  border-radius: 999px;
+  border: 1.5px solid var(--desk-body-line);
+  background: var(--desk-body);
+  transform-origin: 50% 0;
+}
+
+.dk-leg--l {
+  left: 27.5%;
+}
+
+.dk-leg--r {
+  right: 27.5%;
+}
+
+/* Camminata: le gambe si alternano (si fermano con le animazioni spente o il movimento ridotto). */
+.dk-body[data-walking] .dk-leg--l {
+  animation: dk-step 0.6s ease-in-out infinite alternate;
+}
+
+.dk-body[data-walking] .dk-leg--r {
+  animation: dk-step 0.6s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes dk-step {
+  from {
+    transform: rotate(18deg);
+  }
+  to {
+    transform: rotate(-18deg);
+  }
+}
+
+:root[data-animations="off"] .dk-leg {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dk-leg {
+    animation: none !important;
+  }
+}
+
+.dk-bubble {
+  position: absolute;
+  max-width: 200px;
+  padding: 7px 12px;
+  border-radius: var(--desk-bubble-radius);
+  background: var(--desk-bubble-bg);
+  color: var(--desk-bubble-fg);
+  font-size: var(--desk-bubble-size);
+  line-height: 1.35;
+  box-shadow: var(--desk-bubble-shadow);
+  pointer-events: none;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  animation-name: dk-bubble-life;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@keyframes dk-bubble-life {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  6%,
+  90% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+:root[data-theme="quaderno"] .dk-bubble,
+:root[data-theme="quaderno"] .dk-panel-name {
+  font-family: var(--font-title);
+}
+
+/* Mini schermata */
+.dk-panel {
+  position: absolute;
+  overflow-y: auto;
+  width: 300px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border-radius: var(--desk-pop-radius);
+  border: var(--desk-pop-border);
+  background: var(--desk-pop-bg);
+  box-shadow: var(--desk-pop-shadow);
+  color: var(--desk-fg);
+}
+
+.dk-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dk-panel-face {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  overflow: hidden;
+  border-radius: var(--desk-display-radius);
+  background: var(--display-texture), var(--desk-display);
+}
+
+.dk-panel-who {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.dk-panel-name {
+  font-family: var(--font-title);
+  font-size: var(--desk-title-size);
+  font-weight: var(--desk-title-weight);
+  text-transform: var(--desk-transform-text);
+}
+
+.dk-panel-who .dk-sec {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dk-close {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--desk-sec);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.dk-panel-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.dk-panel-actions--split {
+  justify-content: space-between;
+}
+
+/* Le righe di pulsanti: su una linea se ci stanno, altrimenti uno per riga a tutta larghezza (Opaco, Fosforo). */
+.dk-panel-actions .dk-btn {
+  flex: 1 1 auto;
+  padding: 0 11px;
+}
+
+.dk-line {
+  height: 1px;
+  background: var(--desk-line);
+}
+
+.dk-sec {
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--desk-sec);
+}
+
+.dk-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dk-row-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.dk-row-title {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.dk-switch {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 13px;
+  background: var(--desk-sw-off);
+  cursor: pointer;
+}
+
+.dk-switch[aria-checked="true"] {
+  background: var(--desk-primary-bg);
+}
+
+.dk-switch:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.dk-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--desk-knob-off);
+}
+
+.dk-switch[aria-checked="true"] .dk-knob {
+  left: auto;
+  right: 3px;
+  background: var(--desk-primary-fg);
+}
+
+.dk-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dk-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--desk-sec);
+}
+
+.dk-seg {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border: var(--desk-seg-border);
+  border-radius: var(--desk-seg-radius);
+  background: var(--desk-seg-bg);
+}
+
+.dk-seg button {
+  flex: 1;
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--desk-seg-item-radius);
+  background: transparent;
+  color: var(--desk-fg);
+  font-size: 12px;
+  text-transform: var(--desk-transform-text);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.dk-seg button[aria-checked="true"] {
+  background: var(--desk-primary-bg);
+  color: var(--desk-primary-fg);
+  font-weight: 600;
+}
+
+.dk-panel-note {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.dk-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ==================== Impostazioni (DeskPixySettings) ==================== */
+
+.dk-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.dk-settings-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dk-settings-title {
+  font-weight: 600;
+}
+
+.dk-settings .dk-sec {
+  color: var(--text-secondary);
+}
+
+.dk-places {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 8px;
+}
+
+.dk-place {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  text-align: left;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-item);
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.dk-place[aria-checked="true"] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.dk-place:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.dk-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dk-check input {
+  accent-color: var(--accent);
+}
+
+.dk-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  font-size: 13px;
+}
+
+.dk-settings .dk-seg {
+  --desk-seg-bg: var(--panel-bg);
+  --desk-seg-border: 0;
+  --desk-primary-bg: var(--accent);
+  --desk-primary-fg: var(--on-accent);
+  --desk-fg: var(--text-primary);
+  max-width: 420px;
+}

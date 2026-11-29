@@ -16,6 +16,7 @@ import { APP_CATEGORIES, type AppCategory } from "../../core/system/appCategory"
 import { systemSignalsAvailable } from "../../core/system/systemApi";
 import { isMac } from "../../core/system/platform";
 import "./CompanionDetail.css";
+import { DeskPageAction } from "./desk/DeskCardParts";
 
 const CATEGORY_LABELS: Record<AppCategory, string> = {
   coding: "programmazione",
@@ -233,6 +234,7 @@ function CompanionDetail() {
               <MdChatBubbleOutline /> Dì qualcosa
             </button>
           </div>
+          <DeskPageAction />
 
           <section className="companion-card">
             <h2 className="companion-card-title">Cosa vede adesso</h2>

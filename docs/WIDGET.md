@@ -314,6 +314,58 @@ study/
 - **Impostazioni**: pannello proprio (`settingsPanel` della `WidgetDefinition`), le voci `custom` dello schema non
   disegnano il controllo standard.
 
+## Pixy sul desktop (`widgets/companion/desk/`, `src-tauri/src/desk_pixy.rs`)
+
+Pixy esce dalla finestra e cammina sopra la barra delle app (o sta fermo in un angolo), sopra le altre app. Solo
+Windows e macOS; su Linux e sul telefono l'opzione non c'è (sul telefono la pagina di Pixy lo dice). Mockup: tavole
+"Pixy sul desktop" e "impostazioni e menu" di `docs/mockup/widget/mockup-clessidra-pianificatore-pixy.html` e
+`docs/mockup/widget/pixy-desktop-extra.html` (pulsante nella card 2×2 e nella pagina, card "è uscito", mini
+schermata). Per ora solo Notte, Opaco (pigmento blu polvere di Pixy), Quaderno (post-it) e Fosforo; Vetro e Ombra
+prendono i valori di partenza dei token `--desk-*` (in fondo a `tokens.css` e `tokens-varianti.css`).
+
+```
+companion/desk/
+├─ deskApi.ts             comandi ed eventi tra le due finestre, tipi, posizione salvata, filtro dei fumetti
+│                         (prova scripts/companion/desk.test.mts)
+├─ useDeskPixyBridge.ts   nella principale (dentro CompanionProvider): scelte al Rust, stato alla finestra "pixy",
+│                         azioni della mini schermata
+├─ DeskPixyWindow.tsx     la finestra "pixy" (pixy.html → src/pixy-main.tsx): corpo, fumetto, mini schermata
+├─ DeskCardParts.tsx      pulsantino della card 2×2, riquadro "è uscito", pulsante della pagina
+└─ DeskPixySettings.tsx   pannello nelle impostazioni di Pixy (settingsPanel)
+```
+
+- **Due finestre, un cervello.** Il cervello resta nella principale (CompanionProvider, attivo anche senza card in
+  dashboard quando `deskPixyEnabled`). La finestra `pixy` è un ingresso a parte e leggero (`pixy.html`, circa 300 KB
+  di JS, niente DB, sync, dashboard né splash): riceve lo snapshot e le impostazioni di disegno (`deskpixy:state`) e
+  anima la faccia con un `FaceAnimator` suo (gli istanti del cervello sono `Date.now()`, uguali nelle due finestre).
+  Quando è pronta chiama `deskpixy_ready` e la principale le rimanda lo stato.
+- **Il Rust muove la finestra** (thread `deskpixy`): posizione, camminata sulla barra (36 px/s, soste a caso, si
+  ferma col mouse a meno di 140 px), trascinamento (segue il cursore: la finestra non prende mai il focus, quindi il
+  trascinamento di sistema non partirebbe; su Windows finisce anche col tasto rilasciato fuori, `GetAsyncKeyState`),
+  clic che passano (`set_ignore_cursor_events` tranne sul corpo e sulla mini schermata), e il nascondersi con un'app a
+  schermo intero **sul monitor di Pixy** (finestra in primo piano che lo copre tutto e non è solo ingrandita: con la
+  barra a scomparsa anche una finestra ingrandita copre il monitor) o con la dashboard aperta. Un clic senza spostamento
+  non salva la posizione; nascosto, la mini schermata si chiude. Manda alla pagina dove disegnare (`deskpixy:layout`, pixel CSS) e se cammina (`deskpixy:motion`).
+  La finestra è grande quanto corpo + fumetto; con la mini schermata aperta si allarga e la mette dal lato con più posto
+  (di solito sopra); se non ci sta è più bassa e scorre. "In un angolo" non sale oltre il posto del fumetto. Geometrie provate con `cargo test --lib desk_pixy`.
+- **Clic sul corpo** = mini schermata (anche col clic destro), **doppio clic** = dashboard, **tieni premuto** = trascina
+  (se "Posso trascinarlo"). Lasciato, si appoggia alla barra ("Sulla barra") o resta dove l'hai messo ("In un
+  angolo"); la posizione si salva come monitor + frazioni dell'area di lavoro (`deskPixyPosition`). Un clic fuori
+  chiude la mini schermata (solo Windows).
+- **Mini schermata**: Apri la dashboard, "Pomodoro · materia" (l'ultima scelta nel timer, `studyLastSubject`
+  dell'activityBus: parte subito se il timer è fermo, con l'intent `study.openTimer` + `start`, che il timer ascolta
+  con `onWidgetIntent` anche a pagina aperta; a timer avviato "Studio · materia" apre solo lo Studio; senza materia
+  "Apri lo Studio"), Cammina da solo, Posso trascinarlo, Dove sta, Grandezza, Fumetti, Nascondi per un'ora, Torna nel
+  widget. Le azioni sono un elenco chiuso (`Action` in `desk_pixy.rs`) che la principale esegue.
+- **Fumetti**: "Importanti" = priorità ≥ 1 del cervello (tutti tranne le chiacchiere spontanee).
+- **Si nasconde**: "Nascondi per un'ora" (`deskPixyHiddenUntil`), videochiamata = app di categoria "call" in primo
+  piano (serve «Osserva l'app in primo piano»; la condivisione dello schermo in sé non si vede), schermo intero,
+  dashboard aperta (spento di default).
+- **Impostazioni** `deskPixy*`: tutte **per dispositivo** (`PER_DEVICE_SETTINGS`, mai sincronizzate: dipendono dagli
+  schermi di questo computer), `custom` (si cambiano dalla mini schermata e da DeskPixySettings). Nessuna tabella.
+- **Sicurezza**: capability `pixy.json`, vedi `docs/SICUREZZA.md`.
+- Da fare: "Sulla finestra attiva" (nel mockup) è una fase a parte; macOS mai provato dal vivo.
+
 ## File Transfer (`widgets/filetransfer/`)
 
 Riceve file dall'iPad via Wi-Fi: il PC avvia un piccolo server HTTP, l'iPad apre l'indirizzo

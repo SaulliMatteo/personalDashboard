@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="it" class="dk-doc">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pixy</title>
+    <!-- Pixy sul desktop (src/pixy-main.tsx, src-tauri/src/desk_pixy.rs): finestra trasparente, solo Pixy.
+         Ingresso a parte e leggero: niente DB, sync, dashboard né splash. -->
+    <style>
+      html, body { margin: 0; background: transparent; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/pixy-main.tsx"></script>
+  </body>
+</html>

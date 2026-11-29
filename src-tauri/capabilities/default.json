@@ -23,6 +23,8 @@
     "allow-companion-snapshot",
     "allow-notify-with-image",
     "allow-notify-with-actions",
+    "allow-deskpixy-supported",
+    "allow-deskpixy-config",
     "allow-secure-store-get",
     "allow-secure-store-set",
     "allow-secure-store-remove",

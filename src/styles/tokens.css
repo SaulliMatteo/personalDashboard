@@ -2267,3 +2267,163 @@
   --guard-row-bg: #0C0506;
   --guard-row-radius: 8px;
 }
+
+/* ==========================================================================
+   PIXY SUL DESKTOP (widgets/companion/desk, mockup docs/mockup/widget/pixy-desktop-extra.html).
+   Il corpo a monitor con le gambe, il fumetto e la mini schermata della finestra "pixy"; il pulsantino della card e
+   il riquadro "è uscito". Per ora solo Notte, Opaco, Quaderno e Fosforo: Vetro e Ombra prendono i valori di partenza
+   (la versione di Notte coi loro token). Opaco usa il pigmento di Pixy (blu polvere): la finestra "pixy" mette
+   data-pigment sul suo contenitore. Le varianti giorno/notte sono in tokens-varianti.css.
+   ========================================================================== */
+
+:root,
+[data-pigment] {
+  --desk-body: var(--modal-bg);
+  --desk-body-line: var(--border-subtle);
+  --desk-body-radius: 14px;
+  --desk-body-transform: none;
+  --desk-display: var(--panel-bg);
+  --desk-display-radius: 9px;
+  --desk-pop-bg: var(--modal-bg);
+  --desk-pop-border: var(--card-border);
+  --desk-pop-shadow: var(--shadow-pop);
+  --desk-pop-radius: 20px;
+  --desk-fg: var(--text-primary);
+  --desk-sec: var(--text-secondary);
+  --desk-line: var(--border-subtle);
+  --desk-primary-bg: var(--accent);
+  --desk-primary-fg: var(--on-accent);
+  --desk-btn-radius: var(--radius-item);
+  --desk-ghost-border: 1px solid var(--desk-line);
+  --desk-seg-bg: var(--panel-bg);
+  --desk-seg-border: 0;
+  --desk-seg-radius: 12px;
+  --desk-seg-item-radius: 9px;
+  --desk-sw-off: var(--desk-line);
+  --desk-knob-off: var(--text-primary);
+  --desk-transform-text: none;
+  --desk-title-size: 15px;
+  --desk-title-weight: 600;
+  --desk-bubble-bg: var(--bubble-bg);
+  --desk-bubble-fg: var(--bubble-fg);
+  --desk-bubble-radius: var(--bubble-radius);
+  --desk-bubble-size: 13px;
+  --desk-out-border: 2px dashed var(--desk-line);
+  --desk-send-bg: var(--panel-bg);
+  --desk-body-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+  --desk-bubble-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+}
+
+:root[data-theme="notte"],
+:root[data-theme="notte"] [data-pigment] {
+  --desk-body: #151B2E;
+  --desk-body-line: #2A3352;
+  --desk-display: #0B0F1C;
+  --desk-pop-bg: linear-gradient(180deg, #151B2E 0%, #10152A 100%);
+  --desk-pop-border: 1px solid #1F2740;
+  --desk-line: #1F2740;
+  --desk-ghost-border: 1px solid #2A3352;
+  --desk-sw-off: #2A3352;
+  --desk-bubble-bg: #151B2E;
+  --desk-bubble-fg: var(--text-primary);
+  --desk-out-border: 2px dashed #1F2740;
+  --desk-send-bg: #151B2E;
+}
+
+/* Opaco: tutto nel pigmento di Pixy; pulsanti e scelte accese d'inchiostro scuro. */
+:root[data-theme="opaco"],
+:root[data-theme="opaco"] [data-pigment] {
+  --desk-body: var(--pg-bg);
+  --desk-body-line: var(--pg-bg);
+  --desk-body-radius: 18px;
+  --desk-display: var(--pg-mid);
+  --desk-display-radius: 12px;
+  --desk-pop-bg: var(--pg-bg);
+  --desk-pop-border: 0;
+  --desk-pop-radius: 20px;
+  --desk-fg: var(--pg-ink);
+  --desk-sec: var(--pg-ink);
+  --desk-line: var(--pg-mid);
+  --desk-primary-bg: var(--plan-dark);
+  --desk-primary-fg: var(--plan-dark-fg);
+  --desk-btn-radius: 999px;
+  --desk-ghost-border: 1.5px solid var(--pg-ink);
+  --desk-seg-bg: var(--pg-mid);
+  --desk-seg-radius: 999px;
+  --desk-seg-item-radius: 999px;
+  --desk-sw-off: var(--pg-mid);
+  --desk-knob-off: var(--pg-ink);
+  --desk-title-weight: 700;
+  --desk-bubble-bg: var(--pg-light);
+  --desk-bubble-fg: var(--plan-dark);
+  --desk-bubble-size: 13.5px;
+  --desk-out-border: 2px dashed var(--pg-ink);
+  --desk-send-bg: var(--pg-bg);
+}
+
+/* Quaderno: il corpo e la mini schermata sono post-it; inchiostro blu, titoli a mano. */
+:root[data-theme="quaderno"],
+:root[data-theme="quaderno"] [data-pigment] {
+  --desk-body: var(--note-postit-bg);
+  --desk-body-line: #E6D37A;
+  --desk-body-radius: 3px;
+  --desk-body-transform: rotate(-3deg);
+  --desk-display: var(--note-postit-bg);
+  --desk-display-radius: 2px;
+  --desk-pop-bg: var(--note-postit-bg);
+  --desk-pop-border: 1px solid #E6D37A;
+  --desk-pop-shadow: 0 10px 24px rgba(27, 36, 51, 0.18);
+  --desk-pop-radius: 3px;
+  --desk-fg: var(--note-postit-ink);
+  --desk-sec: #556178;
+  --desk-line: #E6D37A;
+  --desk-primary-bg: #2340A0;
+  --desk-primary-fg: #FFFFFF;
+  --desk-btn-radius: 6px;
+  --desk-ghost-border: 1.5px solid #2340A0;
+  --desk-seg-bg: transparent;
+  --desk-seg-border: 1.5px solid #2340A0;
+  --desk-seg-radius: 8px;
+  --desk-seg-item-radius: 6px;
+  --desk-sw-off: #C9D3E3;
+  --desk-knob-off: var(--note-postit-ink);
+  --desk-title-size: 20px;
+  --desk-title-weight: 700;
+  --desk-bubble-bg: #FFFFFF;
+  --desk-bubble-fg: #2340A0;
+  --desk-bubble-radius: 4px;
+  --desk-bubble-size: 19px;
+  --desk-out-border: 2px dashed #E6D37A;
+  --desk-send-bg: #FFFFFF;
+}
+
+/* Fosforo: display a LED, pulsanti a pillola, testi in maiuscolo. */
+:root[data-theme="fosforo"],
+:root[data-theme="fosforo"] [data-pigment] {
+  --desk-body: #1A0D0F;
+  --desk-body-line: rgba(255, 214, 206, 0.25);
+  --desk-body-radius: 10px;
+  --desk-display: #0C0506;
+  --desk-display-radius: 5px;
+  --desk-pop-bg: rgba(26, 13, 15, 0.96);
+  --desk-pop-border: 1px solid rgba(255, 214, 206, 0.16);
+  --desk-pop-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+  --desk-pop-radius: 14px;
+  --desk-line: rgba(255, 214, 206, 0.12);
+  --desk-primary-bg: #F4E9E4;
+  --desk-primary-fg: #110709;
+  --desk-btn-radius: 999px;
+  --desk-ghost-border: 1px solid rgba(255, 214, 206, 0.22);
+  --desk-seg-bg: transparent;
+  --desk-seg-border: 1px solid rgba(255, 214, 206, 0.22);
+  --desk-seg-radius: 999px;
+  --desk-seg-item-radius: 999px;
+  --desk-sw-off: rgba(255, 214, 206, 0.22);
+  --desk-transform-text: uppercase;
+  --desk-title-weight: 400;
+  --desk-bubble-bg: #1A0D0F;
+  --desk-bubble-radius: 8px;
+  --desk-bubble-size: 12px;
+  --desk-out-border: 2px dashed rgba(255, 214, 206, 0.22);
+  --desk-send-bg: rgba(26, 13, 15, 0.96);
+}

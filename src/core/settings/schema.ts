@@ -179,6 +179,21 @@ export const DEFAULT_SETTINGS = {
   /** Categorie scelte a mano per le app, "processo=categoria;…". Si modifica dalla pagina del Companion e da Tempo allo
    *  schermo: nessuna voce in SETTING_DEFS. Sincronizzata: vale anche per le righe arrivate dagli altri dispositivi. */
   companionAppCategories: "",
+  // Pixy sul desktop (widgets/companion/desk/, src-tauri/src/desk_pixy.rs): tutte per dispositivo, solo Windows e macOS.
+  // Si cambiano dalla mini schermata di Pixy sul desktop e da DeskPixySettings: nessun controllo automatico (`custom`).
+  deskPixyEnabled: false,
+  deskPixyPlace: "bar" as "bar" | "corner",
+  deskPixyWalk: true,
+  deskPixyDrag: true,
+  deskPixySize: "medium" as "small" | "medium" | "large",
+  deskPixyBubbles: "important" as "important" | "all" | "never",
+  deskPixyHideFullscreen: true,
+  deskPixyHideInCalls: true,
+  deskPixyHideWithDashboard: false,
+  /** Dove l'hai lasciato: JSON {monitor, x, y} (frazioni dell'area di lavoro), "" = posto di partenza. */
+  deskPixyPosition: "",
+  /** "Nascondi per un'ora": fino a quando (ms), 0 = non nascosto. */
+  deskPixyHiddenUntil: 0,
 
   // ---- Widget: Meteo ----
   /** Vuota = meteo spento: nessuna richiesta in rete. */
@@ -495,6 +510,29 @@ export const SETTING_DEFS: SettingDef[] = [
     label: "Osserva l'app in primo piano (Windows e macOS)",
     description: "Legge nome e titolo della finestra attiva per capire se stai ascoltando musica, programmando o guardando un video. I titoli restano sul PC e non vengono mai salvati; il Guardiano della concentrazione salva solo il nome dei programmi aperti durante i pomodori (nello Studio, sincronizzato coi tuoi dispositivi, mai coi Gruppi).",
   },
+  { key: "deskPixyEnabled", custom: true, desktopOnly: true, group: "companion", section: "Pixy sul desktop", type: "boolean", label: "Pixy sul desktop" },
+  {
+    key: "deskPixyPlace", custom: true, desktopOnly: true, group: "companion", section: "Pixy sul desktop", type: "select", label: "Dove sta",
+    options: [{ value: "bar", label: "Sulla barra" }, { value: "corner", label: "In un angolo" }],
+  },
+  { key: "deskPixyWalk", custom: true, desktopOnly: true, group: "companion", section: "Pixy sul desktop", type: "boolean", label: "Cammina da solo" },
+  { key: "deskPixyDrag", custom: true, desktopOnly: true, group: "companion", section: "Pixy sul desktop", type: "boolean", label: "Posso trascinarlo" },
+  {
+    key: "deskPixySize", custom: true, desktopOnly: true, group: "companion", section: "Pixy sul desktop", type: "select", label: "Grandezza",
+    options: [{ value: "small", label: "Piccolo" }, { value: "medium", label: "Medio" }, { value: "large", label: "Grande" }],
+  },
+  {
+    key: "deskPixyBubbles", custom: true, desktopOnly: true, group: "companion", section: "Pixy sul desktop", type: "select", label: "Fumetti sul desktop",
+    options: [{ value: "important", label: "Solo importanti" }, { value: "all", label: "Tutti" }, { value: "never", label: "Mai" }],
+  },
+  { key: "deskPixyHideFullscreen", custom: true, desktopOnly: true, group: "companion", section: "Pixy sul desktop", type: "boolean", label: "Si nasconde con un'app a schermo intero" },
+  { key: "deskPixyHideInCalls", custom: true, desktopOnly: true, group: "companion", section: "Pixy sul desktop", type: "boolean", label: "Si nasconde in videochiamata" },
+  { key: "deskPixyHideWithDashboard", custom: true, desktopOnly: true, group: "companion", section: "Pixy sul desktop", type: "boolean", label: "Si nasconde con la dashboard aperta" },
+  { key: "deskPixyPosition", custom: true, desktopOnly: true, group: "companion", section: "Pixy sul desktop", type: "text", maxLength: 300, label: "Posizione" },
+  {
+    key: "deskPixyHiddenUntil", custom: true, desktopOnly: true, group: "companion", section: "Pixy sul desktop", type: "number", min: 0, max: 8_640_000_000_000_000, step: 1,
+    label: "Nascosto fino a",
+  },
   {
     key: "companionHotC", group: "companion", section: "Meteo", type: "number", control: "input", min: 15, max: 45, step: 1, label: "Caldo da (°C)",
     description: "Sopra questa temperatura ogni tanto diventa una fiamma. Serve il widget Meteo con la città impostata, in dashboard o nell'intestazione.",
@@ -547,6 +585,18 @@ export const PER_DEVICE_SETTINGS: ReadonlySet<SettingKey> = new Set<SettingKey>(
   "studyGuardLevel",
   "studyGuardQuietInCalls",
   "companionWatchForegroundApp",
+  // Pixy sul desktop: dipende dagli schermi di questo computer (posizione, monitor, grandezza).
+  "deskPixyEnabled",
+  "deskPixyPlace",
+  "deskPixyWalk",
+  "deskPixyDrag",
+  "deskPixySize",
+  "deskPixyBubbles",
+  "deskPixyHideFullscreen",
+  "deskPixyHideInCalls",
+  "deskPixyHideWithDashboard",
+  "deskPixyPosition",
+  "deskPixyHiddenUntil",
   "sysmonMetrics",
   "sysmonInterval",
   "screentimeEnabled",
