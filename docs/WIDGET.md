@@ -404,6 +404,8 @@ companion/desk/
   `deskpixy:pointer`; senza lancio, lasciato in corsa cade dritto; senza scossa segue la finestra senza mollare.
   Colpetti e doppio clic li filtra la finestra `pixy` (`poke`/`doubleClick` in `DeskState`): senza doppio clic ogni
   clic è un colpetto.
+- **Lo schermo** riempie il guscio: la cornice è sottile quanto il bordo (`padding` di `.dk-shell` = 1,5 px × `--dk-k`,
+  richiesta dell'utente) e gli angoli dello schermo sono concentrici a quelli del guscio.
 - **La faccia** nel quadratino ha 4 punti di margine (`FACE_MARGIN` in `DeskPixyWindow.tsx`: cuffie, cappelli e
   simboli che salgono escono dalla faccia di 3-4 punti) e in Fosforo e Vetro i punti scendono sotto i 3 px
   (`minPointSize={1}`), se no nel Piccolo la faccia è più larga dello schermo e gli occhi si tagliano.

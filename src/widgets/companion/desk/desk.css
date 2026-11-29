@@ -180,7 +180,8 @@ html.dk-doc #root {
 .dk-shell {
   position: absolute;
   inset: 6%;
-  padding: 8%;
+  /* cornice sottile quanto il bordo: lo schermo prende tutto lo spazio (richiesta dell'utente) */
+  padding: calc(1.5px * var(--dk-k, 1));
   /* raggi e bordi scalano con la grandezza: --dk-k = lato / 84 (DeskBody) */
   border-radius: calc(var(--desk-body-radius) * var(--dk-k, 1));
   border: calc(1.5px * var(--dk-k, 1)) solid var(--desk-body-line);
@@ -204,7 +205,8 @@ html.dk-doc #root {
   height: 100%;
   overflow: hidden;
   display: flex;
-  border-radius: calc(var(--desk-display-radius) * var(--dk-k, 1));
+  /* angoli dello schermo concentrici a quelli del guscio (raggio meno bordo e cornice) */
+  border-radius: max(0px, calc((var(--desk-body-radius) - 3px) * var(--dk-k, 1)));
   background: var(--display-texture), var(--desk-display);
 }
 
