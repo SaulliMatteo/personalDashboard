@@ -236,13 +236,26 @@ html.dk-doc #root {
   min-height: 0;
 }
 
-/* Il filo: scende dal bordo di una finestra (o dal soffitto) fino alla testa. */
+/* La corda: dall'angolo di una finestra (o dal soffitto) fino al centro della cima del corpo. Parte dal punto
+   d'attacco e ruota verso il corpo (l'angolo lo dà la pagina). In Ombra è il filo d'ombra, col suo token. */
 .dk-thread {
   position: absolute;
   width: 1.6px;
   margin-left: -0.8px;
+  transform-origin: 50% 0;
   background: var(--desk-thread);
   pointer-events: none;
+}
+
+/* La corda appena lanciata verso il prossimo punto: tratteggiata, compare e si tende (mockup). */
+.dk-thread[data-toss] {
+  background: repeating-linear-gradient(to bottom, var(--desk-thread) 0 4px, transparent 4px 9px);
+  opacity: 0.85;
+  animation: dk-toss 0.5s ease-out;
+}
+@keyframes dk-toss {
+  from { opacity: 0.15; }
+  to { opacity: 0.85; }
 }
 
 /* ==================== Le pose (data-pose dal Rust, desk_pixy/motion.rs) ====================
@@ -319,7 +332,31 @@ html.dk-doc #root {
   to { transform: rotate(calc(var(--dk-dir) * 18deg)); }
 }
 
-/* Il filo e a testa in giù: dondola appeso. */
+/* Si cala oltre lo spigolo (mockup pixy-desktop-corde.html): si sporge, gira sull'angolo davanti e finisce di lato,
+   un lato più in basso, dove il Rust sposta il corpo alla fine della posa. Risale col movimento al contrario (il corpo
+   è già tornato sul bordo: l'animazione parte da dov'era). Stesse funzioni in ogni passo. */
+.dk-body[data-pose="over"] .dk-move {
+  transform-origin: calc(50% + var(--dk-dir) * 50%) 100%;
+  animation: dk-over var(--dk-step) ease-in-out forwards;
+}
+@keyframes dk-over {
+  0%, 15% { transform: translate(0, 0) rotate(0deg); }
+  35% { transform: translate(0, 0) rotate(calc(var(--dk-dir) * 20deg)); }
+  55% { transform: translate(0, 0) rotate(calc(var(--dk-dir) * 75deg)); }
+  100% { transform: translate(calc(var(--dk-dir) * (100% + 2px)), 100%) rotate(0deg); }
+}
+.dk-body[data-pose="back"] .dk-move {
+  transform-origin: calc(50% + var(--dk-dir) * 50%) 100%;
+  animation: dk-back var(--dk-step) ease-in-out forwards;
+}
+@keyframes dk-back {
+  0% { transform: translate(calc(var(--dk-dir) * (100% + 2px)), 100%) rotate(0deg); }
+  45% { transform: translate(0, 0) rotate(calc(var(--dk-dir) * 75deg)); }
+  65% { transform: translate(0, 0) rotate(calc(var(--dk-dir) * 20deg)); }
+  85%, 100% { transform: translate(0, 0) rotate(0deg); }
+}
+
+/* Calato con la corda: dondola piano appeso alla cima. */
 .dk-body[data-pose="thread"] .dk-move {
   transform-origin: 50% 0;
   animation: dk-sway 1.6s ease-in-out infinite alternate;
@@ -329,14 +366,22 @@ html.dk-doc #root {
   to { transform: rotate(6deg); }
 }
 
+/* A testa in giù sotto un soffitto: capovolto sul posto e inclinato come la corda (--dk-tilt dalla pagina, il pendolo
+   lo fa il Rust spostando il corpo). Il giro intorno alla cima: rotate(tilt), poi capovolto intorno al centro. */
 .dk-body[data-pose="hang"] .dk-move {
-  transform-origin: 50% 50%;
-  transform: rotate(180deg);
-  animation: dk-hang 2s ease-in-out infinite alternate;
+  transform-origin: 50% 0;
+  transform: rotate(var(--dk-tilt, 0rad)) translateY(50%) rotate(180deg) translateY(-50%);
 }
-@keyframes dk-hang {
-  from { transform: rotate(174deg); }
-  to { transform: rotate(186deg); }
+
+/* Salto che finisce appeso sotto una finestra: mezzo giro, arriva capovolto. */
+.dk-body[data-pose="catch"] .dk-move {
+  transform-origin: 50% 50%;
+  animation: dk-catch var(--dk-step) ease-in-out forwards;
+}
+@keyframes dk-catch {
+  0% { transform: rotate(0deg) scale(1.1, 0.88); }
+  20% { transform: rotate(0deg) scale(0.95, 1.06); }
+  85%, 100% { transform: rotate(calc(var(--dk-dir) * 180deg)) scale(1, 1); }
 }
 
 /* Salto: si schiaccia, salta con una capriola. */
@@ -409,7 +454,8 @@ html.dk-doc #root {
 
 /* Animazioni spente o movimento ridotto: restano le pose ferme (appeso resta capovolto, affacciato inclinato). */
 :root[data-animations="off"] .dk-move,
-:root[data-animations="off"] .dk-hop {
+:root[data-animations="off"] .dk-hop,
+:root[data-animations="off"] .dk-thread {
   animation: none !important;
   transition: none !important;
 }
@@ -417,6 +463,7 @@ html.dk-doc #root {
 @media (prefers-reduced-motion: reduce) {
   .dk-move,
   .dk-hop,
+  .dk-thread,
   .dk-bubble {
     animation: none !important;
     transition: none !important;

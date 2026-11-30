@@ -60,20 +60,30 @@ export interface DeskLayout {
   bodySize: number;
   /** Il fumetto va sotto il corpo (appeso, o vicino al bordo alto dello schermo). */
   bubbleBelow: boolean;
-  /** Appeso al filo: da dove parte il filo (y in pixel CSS, sopra il corpo); null = niente filo. */
-  threadTop: number | null;
+  /** Appeso alla corda: da dove parte (pixel CSS); la corda va fino al centro della cima del corpo. null = niente corda. */
+  rope: DeskPoint | null;
+  /** La corda appena lanciata verso il prossimo punto, mentre passa di corda in corda sotto un soffitto. */
+  toss: DeskPoint | null;
 }
 
-/** Le pose (`Pose` in desk_pixy/motion.rs, mockup docs/mockup/widget/pixy-desktop-vivo.html). */
+export interface DeskPoint {
+  x: number;
+  y: number;
+}
+
+/** Le pose (`Pose` in desk_pixy/motion.rs, mockup docs/mockup/widget/pixy-desktop-vivo.html e pixy-desktop-corde.html). */
 export type DeskPose =
   | "rest"
   | "look"
   | "hop"
   | "climb"
   | "peek"
+  | "over"
+  | "back"
   | "thread"
   | "hang"
   | "jump"
+  | "catch"
   | "shake"
   | "thrown"
   | "fall"

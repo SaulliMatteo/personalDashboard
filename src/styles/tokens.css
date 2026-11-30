@@ -2344,6 +2344,8 @@
   --desk-out-border: 2px dashed var(--pg-ink);
   --desk-send-bg: var(--pg-bg);
   --desk-body-rim: color-mix(in srgb, var(--pg-ink) 25%, transparent);
+  /* la corda: l'inchiostro del pigmento (--face-on di Opaco esiste solo dentro [data-pigment]) */
+  --desk-thread: var(--pg-ink);
 }
 
 /* Quaderno: il corpo è un post-it; inchiostro blu, titoli a mano. */

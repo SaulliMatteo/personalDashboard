@@ -22,6 +22,7 @@ import {
   type DeskAction,
   type DeskLayout,
   type DeskMotion,
+  type DeskPoint,
   type DeskPointer,
   type DeskState,
 } from "./deskApi";
@@ -90,17 +91,38 @@ function DeskPixyWindow() {
   return (
     <SettingsContext.Provider value={ctx}>
       <div className="dk-root" data-pigment={state.pigment} style={{ width: layout.width, height: layout.height }}>
+        {/* le corde dietro al fumetto */}
+        {layout.rope && <RopeLine from={layout.rope} to={ropeEnd(layout)} />}
+        {layout.toss && <RopeLine from={layout.toss} to={ropeEnd(layout)} toss />}
         <DeskBubble state={state} layout={layout} hidden={expiredBubble === bubble?.id} now={receivedAt} />
-        {layout.threadTop !== null && (
-          <span
-            className="dk-thread"
-            aria-hidden="true"
-            style={{ left: layout.bodyLeft + layout.bodySize / 2, top: layout.threadTop, height: Math.max(0, layout.bodyTop - layout.threadTop) }}
-          />
-        )}
         <DeskBody state={state} layout={layout} motion={motion} pointer={pointer} act={act} />
       </div>
     </SettingsContext.Provider>
+  );
+}
+
+/** Dove la corda tocca il corpo: il centro della cima. */
+function ropeEnd(layout: DeskLayout): DeskPoint {
+  return { x: layout.bodyLeft + layout.bodySize / 2, y: layout.bodyTop };
+}
+
+/** Angolo (radianti, in senso CSS) di una corda che scende da `from` a `to`: 0 = dritta in giù. */
+function ropeAngle(from: DeskPoint, to: DeskPoint): number {
+  return -Math.atan2(to.x - from.x, to.y - from.y);
+}
+
+/**
+ * Una corda (mockup docs/mockup/widget/pixy-desktop-corde.html): una linea sottile che parte dal punto d'attacco e
+ * ruota verso il corpo. `toss` = la corda appena lanciata, tratteggiata.
+ */
+function RopeLine({ from, to, toss = false }: { from: DeskPoint; to: DeskPoint; toss?: boolean }) {
+  return (
+    <span
+      className="dk-thread"
+      data-toss={toss ? "true" : undefined}
+      aria-hidden="true"
+      style={{ left: from.x, top: from.y, height: Math.hypot(to.x - from.x, to.y - from.y), transform: `rotate(${ropeAngle(from, to)}rad)` }}
+    />
   );
 }
 
@@ -188,6 +210,9 @@ function DeskBody({ state, layout, motion, pointer, act }: BodyProps) {
     setHop((h) => ({ kind: double ? "joy" : "poke", n: (h?.n ?? 0) + 1 }));
   };
 
+  // appeso a testa in giù: il corpo segue la corda (il pendolo lo calcola il Rust, qui solo l'angolo)
+  const tilt = layout.rope && motion.pose === "hang" ? ropeAngle(layout.rope, ropeEnd(layout)) : 0;
+
   return (
     <div
       className="dk-body"
@@ -202,6 +227,7 @@ function DeskBody({ state, layout, motion, pointer, act }: BodyProps) {
           height: layout.bodySize,
           "--dk-step": `${Math.max(1, motion.durMs)}ms`,
           "--dk-k": layout.bodySize / 84,
+          "--dk-tilt": `${tilt.toFixed(3)}rad`,
         } as React.CSSProperties
       }
       role="button"

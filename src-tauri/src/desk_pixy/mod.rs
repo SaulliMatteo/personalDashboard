@@ -29,7 +29,7 @@ mod world;
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 use std::time::{Duration, Instant};
 
-use motion::{Event, Input, Lcg, Motion, Mover, Moves, Pose};
+use motion::{Event, Input, Lcg, Motion, Mover, Moves, Pose, Rope, SWING_REACH};
 
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager, State};
@@ -42,8 +42,6 @@ const BUBBLE_SPACE: f64 = 96.0;
 const MIN_WIDTH: f64 = 230.0;
 /// Larghezza della finestra in lati del corpo: margine per la capriola, il lancio e lo schiacciarsi.
 const WIDTH_SIDES: f64 = 3.4;
-/// Spazio per il filo sopra il corpo (il filo più lungo è 160 px).
-const THREAD_ROOM: f64 = 170.0;
 /// Col cursore entro questa distanza dal corpo gli occhi lo seguono.
 const POINTER_RANGE: f64 = 420.0;
 /// Ogni quanto si rilegge l'elenco delle finestre in "Esplora".
@@ -92,8 +90,16 @@ struct CssLayout {
     body_size: f64,
     /// Il fumetto va sotto il corpo (appeso o vicino al bordo alto dello schermo).
     bubble_below: bool,
-    /// Appeso al filo: da dove parte il filo (y in pixel CSS), sopra il corpo.
-    thread_top: Option<f64>,
+    /// Appeso alla corda: da dove parte (pixel CSS); la pagina la disegna fino al centro della cima del corpo.
+    rope: Option<Point>,
+    /// La corda appena lanciata verso il prossimo punto (appeso sotto un soffitto, mentre passa di corda in corda).
+    toss: Option<Point>,
+}
+
+#[derive(Serialize, Clone, Copy, Debug, PartialEq)]
+struct Point {
+    x: f64,
+    y: f64,
 }
 
 /// Occhi verso il cursore, -1..1 come `pointer` di FaceAnimator (evento `deskpixy:pointer`; null = lontano).
@@ -326,27 +332,39 @@ struct Geometry {
     css: CssLayout,
 }
 
-/// Come sta adesso: fumetto sotto e filo (da dove parte, y fisica).
+/// Come sta adesso: fumetto sotto, corda (pixel fisici) e spazio in più sotto il corpo per l'animazione.
 #[derive(Clone, Copy, Debug, Default)]
 struct Look {
     below: bool,
-    thread_from: Option<f64>,
+    rope: Option<Rope>,
+    extra_below: f64,
 }
 
 fn geometry(cfg: &Config, area: Area, (cx, bottom): (f64, f64), look: Look) -> Geometry {
     let s = area.scale;
     let b = body_size(&cfg.size);
-    let w = (b * WIDTH_SIDES).max(MIN_WIDTH);
+    let mut w = (b * WIDTH_SIDES).max(MIN_WIDTH);
+    // appeso: larga abbastanza per la corda lanciata di lato e per il pendolo (resta uguale finché è appeso)
+    if look.rope.is_some() {
+        // ma mai più larga del monitor
+        w = w.max(2.0 * (SWING_REACH + b / 2.0 + 6.0)).min(area.w / s);
+    }
     // margine per schiacciarsi e girare nel salto, dalla parte opposta al fumetto
     let pad = (b * 0.3).round();
     let (top_space, bottom_space) = if look.below { (pad, BUBBLE_SPACE) } else { (BUBBLE_SPACE, pad) };
     let win_w = w * s;
     // finestra centrata sul corpo ma dentro l'area di lavoro: vicino al bordo il corpo non è al centro
     let win_x = (cx - win_w / 2.0).clamp(area.x, (area.x + area.w - win_w).max(area.x));
-    // appeso: la finestra parte dal punto del filo e non si muove mentre il filo si allunga
-    let (win_y, h) = match look.thread_from {
-        Some(ty) => (ty - 2.0 * s, 2.0 + THREAD_ROOM + b + bottom_space),
-        None => (bottom - (top_space + b) * s, top_space + b + bottom_space),
+    // appeso: la finestra parte dal punto della corda (col posto per il fumetto sopra, se va sopra) e ha l'altezza
+    // della corda più lunga di questa discesa: non cambia mentre la corda si allunga
+    let (win_y, h) = match look.rope {
+        Some(r) => {
+            let above = if look.below { 2.0 } else { BUBBLE_SPACE };
+            // mai sopra il monitor (appeso al bordo alto dello schermo la corda parte proprio lì)
+            let y = (r.anchor.1 - above * s).max(area.y.min(r.anchor.1));
+            (y, (r.anchor.1 - y) / s + r.room / s + bottom_space)
+        }
+        None => (bottom - (top_space + b) * s, top_space + b + bottom_space + look.extra_below / s),
     };
     // centesimi di pixel: senza il rumore della virgola la disposizione non si rimanda a ogni passo
     let cents = |v: f64| (v * 100.0).round() / 100.0;
@@ -362,7 +380,8 @@ fn geometry(cfg: &Config, area: Area, (cx, bottom): (f64, f64), look: Look) -> G
             body_top,
             body_size: b,
             bubble_below: look.below,
-            thread_top: look.thread_from.map(|ty| cents((ty - win_y) / s)),
+            rope: look.rope.map(|r| Point { x: cents((r.anchor.0 - win_x) / s), y: cents((r.anchor.1 - win_y) / s) }),
+            toss: look.rope.and_then(|r| r.toss).map(|(x, y)| Point { x: cents((x - win_x) / s), y: cents((y - win_y) / s) }),
         },
     }
 }
@@ -585,7 +604,8 @@ fn run(app: AppHandle, shared: Arc<Mutex<Inner>>) {
             anchor = (mover.cx, mover.bottom);
             look = Look {
                 below: mover.hanging() || anchor.1 - b - BUBBLE_SPACE * area.scale < area.y,
-                thread_from: mover.thread_top(&area_rect),
+                rope: mover.rope(b),
+                extra_below: mover.reach_below(b),
             };
             inner.anchor = Some(anchor);
         } else {
@@ -808,10 +828,30 @@ mod tests {
         assert_eq!(g.css.body_top, BUBBLE_SPACE);
         assert_eq!(g.css.height - g.css.body_top - 84.0, pad);
         assert_eq!(g.body.1 + g.body.3, 1032.0);
-        let g = geometry(&cfg("bar"), AREA, (900.0, 600.0), Look { below: true, thread_from: None });
+        let g = geometry(&cfg("bar"), AREA, (900.0, 600.0), Look { below: true, ..Look::default() });
         assert_eq!(g.css.body_top, pad);
         assert_eq!(g.css.height - g.css.body_top - 84.0, BUBBLE_SPACE);
         assert_eq!(g.body.1 + g.body.3, 600.0);
+    }
+
+    #[test]
+    fn appeso_la_finestra_contiene_corda_corpo_e_fumetto() {
+        // calato dall'angolo (400, 300) con la corda più lunga di 500: la finestra parte sopra il punto della corda
+        // (posto per il fumetto) e arriva sotto la corda più lunga; il corpo è dentro a qualunque lunghezza
+        let rope = Rope { anchor: (400.0, 300.0), toss: Some((520.0, 300.0)), room: 500.0 + 84.0 };
+        for len in [0.0, 250.0, 500.0] {
+            let g = geometry(&cfg("explore"), AREA, (444.0, 300.0 + len + 84.0), Look { rope: Some(rope), ..Look::default() });
+            let (wx, wy, ww, wh) = g.window;
+            assert_eq!(wy, 300.0 - BUBBLE_SPACE);
+            assert_eq!(wh, BUBBLE_SPACE + 584.0 + (84.0f64 * 0.3).round());
+            assert!(g.body.1 >= wy && g.body.1 + g.body.3 <= wy + wh);
+            let (r, t) = (g.css.rope.unwrap(), g.css.toss.unwrap());
+            assert_eq!((r.x, r.y), (400.0 - wx, BUBBLE_SPACE));
+            assert!(t.x >= 0.0 && t.x <= ww && r.x >= 0.0);
+        }
+        // girando sullo spigolo il corpo scende di un lato: la finestra lo contiene
+        let g = geometry(&cfg("explore"), AREA, (900.0, 600.0), Look { extra_below: 84.0, ..Look::default() });
+        assert!(g.window.1 + g.window.3 >= 600.0 + 84.0);
     }
 
     #[test]

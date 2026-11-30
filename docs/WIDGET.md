@@ -334,7 +334,7 @@ companion/desk/
 ├─ useDeskPixyBridge.ts   nella principale (dentro CompanionProvider): scelte al Rust, stato alla finestra "pixy",
 │                         colpetti e doppi clic al cervello (eventi deskPoke/deskHop dell'activityBus)
 ├─ DeskPixyWindow.tsx     la finestra "pixy" (pixy.html → src/pixy-main.tsx): quadratino con la posa, filo, fumetto
-│                         (sopra o sotto), occhi verso il cursore, saltello del colpetto
+│                         (sopra o sotto), corde, occhi verso il cursore, saltello del colpetto
 ├─ DeskCardParts.tsx      pulsantino della card 2×2, riquadro "è uscito", pulsante e scheda "Sul desktop" della pagina
 ├─ DeskOptions.tsx        le scelte, con le righe delle altre impostazioni (settingsFields.css: menu e interruttori),
 │                         in pagina e nelle impostazioni
@@ -352,19 +352,31 @@ companion/desk/
   clic che passano (`set_ignore_cursor_events` tranne sul corpo), e il nascondersi con un'app a
   schermo intero **sul monitor di Pixy** (finestra in primo piano che lo copre tutto e non è solo ingrandita: con la
   barra a scomparsa anche una finestra ingrandita copre il monitor) o con la dashboard aperta. Un clic senza spostamento
-  non sposta Pixy (a metà salita o appeso al filo resta com'era). Manda alla pagina dove disegnare (`deskpixy:layout`,
-  pixel CSS, col fumetto sotto e il punto del filo), la posa (`deskpixy:motion`) e dove guardare (`deskpixy:pointer`,
-  -1..1 come nella card, solo col cursore entro 420 px, a passi di 0,05). La finestra è larga 3,4 lati (margine per
-  la capriola, il lancio e lo schiacciarsi) e alta corpo + fumetto + un margine; appeso al filo parte dal punto del filo e non si muove
-  mentre il filo si allunga. "In un angolo" non sale oltre il posto del fumetto. Prove: `cargo test --lib desk_pixy`.
-- **Come si muove** (`motion.rs`, puro, mockup `pixy-desktop-vivo.html`). Pose (`data-pose` in `desk.css`): `rest`,
+  non sposta Pixy (a metà salita o appeso alla corda resta com'era). Manda alla pagina dove disegnare (`deskpixy:layout`,
+  pixel CSS, col fumetto sotto, il punto da cui parte la corda `rope` e la corda appena lanciata `toss`), la posa
+  (`deskpixy:motion`) e dove guardare (`deskpixy:pointer`, -1..1 come nella card, solo col cursore entro 420 px, a
+  passi di 0,05). La finestra è larga 3,4 lati (margine per la capriola, il lancio e lo schiacciarsi) e alta corpo +
+  fumetto + un margine (più un lato mentre gira sullo spigolo, `reach_below`). **Appeso alla corda** è larga quanto
+  serve per la corda lanciata (`SWING_REACH`, 150 px per parte), parte dal punto della corda (col posto del fumetto
+  sopra, se va sopra) ed è alta quanto la corda più lunga di quella discesa (`Rope.room`): non cambia mentre la corda
+  si allunga. "In un angolo" non sale oltre il posto del fumetto. Prove: `cargo test --lib desk_pixy`.
+- **Come si muove** (`motion.rs`, puro, mockup `pixy-desktop-vivo.html` e `pixy-desktop-corde.html`). Pose (`data-pose` in `desk.css`): `rest`,
   `look` (si piega verso il mouse vicino, a meno di 140 px), `hop` (cammina, sulla barra e in Esplora: saltelli
   continui a 36 px/s; **niente rotolata**, tolta dall'utente; in Ombra scivola o galleggia con un'onda, `dk-glide`),
   `climb` (sale il fianco come un bruco: si allunga, poi è il 35% del lato più su, un gradino ogni 0,6 s; lo
-  spostamento si fa **alla fine** del gradino, `pending`, così l'animazione finisce dove va il corpo), `peek` (inclinato sul bordo), `thread` (scende
-  dal bordo di una finestra con un filo, 60-160 px, e risale), `hang` (in cima al bordo dello schermo resta appeso a
-  testa in giù per 4-9 s, fumetto sotto, poi si lascia cadere), `jump` (capriola verso un bordo entro 420 px e 260 px
-  più su, o per afferrare un fianco che comincia fino a 300 px più su), `shake`, `thrown` (gira), `fall` (allungato),
+  spostamento si fa **alla fine** del gradino, `pending`, così l'animazione finisce dove va il corpo), `peek` (inclinato sul bordo),
+  `over` (si cala: va fino all'**angolo vero** della finestra, si sporge e gira sullo spigolo; alla fine il corpo è
+  di lato, un lato più giù, con `pending` come i gradini: niente teletrasporto), `thread` (appeso di lato alla corda
+  attaccata all'angolo; lunghezza **a caso** da 20 px a poco sopra il primo bordo sotto, `drop_floor`; nel 35% dei
+  casi 1-3 volte lo **yo-yo**: risale al 35-70% e riscende svelto), `back` (risale sul bordo: il corpo torna subito
+  sul bordo e l'animazione parte da dov'era), `hang` (a testa in giù sotto un **soffitto**: il bordo alto dello
+  schermo, salendo un lato, o il fondo di una finestra, calandosi col filo lungo il fianco fino in fondo e poi `catch`,
+  mezzo giro che finisce capovolto sotto; corda a caso 45-110 px, dondola, poi 1-4 volte **lancia una corda** più
+  avanti e ci passa con un'andata del pendolo, `Swing`: distanza = 2 × corda × sin(25-40°), continua; il pendolo lo
+  calcola il Rust e la pagina inclina il corpo come la corda, `--dk-tilt`; alla fine cade, scende col filo fino a poco
+  sopra quello che c'è sotto o si lancia su un bordo), `jump` (capriola verso un bordo entro 600 px e 350 px più su,
+  per afferrare un fianco che comincia fino a 300 px più su, **tuffo** dalla fine del bordo di una finestra fino al
+  primo bordo sotto un punto 20-260 px più in là, o lancio da appeso e da metà lato dello schermo), `shake`, `thrown` (gira), `fall` (allungato),
   `land` (schiacciato), `dizzy` (atterrato oltre 1500 px/s: ondeggia e il cervello mette le stelline), `dragged`. Ogni
   gradino o salto incrementa `step`: `data-step` alternato fa ripartire l'animazione. Animazioni spente o movimento ridotto: le pose restano ferme
   (capovolto, inclinato), il corpo si sposta a scatti. Ogni tanto va incontro al mouse se è alla sua altezza.
@@ -374,8 +386,11 @@ companion/desk/
   finestra dalla cima fino alla prima finestra davanti, e i bordi dello schermo, che portano al soffitto). Su Windows
   `EnumWindows` in ordine z, visibili, non ridotte, non nascoste da DWM (`DWMWA_CLOAKED`), non tool window, non di
   questa app, almeno 200×100, rettangolo da `DWMWA_EXTENDED_FRAME_BOUNDS`; solo rettangoli, mai titoli. Su macOS per
-  ora nessuna finestra (restano fondo e bordi dello schermo). Mentre sta su una finestra (o ci sale, o è appeso al suo
-  filo) ne rilegge il rettangolo **ogni 16 ms**: se si sposta piano Pixy viaggia con lei; con almeno 3 inversioni di
+  ora nessuna finestra (restano fondo e bordi dello schermo). I bordi sanno se i loro estremi sono gli **angoli veri**
+  della finestra (`corner0`/`corner1`: non il punto dove comincia una finestra davanti, e con posto accanto dentro lo
+  schermo): la corda parte solo da lì. I **soffitti** (`Ceiling`) sono il bordo alto dello schermo (sempre il primo) e
+  il fondo delle finestre con almeno due lati di posto sotto, meno i pezzi coperti. Mentre sta su una finestra (o ci
+  sale, o è appeso alla sua corda o sotto di lei) ne rilegge il rettangolo **ogni 16 ms**: se si sposta piano Pixy viaggia con lei; con almeno 3 inversioni di
   direzione in 1 s e un'ampiezza oltre 30 px **molla la presa** e cade con la spinta della finestra; cade anche se la
   finestra si chiude, si riduce, sparisce o gliene finisce davanti un'altra (controllo a ogni elenco nuovo). Lasciato
   andare in corsa (velocità degli ultimi 100 ms oltre 450 px/s) **vola**: gravità, rimbalzi sui bordi dello schermo,
@@ -399,8 +414,10 @@ companion/desk/
   "Esplora"), `Approach`, `Look` (occhi verso il cursore e fermarsi a guardarlo), `Throw`, `Shake` (solo Esplora),
   `Poke`, `DoubleClick`; tutte accese di default. Arrivano al Rust come `moves` della `Config` (`Moves` in
   `motion.rs`; senza `moves` = tutte accese): un'azione spenta non viene più scelta e quella scelta ma non ancora iniziata si lascia perdere (`allowed`); a metà
-  salita, spenta la salita o passato alla barra, molla e cade; filo, salto e appeso già iniziati finiscono.
-  Senza "Si appende" non sale i bordi dello schermo (porterebbero solo in cima); senza "Mi guarda" il Rust non manda
+  salita o appeso sotto un soffitto, spenta la salita (o "Si appende e dondola") o passato alla barra, molla e cade;
+  corda e salto già iniziati finiscono. "Salta" vale anche per tuffi e lanci; "Si appende e dondola" per il soffitto
+  dello schermo e per sotto le finestre. Senza appendersi non sale i bordi dello schermo (porterebbero solo in cima) e
+  non va sotto le finestre; senza "Mi guarda" il Rust non manda
   `deskpixy:pointer`; senza lancio, lasciato in corsa cade dritto; senza scossa segue la finestra senza mollare.
   Colpetti e doppio clic li filtra la finestra `pixy` (`poke`/`doubleClick` in `DeskState`): senza doppio clic ogni
   clic è un colpetto.

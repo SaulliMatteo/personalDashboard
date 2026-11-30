@@ -1,13 +1,16 @@
 //! Come si muove Pixy sulla barra e in "Esplora" (puro, provato con `cargo test`; mockup
-//! docs/mockup/widget/pixy-desktop-vivo.html). Niente braccia né gambe: si sposta a saltellini (in Ombra scivola),
-//! sale i fianchi a gradini, scende col filo, salta, cade, vola lanciato.
+//! docs/mockup/widget/pixy-desktop-vivo.html e pixy-desktop-corde.html). Niente braccia né gambe: si sposta a
+//! saltellini (in Ombra scivola), sale i fianchi a gradini, si cala dall'angolo di una finestra con la corda, si
+//! appende sotto i soffitti e passa di corda in corda, salta e si butta dai bordi, cade, vola lanciato.
 //!
 //! Tempi in secondi (`t` cresce sempre), posizioni in pixel fisici: `cx` = centro, `bottom` = fondo del corpo.
 //! Le velocità e le distanze sono in pixel logici e si moltiplicano per la scala del monitor.
 
 use serde::{Deserialize, Serialize};
 
-use super::world::{Ledge, Rect, Side, Wall, World};
+use std::f64::consts::{PI, TAU};
+
+use super::world::{Ceiling, Ledge, Rect, Side, Wall, World};
 
 /// Un gradino della salita: il corpo si allunga e si ritira, sale di un terzo abbondante del lato.
 pub const CLIMB_S: f64 = 0.6;
@@ -26,12 +29,31 @@ const LAND_S: f64 = 0.35;
 const DIZZY_S: f64 = 1.8;
 /// Col mouse più vicino di così si ferma e lo guarda.
 pub const NEAR_POINTER: f64 = 140.0;
-/// Il filo sotto il soffitto quando è appeso a testa in giù.
-pub const HANG_THREAD: f64 = 16.0;
 const THREAD_SPEED: f64 = 110.0;
+/// Lo yo-yo: su e giù più svelto.
+const YO_SPEED: f64 = 300.0;
+/// La corda più corta, appena oltre il bordo.
+const THREAD_MIN: f64 = 20.0;
+/// Si cala oltre lo spigolo (e risale): gira sull'angolo e finisce di lato, attaccato alla corda.
+pub const OVER_S: f64 = 0.8;
+/// Tra il corpo calato di lato e il fianco della finestra.
+const SIDE_GAP: f64 = 2.0;
+/// Appeso a testa in giù: la corda quando si aggrappa, poi una lunghezza a caso.
+const HANG_GRAB: f64 = 12.0;
+const HANG_MIN: f64 = 45.0;
+const HANG_MAX: f64 = 110.0;
+/// Dondola appeso: ampiezza e periodo.
+const SWAY_DEG: f64 = 7.0;
+const SWAY_PERIOD: f64 = 2.2;
+/// Da una corda all'altra: un'andata del pendolo, angolo massimo a caso tra questi due.
+const SWING_S: f64 = 1.0;
+const SWING_MIN_DEG: f64 = 25.0;
+const SWING_MAX_DEG: f64 = 40.0;
+/// Fin dove arriva di lato la corda lanciata (2 × HANG_MAX × sin 40°, arrotondato): la finestra deve contenerla.
+pub const SWING_REACH: f64 = 150.0;
 /// Fin dove salta: in orizzontale e in su.
-const JUMP_DX: f64 = 420.0;
-const JUMP_UP: f64 = 260.0;
+const JUMP_DX: f64 = 600.0;
+const JUMP_UP: f64 = 350.0;
 /// Un fianco che finisce più in alto di così sopra il bordo non si raggiunge con un salto.
 const WALL_REACH: f64 = 300.0;
 /// Scossa: inversioni di direzione in un secondo e ampiezza (pixel logici) per mollare la presa.
@@ -47,9 +69,15 @@ pub enum Pose {
     Hop,
     Climb,
     Peek,
+    /// Si cala oltre lo spigolo (gira sull'angolo e finisce di lato).
+    Over,
+    /// Risale sul bordo dalla corda (il contrario di Over).
+    Back,
     Thread,
     Hang,
     Jump,
+    /// Salto che finisce appeso a testa in giù sotto una finestra.
+    Catch,
     Shake,
     Thrown,
     Fall,
@@ -158,29 +186,64 @@ enum Goal {
     Toward(f64),
     Climb(Wall),
     Jump(Ledge, f64),
-    Thread(f64),
+    /// Fino all'angolo vero della finestra (x = dove sta il corpo), poi giù con la corda; true = fino al fondo della
+    /// finestra e poi sotto, appeso.
+    Thread(f64, bool),
     Peek(f64),
+    /// Fino in fondo al bordo, poi si butta nel vuoto.
+    Dive(f64),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum After {
     Land(Ledge),
     Climb(Wall),
+    /// Si aggrappa a testa in giù sotto quel soffitto, con la corda in x.
+    Hang(Ceiling, f64),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum ThreadPhase {
+    /// Gira sullo spigolo fino a quell'istante.
+    Over(f64),
     Down,
     Wait(f64),
     Up,
+    /// Risale sul bordo fino a quell'istante.
+    Back(f64),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum HangPhase {
+    /// La corda si allunga fino alla lunghezza scelta.
+    Lower,
+    /// Dondola piano (fino a quell'istante, dal secondo istante): dura un numero intero di mezze oscillazioni, così
+    /// finisce col corpo dritto sotto la corda e l'andata verso la corda lanciata parte da lì senza scatti.
+    Sway(f64, f64),
+    /// Passa alla corda lanciata in `to`: andata del pendolo con angolo massimo `th` (radianti).
+    Swing { to: f64, t0: f64, th: f64 },
+    /// Scende con la corda fino a poco sopra quello che c'è sotto, poi si lascia andare.
+    Descend(f64),
+}
+
+/// La corda da disegnare (pixel fisici): da dove parte, la corda nuova appena lanciata e quanto spazio serve sotto
+/// il punto da cui parte (corpo compreso), fisso finché resta appeso: la finestra non cambia altezza a ogni passo.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Rope {
+    pub anchor: (f64, f64),
+    pub toss: Option<(f64, f64)>,
+    pub room: f64,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Mode {
     Ground { ledge: Ledge, goal: Goal, next_step: f64, peek_until: f64 },
     Climb { wall: Wall, next_step: f64 },
-    Thread { ledge: Ledge, edge: f64, len: f64, target: f64, phase: ThreadPhase },
-    Hang { until: f64 },
+    /// Calato dall'angolo `edge` del bordo: `full` = la lunghezza scelta a caso, `target` = dove va adesso (lo yo-yo
+    /// lo cambia), `bounces` = su e giù che restano, `under` = in fondo passa sotto la finestra.
+    Thread { ledge: Ledge, edge: f64, len: f64, target: f64, full: f64, phase: ThreadPhase, bounces: u8, quick: bool, under: bool },
+    /// A testa in giù sotto `ceil`, con la corda in `ax` lunga `len` (fino a `rope`); `left` = corde ancora da lanciare.
+    Hang { ceil: Ceiling, ax: f64, len: f64, rope: f64, phase: HangPhase, left: u8 },
     Jump { from: (f64, f64), to: (f64, f64), t0: f64, dur: f64, peak: f64, then: After },
     Air { vx: f64, vy: f64, thrown: bool },
     Land { ledge: Ledge, until: f64 },
@@ -194,11 +257,12 @@ enum Mode {
 pub struct Moves {
     /// Sale i fianchi delle finestre e dello schermo.
     pub climb: bool,
-    /// Scende col filo dal bordo di una finestra.
+    /// Si cala con la corda dall'angolo di una finestra.
     pub thread: bool,
-    /// Salta da un bordo all'altro.
+    /// Salta da un bordo all'altro, si butta dai bordi, si lancia da appeso o dal lato dello schermo.
     pub jump: bool,
-    /// Si appende in cima allo schermo (senza, non sale i bordi dello schermo: porterebbero solo lì).
+    /// Si appende sotto il bordo alto dello schermo e sotto le finestre e passa di corda in corda (senza, non sale i
+    /// bordi dello schermo: porterebbero solo lì).
     pub hang: bool,
     /// Si affaccia dal bordo di una finestra.
     pub peek: bool,
@@ -257,6 +321,8 @@ pub struct Mover {
     pending_at: f64,
     /// Com'era prima della pressione: un clic senza spostamento lo rimette com'era.
     before_grab: Option<(Mode, f64, f64, Option<(isize, Rect)>)>,
+    /// L'istante dell'ultimo passo (per sapere a che punto è la corda lanciata).
+    last_t: f64,
 }
 
 impl Mover {
@@ -278,6 +344,7 @@ impl Mover {
             pending: (0.0, 0.0),
             pending_at: 0.0,
             before_grab: None,
+            last_t: t,
         }
     }
 
@@ -286,12 +353,34 @@ impl Mover {
         self.owner.map(|o| o.0)
     }
 
-    /// Il punto da cui parte il filo (in pixel fisici, y), quando è appeso.
-    pub fn thread_top(&self, area: &Rect) -> Option<f64> {
+    /// La corda, quando è appeso (calato dall'angolo o a testa in giù sotto un soffitto).
+    pub fn rope(&self, size: f64) -> Option<Rope> {
         match self.mode {
-            Mode::Thread { ledge, .. } => Some(ledge.y),
-            Mode::Hang { .. } => Some(area.y),
+            Mode::Thread { ledge, edge, full, phase, .. } if !matches!(phase, ThreadPhase::Over(_) | ThreadPhase::Back(_)) => {
+                Some(Rope { anchor: (edge, ledge.y), toss: None, room: full + size })
+            }
+            Mode::Hang { ceil, ax, rope, phase, .. } => {
+                let (anchor, toss, room) = match phase {
+                    HangPhase::Swing { to, t0, .. } if self.swing_first_half(t0) => (ax, Some((to, ceil.y)), rope),
+                    HangPhase::Swing { to, .. } => (to, None, rope),
+                    HangPhase::Descend(target) => (ax, None, target.max(rope)),
+                    _ => (ax, None, rope),
+                };
+                Some(Rope { anchor: (anchor, ceil.y), toss, room: room + size })
+            }
             _ => None,
+        }
+    }
+
+    fn swing_first_half(&self, t0: f64) -> bool {
+        self.last_t - t0 < SWING_S / 2.0
+    }
+
+    /// Spazio in più sotto il corpo per l'animazione: girando sullo spigolo il corpo scende di un lato.
+    pub fn reach_below(&self, size: f64) -> f64 {
+        match self.mode {
+            Mode::Thread { phase: ThreadPhase::Over(_) | ThreadPhase::Back(_), .. } => size,
+            _ => 0.0,
         }
     }
 
@@ -316,6 +405,14 @@ impl Mover {
         self.owner = None;
         self.shake.clear();
         self.shaking = false;
+    }
+
+    #[cfg(test)]
+    fn ledge(&self) -> Ledge {
+        match self.mode {
+            Mode::Ground { ledge, .. } => ledge,
+            _ => panic!("non è su un bordo"),
+        }
     }
 
     fn ground(&mut self, ledge: Ledge, t: f64) {
@@ -406,7 +503,7 @@ impl Mover {
                 Mode::Ground { ledge, goal, .. } => {
                     shift_ledge(ledge, dx, dy);
                     match goal {
-                        Goal::Toward(x) | Goal::Thread(x) | Goal::Peek(x) => *x += dx,
+                        Goal::Toward(x) | Goal::Thread(x, _) | Goal::Peek(x) | Goal::Dive(x) => *x += dx,
                         Goal::Jump(_, _) | Goal::Climb(_) => *goal = Goal::None,
                         _ => {}
                     }
@@ -419,6 +516,15 @@ impl Mover {
                 Mode::Thread { ledge, edge, .. } => {
                     shift_ledge(ledge, dx, dy);
                     *edge += dx;
+                }
+                Mode::Hang { ceil, ax, phase, .. } => {
+                    ceil.y += dy;
+                    ceil.x0 += dx;
+                    ceil.x1 += dx;
+                    *ax += dx;
+                    if let HangPhase::Swing { to, .. } = phase {
+                        *to += dx;
+                    }
                 }
                 Mode::Land { ledge, .. } | Mode::Dizzy { ledge, .. } => shift_ledge(ledge, dx, dy),
                 _ => {}
@@ -444,14 +550,27 @@ impl Mover {
     /// Il mondo è stato ricostruito (elenco delle finestre): se sotto di lui il bordo non c'è più, cade.
     pub fn check_support(&mut self, world: &World, events: &mut Vec<Event>) {
         let (cx, bottom) = (self.cx, self.bottom);
-        let on_thread = matches!(self.mode, Mode::Thread { .. });
+        let right = self.dir > 0.0;
         match &mut self.mode {
-            Mode::Ground { ledge, .. } | Mode::Land { ledge, .. } | Mode::Dizzy { ledge, .. } | Mode::Thread { ledge, .. } => {
-                let probe = if on_thread { None } else { Some(cx) };
-                let found = match probe {
-                    Some(x) => world.ledge_at(x, bottom, ledge.owner),
-                    None => world.ledges.iter().copied().find(|l| l.owner == ledge.owner && (l.y - ledge.y).abs() <= 2.0),
-                };
+            // calato con la corda: il pezzo di bordo con quell'angolo vero, e la corda si riattacca al suo estremo
+            // (finestra allargata o ristretta da quella parte)
+            Mode::Thread { ledge, edge, .. } => {
+                let found = world.ledges.iter().copied().find(|l| {
+                    l.owner == ledge.owner && (l.y - ledge.y).abs() <= 2.0 && if right { l.corner1 } else { l.corner0 }
+                });
+                match found {
+                    Some(l) => {
+                        *ledge = l;
+                        *edge = if right { l.x1 } else { l.x0 };
+                    }
+                    None => {
+                        self.fall(0.0, 0.0, false);
+                        events.push(Event::Fell);
+                    }
+                }
+            }
+            Mode::Ground { ledge, .. } | Mode::Land { ledge, .. } | Mode::Dizzy { ledge, .. } => {
+                let found = world.ledge_at(cx, bottom, ledge.owner);
                 match found {
                     Some(l) => *ledge = l,
                     None => {
@@ -470,6 +589,15 @@ impl Mover {
                     events.push(Event::Fell);
                 }
             }
+            Mode::Hang { ceil, ax, .. } => match world.ceiling_at(ceil.owner, ceil.y, *ax) {
+                Some(c) => *ceil = c,
+                // il bordo alto dello schermo c'è sempre (area di lavoro cambiata: si sposta con lei)
+                None if ceil.owner.is_none() => *ceil = world.ceilings[0],
+                None => {
+                    self.fall(0.0, 0.0, false);
+                    events.push(Event::Fell);
+                }
+            },
             _ => {}
         }
     }
@@ -477,6 +605,7 @@ impl Mover {
     /// Un passo: muove il corpo e dice la posa. Gli eventi si aggiungono a `events`.
     pub fn step(&mut self, input: &Input, events: &mut Vec<Event>) -> Motion {
         let Input { t, dt, world, size, scale, .. } = *input;
+        self.last_t = t;
         let area = world.area;
         let mut pose;
         let mut dur = 0.0;
@@ -543,7 +672,7 @@ impl Mover {
                 let u = ((t - t0) / d).clamp(0.0, 1.0);
                 self.cx = from.0 + (to.0 - from.0) * u;
                 self.bottom = from.1 + (to.1 - from.1) * u - 4.0 * peak * u * (1.0 - u);
-                pose = Pose::Jump;
+                pose = if matches!(then, After::Hang(..)) { Pose::Catch } else { Pose::Jump };
                 dur = d;
                 if u >= 1.0 {
                     match then {
@@ -563,6 +692,13 @@ impl Mover {
                                 self.fall(0.0, 0.0, false);
                             }
                         }
+                        After::Hang(c, ax) => match world.ceiling_at(c.owner, c.y, ax) {
+                            Some(c) => {
+                                self.start_hang(c, ax, HANG_GRAB * scale, input);
+                                pose = Pose::Hang;
+                            }
+                            None => self.fall(0.0, 0.0, false),
+                        },
                     }
                 }
             }
@@ -576,9 +712,26 @@ impl Mover {
                 dur = CLIMB_S;
                 self.dir = if wall.side == Side::Right { 1.0 } else { -1.0 };
                 self.cx = wall.body_x(size);
-                if t >= next_step {
+                // a metà del lato dello schermo, ogni tanto si dà la spinta e salta su una finestra
+                let leap = if t >= next_step && wall.owner.is_none() && input.moves.jump && self.bottom < area.bottom() - 1.5 * size {
+                    let leaps = world.leaps_from(self.cx, self.bottom, size, JUMP_DX * scale, JUMP_UP * scale);
+                    (!leaps.is_empty() && self.rng.next(0, 100) < 12).then(|| leaps[self.rng.next(0, leaps.len() as u64) as usize])
+                } else {
+                    None
+                };
+                if let Some((l, x)) = leap {
+                    self.start_jump((x, l.y), After::Land(l), t, scale);
+                    pose = Pose::Jump;
+                    dur = match self.mode {
+                        Mode::Jump { dur, .. } => dur,
+                        _ => 0.0,
+                    };
+                } else if t >= next_step {
                     let rise = size * CLIMB_STEP;
-                    if self.bottom - size - rise <= wall.y0 - size {
+                    // in cima: col corpo tutto sopra il bordo (finestra) o con la testa al bordo alto (schermo:
+                    // lì si appende senza scatti, la corda parte dalla cima del corpo)
+                    let top = if wall.owner.is_some() { wall.y0 - size } else { wall.y0 };
+                    if self.bottom - size - rise <= top {
                         // in cima
                         match wall.owner {
                             Some(id) => {
@@ -598,8 +751,9 @@ impl Mover {
                             }
                             None => {
                                 // bordo dello schermo: in cima si appende a testa in giù sotto il soffitto
-                                self.bottom = area.y + HANG_THREAD * scale + size;
-                                self.mode = Mode::Hang { until: t + self.rng.secs(4.0, 9.0) };
+                                let c = world.ceilings[0];
+                                let len = (self.bottom - size - c.y).max(4.0 * scale);
+                                self.start_hang(c, self.cx, len, input);
                                 pose = Pose::Hang;
                             }
                         }
@@ -611,45 +765,16 @@ impl Mover {
                     }
                 }
             }
-            Mode::Hang { until } => {
-                pose = Pose::Hang;
-                self.bottom = area.y + HANG_THREAD * scale + size;
-                if t >= until {
-                    self.fall(0.0, 0.0, false);
-                    pose = Pose::Fall;
-                }
+            // passato alla barra (o "si appende" spento) mentre è appeso: molla e cade
+            Mode::Hang { .. } if !input.explore || !input.moves.hang => {
+                self.fall(0.0, 0.0, false);
+                pose = Pose::Fall;
             }
-            Mode::Thread { ledge, edge, mut len, target, mut phase } => {
-                pose = Pose::Thread;
-                let speed = THREAD_SPEED * scale * dt;
-                match phase {
-                    ThreadPhase::Down => {
-                        len = (len + speed).min(target);
-                        if len >= target {
-                            phase = ThreadPhase::Wait(t + self.rng.secs(1.5, 3.5));
-                        }
-                    }
-                    ThreadPhase::Wait(until) => {
-                        if t >= until {
-                            phase = ThreadPhase::Up;
-                        }
-                    }
-                    ThreadPhase::Up => len = (len - speed).max(0.0),
-                }
-                self.cx = edge + self.dir * (size / 2.0 + 2.0 * scale);
-                self.bottom = ledge.y + len + size;
-                self.mode = Mode::Thread { ledge, edge, len, target, phase };
-                if phase == ThreadPhase::Up && len <= 0.0 {
-                    // di nuovo sul bordo
-                    self.cx = edge - self.dir * size / 2.0;
-                    self.bottom = ledge.y;
-                    self.ground(ledge, t);
-                    pose = Pose::Rest;
-                }
-            }
+            Mode::Hang { .. } => pose = self.hang_step(input),
+            Mode::Thread { .. } => pose = self.thread_step(input, &mut dur),
             Mode::Ground { .. } => pose = self.ground_step(input, events, &mut dur),
         }
-        if self.shaking && matches!(self.mode, Mode::Ground { .. } | Mode::Climb { .. } | Mode::Thread { .. }) {
+        if self.shaking && matches!(self.mode, Mode::Ground { .. } | Mode::Climb { .. } | Mode::Thread { .. } | Mode::Hang { .. }) {
             pose = Pose::Shake;
         }
         // mai fuori dall'area di lavoro in orizzontale
@@ -689,7 +814,7 @@ impl Mover {
         let target = match goal {
             Goal::None => None,
             Goal::Wander(_) => Some(if self.dir > 0.0 { hi } else { lo }),
-            Goal::Toward(x) | Goal::Peek(x) | Goal::Thread(x) => Some(x.clamp(lo, hi.max(lo))),
+            Goal::Toward(x) | Goal::Peek(x) | Goal::Thread(x, _) | Goal::Dive(x) => Some(x.clamp(lo, hi.max(lo))),
             Goal::Climb(w) => Some(w.body_x(size)),
             Goal::Jump(_, _) => Some(if self.dir > 0.0 { hi } else { lo }),
         };
@@ -722,8 +847,9 @@ impl Mover {
         match goal {
             Goal::Climb(w) => explore && m.climb && (m.hang || w.owner.is_some()),
             Goal::Jump(_, _) => explore && m.jump,
-            Goal::Thread(_) => explore && m.thread,
+            Goal::Thread(_, under) => explore && m.thread && (!under || m.hang),
             Goal::Peek(_) => explore && m.peek,
+            Goal::Dive(_) => explore && m.jump,
             Goal::Toward(_) => m.approach,
             Goal::None | Goal::Wander(_) => true,
         }
@@ -748,22 +874,307 @@ impl Mover {
                 self.start_jump((x, l.y), After::Land(l), t, scale);
                 Pose::Jump
             }
-            Goal::Thread(edge) => {
-                let room = world.area.bottom() - ledge.y - size - 10.0 * scale;
-                let target = self.rng.secs(60.0, 160.0) * scale;
-                if room < 40.0 * scale {
+            Goal::Thread(_, under) => self.start_thread(ledge, under, input),
+            Goal::Dive(_) => {
+                // dall'estremo più vicino, nel vuoto: atterra sul primo bordo sotto il punto d'arrivo
+                let right = self.cx >= (ledge.x0 + ledge.x1) / 2.0;
+                let d = if right { 1.0 } else { -1.0 };
+                let edge = if right { ledge.x1 } else { ledge.x0 };
+                let half = size / 2.0;
+                let area = world.area;
+                let out = (edge + d * (half + self.rng.secs(20.0, 260.0) * scale)).clamp(area.x + half, (area.right() - half).max(area.x + half));
+                if (out - self.cx).abs() < size {
                     return Pose::Rest;
                 }
-                let edge_x = if self.dir > 0.0 { ledge.x1 } else { ledge.x0 };
-                let _ = edge;
-                self.mode = Mode::Thread { ledge, edge: edge_x, len: 0.0, target: target.min(room), phase: ThreadPhase::Down };
-                Pose::Thread
+                match world.landing(out, ledge.y + 2.0, f64::MAX) {
+                    Some(l) => {
+                        let tx = out.clamp(l.x0 + half, (l.x1 - half).max(l.x0 + half));
+                        self.start_jump((tx, l.y), After::Land(l), t, scale);
+                        Pose::Jump
+                    }
+                    None => Pose::Rest,
+                }
             }
             Goal::Peek(_) => {
                 self.mode = Mode::Ground { ledge, goal: Goal::None, next_step: t, peek_until: t + self.rng.secs(2.5, 5.0) };
                 Pose::Peek
             }
             _ => Pose::Rest,
+        }
+    }
+
+    /// Arrivato all'angolo: si sporge, gira sullo spigolo e si cala di lato (mockup pixy-desktop-corde.html). Il corpo
+    /// passa sempre per lo spigolo: lo spostamento si fa alla fine della posa Over, come i gradini della salita.
+    fn start_thread(&mut self, ledge: Ledge, under: bool, input: &Input) -> Pose {
+        let Input { t, world, size, scale, moves, .. } = *input;
+        let right = self.cx >= (ledge.x0 + ledge.x1) / 2.0;
+        let d = if right { 1.0 } else { -1.0 };
+        let (edge, real) = if right { (ledge.x1, ledge.corner1) } else { (ledge.x0, ledge.corner0) };
+        // solo dall'angolo vero, e col corpo proprio lì
+        if !real || (self.cx - (edge - d * size / 2.0)).abs() > 2.0 {
+            return Pose::Rest;
+        }
+        let gap = SIDE_GAP * scale;
+        let (c0, c1) = (edge + d * gap, edge + d * (gap + size));
+        let floor = world.drop_floor(c0.min(c1), c0.max(c1), ledge.y);
+        let room = floor - ledge.y - size - 10.0 * scale;
+        // fino al fondo della finestra e poi sotto, se lì ci si può appendere
+        let ceil = (under && moves.hang)
+            .then(|| world.ceilings.iter().copied().find(|c| c.owner == ledge.owner && c.y > ledge.y && c.holds(edge - d * size * 0.5)))
+            .flatten()
+            .filter(|c| c.y - ledge.y - size <= room && c.y - ledge.y >= size);
+        let (full, bounces) = match ceil {
+            Some(c) => (c.y - ledge.y - size, 0),
+            None => {
+                if room < THREAD_MIN * scale {
+                    return Pose::Rest;
+                }
+                // lunghezza a caso, da appena oltre il bordo a quasi quello che c'è sotto; ogni tanto lo yo-yo
+                let full = self.rng.secs(THREAD_MIN * scale, room);
+                let bounces = if self.rng.next(0, 100) < 35 { self.rng.next(1, 4) as u8 } else { 0 };
+                (full, bounces)
+            }
+        };
+        self.dir = d;
+        self.cx = edge - d * size / 2.0;
+        self.bottom = ledge.y;
+        self.pending = (d * (size + gap), size);
+        self.pending_at = t + OVER_S;
+        self.step = self.step.wrapping_add(1);
+        self.mode = Mode::Thread {
+            ledge,
+            edge,
+            len: 0.0,
+            target: full,
+            full,
+            phase: ThreadPhase::Over(t + OVER_S),
+            bounces,
+            quick: false,
+            under: ceil.is_some(),
+        };
+        Pose::Over
+    }
+
+    fn thread_step(&mut self, input: &Input, dur: &mut f64) -> Pose {
+        let Input { t, dt, world, size, scale, moves, .. } = *input;
+        let Mode::Thread { ledge, edge, mut len, mut target, full, mut phase, mut bounces, mut quick, under } = self.mode else {
+            return Pose::Rest;
+        };
+        let d = self.dir;
+        let speed = if quick { YO_SPEED } else { THREAD_SPEED } * scale * dt;
+        match phase {
+            ThreadPhase::Over(until) => {
+                *dur = OVER_S;
+                if t < until {
+                    return Pose::Over;
+                }
+                // il gradino oltre lo spigolo è già fatto (pending): ora di lato, appeso alla corda
+                phase = ThreadPhase::Down;
+            }
+            ThreadPhase::Back(until) => {
+                *dur = OVER_S;
+                if t >= until {
+                    self.ground(ledge, t);
+                    return Pose::Rest;
+                }
+                return Pose::Back;
+            }
+            ThreadPhase::Down => {
+                len = (len + speed).min(target);
+                if len >= target {
+                    if bounces > 0 {
+                        // yo-yo: risale di un tratto e riscende, svelto
+                        bounces -= 1;
+                        target = full * self.rng.secs(0.35, 0.7);
+                        phase = ThreadPhase::Up;
+                        quick = true;
+                    } else if under && moves.hang {
+                        // in fondo alla finestra: si aggrappa sotto, a testa in giù, con un mezzo giro
+                        let c = world.ceilings.iter().copied().find(|c| c.owner == ledge.owner && (c.y - (ledge.y + full + size)).abs() <= 2.0);
+                        if let Some(c) = c {
+                            let ax = (edge - d * size * 0.9).clamp(c.x0 + size / 2.0, (c.x1 - size / 2.0).max(c.x0 + size / 2.0));
+                            self.cx = edge + d * (size / 2.0 + SIDE_GAP * scale);
+                            self.bottom = ledge.y + len + size;
+                            self.start_jump((ax, c.y + HANG_GRAB * scale + size), After::Hang(c, ax), t, scale);
+                            if let Mode::Jump { dur: jd, .. } = self.mode {
+                                *dur = jd;
+                            }
+                            return Pose::Catch;
+                        }
+                        phase = ThreadPhase::Wait(t + self.rng.secs(1.5, 3.5));
+                    } else {
+                        phase = ThreadPhase::Wait(t + self.rng.secs(1.5, 3.5));
+                        quick = false;
+                    }
+                }
+            }
+            ThreadPhase::Wait(until) => {
+                if t >= until {
+                    target = 0.0;
+                    phase = ThreadPhase::Up;
+                    quick = false;
+                }
+            }
+            ThreadPhase::Up => {
+                len = (len - speed).max(target);
+                if len <= target {
+                    if target > 0.0 {
+                        target = full;
+                        phase = ThreadPhase::Down;
+                    } else {
+                        // in cima: risale sul bordo girando sullo spigolo (il corpo torna subito sul bordo, la posa
+                        // Back parte da dov'era)
+                        self.cx = edge - d * size / 2.0;
+                        self.bottom = ledge.y;
+                        self.step = self.step.wrapping_add(1);
+                        *dur = OVER_S;
+                        self.mode = Mode::Thread { ledge, edge, len: 0.0, target, full, phase: ThreadPhase::Back(t + OVER_S), bounces, quick, under };
+                        return Pose::Back;
+                    }
+                }
+            }
+        }
+        self.cx = edge + d * (size / 2.0 + SIDE_GAP * scale);
+        self.bottom = ledge.y + len + size;
+        self.mode = Mode::Thread { ledge, edge, len, target, full, phase, bounces, quick, under };
+        Pose::Thread
+    }
+
+    /// Si appende a testa in giù sotto `ceil` con la corda in `ax`: la corda si allunga fino a una lunghezza a caso,
+    /// poi dondola e passa di corda in corda.
+    fn start_hang(&mut self, ceil: Ceiling, ax: f64, len: f64, input: &Input) {
+        let Input { world, size, scale, .. } = *input;
+        let floor = world.drop_floor(ax - size / 2.0, ax + size / 2.0, ceil.y);
+        let room = (floor - ceil.y - size - 16.0 * scale).max(len);
+        let rope = (self.rng.secs(HANG_MIN, HANG_MAX) * scale).min(room).max(len);
+        let left = self.rng.next(1, 5) as u8;
+        self.pending = (0.0, 0.0);
+        self.mode = Mode::Hang { ceil, ax, len, rope, phase: HangPhase::Lower, left };
+        self.set_owner(ceil.owner, world);
+        self.cx = ax;
+        self.bottom = ceil.y + len + size;
+    }
+
+    fn hang_step(&mut self, input: &Input) -> Pose {
+        let Input { t, dt, size, scale, .. } = *input;
+        let Mode::Hang { ceil, mut ax, mut len, rope, mut phase, mut left } = self.mode else { return Pose::Rest };
+        let mut th = 0.0;
+        let mut anchor = ax;
+        match phase {
+            HangPhase::Lower => {
+                len = (len + THREAD_SPEED * scale * dt).min(rope);
+                if len >= rope {
+                    phase = HangPhase::Sway(t + self.rng.next(2, 6) as f64 * SWAY_PERIOD / 2.0, t);
+                }
+            }
+            HangPhase::Sway(until, since) => {
+                th = SWAY_DEG.to_radians() * (TAU * (t - since) / SWAY_PERIOD).sin();
+                if t >= until {
+                    let next = if left > 0 { self.toss(ceil, ax, len, input) } else { None };
+                    match next {
+                        Some(swing) => {
+                            phase = swing;
+                            left -= 1;
+                        }
+                        None => match self.hang_end(ceil, len, input) {
+                            Some(p) => return p,
+                            None => phase = HangPhase::Descend(self.descend_target(ceil, input)),
+                        },
+                    }
+                }
+            }
+            HangPhase::Swing { to, t0, th: m } => {
+                let u = ((t - t0) / SWING_S).clamp(0.0, 1.0);
+                let d = if to >= ax { 1.0 } else { -1.0 };
+                if u < 0.5 {
+                    // avanti sulla corda di adesso fino all'angolo massimo (svelto in basso, piano in cima)...
+                    th = d * m * (u * PI).sin();
+                } else {
+                    // ...poi sulla corda lanciata, che riporta giù sotto di lei
+                    anchor = to;
+                    th = -d * m * ((u - 0.5) * PI).cos();
+                }
+                if u >= 1.0 {
+                    ax = to;
+                    anchor = to;
+                    th = 0.0;
+                    phase = HangPhase::Sway(t + self.rng.next(2, 6) as f64 * SWAY_PERIOD / 2.0, t);
+                }
+            }
+            HangPhase::Descend(target) => {
+                len = (len + THREAD_SPEED * scale * dt).min(target);
+                if len >= target {
+                    // poco sopra quello che c'è sotto: si lascia andare
+                    self.cx = ax;
+                    self.bottom = ceil.y + len + size;
+                    self.fall(0.0, 0.0, false);
+                    return Pose::Fall;
+                }
+            }
+        }
+        self.cx = anchor + len * th.sin();
+        self.bottom = ceil.y + len * th.cos() + size;
+        self.mode = Mode::Hang { ceil, ax, len, rope, phase, left };
+        Pose::Hang
+    }
+
+    /// Lancia una corda più avanti (o indietro, se avanti non c'è posto): l'andata del pendolo porta il corpo sotto
+    /// di lei. La distanza viene dalla corda e dall'angolo: 2 × lunghezza × sin(angolo).
+    fn toss(&mut self, ceil: Ceiling, ax: f64, len: f64, input: &Input) -> Option<HangPhase> {
+        let Input { t, world, size, scale, .. } = *input;
+        let m = self.rng.secs(SWING_MIN_DEG, SWING_MAX_DEG).to_radians();
+        for d in [self.dir, -self.dir] {
+            let to = ax + d * 2.0 * len * m.sin();
+            let fits = to >= ceil.x0 + size / 2.0 && to <= ceil.x1 - size / 2.0;
+            let floor = world.drop_floor(to - size / 2.0, to + size / 2.0, ceil.y);
+            if fits && floor - ceil.y >= len + size + 8.0 * scale {
+                self.dir = d;
+                return Some(HangPhase::Swing { to, t0: t, th: m });
+            }
+        }
+        None
+    }
+
+    /// Quanto scendere con la corda: fino a poco sopra quello che c'è sotto.
+    fn descend_target(&self, ceil: Ceiling, input: &Input) -> f64 {
+        let Input { world, size, .. } = *input;
+        let floor = world.drop_floor(self.cx - size / 2.0, self.cx + size / 2.0, ceil.y);
+        floor - ceil.y - size * 1.4
+    }
+
+    /// Finite le corde: si lancia su un bordo, si lascia cadere o scende col filo (None = scende col filo).
+    fn hang_end(&mut self, ceil: Ceiling, len: f64, input: &Input) -> Option<Pose> {
+        let Input { t, world, size, scale, moves, .. } = *input;
+        let leaps = if moves.jump { world.leaps_from(self.cx, self.bottom, size, JUMP_DX * scale, JUMP_UP * scale) } else { Vec::new() };
+        let can_descend = self.descend_target(ceil, input) > len + size * 0.5;
+        let mut options: Vec<(u64, u8)> = vec![(1, 0)];
+        if can_descend {
+            options.push((2, 1));
+        }
+        if !leaps.is_empty() {
+            options.push((2, 2));
+        }
+        let total: u64 = options.iter().map(|o| o.0).sum();
+        let mut pick = self.rng.next(0, total);
+        let mut what = 0;
+        for (w, o) in options {
+            if pick < w {
+                what = o;
+                break;
+            }
+            pick -= w;
+        }
+        match what {
+            1 => None,
+            2 => {
+                let (l, x) = leaps[self.rng.next(0, leaps.len() as u64) as usize];
+                self.start_jump((x, l.y), After::Land(l), t, scale);
+                Some(Pose::Jump)
+            }
+            _ => {
+                self.fall(0.0, 0.0, false);
+                Some(Pose::Fall)
+            }
         }
     }
 
@@ -809,16 +1220,23 @@ impl Mover {
             let jumps = if moves.jump { world.jumps_from(ledge, size, JUMP_DX * scale, JUMP_UP * scale) } else { Vec::new() };
             if !jumps.is_empty() {
                 let (l, x) = jumps[self.rng.next(0, jumps.len() as u64) as usize];
-                options.push((2, Goal::Jump(l, x)));
+                options.push((3, Goal::Jump(l, x)));
             }
             if ledge.owner.is_some() {
                 let right = self.rng.next(0, 2) == 1;
                 let edge = if right { hi } else { lo };
-                if moves.thread {
-                    options.push((1, Goal::Thread(edge)));
+                // la corda solo dagli angoli veri della finestra
+                let corners: Vec<f64> = [(ledge.corner0, lo), (ledge.corner1, hi)].into_iter().filter(|c| c.0).map(|c| c.1).collect();
+                if moves.thread && !corners.is_empty() {
+                    let x = corners[self.rng.next(0, corners.len() as u64) as usize];
+                    let under = moves.hang && self.rng.next(0, 100) < 40 && world.ceilings.iter().any(|c| c.owner == ledge.owner);
+                    options.push((2, Goal::Thread(x, under)));
                 }
                 if moves.peek {
                     options.push((1, Goal::Peek(edge)));
+                }
+                if moves.jump {
+                    options.push((2, Goal::Dive(if self.rng.next(0, 2) == 1 { hi } else { lo })));
                 }
             }
         }
@@ -843,7 +1261,7 @@ impl Mover {
                 self.dir = if x >= self.cx { 1.0 } else { -1.0 };
                 let _ = l;
             }
-            Goal::Thread(x) | Goal::Peek(x) => self.dir = if x >= self.cx { 1.0 } else { -1.0 },
+            Goal::Thread(x, _) | Goal::Peek(x) | Goal::Dive(x) => self.dir = if x >= self.cx { 1.0 } else { -1.0 },
             _ => {}
         }
         goal
@@ -991,7 +1409,7 @@ mod tests {
         // pezzo di bordo di 90 px e corpo Grande (108): niente panico di clamp
         let w = build(AREA, &[], SIZE, true);
         let mut m = Mover::new(500.0, 1032.0, 0.0, 1);
-        m.ground(Ledge { y: 1032.0, x0: 460.0, x1: 550.0, owner: None }, 0.0);
+        m.ground(Ledge { y: 1032.0, x0: 460.0, x1: 550.0, owner: None, corner0: false, corner1: false }, 0.0);
         let mut ev = Vec::new();
         for i in 0..200 {
             let mut inp = input(&w, 0.016 * i as f64, true);
@@ -1270,6 +1688,278 @@ mod tests {
             }
         }
         assert!(moved > 0);
+    }
+
+    /// Mette Pixy fermo su un bordo, senza scelte a caso per un bel po'.
+    fn on_ledge(w: &World, owner: Option<isize>, cx: f64, seed: u64) -> Mover {
+        let l = *w.ledges.iter().find(|l| l.owner == owner && l.holds(cx)).unwrap();
+        let mut m = Mover::new(cx, l.y, 0.0, seed);
+        m.ground(l, 0.0);
+        m.think_at = 1e9;
+        m
+    }
+
+    #[test]
+    fn la_corda_parte_dall_angolo_vero_senza_teletrasporto() {
+        // la 8 davanti taglia il bordo della 7: la corda parte solo da x = 300 o x = 900, e il corpo non salta mai
+        let r = Rect { x: 300.0, y: 500.0, w: 600.0, h: 300.0 };
+        let wins = [Win { id: 8, rect: Rect { x: 520.0, y: 430.0, w: 160.0, h: 200.0 } }, Win { id: 7, rect: r }];
+        let w = build(AREA, &wins, SIZE, true);
+        let mut threads = 0;
+        for seed in 1..25 {
+            let mut m = Mover::new(400.0, 500.0, 0.0, seed);
+            let mut ev = Vec::new();
+            let mut t = 0.0;
+            let (mut px, mut pb) = (m.cx, m.bottom);
+            while t < 120.0 {
+                t += 0.016;
+                let pose = m.step(&input(&w, t, true), &mut ev).pose;
+                if let (Mode::Thread { .. }, Some(rope)) = (m.mode, m.rope(SIZE)) {
+                    threads += 1;
+                    assert!(rope.anchor.0 == r.x || rope.anchor.0 == r.right(), "corda da {:?}", rope.anchor);
+                    assert_eq!(rope.anchor.1, r.y);
+                    assert!((m.cx - rope.anchor.0).abs() <= SIZE / 2.0 + 3.0);
+                }
+                // al massimo un lato + lo scarto per passo (il gradino oltre lo spigolo, fatto a fine animazione)
+                assert!((m.cx - px).abs() <= SIZE + SIDE_GAP + 0.5, "salto da {px} a {} in posa {pose:?}", m.cx);
+                assert!((m.bottom - pb).abs() <= SIZE + 70.0);
+                (px, pb) = (m.cx, m.bottom);
+            }
+        }
+        assert!(threads > 0);
+        // dal taglio della finestra davanti (x = 520) o lontano dall'angolo: niente corda
+        let cut = *w.ledges.iter().find(|l| l.owner == Some(7) && l.x1 == 520.0).unwrap();
+        let mut m = on_ledge(&w, Some(7), 520.0 - SIZE / 2.0, 1);
+        assert_eq!(m.start_thread(cut, false, &input(&w, 0.0, true)), Pose::Rest);
+        let right = *w.ledges.iter().find(|l| l.owner == Some(7) && l.x1 == 900.0).unwrap();
+        let mut m = on_ledge(&w, Some(7), 900.0 - SIZE / 2.0 - 10.0, 1);
+        assert_eq!(m.start_thread(right, false, &input(&w, 0.0, true)), Pose::Rest);
+        m.cx = 900.0 - SIZE / 2.0;
+        assert_eq!(m.start_thread(right, false, &input(&w, 0.0, true)), Pose::Over);
+    }
+
+    #[test]
+    fn finestra_allargata_la_corda_resta_sull_angolo() {
+        let r = Rect { x: 300.0, y: 200.0, w: 600.0, h: 300.0 };
+        let w = build(AREA, &[Win { id: 7, rect: r }], SIZE, true);
+        let mut m = on_ledge(&w, Some(7), 900.0 - SIZE / 2.0, 1);
+        m.start_thread(m.ledge(), false, &input(&w, 0.0, true));
+        run(&mut m, &w, 0.0, 1.5, true);
+        // allargata a destra di 100 px: la corda si riattacca al nuovo angolo
+        let wider = build(AREA, &[Win { id: 7, rect: Rect { w: 700.0, ..r } }], SIZE, true);
+        let mut ev = Vec::new();
+        m.check_support(&wider, &mut ev);
+        assert!(ev.is_empty());
+        assert_eq!(m.rope(SIZE).unwrap().anchor, (1000.0, 200.0));
+        m.step(&input(&wider, 1.6, true), &mut ev);
+        assert!((m.cx - (1000.0 + SIZE / 2.0 + SIDE_GAP)).abs() < 1e-9);
+    }
+
+    #[test]
+    fn in_cima_al_lato_dello_schermo_si_appende_senza_scatti() {
+        let w = build(AREA, &[], SIZE, true);
+        let mut m = Mover::new(SIZE / 2.0, 1032.0, 0.0, 1);
+        m.mode = Mode::Climb { wall: w.walls[0], next_step: 0.0 };
+        let mut inp_moves = Moves::default();
+        inp_moves.jump = false;
+        let (mut t, mut pb) = (0.0, m.bottom);
+        while t < 40.0 && !m.hanging() {
+            t += 0.016;
+            let mut inp = input(&w, t, true);
+            inp.moves = inp_moves;
+            m.step(&inp, &mut Vec::new());
+            assert!((m.bottom - pb).abs() <= SIZE * CLIMB_STEP + 0.5, "da {pb} a {}", m.bottom);
+            // mai fuori dallo schermo in alto
+            assert!(m.bottom - SIZE >= -0.5);
+            pb = m.bottom;
+        }
+        assert!(m.hanging());
+    }
+
+    #[test]
+    fn appeso_e_passato_alla_barra_cade() {
+        let w = build(AREA, &[], SIZE, true);
+        let mut m = Mover::new(900.0, 1032.0, 0.0, 1);
+        m.start_hang(w.ceilings[0], 900.0, 4.0, &input(&w, 0.0, true));
+        let (_, _, poses) = run(&mut m, &w, 0.0, 3.0, false);
+        assert!(poses.contains(&Pose::Fall));
+        assert_eq!(m.bottom, 1032.0);
+    }
+
+    #[test]
+    fn corda_di_lunghezza_a_caso() {
+        let w = build(AREA, &[Win { id: 7, rect: Rect { x: 300.0, y: 200.0, w: 600.0, h: 300.0 } }], SIZE, true);
+        let mut lens = Vec::new();
+        for seed in 1..12 {
+            let mut m = on_ledge(&w, Some(7), 900.0 - SIZE / 2.0, seed);
+            assert_eq!(m.start_thread(m.ledge(), false, &input(&w, 0.0, true)), Pose::Over);
+            let Mode::Thread { full, .. } = m.mode else { panic!() };
+            // da appena oltre il bordo a poco sopra il fondo (1032 - 200 - corpo - margine)
+            assert!((THREAD_MIN..=1032.0 - 200.0 - SIZE - 10.0).contains(&full));
+            lens.push((full / 10.0).round() as i64);
+        }
+        lens.sort();
+        lens.dedup();
+        assert!(lens.len() >= 5, "lunghezze {lens:?}");
+    }
+
+    #[test]
+    fn a_volte_fa_lo_yo_yo_poi_risale_sul_bordo() {
+        let w = build(AREA, &[Win { id: 7, rect: Rect { x: 300.0, y: 200.0, w: 600.0, h: 300.0 } }], SIZE, true);
+        let mut yo = false;
+        for seed in 1..30 {
+            let mut m = on_ledge(&w, Some(7), 900.0 - SIZE / 2.0, seed);
+            m.start_thread(m.ledge(), false, &input(&w, 0.0, true));
+            let (mut t, mut turns, mut last, mut going) = (0.0, 0, m.bottom, 0.0);
+            while t < 40.0 && !matches!(m.mode, Mode::Ground { .. }) {
+                t += 0.016;
+                m.step(&input(&w, t, true), &mut Vec::new());
+                let d = (m.bottom - last).signum();
+                if d != 0.0 && d != going {
+                    turns += 1;
+                    going = d;
+                }
+                last = m.bottom;
+            }
+            // di nuovo sul bordo, all'angolo da cui era partito
+            assert!(matches!(m.mode, Mode::Ground { .. }));
+            assert_eq!((m.cx, m.bottom), (900.0 - SIZE / 2.0, 200.0));
+            // giù, su, giù, su (oltre al gradino dello spigolo): yo-yo
+            yo |= turns >= 5;
+        }
+        assert!(yo);
+    }
+
+    #[test]
+    fn appeso_sotto_il_soffitto_passa_di_corda_in_corda() {
+        let w = build(AREA, &[], SIZE, true);
+        let mut anchors: Vec<f64> = Vec::new();
+        let mut m = Mover::new(900.0, 1032.0, 0.0, 5);
+        m.start_hang(w.ceilings[0], 900.0, 4.0, &input(&w, 0.0, true));
+        let (mut t, mut px) = (0.0, m.cx);
+        while t < 30.0 && matches!(m.mode, Mode::Hang { .. }) {
+            t += 0.016;
+            // finite le corde si lascia andare (cade, scende col filo o salta): lì finisce la prova
+            if m.step(&input(&w, t, true), &mut Vec::new()).pose != Pose::Hang {
+                break;
+            }
+            assert!(m.hanging());
+            // il pendolo è continuo: niente salti da una corda all'altra
+            assert!((m.cx - px).abs() <= 8.0, "da {px} a {}", m.cx);
+            px = m.cx;
+            let rope = m.rope(SIZE).unwrap();
+            assert_eq!(rope.anchor.1, 0.0);
+            assert!(m.bottom - SIZE >= rope.anchor.1);
+            if let Some(&last) = anchors.last() {
+                if last != rope.anchor.0 {
+                    // la corda nuova è a 2 × lunghezza × sin(25-40°) da quella di prima
+                    let Mode::Hang { len, .. } = m.mode else { panic!() };
+                    let d: f64 = (rope.anchor.0 - last).abs();
+                    let (lo, hi) = (2.0 * len * SWING_MIN_DEG.to_radians().sin(), 2.0 * len * SWING_MAX_DEG.to_radians().sin());
+                    assert!(d >= lo - 1e-6 && d <= hi + 1e-6, "{d} fuori da {lo}..{hi}");
+                }
+            }
+            if anchors.last() != Some(&rope.anchor.0) {
+                anchors.push(rope.anchor.0);
+            }
+        }
+        assert!(anchors.len() >= 2, "corde {anchors:?}");
+    }
+
+    #[test]
+    fn si_cala_lungo_il_fianco_e_va_sotto_la_finestra() {
+        let r = Rect { x: 300.0, y: 300.0, w: 600.0, h: 300.0 };
+        let w = build(AREA, &[Win { id: 7, rect: r }], SIZE, true);
+        let mut m = on_ledge(&w, Some(7), 900.0 - SIZE / 2.0, 3);
+        m.start_thread(m.ledge(), true, &input(&w, 0.0, true));
+        let (_, _, poses) = run(&mut m, &w, 0.0, 12.0, true);
+        assert!(poses.contains(&Pose::Catch));
+        let Mode::Hang { ceil, .. } = m.mode else { panic!("{:?}", m.mode) };
+        assert_eq!((ceil.owner, ceil.y), (Some(7), 600.0));
+        assert_eq!(m.owner_id(), Some(7));
+        assert!(m.bottom - SIZE >= 600.0);
+        // la finestra si chiude: cade
+        let mut ev = Vec::new();
+        m.check_support(&build(AREA, &[], SIZE, true), &mut ev);
+        assert_eq!(ev, vec![Event::Fell]);
+    }
+
+    #[test]
+    fn senza_appendersi_non_va_sotto_le_finestre() {
+        let w = build(AREA, &[Win { id: 7, rect: Rect { x: 300.0, y: 300.0, w: 600.0, h: 300.0 } }], SIZE, true);
+        let mut m = on_ledge(&w, Some(7), 700.0, 3);
+        let l = m.ledge();
+        m.mode = Mode::Ground { ledge: l, goal: Goal::Thread(900.0 - SIZE / 2.0, true), next_step: 0.0, peek_until: 0.0 };
+        let mut t = 0.0;
+        while t < 30.0 {
+            t += 0.016;
+            let mut inp = input(&w, t, true);
+            inp.moves = Moves { hang: false, ..Moves::default() };
+            let pose = m.step(&inp, &mut Vec::new()).pose;
+            assert!(!matches!(pose, Pose::Catch | Pose::Hang));
+        }
+    }
+
+    #[test]
+    fn si_butta_dal_bordo_e_atterra_sotto() {
+        let w = build(AREA, &[Win { id: 7, rect: Rect { x: 300.0, y: 500.0, w: 600.0, h: 300.0 } }], SIZE, true);
+        let mut m = on_ledge(&w, Some(7), 700.0, 2);
+        let l = m.ledge();
+        m.mode = Mode::Ground { ledge: l, goal: Goal::Dive(900.0 - SIZE / 2.0), next_step: 0.0, peek_until: 0.0 };
+        let (_, _, poses) = run(&mut m, &w, 0.0, 10.0, true);
+        assert!(poses.contains(&Pose::Jump));
+        // fuori dalla finestra, sul fondo
+        assert_eq!(m.bottom, 1032.0);
+        assert!(m.cx > 900.0);
+    }
+
+    #[test]
+    fn salta_piu_lontano_di_prima() {
+        // 584 px da dove salta a dove atterra (e 200 più in alto): prima (420) non ci arrivava
+        let w = build(AREA, &[Win { id: 7, rect: Rect { x: 100.0, y: 600.0, w: 400.0, h: 300.0 } }, Win { id: 8, rect: Rect { x: 1000.0, y: 400.0, w: 400.0, h: 300.0 } }], SIZE, true);
+        let l = *w.ledges.iter().find(|l| l.owner == Some(7)).unwrap();
+        assert!(w.jumps_from(&l, SIZE, JUMP_DX, JUMP_UP).iter().any(|(o, _)| o.owner == Some(8)));
+    }
+
+    #[test]
+    fn dal_lato_dello_schermo_si_lancia_su_una_finestra() {
+        let w = build(AREA, &[Win { id: 7, rect: Rect { x: 300.0, y: 500.0, w: 500.0, h: 200.0 } }], SIZE, true);
+        let mut leaped = false;
+        for seed in 1..20 {
+            let mut m = Mover::new(SIZE / 2.0, 1032.0, 0.0, seed);
+            m.mode = Mode::Climb { wall: w.walls[0], next_step: 0.0 };
+            let mut t = 0.0;
+            while t < 20.0 && !leaped {
+                t += 0.016;
+                m.step(&input(&w, t, true), &mut Vec::new());
+                leaped = m.owner_id() == Some(7) && m.bottom == 500.0;
+            }
+        }
+        assert!(leaped);
+    }
+
+    #[test]
+    fn senza_salto_appeso_non_si_lancia() {
+        // una finestra di lato, a portata di lancio da appeso
+        let w = build(AREA, &[Win { id: 7, rect: Rect { x: 1200.0, y: 500.0, w: 500.0, h: 200.0 } }], SIZE, true);
+        let leaps = |jump: bool| {
+            let mut any = false;
+            for seed in 1..15 {
+                let mut m = Mover::new(900.0, 1032.0, 0.0, seed);
+                m.start_hang(w.ceilings[0], 900.0, 4.0, &input(&w, 0.0, true));
+                let mut t = 0.0;
+                while t < 40.0 && matches!(m.mode, Mode::Hang { .. } | Mode::Jump { .. }) {
+                    t += 0.016;
+                    let mut inp = input(&w, t, true);
+                    inp.moves = Moves { jump, ..Moves::default() };
+                    any |= m.step(&inp, &mut Vec::new()).pose == Pose::Jump;
+                }
+            }
+            any
+        };
+        assert!(!leaps(false));
+        // controprova: col salto acceso qualche volta si lancia
+        assert!(leaps(true));
     }
 
     #[test]

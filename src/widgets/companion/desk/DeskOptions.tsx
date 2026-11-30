@@ -98,9 +98,14 @@ export function DeskOptions() {
       {explore && (
         <>
           {toggle("deskPixyClimb", "Si arrampica sui fianchi", "Sale i lati delle finestre e dello schermo.", !wanders)}
-          {toggle("deskPixyJump", "Salta tra le finestre", "Con una capriola, da un bordo all'altro.", !wanders)}
-          {toggle("deskPixyThread", "Scende col filo", "Dal bordo di una finestra, e poi risale.", !wanders)}
-          {toggle("deskPixyHang", "Si appende in alto", "In cima allo schermo, a testa in giù, poi si lascia cadere.", !wanders || !settings.deskPixyClimb)}
+          {toggle("deskPixyJump", "Salta", "Con una capriola tra le finestre; si butta dai bordi e si lancia da appeso.", !wanders)}
+          {toggle("deskPixyThread", "Scende con la corda", "Dall'angolo di una finestra, a volte come uno yo-yo, e poi risale.", !wanders)}
+          {toggle(
+            "deskPixyHang",
+            "Si appende e dondola",
+            "A testa in giù sotto il bordo alto dello schermo e sotto le finestre, di corda in corda.",
+            !wanders || (!settings.deskPixyClimb && !settings.deskPixyThread)
+          )}
           {toggle("deskPixyPeek", "Si affaccia dal bordo", "Si sporge a guardare giù dal bordo di una finestra.", !wanders)}
         </>
       )}
