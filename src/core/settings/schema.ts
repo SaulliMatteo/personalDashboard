@@ -234,6 +234,18 @@ export const DEFAULT_SETTINGS = {
   /** Cosa si somma nel widget e nella pagina (widgets/screentime/lib/devices.ts). Si sceglie nella pagina del
    *  widget: nessuna voce in SETTING_DEFS. */
   screentimeDeviceFilter: "all" as "all" | "computer" | "phone",
+  /** "Prima lo studio" (widgets/screentime/lib/studyLock.ts, solo Windows): app di svago bloccate finché non studi
+   *  quanto previsto oggi, o fino a `screentimeStudyLockUntil`. Si modifica dalla pagina del widget: nessuna voce
+   *  in SETTING_DEFS. Per dispositivo, come il blocco dei limiti. */
+  screentimeStudyLockEnabled: false,
+  /** Da dove vengono gli obiettivi: obiettivo del giorno delle materie o sessioni di studio di oggi nel Calendario. */
+  screentimeStudyLockSource: "subjects" as "subjects" | "planner",
+  /** "HH:MM": da quest'ora lo svago è libero comunque; "" = solo dopo lo studio. */
+  screentimeStudyLockUntil: "19:00",
+  /** App bloccate anche se non sono di svago, JSON [{k, n}]. */
+  screentimeStudyLockBlockApps: "",
+  /** App di svago mai bloccate (servono per studiare), JSON [{k, n}]. */
+  screentimeStudyLockAllowApps: "",
 
   // ---- Gruppi ----
   /** Il nome della materia in corso arriva ai compagni di gruppo solo se attivo (spento di default). */
@@ -638,6 +650,11 @@ export const PER_DEVICE_SETTINGS: ReadonlySet<SettingKey> = new Set<SettingKey>(
   "screentimeIdleMinutes",
   "screentimeBreakMinutes",
   "screentimeDeviceFilter",
+  "screentimeStudyLockEnabled",
+  "screentimeStudyLockSource",
+  "screentimeStudyLockUntil",
+  "screentimeStudyLockBlockApps",
+  "screentimeStudyLockAllowApps",
   "hourglassEventId",
   "syncEnabled",
 ]);

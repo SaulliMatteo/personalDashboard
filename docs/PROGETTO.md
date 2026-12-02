@@ -47,7 +47,7 @@ node node_modules/.tmp/gruppi-chat.test.mjs
 | Clessidra (`core/calendar/deadlines.ts`, `deadlineReadRepository.ts`, `widgets/hourglass/`) | `scripts/calendar/deadlines.test.mts` (fuso Europe/Rome, mezzanotte, cambio d'ora); flag della categoria in `scripts/sync/schema.test.mts` e `records.test.mts` |
 | `core/notify/inbox.ts` | `scripts/notify/inbox.test.mts` |
 | Monitor di sistema | `scripts/sysmon/metrics.test.mts` e `cd src-tauri && cargo test --lib system_monitor` |
-| `widgets/screentime/lib/`, `src-tauri/src/screen_time/` | `scripts/screentime/siteFromTitle.test.mts`, `logic.test.mts` e `cd src-tauri && cargo test --lib screen_time` |
+| `widgets/screentime/lib/`, `src-tauri/src/screen_time/` | `scripts/screentime/siteFromTitle.test.mts`, `logic.test.mts`, `studyLock.test.mts` e `cd src-tauri && cargo test --lib screen_time` (blocco: `--lib screen_block`) |
 | `src-tauri/src/file_transfer.rs` | `cd src-tauri && cargo test --lib file_transfer` |
 
 ```bash

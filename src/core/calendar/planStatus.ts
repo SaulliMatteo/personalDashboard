@@ -38,6 +38,14 @@ export function studyToCalendarMinutes(loggedSeconds: number, subject: PlanSubje
   return (minutes * planQuantum(subject)) / work;
 }
 
+/** Il contrario: minuti di calendario pianificati → secondi di studio da registrare (senza le pause). */
+export function calendarToStudySeconds(calendarMinutes: number, subject: PlanSubjectTiming): number {
+  const minutes = Math.max(0, calendarMinutes);
+  if (subject.mode !== "pomodoro") return Math.round(minutes * 60);
+  const work = Math.max(1, Math.round(subject.workMinutes));
+  return Math.round(((minutes * work) / planQuantum(subject)) * 60);
+}
+
 export interface PlanProgressInput {
   targetMinutes: number;
   /** Studio fatto da quando parte il piano a ieri compreso, già in minuti di calendario. */

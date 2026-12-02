@@ -47,6 +47,20 @@ export interface StudyProgressSummary {
   nextText: string;
 }
 
+/** Una materia dello Studio com'è oggi: la legge "Prima lo studio" di Tempo allo schermo, che non conosce lo Studio. */
+export interface StudySubjectToday {
+  id: number;
+  name: string;
+  /** Colore effettivo (scelto dall'utente o di palette). */
+  color: string;
+  /** Obiettivo del giorno in secondi (0 = nessuno oggi). */
+  goalSeconds: number;
+  /** Secondi delle sessioni concluse oggi. */
+  doneSeconds: number;
+  /** Fine dell'ultima sessione conclusa oggi (ms), 0 = nessuna: la fase in corso si conta solo se iniziata dopo. */
+  lastEndAt: number;
+}
+
 export interface ActivityStatus {
   /** Timer di Studio in fase di lavoro E in corsa. */
   studying: boolean;
@@ -74,6 +88,10 @@ export interface ActivityStatus {
   studyTodaySpans: readonly StudySpan[];
   /** Obiettivo di studio di oggi in secondi (materie di oggi o impostazione generale); 0 = nessun obiettivo. */
   studyTodayGoalSeconds: number;
+  /** Materie attive dello Studio con obiettivo e studio di oggi; null finché lo Studio non le ha lette. */
+  studySubjects: readonly StudySubjectToday[] | null;
+  /** Mezzanotte del giorno a cui si riferiscono `studySubjects` (ms): dopo mezzanotte valgono finché lo Studio non rilegge. */
+  studySubjectsDayStart: number;
   /** Timer di Studio avviato (anche in pausa); null = fermo. */
   studyTimer: StudyTimerSnapshot | null;
   /** Guardiano dello Studio: sei su un'app che distrae da un po' ("glare") o è partita la notifica ("alarm"). */
@@ -122,6 +140,8 @@ const IDLE: ActivityStatus = {
   studyTodaySeconds: 0,
   studyTodaySpans: [],
   studyTodayGoalSeconds: 0,
+  studySubjects: null,
+  studySubjectsDayStart: 0,
   studyTimer: null,
   studyGuard: null,
   studyProgress: null,

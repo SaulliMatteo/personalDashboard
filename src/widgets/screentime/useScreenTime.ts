@@ -4,6 +4,8 @@ import type { PhoneGap } from "./data/phoneUsage";
 import type { DeviceFilter, DeviceKind } from "./lib/devices";
 import type { FocusClass } from "./lib/focus";
 import type { ScreenLimit } from "./lib/limits";
+import type { KnownApp } from "./data/screentimeRepository";
+import type { LockApp, StudyGoal, StudyLockConfig, StudyLockSource, StudyLockStatus } from "./lib/studyLock";
 import type { ClassifyContext, Summary, UsageRow } from "./lib/summary";
 
 /* Contesto e hook separati dal provider: così l'aggiornamento a caldo di Vite non crea
@@ -18,6 +20,25 @@ export interface LimitStatus {
   blocked: boolean;
   /** Windows: fine di "Altri 15 minuti" in corso (ms), o null. */
   extendedUntil: number | null;
+}
+
+/** "Prima lo studio" com'è adesso (lib/studyLock.ts). */
+export interface StudyLockView {
+  /** Il blocco c'è (Windows). */
+  available: boolean;
+  config: StudyLockConfig;
+  goals: StudyGoal[];
+  status: StudyLockStatus;
+  /** App contate su questo computer negli ultimi giorni: le scelte di "Blocca anche" e "Non bloccare mai". */
+  knownApps: KnownApp[];
+}
+
+export interface StudyLockPatch {
+  enabled?: boolean;
+  source?: StudyLockSource;
+  until?: string;
+  blockApps?: LockApp[];
+  allowApps?: LockApp[];
 }
 
 export interface ScreenTimeContextValue {
@@ -77,6 +98,8 @@ export interface ScreenTimeContextValue {
   canBlock: boolean;
   saveLimit: (limit: Omit<ScreenLimit, "id">) => Promise<void>;
   deleteLimit: (id: number) => Promise<void>;
+  studyLock: StudyLockView;
+  setStudyLock: (patch: StudyLockPatch) => void;
 }
 
 export const ScreenTimeContext = createContext<ScreenTimeContextValue | undefined>(undefined);

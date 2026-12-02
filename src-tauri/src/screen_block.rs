@@ -14,7 +14,9 @@
 //!   schermata di blocco…);
 //! - la finestra `blocco` carica solo l'app (`is_app_url`) e ha una capability sua con i soli comandi del blocco
 //!   (`capabilities/blocco.json`): niente DB, file o rete;
-//! - "Altri 15 minuti" una volta al giorno per limite lo controlla anche il Rust, non solo la pagina.
+//! - "Altri 15 minuti" una volta al giorno per limite lo controlla anche il Rust, non solo la pagina;
+//! - "Prima lo studio" (bersagli di tipo `study`, docs/mockup/widget/prima-lo-studio.html) non ha mai proroga, e
+//!   "Studia …" apre il timer solo di una materia che la finestra principale ha messo tra gli obiettivi.
 //!
 //! Altrove (macOS, Linux, Android) i comandi esistono ma non fanno nulla.
 
@@ -36,6 +38,7 @@ const CLOSE_GRACE_MS: u64 = 30_000;
 const TICK_MS: u64 = 1000;
 const MAX_TARGETS: usize = 500;
 const MAX_TEXT: usize = 80;
+const MAX_GOALS: usize = 30;
 
 /// Processi mai coperti, anche se un limite (es. sulla categoria "Altro") li prende: senza di loro non si potrebbe
 /// usare Windows. Stessa forma di `processKey` (nome del file senza .exe, minuscolo).
@@ -72,6 +75,27 @@ pub struct Target {
     can_extend: bool,
 }
 
+/// Una riga di "Prima lo studio": materia, colore e avanzamento (`StudyGoalShown` in screentimeApi.ts).
+#[derive(Deserialize, Serialize, Clone, Debug, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct StudyGoal {
+    /// None = qualsiasi materia (obiettivo generale dello Studio).
+    subject_id: Option<i64>,
+    name: String,
+    color: Option<String>,
+    done_seconds: u64,
+    goal_seconds: u64,
+}
+
+/// Cosa mostra la schermata per i bersagli `study` (`StudyShown` in screentimeApi.ts).
+#[derive(Deserialize, Serialize, Clone, Debug, PartialEq, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct Study {
+    goals: Vec<StudyGoal>,
+    /// "HH:MM" o vuoto.
+    until: String,
+}
+
 /// Quello che la schermata di blocco mostra (`BlockShown` in widgets/screentime/data/screentimeApi.ts).
 #[derive(Serialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
@@ -84,6 +108,8 @@ pub struct Shown {
     can_extend: bool,
     theme: String,
     mode: String,
+    /// Solo per i bersagli `study`.
+    study: Option<Study>,
 }
 
 #[derive(Serialize, Clone)]
@@ -109,6 +135,8 @@ struct Inner {
     targets: HashMap<String, Target>,
     theme: String,
     mode: String,
+    /// Righe di "Prima lo studio" (None = regola che non blocca adesso).
+    study: Option<Study>,
     /// Proroghe di oggi: id del limite → fine (ms).
     extended: HashMap<i64, u64>,
     /// Processi appena chiusi con "Chiudi": pid → fine della tregua (ms).
@@ -152,14 +180,46 @@ fn clean_word(s: &str, fallback: &str) -> String {
     }
 }
 
-/// Un bersaglio arrivato dalla pagina, controllato: `None` se non ha senso.
+/// Un bersaglio arrivato dalla pagina, controllato: `None` se non ha senso. "Prima lo studio" non ha proroga.
 fn clean_target(t: Target) -> Option<Target> {
     let key = t.key.trim().to_lowercase();
     let key_ok = !key.is_empty() && key.chars().count() <= 128 && !key.chars().any(|c| c.is_control() || matches!(c, '\\' | '/' | ':'));
-    if !key_ok || !matches!(t.kind.as_str(), "app" | "category") || NEVER_BLOCK.contains(&key.as_str()) {
+    if !key_ok || !matches!(t.kind.as_str(), "app" | "category" | "study") || NEVER_BLOCK.contains(&key.as_str()) {
         return None;
     }
-    Some(Target { key, app: clean_text(&t.app), label: clean_text(&t.label), ..t })
+    let can_extend = t.can_extend && t.kind != "study";
+    Some(Target { key, app: clean_text(&t.app), label: clean_text(&t.label), can_extend, ..t })
+}
+
+/// Colore di una materia: solo "#" e cifre esadecimali (3, 4, 6 o 8), altrimenti nessuno.
+fn clean_color(c: Option<String>) -> Option<String> {
+    let c = c?;
+    let hex = c.strip_prefix('#')?;
+    (matches!(hex.len(), 3 | 4 | 6 | 8) && hex.bytes().all(|b| b.is_ascii_hexdigit())).then_some(c)
+}
+
+/// "HH:MM" valido, altrimenti vuoto.
+fn clean_until(s: &str) -> String {
+    let ok = match s.split_once(':') {
+        Some((h, m)) => {
+            let digits = |x: &str| x.bytes().all(|b| b.is_ascii_digit());
+            matches!(h.len(), 1 | 2) && m.len() == 2 && digits(h) && digits(m) && h.parse::<u8>().is_ok_and(|h| h < 24) && m.parse::<u8>().is_ok_and(|m| m < 60)
+        }
+        None => false,
+    };
+    if ok { s.to_string() } else { String::new() }
+}
+
+fn clean_study(s: Study) -> Study {
+    Study {
+        goals: s
+            .goals
+            .into_iter()
+            .take(MAX_GOALS)
+            .map(|g| StudyGoal { name: clean_text(&g.name), color: clean_color(g.color), ..g })
+            .collect(),
+        until: clean_until(&s.until),
+    }
 }
 
 /// Cosa fare a questo giro, deciso col lucchetto preso; le finestre si toccano dopo, a lucchetto lasciato (le
@@ -173,7 +233,15 @@ enum Action {
 
 /// La finestra principale chiede di coprire queste app (lista vuota = niente blocco).
 #[tauri::command]
-pub fn screenblock_set(app: AppHandle, state: State<'_, ScreenBlockState>, day: String, targets: Vec<Target>, theme: String, mode: String) {
+pub fn screenblock_set(
+    app: AppHandle,
+    state: State<'_, ScreenBlockState>,
+    day: String,
+    targets: Vec<Target>,
+    theme: String,
+    mode: String,
+    study: Option<Study>,
+) {
     if !cfg!(windows) {
         return;
     }
@@ -187,14 +255,16 @@ pub fn screenblock_set(app: AppHandle, state: State<'_, ScreenBlockState>, day: 
         inner.theme = clean_word(&theme, "notte");
         inner.mode = clean_word(&mode, "notte");
         inner.targets = targets.into_iter().take(MAX_TARGETS).filter_map(clean_target).map(|t| (t.key.clone(), t)).collect();
-        // L'app coperta ha numeri nuovi (minuti, proroga): la schermata li rilegge.
-        let mut changed = false;
+        let study = study.map(clean_study);
+        // L'app coperta ha numeri nuovi (minuti, proroga, materie): la schermata li rilegge.
+        let mut changed = inner.covered.as_ref().is_some_and(|c| c.target.kind == "study") && inner.study != study;
+        inner.study = study;
         if let Some(cov) = inner.covered.clone() {
             if let Some(t) = inner.targets.get(&cov.target.key).cloned() {
                 if t != cov.target {
                     inner.covered = Some(Covered { target: t, ..cov });
+                    changed = true;
                 }
-                changed = true;
             }
         }
         inner.stopping = false;
@@ -223,6 +293,10 @@ pub fn screenblock_current(state: State<'_, ScreenBlockState>) -> Option<Shown> 
     let inner = lock(&state.0);
     let cov = inner.covered.as_ref()?;
     let t = &cov.target;
+    // regola dello studio appena sciolta, prima che il thread tolga la schermata: niente da mostrare
+    if t.kind == "study" && inner.study.is_none() {
+        return None;
+    }
     Some(Shown {
         app: t.app.clone(),
         label: t.label.clone(),
@@ -232,6 +306,7 @@ pub fn screenblock_current(state: State<'_, ScreenBlockState>) -> Option<Shown> 
         can_extend: t.can_extend && !inner.extended.contains_key(&t.limit_id),
         theme: inner.theme.clone(),
         mode: inner.mode.clone(),
+        study: if t.kind == "study" { inner.study.clone() } else { None },
     })
 }
 
@@ -270,14 +345,30 @@ pub fn screenblock_extend(app: AppHandle, state: State<'_, ScreenBlockState>) ->
 }
 
 /// "Apri la dashboard": la finestra principale sulla pagina di Tempo allo schermo. Davanti c'è la dashboard: il
-/// giro dopo la schermata resta nascosta.
+/// giro dopo la schermata resta nascosta. Con `subject` ("Studia …" di "Prima lo studio") apre invece il timer dello
+/// Studio con quella materia pronta, ma solo se è tra gli obiettivi che la finestra principale ha mandato.
 #[tauri::command]
-pub fn screenblock_open_dashboard(app: AppHandle, state: State<'_, ScreenBlockState>) {
-    lock(&state.0).covered = None;
+pub fn screenblock_open_dashboard(app: AppHandle, state: State<'_, ScreenBlockState>, subject: Option<i64>) {
+    let target = {
+        let mut inner = lock(&state.0);
+        let studying = inner.covered.as_ref().is_some_and(|c| c.target.kind == "study");
+        let known = subject.filter(|id| inner.study.as_ref().is_some_and(|s| s.goals.iter().any(|g| g.subject_id == Some(*id))));
+        inner.covered = None;
+        open_target(studying, known)
+    };
     hide_window(&app);
     #[cfg(desktop)]
     crate::app_tray::show_main(&app);
-    let _ = app.emit_to("main", "app:open-widget", "screentime");
+    let _ = app.emit_to("main", "app:open-widget", target);
+}
+
+/// Cosa aprire nella finestra principale (letto da onOpenWidgetRequested, src/core/system/appWindowApi.ts).
+fn open_target(studying: bool, subject: Option<i64>) -> String {
+    match (studying, subject) {
+        (true, Some(id)) => format!("study:{id}"),
+        (true, None) => "study".to_string(),
+        _ => "screentime".to_string(),
+    }
 }
 
 fn hide_window(app: &AppHandle) {
@@ -525,6 +616,53 @@ mod tests {
             max_seconds: 7200,
             can_extend: true,
         }
+    }
+
+    #[test]
+    fn studio_senza_proroga() {
+        let t = clean_target(target("steam", "study")).expect("bersaglio dello studio");
+        assert!(!t.can_extend);
+        assert!(clean_target(target("opera", "app")).is_some_and(|t| t.can_extend));
+    }
+
+    #[test]
+    fn colori_e_orari_controllati() {
+        assert_eq!(clean_color(Some("#7c9cf5".into())), Some("#7c9cf5".into()));
+        assert_eq!(clean_color(Some("red".into())), None);
+        assert_eq!(clean_color(Some("#12345".into())), None);
+        assert_eq!(clean_color(Some("#fff;x".into())), None);
+        assert_eq!(clean_until("19:00"), "19:00");
+        assert_eq!(clean_until("9:05"), "9:05");
+        assert_eq!(clean_until("24:00"), "");
+        assert_eq!(clean_until("19:0"), "");
+        assert_eq!(clean_until("<b>"), "");
+        assert_eq!(clean_until("+1:05"), "");
+        assert_eq!(clean_until(" 9:05"), "");
+    }
+
+    #[test]
+    fn righe_dello_studio_controllate() {
+        let goal = |name: &str, color: &str| StudyGoal {
+            subject_id: Some(1),
+            name: name.into(),
+            color: Some(color.into()),
+            done_seconds: 10,
+            goal_seconds: 60,
+        };
+        let raw = Study { goals: (0..40).map(|_| goal("Arch\u{7}itettura", "url(x)")).collect(), until: "25:00".into() };
+        let clean = clean_study(raw);
+        assert_eq!(clean.goals.len(), MAX_GOALS);
+        assert_eq!(clean.goals[0].name, "Architettura");
+        assert_eq!(clean.goals[0].color, None);
+        assert_eq!(clean.until, "");
+        assert_eq!(clean_study(Study { goals: vec![goal("A", "#abc")], until: "7:30".into() }).goals[0].color, Some("#abc".into()));
+    }
+
+    #[test]
+    fn cosa_aprire() {
+        assert_eq!(open_target(true, Some(3)), "study:3");
+        assert_eq!(open_target(true, None), "study");
+        assert_eq!(open_target(false, Some(3)), "screentime");
     }
 
     #[test]

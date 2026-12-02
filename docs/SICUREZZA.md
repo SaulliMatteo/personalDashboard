@@ -144,7 +144,10 @@ concede la sola lettura del singolo file. Dettagli in `docs/ANDROID.md`.
   `WM_CLOSE` solo alle finestre del processo che il Rust ha coperto (nessun pid dalla pagina, nessuna chiusura
   forzata). Mai coperti: la dashboard e i processi di Windows in `NEVER_BLOCK` (Esplora file, Gestione attività, Start,
   ricerca, schermata di blocco, UAC…): non toglierli. I bersagli da `screenblock_set` sono controllati (nome senza
-  separatori né `:`, al massimo 500, testi corti senza caratteri di controllo). Non è una difesa contro chi vuole
+  separatori né `:`, al massimo 500, testi corti senza caratteri di controllo; tipi solo `app`, `category`, `study`;
+  per "Prima lo studio" righe al massimo 30, colori solo `#` + cifre esadecimali, orario solo `HH:MM`, e `study` mai
+  con proroga). "Studia …" passa a `screenblock_open_dashboard` un id di materia, accettato solo se è tra gli
+  obiettivi mandati dalla principale (evento `app:open-widget` = `study:<id>`). Non è una difesa contro chi vuole
   aggirarla (basta Gestione attività): è un aiuto per chi la accende.
 - Pixy sul desktop (Windows e macOS, `src-tauri/src/desk_pixy/`): seconda finestra, `pixy` (`pixy.html`, ingresso
   leggero senza DB), con lo stesso `is_app_url` della principale e una capability sua (`capabilities/pixy.json`: solo

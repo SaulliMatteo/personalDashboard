@@ -5,7 +5,7 @@ import { systemSignalsAvailable } from "../../../core/system/systemApi";
 import type { RawSegment } from "../lib/classify";
 import type { PhoneEvents } from "../lib/androidEvents";
 import type { DeviceKind } from "../lib/devices";
-import type { BlockTarget, LimitKind } from "../lib/limits";
+import type { BlockTarget } from "../lib/limits";
 
 /**
  * Unico punto in cui Tempo allo schermo parla con il Rust: il registratore del computer (src-tauri/src/screen_time/)
@@ -65,10 +65,26 @@ export interface BlockLook {
   mode: string;
 }
 
-/** Finestra principale: le app da coprire adesso (lista vuota = niente blocco). */
-export async function setBlockTargets(day: string, targets: BlockTarget[], look: BlockLook): Promise<void> {
+/** Una riga di "Prima lo studio" sulla schermata di blocco (lib/studyLock.ts). */
+export interface StudyGoalShown {
+  /** null = qualsiasi materia. */
+  subjectId: number | null;
+  name: string;
+  color: string | null;
+  doneSeconds: number;
+  goalSeconds: number;
+}
+
+/** "Prima lo studio" per la schermata: le righe e l'orario di sblocco ("HH:MM" o ""). */
+export interface StudyShown {
+  goals: StudyGoalShown[];
+  until: string;
+}
+
+/** Finestra principale: le app da coprire adesso (lista vuota = niente blocco) e le righe di "Prima lo studio". */
+export async function setBlockTargets(day: string, targets: BlockTarget[], look: BlockLook, study: StudyShown | null): Promise<void> {
   if (!SCREENBLOCK_AVAILABLE) return;
-  await invoke("screenblock_set", { day, targets, theme: look.theme, mode: look.mode });
+  await invoke("screenblock_set", { day, targets, theme: look.theme, mode: look.mode, study });
 }
 
 /** Dalla schermata di blocco è stato chiesto "Altri 15 minuti": la finestra principale lo salva. */
@@ -80,12 +96,14 @@ export function onBlockExtended(handler: (e: { limitId: number; until: number; d
 export interface BlockShown {
   app: string;
   label: string;
-  kind: LimitKind;
+  kind: BlockTarget["kind"];
   usedSeconds: number;
   maxSeconds: number;
   canExtend: boolean;
   theme: string;
   mode: string;
+  /** Solo per "Prima lo studio" (kind "study"). */
+  study: StudyShown | null;
 }
 
 export async function currentBlock(): Promise<BlockShown | null> {
@@ -107,7 +125,10 @@ export async function extendBlock(): Promise<boolean> {
   return invoke<boolean>("screenblock_extend");
 }
 
-/** "Apri la dashboard": mostra la finestra principale sulla pagina di Tempo allo schermo. */
-export async function openDashboardFromBlock(): Promise<void> {
-  await invoke("screenblock_open_dashboard");
+/**
+ * "Apri la dashboard": mostra la finestra principale sulla pagina di Tempo allo schermo. Con `subject` ("Studia …" di
+ * "Prima lo studio") sul timer dello Studio con quella materia pronta (il Rust controlla che sia tra gli obiettivi).
+ */
+export async function openDashboardFromBlock(subject: number | null = null): Promise<void> {
+  await invoke("screenblock_open_dashboard", { subject });
 }

@@ -150,3 +150,22 @@ export async function deleteLimit(id: number): Promise<void> {
   const db = await getDatabase();
   await db.execute(`DELETE FROM screentime_limits WHERE id = ?`, [id]);
 }
+
+/** Un'app vista su questo dispositivo: chiave, nome e categoria dell'ultima volta. */
+export interface KnownApp {
+  appKey: string;
+  appLabel: string;
+  category: string;
+}
+
+/** Le app contate su questo dispositivo dal giorno `fromDay` ("Prima lo studio": quali sono di svago). */
+export async function localAppsSince(fromDay: string): Promise<KnownApp[]> {
+  const db = await getDatabase();
+  // SQLite: con MAX() le altre colonne vengono dalla riga col massimo (nome e categoria più recenti)
+  const rows = await db.select<{ app_key: string; app_label: string; category: string; last: number }[]>(
+    `SELECT app_key, app_label, category, MAX(last_at) AS last FROM screen_usage
+     WHERE origin_device IS NULL AND day >= ? GROUP BY app_key`,
+    [fromDay]
+  );
+  return rows.map((r) => ({ appKey: r.app_key, appLabel: r.app_label, category: r.category }));
+}

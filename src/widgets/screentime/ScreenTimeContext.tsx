@@ -7,6 +7,9 @@ import { registerBeforeQuit } from "../../core/system/beforeQuit";
 import { setTrayToday } from "../../core/system/appWindowApi";
 import { onSyncApplied } from "../../core/sync/syncEvents";
 import { parseAppCategories, serializeAppCategories, type AppCategory } from "../../core/system/appCategory";
+import { getActivity, useActivityStatus } from "../../core/activity/activityBus";
+import { loadPlannedStudyToday } from "../../core/calendar/planReadRepository";
+import { onCalendarChanged } from "../../core/calendar/calendarChanges";
 import {
   SCREENBLOCK_AVAILABLE,
   SCREENTIME_AVAILABLE,
@@ -39,9 +42,10 @@ import {
   type ScreenLimit,
 } from "./lib/limits";
 import { limitApps, limitUsage, summarize, type ClassifyContext, type UsageRow } from "./lib/summary";
+import { dayStartOf, evaluateLock, lockApps, parseLockApps, serializeLockApps, studyTargets, type PlannedToday, type StudyLockConfig } from "./lib/studyLock";
 import { byDevice, parseDeviceFilter, zeroDevices, type DeviceFilter } from "./lib/devices";
 import { formatDuration } from "./lib/format";
-import { SCREENTIME_WIDGET_ID, ScreenTimeContext, type LimitStatus, type ScreenTimeContextValue } from "./useScreenTime";
+import { SCREENTIME_WIDGET_ID, ScreenTimeContext, type LimitStatus, type ScreenTimeContextValue, type StudyLockPatch } from "./useScreenTime";
 
 /** Ogni quanto si ritira dal registratore e si salva (con la finestra nascosta la WebView può allungarlo a ~1 min). */
 const FLUSH_MS = 30_000;
@@ -51,8 +55,22 @@ const PRUNE_META = "screentime_pruned_day";
 const EXTENSIONS_META = "screentime_block_extensions";
 /** Si tengono ~13 mesi di dati: abbastanza per confrontare con l'anno prima, pochi KB al mese. */
 const KEEP_DAYS = 400;
+/** "Prima lo studio": giorno e ora in cui gli obiettivi sono stati fatti (libero fino a domani). */
+const STUDY_LOCK_DONE_META = "screentime_study_lock_done";
+/** Da quanti giorni si cercano le app di svago di questo computer per "Prima lo studio". */
+const KNOWN_APPS_DAYS = 60;
 /** Dove non si conta (telefono, Linux): ogni quanto si rilegge oggi, per il cambio di giorno. */
 const VIEW_REFRESH_MS = 60_000;
+
+/** Quando gli obiettivi di "Prima lo studio" sono stati fatti oggi, o null. */
+function parseLockDone(raw: string | null, today: string): number | null {
+  try {
+    const v = raw ? (JSON.parse(raw) as { day?: unknown; at?: unknown }) : null;
+    return v && v.day === today && typeof v.at === "number" ? v.at : null;
+  } catch {
+    return null;
+  }
+}
 
 /** Secondi di `rows` fino all'ora del giorno di `now` (l'ora in corso in proporzione ai minuti passati). */
 function untilSameTime(rows: UsageRow[], now: number): number {
@@ -99,6 +117,29 @@ export function ScreenTimeProvider({ children }: { children: ReactNode }) {
   const [gaps, setGaps] = useState<PhoneGap[]>([]);
   const [extensions, setExtensions] = useState<BlockExtensions>(() => parseExtensions(null, dayKey(Date.now())));
 
+  // ---- "Prima lo studio" (solo Windows): configurazione, piano di oggi, app conosciute, obiettivi fatti
+  const lockConfig = useMemo<StudyLockConfig>(
+    () => ({
+      enabled: settings.screentimeStudyLockEnabled,
+      source: settings.screentimeStudyLockSource === "planner" ? "planner" : "subjects",
+      until: settings.screentimeStudyLockUntil,
+      blockApps: parseLockApps(settings.screentimeStudyLockBlockApps),
+      allowApps: parseLockApps(settings.screentimeStudyLockAllowApps),
+    }),
+    [settings.screentimeStudyLockEnabled, settings.screentimeStudyLockSource, settings.screentimeStudyLockUntil, settings.screentimeStudyLockBlockApps, settings.screentimeStudyLockAllowApps]
+  );
+  const lockConfigRef = useLatestRef(lockConfig);
+  /** Sessioni di studio del Calendario del giorno `dayStart` (fonte Pianificatore). */
+  const [planned, setPlanned] = useState<{ dayStart: number; items: PlannedToday[] }>({ dayStart: 0, items: [] });
+  const plannedRef = useLatestRef(planned);
+  const [knownApps, setKnownApps] = useState<repo.KnownApp[]>([]);
+  const knownAppsRef = useLatestRef(knownApps);
+  const [lockDone, setLockDone] = useState<{ day: string; at: number } | null>(null);
+  const lockDoneRef = useLatestRef(lockDone);
+  /** Il "fatto oggi" salvato è stato letto: prima non si blocca (si eviterebbe di bloccare chi ha già finito). */
+  const lockDoneLoadedRef = useRef(!SCREENBLOCK_AVAILABLE);
+  const activity = useActivityStatus();
+
   const sessionRef = useRef<Session | null>(null);
   const remindedRef = useRef<{ startAt: number; steps: number }>({ startAt: 0, steps: 0 });
   const limitsRef = useRef<ScreenLimit[]>([]);
@@ -120,6 +161,31 @@ export function ScreenTimeProvider({ children }: { children: ReactNode }) {
     return rows.filter((r) => r.day === today);
   }, []);
 
+  /** "Prima lo studio" adesso, con gli ultimi valori (per il Rust, dentro le callback). */
+  const computeLock = useCallback(
+    (now: number) => evaluateLock(lockConfigRef.current, getActivity(), plannedRef.current, lockDoneRef.current, dayKey(now), now),
+    [lockConfigRef, plannedRef, lockDoneRef]
+  );
+
+  /**
+   * Obiettivi fatti con lo studio REGISTRATO (non con la fase in corso, che si può ancora annullare): si ricorda (anche
+   * dopo un riavvio) e lo svago resta libero fino a domani.
+   */
+  const rememberLockDone = useCallback(
+    (now: number) => {
+      const day = dayKey(now);
+      const prev = lockDoneRef.current;
+      if (prev && prev.day === day) return;
+      const saved = evaluateLock(lockConfigRef.current, { ...getActivity(), studyTimer: null }, plannedRef.current, null, day, now);
+      if (saved.status.kind !== "done") return;
+      const next = { day, at: now };
+      lockDoneRef.current = next;
+      setLockDone(next);
+      void setMeta(STUDY_LOCK_DONE_META, JSON.stringify(next)).catch(() => undefined);
+    },
+    [lockDoneRef, lockConfigRef, plannedRef]
+  );
+
   /**
    * Windows: dice al Rust quali app coprire adesso (limiti col blocco finiti, senza proroga in corso). Si chiama a ogni
    * salvataggio e quando cambiano i limiti; il Rust controlla l'app davanti ogni secondo anche a finestra nascosta.
@@ -131,10 +197,26 @@ export function ScreenTimeProvider({ children }: { children: ReactNode }) {
     const todayLocal = rows.filter((r) => r.day === today);
     const manual = classifyRef.current.manual;
     const limits = limitsRef.current.map((limit) => ({ limit, usedSeconds: limitUsage(todayLocal, limit, manual) }));
-    const targets = enabledRef.current ? blockTargets(limits, (l) => limitApps(l, rows, manual), extensionsRef.current, today, Date.now()) : [];
+    const now = Date.now();
+    let targets = enabledRef.current ? blockTargets(limits, (l) => limitApps(l, rows, manual), extensionsRef.current, today, now) : [];
+    // "Prima lo studio": le sue app vincono sui limiti (niente proroga che la scavalchi)
+    if (lockDoneLoadedRef.current) rememberLockDone(now);
+    const lock = computeLock(now);
+    let study = null;
+    if (enabledRef.current && lockDoneLoadedRef.current && lock.status.kind === "blocked" && lock.goals) {
+      const known = [...knownAppsRef.current, ...todayLocal.filter((r) => r.local)];
+      const apps = lockApps(known, manual, classifyRef.current.classes, lockConfigRef.current);
+      const mine = studyTargets(apps, lock.goals);
+      const keys = new Set(mine.map((t) => t.key));
+      targets = [...targets.filter((t) => !keys.has(t.key)), ...mine];
+      study = {
+        goals: lock.goals.map((g) => ({ subjectId: g.subjectId, name: g.name, color: g.color, doneSeconds: Math.floor(g.doneSeconds), goalSeconds: g.goalSeconds })),
+        until: lockConfigRef.current.until,
+      };
+    }
     const root = document.documentElement;
-    await setBlockTargets(today, targets, { theme: root.dataset.theme ?? "notte", mode: root.dataset.mode ?? "notte" });
-  }, [classifyRef, extensionsRef, enabledRef]);
+    await setBlockTargets(today, targets, { theme: root.dataset.theme ?? "notte", mode: root.dataset.mode ?? "notte" }, study);
+  }, [classifyRef, extensionsRef, enabledRef, computeLock, rememberLockDone, knownAppsRef, lockConfigRef]);
 
   /** Limiti superati e pausa: notifiche (firmate da Pixy, vedi companion/notify/pixyNotifications.ts). */
   const checkNotices = useCallback(
@@ -185,6 +267,9 @@ export function ScreenTimeProvider({ children }: { children: ReactNode }) {
     },
     [settingsRef, classifyRef, pushBlock]
   );
+
+  /** Per l'avvio, che gira prima che pushBlock sia nelle sue dipendenze. */
+  const pushBlockRef = useLatestRef(pushBlock);
 
   /** Segmenti → DB (righe per ora e sessioni). */
   const record = useCallback(async (segments: ClassifiedSegment[]) => {
@@ -240,7 +325,14 @@ export function ScreenTimeProvider({ children }: { children: ReactNode }) {
         const limits = await repo.listLimits();
         const lost = SCREENTIME_PHONE ? await readPhoneGaps() : [];
         const ext = SCREENBLOCK_AVAILABLE ? parseExtensions(await getMeta(EXTENSIONS_META), today) : null;
+        const doneAt = SCREENBLOCK_AVAILABLE ? parseLockDone(await getMeta(STUDY_LOCK_DONE_META), today) : null;
         if (cancelled) return;
+        if (doneAt !== null) {
+          lockDoneRef.current = { day: today, at: doneAt };
+          setLockDone({ day: today, at: doneAt });
+        }
+        lockDoneLoadedRef.current = true;
+        void pushBlockRef.current().catch(() => undefined);
         setGaps(lost);
         if (ext) setExtensions(ext);
         limitsRef.current = limits;
@@ -255,7 +347,7 @@ export function ScreenTimeProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [reload]);
+  }, [reload, lockDoneRef, pushBlockRef]);
 
   // Registratore acceso finché il conteggio è attivo; spegnendolo si salva l'ultimo pezzo. Avvio e arresto passano
   // dalla stessa coda: smontaggio e rimontaggio ravvicinati (StrictMode, soglia cambiata) non devono arrivare al Rust
@@ -368,6 +460,68 @@ export function ScreenTimeProvider({ children }: { children: ReactNode }) {
     void pushBlock().catch(() => undefined);
   }, [enabled, pushBlock]);
 
+  // "Prima lo studio": piano di oggi (fonte Pianificatore) e app di svago conosciute, riletti al cambio di giorno, quando
+  // cambia il Calendario e dopo il sync.
+  const lockDay = dayKey(now);
+  const lockOn = SCREENBLOCK_AVAILABLE && lockConfig.enabled;
+  const lockSource = lockConfig.source;
+  useEffect(() => {
+    if (!lockOn) return;
+    let cancelled = false;
+    const load = () => {
+      const t = Date.now();
+      void Promise.all([lockSource === "planner" ? loadPlannedStudyToday(t) : Promise.resolve([]), repo.localAppsSince(shiftDay(dayKey(t), -KNOWN_APPS_DAYS))])
+        .then(([items, apps]) => {
+          if (cancelled) return;
+          const p = { dayStart: dayStartOf(t), items };
+          plannedRef.current = p;
+          knownAppsRef.current = apps;
+          setPlanned(p);
+          setKnownApps(apps);
+          void pushBlock().catch(() => undefined);
+        })
+        .catch((error) => console.error("Prima lo studio: lettura non riuscita", error));
+    };
+    load();
+    const offCalendar = onCalendarChanged(load);
+    const offSync = onSyncApplied((a) => {
+      if (a.kinds.has("calendar_event") || a.kinds.has("subject")) load();
+    });
+    return () => {
+      cancelled = true;
+      offCalendar();
+      offSync();
+    };
+  }, [lockOn, lockSource, lockDay, pushBlock, plannedRef, knownAppsRef]);
+
+  // Regola cambiata, sessione registrata o timer avviato/fermato: il Rust lo sa subito (non al prossimo salvataggio).
+  useEffect(() => {
+    if (!SCREENBLOCK_AVAILABLE) return;
+    void pushBlock().catch(() => undefined);
+  }, [lockConfig, activity.studySubjects, activity.studyTimer, activity.studyTodayGoalSeconds, pushBlock]);
+
+  // Col timer che corre l'obiettivo si raggiunge senza nessun evento: si avvisa il Rust proprio in quel momento.
+  const timerRunning = SCREENBLOCK_AVAILABLE && activity.studyTimer?.runningSince != null;
+  useEffect(() => {
+    if (!timerRunning) return;
+    const t = Date.now();
+    const lock = computeLock(t);
+    if (lock.status.kind !== "blocked" || lock.status.leftSeconds > 6 * 3600) return;
+    const id = window.setTimeout(() => void pushBlock().catch(() => undefined), lock.status.leftSeconds * 1000 + 1500);
+    return () => window.clearTimeout(id);
+  }, [timerRunning, activity.studyTimer, activity.studySubjects, lockConfig, planned, computeLock, pushBlock]);
+
+  const setStudyLock = useCallback(
+    (patch: StudyLockPatch) => {
+      if (patch.enabled !== undefined) updateSetting("screentimeStudyLockEnabled", patch.enabled);
+      if (patch.source !== undefined) updateSetting("screentimeStudyLockSource", patch.source);
+      if (patch.until !== undefined) updateSetting("screentimeStudyLockUntil", patch.until);
+      if (patch.blockApps !== undefined) updateSetting("screentimeStudyLockBlockApps", serializeLockApps(patch.blockApps));
+      if (patch.allowApps !== undefined) updateSetting("screentimeStudyLockAllowApps", serializeLockApps(patch.allowApps));
+    },
+    [updateSetting]
+  );
+
   // Chiusura della pagina (ricarica, X con l'icona spenta): si prova a salvare, può non finire in tempo.
   useEffect(() => {
     if (!enabled) return;
@@ -451,6 +605,11 @@ export function ScreenTimeProvider({ children }: { children: ReactNode }) {
     [limitList, todayRows, manual, extensions, now]
   );
 
+  const studyLock = useMemo(() => {
+    const { goals, status } = evaluateLock(lockConfig, activity, planned, lockDone, dayKey(now), now);
+    return { available: SCREENBLOCK_AVAILABLE, config: lockConfig, goals: goals ?? [], status, knownApps };
+  }, [now, lockConfig, activity, planned, lockDone, knownApps]);
+
   const yesterdayShown = useMemo(() => byDevice(yesterdayRows, filter), [yesterdayRows, filter]);
   const yesterdayTotal = useMemo(() => yesterdayShown.reduce((sum, r) => sum + r.seconds, 0), [yesterdayShown]);
   const yesterdaySoFar = useMemo(() => Math.round(untilSameTime(yesterdayShown, now)), [yesterdayShown, now]);
@@ -487,8 +646,10 @@ export function ScreenTimeProvider({ children }: { children: ReactNode }) {
       setFocusClass,
       saveLimit,
       deleteLimit,
+      studyLock,
+      setStudyLock,
     }),
-    [canRecord, settings.screentimeEnabled, needsAccess, grantAccess, gaps, enabled, loading, todayRows, today, todayByDevice, filter, showFilter, setFilter, othersUpdatedAt, yesterdayTotal, yesterdaySoFar, limits, session, now, classify, revision, flush, setCategory, setFocusClass, saveLimit, deleteLimit]
+    [canRecord, settings.screentimeEnabled, needsAccess, grantAccess, gaps, enabled, loading, todayRows, today, todayByDevice, filter, showFilter, setFilter, othersUpdatedAt, yesterdayTotal, yesterdaySoFar, limits, session, now, classify, revision, flush, setCategory, setFocusClass, saveLimit, deleteLimit, studyLock, setStudyLock]
   );
   return <ScreenTimeContext.Provider value={value}>{children}</ScreenTimeContext.Provider>;
 }

@@ -398,3 +398,22 @@
 :root[data-theme="ombra"][data-mode="giorno"] .stw-moment { border-radius: 99px 99px 8px 8px; }
 :root[data-theme="ombra"][data-mode="giorno"] .stw-moments-lab { font-family: var(--font-flavor); font-style: italic; font-size: 12px; }
 :root[data-theme="ombra"] .stw .stw-num { font-weight: 300; }
+
+/* ---------- "Prima lo studio": righe delle materie (pagina e schermata di blocco, docs/mockup/widget/prima-lo-studio.html) ---------- */
+/* --c = colore scelto dall'utente per la materia (impostato in linea); senza, il focus del tema. */
+.psl-goals { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 11px; }
+.psl-goals li { --c: var(--st-focus); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: 6px 9px; }
+.psl-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--c); align-self: center; }
+.psl-name { min-width: 0; font-size: 13.5px; overflow-wrap: anywhere; }
+.psl-name small { margin-left: 6px; font-size: max(11.5px, var(--fs-min)); color: var(--text-muted); }
+.psl-live { margin-left: 6px; color: var(--st-focus); font-size: max(11px, var(--fs-min)); }
+.psl-live::before { content: "● "; }
+.psl-min { font-family: var(--font-mono, inherit); font-size: 12.5px; color: var(--text-secondary); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.psl-min.is-done { color: var(--st-focus); font-weight: 600; }
+.psl-goals .stw-bar { grid-column: 2 / 4; }
+.psl-goals .stw-bar > i { background: var(--c); }
+:root[data-theme="fosforo"] .psl-dot { border-radius: 0; }
+:root[data-theme="opaco"] .psl-min.is-done { color: var(--text-primary); }
+:root[data-theme="quaderno"] .psl-goals .stw-bar { border-color: var(--c); }
+:root[data-theme="quaderno"] .psl-goals .stw-bar > i { background: repeating-linear-gradient(-45deg, var(--c) 0 1.5px, transparent 1.5px 4px); }
+:root[data-theme="fosforo"] .psl-goals .stw-bar > i { background: radial-gradient(circle, var(--c) 2.2px, transparent 2.6px) 0 50% / 7px 7px repeat-x; }

@@ -106,6 +106,25 @@ focus e serie, limiti, pause e sessioni, settimana, etichette delle date, dispos
   "Apri la dashboard" = evento `app:open-widget` → `NavContext`. Un'app di una categoria mai vista oggi viene presa al
   salvataggio dopo (≤ ~1 min). Nel widget l'avviso più urgente diventa "bloccata fino a mezzanotte" o "N min in più,
   poi si blocca" (Piccola: "bloccato"); nella pagina il lucchetto accanto ai limiti che bloccano.
+- **Prima lo studio** (solo Windows; mockup `docs/mockup/widget/prima-lo-studio.html`): una regola sola, scheda sopra
+  "Limiti di oggi" (`detail/StudyLockCard.tsx`) e dialog (`detail/StudyLockDialog.tsx`). Le app della classe svago
+  (app viste qui negli ultimi 60 giorni con `localAppsSince`, più le righe di oggi e le scelte a mano), più "Blocca
+  anche", meno "Non bloccare mai", restano coperte finché non si fa lo studio di oggi, oppure fino a
+  `screentimeStudyLockUntil` ("" = solo studio). Obiettivi da UNA fonte (`screentimeStudyLockSource`): `subjects` =
+  obiettivo del giorno delle materie (se nessuna ne ha, una riga "Studio" con l'obiettivo generale, qualsiasi materia);
+  `planner` = sessioni `kind='study'` di oggi non ripetute e non di tutto il giorno (`loadPlannedStudyToday` in
+  `core/calendar/planReadRepository.ts`, minuti di calendario → studio con `calendarToStudySeconds`). Lo Studio pubblica
+  sul bus `studySubjects` (obiettivo, fatto, `lastEndAt`): la fase in corso conta (`liveSeconds` in
+  `lib/studyLock.ts`) solo se è iniziata dopo l'ultima sessione registrata della materia, così non si conta due volte.
+  Fatto tutto con lo studio REGISTRATO (non con la fase in corso, che si può annullare): si ricorda in `meta`
+  (`screentime_study_lock_done`, letto prima di bloccare) e lo svago resta libero fino a mezzanotte. Dopo mezzanotte
+  materie (`studySubjectsDayStart`) e piano di ieri non valgono: niente blocco finché lo Studio non rilegge. Col timer
+  che corre un `setTimeout` avvisa il Rust nel secondo in cui l'obiettivo si chiude; l'orario passa al salvataggio
+  dopo (≤ ~30 s). Il Pianificatore considera solo le materie attive. Prove: `scripts/screentime/studyLock.test.mts`. Niente
+  proroga; i bersagli `study` vincono sui limiti della stessa app; senza il conteggio acceso non blocca. Schermata:
+  materie al posto dell'anello, "Studia …" apre il timer con la materia pronta (`study:<id>` → intent `openTimer` in
+  `NavContext`), "Chiudi …". Impostazioni `screentimeStudyLock*` per dispositivo, senza voce in `SETTING_DEFS`.
+  Le sessioni che si ripetono nel Calendario non contano (la loro espansione sta nel Calendario).
 - Focus/svago: classe per categoria (`lib/focus.ts`, `screentimeFocusClasses`; vuota = default), editor nella pagina
   (Settimana). Conteggio, soglie e filtro sono in `PER_DEVICE_SETTINGS`; classi, obiettivo di focus e
   `companionAppCategories` si sincronizzano (la vista somma i dispositivi, la categoria deve essere la stessa).

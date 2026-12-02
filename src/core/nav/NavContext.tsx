@@ -8,6 +8,7 @@ import { runBackHandler, useBackHandlerCount } from "./backHandlers";
 import { closeTopOverlay, useOverlayOpen } from "./overlays";
 import { onFriendsPanelShow, requestFriendsPanel } from "./friendsPanel";
 import { onViewRequested } from "./viewRequests";
+import { requestWidgetIntent } from "./intents";
 import { NavContext, viewOfNotification, type NavContextValue, type AppView } from "./useNav";
 import type { NotificationOpen } from "../notify/notifier";
 
@@ -49,7 +50,16 @@ export function NavProvider({ children }: { children: ReactNode }) {
   useEffect(() => onViewRequested((open) => showNotification(open, setView)), []);
 
   // Il Rust chiede la pagina di un widget (desktop, es. dalla schermata di blocco di Tempo allo schermo).
-  useEffect(() => onOpenWidgetRequested((widgetId) => setView({ type: "widgetDetail", widgetId })), []);
+  useEffect(
+    () =>
+      onOpenWidgetRequested((target) => {
+        // "study:12" = il timer dello Studio con la materia 12 pronta ("Studia …" dalla schermata di blocco)
+        const m = /^study:(\d+)$/.exec(target);
+        if (m) requestWidgetIntent("study", { type: "openTimer", subjectId: Number(m[1]) });
+        setView({ type: "widgetDetail", widgetId: m ? "study" : target });
+      }),
+    []
+  );
 
   // Indietro di Android: prima lo schermo intero o il dialogo in cima (overlays.ts), poi chi ha qualcosa da chiudere
   // (backHandlers.ts), poi la dashboard. Il listener c'è solo quando serve: senza, Android fa da sé (dalla dashboard

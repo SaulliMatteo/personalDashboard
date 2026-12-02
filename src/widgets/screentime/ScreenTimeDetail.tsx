@@ -17,6 +17,8 @@ import { othersFreshText } from "./lib/devices";
 import type { PhoneGap } from "./data/phoneUsage";
 import RankList from "./detail/RankList";
 import LimitDialog, { type LimitDraft } from "./detail/LimitDialog";
+import StudyLockCard from "./detail/StudyLockCard";
+import StudyLockDialog from "./detail/StudyLockDialog";
 import { usePeriodData, type DayTotal, type PeriodMode } from "./detail/usePeriodData";
 import "./ScreenTimeWidget.css";
 import "./ScreenTimeDetail.css";
@@ -85,6 +87,7 @@ function LiveDetail({ onBack, closeToTray }: { onBack: () => void; closeToTray: 
   const data = usePeriodData(mode, day, today);
   const summary = useMemo(() => summarize(data.rows, st.classify), [data.rows, st.classify]);
   const [dialog, setDialog] = useState<{ initial: LimitDraft | null; editing: ScreenLimit | null } | null>(null);
+  const [lockDialog, setLockDialog] = useState(false);
 
   // Prima di guardare: quello che il registratore ha in mano finisce nel DB.
   const { flush } = st;
@@ -179,6 +182,7 @@ function LiveDetail({ onBack, closeToTray }: { onBack: () => void; closeToTray: 
           rankProps={rankProps}
           onAddLimit={() => setDialog({ initial: null, editing: null })}
           onEditLimit={(limit) => setDialog({ initial: limit, editing: limit })}
+          onEditLock={() => setLockDialog(true)}
           goalSeconds={settings.screentimeFocusGoalMinutes * 60}
           breakMinutes={settings.screentimeBreakMinutes}
         />
@@ -186,6 +190,17 @@ function LiveDetail({ onBack, closeToTray }: { onBack: () => void; closeToTray: 
         <WeekView today={today} data={data} summary={summary} rankProps={rankProps} goalSeconds={settings.screentimeFocusGoalMinutes * 60} />
       )}
 
+      {lockDialog && (
+        <StudyLockDialog
+          lock={st.studyLock}
+          classify={st.classify}
+          onSave={(patch) => {
+            st.setStudyLock(patch);
+            setLockDialog(false);
+          }}
+          onClose={() => setLockDialog(false)}
+        />
+      )}
       {dialog && (
         <LimitDialog
           initial={dialog.initial}
@@ -259,12 +274,13 @@ interface DayViewProps {
   summary: Summary;
   rankProps: RankProps;
   onAddLimit: () => void;
+  onEditLock: () => void;
   onEditLimit: (limit: ScreenLimit) => void;
   goalSeconds: number;
   breakMinutes: number;
 }
 
-function DayView({ day, today, data, summary, rankProps, onAddLimit, onEditLimit, goalSeconds, breakMinutes }: DayViewProps) {
+function DayView({ day, today, data, summary, rankProps, onAddLimit, onEditLimit, onEditLock, goalSeconds, breakMinutes }: DayViewProps) {
   const st = useScreenTime();
   const isToday = day === today;
   const nowHour = isToday ? new Date(st.now).getHours() : null;
@@ -422,6 +438,7 @@ function DayView({ day, today, data, summary, rankProps, onAddLimit, onEditLimit
           </div>
         ) : (
         <div className="stp-stack">
+        {isToday && st.studyLock.available && <StudyLockCard lock={st.studyLock} counting={st.enabled} onEdit={onEditLock} />}
         <section className="stp-card">
           <div className="stp-card-head">
             <h2>{isToday ? "Limiti di oggi" : "Limiti in quel giorno"}</h2>

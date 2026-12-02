@@ -60,3 +60,11 @@
 :root[data-theme="ombra"][data-mode="giorno"] .stk { background: radial-gradient(60% 50% at 50% 0%, var(--wall-top), transparent 70%), var(--bg); }
 :root[data-theme="ombra"][data-mode="giorno"] .stk-panel { position: relative; padding: 26px 30px; border-radius: var(--radius-card); background: var(--card-gloss), var(--card-bg); box-shadow: 0 12px 30px var(--fx-shadow); }
 :root[data-theme="ombra"][data-mode="giorno"] .stk-panel::after { content: ""; position: absolute; inset: -1px 18% auto; height: 2px; border-radius: 2px; background: var(--flame-line); box-shadow: 0 0 12px var(--flame-glow); }
+
+/* ---------- "Prima lo studio" (docs/mockup/widget/prima-lo-studio.html, parte 3): le materie al posto dell'anello ---------- */
+.stk-lockbig { width: 34px; height: 34px; color: var(--st-warn); }
+.stk .psl-goals { width: 100%; padding: 12px 14px; border-radius: var(--radius-item); background: color-mix(in srgb, var(--surface-1) 60%, transparent); text-align: left; }
+.stk p b { color: var(--text-primary); }
+:root[data-theme="opaco"] .stk .psl-goals { border-radius: 18px; background: var(--pg-light, var(--surface-1)); border: 1.5px solid var(--text-primary); }
+:root[data-theme="quaderno"] .stk .psl-goals { background: transparent; }
+:root[data-theme="fosforo"] .stk .psl-goals { border-radius: 0; }

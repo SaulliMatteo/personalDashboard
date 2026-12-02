@@ -1,5 +1,5 @@
 import { getDatabase, getMeta, setMeta } from "../db";
-import { dismissedKey, planDeficit, planQuantum, studyToCalendarMinutes, type PlanSubjectTiming } from "./planStatus";
+import { calendarToStudySeconds, dismissedKey, planDeficit, planQuantum, studyToCalendarMinutes, type PlanSubjectTiming } from "./planStatus";
 
 /*
  * Lettura dei piani di preparazione (tabella study_plans del Calendario, migrazione 36) per chi non è il Calendario:
@@ -126,4 +126,49 @@ export async function loadPlanLateness(now: number, examId?: number, allDayUntil
 /** "Lascia così": ricorda il ritardo di adesso (la proposta torna solo se cresce; si azzera tornando in pari). */
 export async function dismissLateness(planId: number, deficitMinutes: number): Promise<void> {
   await setMeta(dismissedKey(planId), String(Math.max(0, Math.round(deficitMinutes))));
+}
+
+/** Lo studio pianificato oggi per una materia ("Prima lo studio" di Tempo allo schermo). */
+export interface PlannedStudyToday {
+  subjectId: number;
+  subjectName: string;
+  subjectColor: string | null;
+  /** Secondi di studio da fare (i minuti di calendario senza le pause del pomodoro). */
+  studySeconds: number;
+  /** Quanti blocchi di studio oggi. */
+  blocks: number;
+}
+
+/**
+ * Le sessioni di studio del Calendario che iniziano oggi, per materia: quelle del Pianificatore e quelle messe a mano,
+ * non di tutto il giorno. Quelle che si ripetono non contano (vale la loro occorrenza solo se spostata a mano).
+ */
+export async function loadPlannedStudyToday(now: number): Promise<PlannedStudyToday[]> {
+  const db = await getDatabase();
+  const d = new Date(now);
+  const start = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const end = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime();
+  const rows = await db.select<
+    { subject_id: number; ms: number | null; blocks: number; name: string; color: string | null; mode: string; work_minutes: number; short_break_minutes: number; long_break_minutes: number }[]
+  >(
+    `SELECT e.subject_id, SUM(e.end_at - e.start_at) AS ms, COUNT(*) AS blocks, s.name, s.color, s.mode, s.work_minutes,
+            s.short_break_minutes, s.long_break_minutes
+     FROM calendar_events e JOIN subjects s ON s.id = e.subject_id
+     WHERE e.kind = 'study' AND e.all_day = 0 AND s.archived_at IS NULL AND e.repeat IS NULL AND e.start_at >= ? AND e.start_at < ? AND e.end_at > e.start_at
+     GROUP BY e.subject_id
+     ORDER BY MIN(e.start_at)`,
+    [start, end]
+  );
+  return rows.map((r) => ({
+    subjectId: r.subject_id,
+    subjectName: r.name,
+    subjectColor: r.color,
+    studySeconds: calendarToStudySeconds(Number(r.ms ?? 0) / 60_000, {
+      mode: r.mode === "stopwatch" ? "stopwatch" : "pomodoro",
+      workMinutes: r.work_minutes,
+      shortBreakMinutes: r.short_break_minutes,
+      longBreakMinutes: r.long_break_minutes,
+    }),
+    blocks: Number(r.blocks) || 0,
+  }));
 }

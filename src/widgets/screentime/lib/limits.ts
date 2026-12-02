@@ -121,9 +121,9 @@ export interface BlockTarget {
   /** Nome dell'app per "Chiudi …". */
   app: string;
   limitId: number;
-  /** Nome del limite: l'app o la categoria. */
+  /** Nome del limite: l'app o la categoria ("Prima lo studio" per la regola dello studio, lib/studyLock.ts). */
   label: string;
-  kind: LimitKind;
+  kind: LimitKind | "study";
   usedSeconds: number;
   maxSeconds: number;
   /** "Altri 15 minuti" non ancora usato oggi per questo limite. */

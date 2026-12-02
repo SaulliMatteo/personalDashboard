@@ -41,7 +41,7 @@ import { parseAppCategories, type AppCategory } from "../../../core/system/appCa
 import type { AppSettings } from "../../../core/settings/schema";
 import { colorForSubject, pickUnusedColor } from "../lib/colors";
 import { formatHoursMinutes } from "../lib/format";
-import { todayGoalSeconds as computeTodayGoal } from "../lib/schedule";
+import { isScheduledOn, todayGoalSeconds as computeTodayGoal } from "../lib/schedule";
 import { playChime } from "./alerts";
 import { AutoStopTracker, type AutoStopResult } from "./autoStop";
 import {
@@ -177,6 +177,8 @@ export function TimerProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<TimerState>(IDLE_STATE);
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [todayBySubject, setTodayBySubject] = useState<Record<number, number>>({});
+  /** Fine dell'ultima sessione di oggi per materia (ms): "Prima lo studio" non conta due volte la fase appena chiusa. */
+  const [todayLastEnd, setTodayLastEnd] = useState<Record<number, number>>({});
   const [dayStart, setDayStart] = useState(() => todayRangeMs().start);
   const [, forceTick] = useState(0);
   /** Le tre scelte del Guardiano dopo la notifica (barra dello Studio); null = nessuna. */
@@ -248,12 +250,15 @@ export function TimerProvider({ children }: { children: ReactNode }) {
     const { start, end } = todayRangeMs();
     const sessions = await getSessionsBetween(start, end);
     const totals: Record<number, number> = {};
+    const lastEnd: Record<number, number> = {};
     let total = 0;
     for (const session of sessions) {
       totals[session.subjectId] = (totals[session.subjectId] ?? 0) + session.durationSeconds;
+      lastEnd[session.subjectId] = Math.max(lastEnd[session.subjectId] ?? 0, session.endedAt);
       total += session.durationSeconds;
     }
     setTodayBySubject(totals);
+    setTodayLastEnd(lastEnd);
     // Stesso numero = nessun nuovo render; a mezzanotte cambia e con lui materie di oggi e obiettivo.
     setDayStart(start);
     // Per intestazione e barra laterale della dashboard, che non conoscono lo Studio.
@@ -326,6 +331,23 @@ export function TimerProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     publishActivity({ studyTodayGoalSeconds: todayGoalSeconds });
   }, [todayGoalSeconds]);
+
+  // Materie di oggi per "Prima lo studio" di Tempo allo schermo (sul bus: non conosce lo Studio).
+  useEffect(() => {
+    if (!ready) return;
+    const day = new Date(dayStart);
+    publishActivity({
+      studySubjects: subjects.map((s, i) => ({
+        id: s.id,
+        name: s.name,
+        color: colorForSubject(s, i),
+        goalSeconds: isScheduledOn(s, day) ? Math.max(0, s.dailyGoalMinutes) * 60 : 0,
+        doneSeconds: todayBySubject[s.id] ?? 0,
+        lastEndAt: todayLastEnd[s.id] ?? 0,
+      })),
+      studySubjectsDayStart: dayStart,
+    });
+  }, [ready, subjects, todayBySubject, todayLastEnd, dayStart]);
 
   // Obiettivo giornaliero superato: evento UNA volta, nel momento in cui si passa la soglia
   // (non al caricamento se era già superato).
