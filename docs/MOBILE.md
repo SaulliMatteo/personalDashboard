@@ -4,8 +4,9 @@ Parte nativa di Android (build, plugin, `MainActivity`): `docs/ANDROID.md`.
 
 ## Regole per ogni componente
 
-Il layout è "compatto" (telefono) quando il lato corto della finestra è sotto i 600 dp (`core/layout/useCompact.ts`;
-i CSS usano `:root[data-compact]`); tablet e desktop restano nel layout desktop. Valgono per ogni componente nuovo:
+Il layout è "compatto" (telefono) solo su Android, quando il lato corto della finestra è sotto i 600 dp
+(`core/layout/useCompact.ts`; i CSS usano `:root[data-compact]`); tablet e desktop restano nel layout desktop, il
+desktop anche con la finestra piccola (su macOS può scendere sotto il minimo di 1200×620). Valgono per ogni componente nuovo:
 - un dialogo o menu ha `role="dialog"`/`aria-modal`/`role="menu"` e si chiude con Esc (l'indietro di Android passa da
   `core/nav/overlays.ts`, che manda Esc), e va aggiunto alle liste di overlay/dialogo/azioni di `styles/base.css`
   (sul telefono diventa un foglio dal basso);
@@ -18,8 +19,8 @@ i CSS usano `:root[data-compact]`); tablet e desktop restano nel layout desktop.
 
 ## Interfaccia del telefono
 
-- **Layout** (mockup `docs/mockup/mobile/viste.html`): "compatto" quando il lato corto della finestra è sotto i 600 dp
-  (`useCompact.ts`, l'unica definizione; `AppShell` mette `data-compact` su `<html>`). Tablet e desktop restano nel
+- **Layout** (mockup `docs/mockup/mobile/viste.html`): "compatto" solo su Android, quando il lato corto della finestra è
+  sotto i 600 dp (`useCompact.ts`, l'unica definizione; `AppShell` mette `data-compact` su `<html>`). Tablet e desktop restano nel
   layout desktop. Sul telefono: sidebar come menu a scomparsa, barra in alto `ui/CompactBar` (titolo e ← della pagina;
   i `.dashboard-header` dei dettagli nascondono titolo e BackButton), dashboard `features/dashboard/MobileDashboard.tsx`
   a pagine 2×4 (4×2 in orizzontale) con i widget scalati con `zoom`.
