@@ -1,3 +1,4 @@
+import type Database from "@tauri-apps/plugin-sql";
 import { getDatabase } from "../db/client";
 import { isMailErrorCode, type FetchedMail, type MailAttachment, type MailErrorCode } from "./mailApi";
 import { isMailCategory, type CategoryConfig, type MailCategory, type MailRule, type RuleKind, type RuleMode } from "./rules";
@@ -123,6 +124,17 @@ export async function deleteAccount(id: string): Promise<void> {
   const db = await getDatabase();
   await db.execute(`DELETE FROM mail_messages WHERE account_id = ?`, [id]);
   await db.execute(`DELETE FROM mail_accounts WHERE id = ?`, [id]);
+}
+
+/**
+ * Sulla copia di "Esporta i dati" (non sul DB vero): toglie le email e azzera i cursori, così il file non si porta
+ * dietro la posta e chi lo importa riscarica da capo. Le caselle e le regole restano; gli accessi stanno nel
+ * portachiavi e nel file non ci sono mai stati. Il VACUUM finale cancella davvero le pagine liberate.
+ */
+export async function clearMailInCopy(copy: Database): Promise<void> {
+  await copy.execute("DELETE FROM mail_messages");
+  await copy.execute("UPDATE mail_accounts SET uid_validity = NULL, last_uid = 0, checked_at = NULL, error = NULL");
+  await copy.execute("VACUUM");
 }
 
 export async function deleteAccountMessages(accountId: string): Promise<void> {

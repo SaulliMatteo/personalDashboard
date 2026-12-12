@@ -43,13 +43,24 @@ fn picked(path: &str) -> Result<FilePath, String> {
     FilePath::from_str(path).map_err(|_| "File non valido".to_string())
 }
 
-/// Percorso (vuoto) dove la pagina fa `VACUUM INTO`: SQLite non scrive su un file che esiste già.
+/// Toglie i file accanto alla copia che SQLite lascia se la pagina la apre (giornale WAL).
+fn remove_sidecars(temp: &std::path::Path) {
+    for suffix in ["-wal", "-shm", "-journal"] {
+        let mut name = temp.as_os_str().to_owned();
+        name.push(suffix);
+        let _ = fs::remove_file(PathBuf::from(name));
+    }
+}
+
+/// Percorso (vuoto) dove la pagina fa `VACUUM INTO`: SQLite non scrive su un file che esiste già. La pagina poi lo
+/// apre per togliere le email (src/core/db/backup.ts) e lo chiude prima di `db_export_save`.
 #[tauri::command]
 pub fn db_export_prepare(app: AppHandle) -> Result<String, String> {
     let temp = export_temp(&app)?;
     if temp.exists() {
         fs::remove_file(&temp).map_err(|e| format!("File temporaneo non tolto: {e}"))?;
     }
+    remove_sidecars(&temp);
     temp.into_os_string().into_string().map_err(|_| "Percorso non valido".to_string())
 }
 
@@ -72,6 +83,7 @@ pub async fn db_export_save(app: AppHandle, target: String) -> Result<(), String
         });
     drop(source);
     let _ = fs::remove_file(&temp);
+    remove_sidecars(&temp);
     result
 }
 

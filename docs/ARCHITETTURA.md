@@ -45,7 +45,9 @@ reagire agli altri.
   segnali di sistema (Windows e macOS): `systemSignals`; testi diversi su Android: `android: { label, description }`.
 - Metadati interni dell'app: store chiave/valore `core/db/meta.ts`, non le impostazioni.
 - Tabelle **solo locali** volute (mai in `tables.ts`): la campanella (`app_notifications`) e In arrivo (migrazione 39:
-  `mail_accounts`, `mail_messages`, `mail_categories`, `mail_rules`): le email restano sul computer che le scarica.
+  `mail_accounts`, `mail_messages`, `mail_categories`, `mail_rules`): le email restano sul computer che le scarica e
+  non finiscono nemmeno in "Esporta i dati" (`core/db/backup.ts` apre la copia e la svuota con `clearMailInCopy`,
+  poi VACUUM: caselle e regole restano, cursori azzerati).
 - Il DB reale è `dashboard.db` nella cartella dati dell'app (Windows: `%APPDATA%\it.matteo.personalDashboard\`), lo
   stesso in dev e nell'app installata: se l'installata è aperta lo blocca, chiuderla prima di `npm run tauri dev`.
 

@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
-import type Database from "@tauri-apps/plugin-sql";
+import Database from "@tauri-apps/plugin-sql";
+import { clearMailInCopy } from "../mail/mailRepository";
 import { getDatabase } from "./client";
 import { MIGRATIONS } from "./migrations";
 import { isAndroid } from "../system/platform";
@@ -10,7 +11,8 @@ import { isAndroid } from "../system/platform";
  * - `importDatabase(source)`: controlla il file, chiude il DB, lo sostituisce e ricarica la pagina (le migrazioni lo
  *   portano all'ultima versione). Gli identificativi di questo dispositivo per i Gruppi (`cloud_device_id:*`)
  *   restano quelli di prima: il file può venire da un altro dispositivo.
- * Gli allegati del Quaderno (file nella cartella delle note) non ci sono: stanno fuori dal DB.
+ * Gli allegati del Quaderno (file nella cartella delle note) non ci sono: stanno fuori dal DB. Nemmeno le email di
+ * In arrivo: la copia viene aperta e svuotata (`clearMailInCopy`) prima di essere salvata.
  * I file arrivano dal selettore: sul desktop un percorso, su Android un URI `content://`.
  */
 
@@ -40,6 +42,13 @@ export async function exportDatabase(target: string): Promise<void> {
   try {
     const temp = await invoke<string>("db_export_prepare");
     await db.execute("VACUUM INTO ?", [temp]);
+    // percorso assoluto: il plugin sql lo usa così com'è (PathBuf::push)
+    const copy = await Database.load(`sqlite:${temp}`);
+    try {
+      await clearMailInCopy(copy);
+    } finally {
+      await copy.close(`sqlite:${temp}`);
+    }
     await invoke("db_export_save", { target });
   } catch (error) {
     throw backupError(error, "Esportazione non riuscita");
