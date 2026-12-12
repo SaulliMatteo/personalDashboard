@@ -26,7 +26,10 @@ opzionali:
   al giorno se è acceso `autoCheckUpdates` (`core/updater/autoCheck.ts`), oppure con "Controlla aggiornamenti"; il
   pacchetto solo con "Aggiorna". Tutto da `core/updater/updaterApi.ts` (la rete la fa il plugin in Rust: niente CSP).
   Il pacchetto è accettato solo se firmato con la chiave di `plugins.updater.pubkey`;
-- File Transfer: solo rete locale (server sul PC, invio dal telefono a un IPv4 privato).
+- File Transfer: solo rete locale (server sul PC, invio dal telefono a un IPv4 privato);
+- In arrivo (solo PC): IMAP su TLS, porta 993, verso `imap.gmail.com`, solo se l'utente aggiunge una casella e con
+  `mailEnabled` acceso (ogni 5 minuti). La rete la fa il Rust (`src-tauri/src/mail/`): niente CSP, e l'host lo decide
+  il Rust dal tipo della casella, mai la pagina. Le email restano in SQLite su questo computer (mai nel sync).
 
 **CSP** in `src-tauri/tauri.conf.json` (`csp` e `devCsp`): un dominio nuovo va aggiunto in entrambe, e in questo
 elenco. Niente `unsafe-inline` negli script in produzione, `object-src 'none'`, `form-action 'none'`. Per Supabase c'è
@@ -52,7 +55,8 @@ titoli delle finestre non vanno mai nei log né nei messaggi di errore.
   nome di file (`is_plain_file_name`: niente separatori, `..` o `:`, che su Windows farebbe uscire dalla cartella);
   `file_open`/`file_share` solo file dentro il vault, dopo `canonicalize`; `ft_send_file` solo URI `content://` del
   selettore e IPv4 privati (non deve poter mandare file dell'app né uscire su internet scavalcando la CSP);
-  `secure_store_*` solo chiavi `[a-z0-9-]{1,64}`; `notify_with_actions` al massimo 3 pulsanti, azioni `[a-z]{1,16}`
+  `secure_store_*` solo chiavi `[a-z0-9-]{1,64}`; `mail_*` solo id `[a-z0-9-]{1,40}`, indirizzo senza spazi,
+  virgolette né caratteri di controllo, `sinceDays` 1-60; `notify_with_actions` al massimo 3 pulsanti, azioni `[a-z]{1,16}`
   (mai `open`, che è del corpo del toast) ed etichetta `[A-Za-z0-9-]{1,32}`: al frontend torna solo un'azione dei
   pulsanti o `open`, e il frontend la usa solo se l'etichetta è quella della richiesta in corso.
 - **Capability del plugin fs** (desktop): scrittura, rinomina e cancellazione solo in `$DOCUMENT/Notes`. La lettura
@@ -73,6 +77,8 @@ titoli delle finestre non vanno mai nei log né nei messaggi di errore.
   lei, validati con `asAttachmentName`, che scriviamo noi nella cartella nuova della nota), e restano solo i blocchi
   immagine/file e i collegamenti `data-pdf` che rimandano a uno di quei nomi; viste, righe collegate e segni si tolgono
   sempre. Un attributo nuovo va aggiunto lì con il suo validatore, mai lasciato passare così com'è.
+- L'HTML delle email di In arrivo (`mail_messages.body_html`) è non fidato come una nota ricevuta: si salva così com'è
+  e si mostra solo dopo il suo sanitizzatore (`core/mail/`, fase dell'interfaccia), mai con `innerHTML` diretto.
 - Il codice evidenziato non passa da `innerHTML` (`lib/codeHighlight.ts`); i testi costruiti a mano usano `escapeHtml`
   (`lib/viewExport.ts`).
 - Ciò che arriva da un'altra persona (chat dei Gruppi e degli amici, schede dei widget, presenza) il server non lo
@@ -109,6 +115,12 @@ Mai in SQLite o `localStorage`: `secure_store_*` (`src-tauri/src/secure_store.rs
 Android: file cifrati AES-256-GCM con chiave nell'Android Keystore, in `noBackupFilesDir`. macOS: file `600` in una
 cartella `700` dei dati dell'app, **non** il Keychain (scelta dell'utente, motivi in `docs/BACKEND.md`): meno
 protetta, la legge qualsiasi processo dell'utente. Linux: nessun archivio, quindi niente Gruppi.
+
+**Accessi di In arrivo** (password per le app di Gmail): stesso archivio, ma in voci `posta_<id>` che legge e scrive
+solo il Rust (`secure_store::internal_*`): il `_` è rifiutato da `valid_key`, quindi i comandi `secure_store_*` della
+pagina non le raggiungono. La password passa dalla pagina una volta sola (`mail_add_gmail`, dopo l'accesso di prova);
+la voce tiene anche tipo e indirizzo, così `mail_fetch` riceve solo l'id. Gli errori sono codici fissi (`auth`,
+`rete`…). Il server non cambia mai: `EXAMINE` e `BODY.PEEK[]`, niente diventa letto.
 
 ## Server (Supabase)
 

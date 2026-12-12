@@ -41,6 +41,9 @@ tauri-plugin-notification = "=2.4.0"
 tauri-plugin-deep-link = "=2.4.10"
 # Anteprima immagini di File Transfer (invio al frontend come data URL).
 base64 = "0.22"
+# In arrivo (src/mail/parse.rs): scomposizione delle email. La 1.x vuole Rust 1.98, oltre il rust-version del
+# pacchetto. Su Android si compila ma non si usa.
+mail-parser = "=0.11.9"
 
 # Companion: inattività di sistema e app in primo piano (src/companion.rs).
 # 0.59 è già nel Cargo.lock come dipendenza di tauri su Windows.
@@ -95,6 +98,15 @@ tauri-plugin-process = "=2.3.1"
 # Tempo al PC: avvio col computer (src/app_tray.rs). Pinnata ESATTA: dalla 2.6.0 richiede tauri ^2.12;
 # la 2.5.1 vuole ^2.8.2 (verificato sui manifesti di crates.io). Comandata solo da Rust: niente pacchetto npm.
 tauri-plugin-autostart = "=2.5.1"
+# In arrivo (src/mail/): IMAP su TLS verso Gmail e Outlook, solo sul PC. rustls con `ring`, tokio-rustls e il
+# verificatore dei certificati di sistema sono già nel Cargo.lock per l'updater (reqwest): stesse versioni, niente
+# aws-lc. mail-parser (Rust puro) sta fra le dipendenze comuni.
+async-imap = { version = "=0.12.0", default-features = false, features = ["runtime-tokio"] }
+tokio = { version = "1", features = ["net", "time", "io-util"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12", "logging"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+rustls-platform-verifier = "0.7"
+futures-util = "0.3"
 
 # Gruppi su Windows: sessione nel Credential Manager (src/secure_store.rs). La 3.x: la 4.x richiede
 # Rust 1.88 ed edizione 2024. Le feature native vanno attivate a mano (nessuna di default).

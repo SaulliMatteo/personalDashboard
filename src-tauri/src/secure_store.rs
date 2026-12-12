@@ -73,6 +73,34 @@ pub async fn secure_store_remove(app: tauri::AppHandle, key: String) -> Result<(
     imp::remove(&target(&app)?, &key)
 }
 
+/// Voci lette e scritte solo dal Rust: le password e gli accessi di In arrivo (`src/mail/`). Il nome è
+/// `<area>_<id>` e il `_` è rifiutato da `valid_key`, quindi i comandi `secure_store_*` della pagina non le
+/// raggiungono: anche una pagina compromessa non può leggerle.
+fn valid_internal_key(key: &str) -> bool {
+    key.split_once('_').is_some_and(|(area, id)| area == "posta" && valid_key(id))
+}
+
+pub(crate) fn internal_get(app: &tauri::AppHandle, key: &str) -> Result<Option<String>, String> {
+    if !valid_internal_key(key) {
+        return Err("Chiave non valida".into());
+    }
+    imp::get(&target(app)?, key)
+}
+
+pub(crate) fn internal_set(app: &tauri::AppHandle, key: &str, value: &str) -> Result<(), String> {
+    if !valid_internal_key(key) {
+        return Err("Chiave non valida".into());
+    }
+    imp::set(&target(app)?, key, value)
+}
+
+pub(crate) fn internal_remove(app: &tauri::AppHandle, key: &str) -> Result<(), String> {
+    if !valid_internal_key(key) {
+        return Err("Chiave non valida".into());
+    }
+    imp::remove(&target(app)?, key)
+}
+
 #[cfg(windows)]
 mod imp {
     use super::{CHUNK_CHARS, MAX_CHARS, MAX_CHUNKS};
@@ -328,5 +356,11 @@ mod tests {
         assert!(!super::valid_key("Maiuscole"));
         assert!(!super::valid_key("con#cancelletto"));
         assert!(super::valid_key("gruppi-auth-code-verifier"));
+        // le voci interne non passano dai comandi della pagina, e viceversa
+        assert!(!super::valid_key("posta_abc"));
+        assert!(super::valid_internal_key("posta_3f2a-9c"));
+        assert!(!super::valid_internal_key("gruppi-auth"));
+        assert!(!super::valid_internal_key("altro_abc"));
+        assert!(!super::valid_internal_key("posta_A/B"));
     }
 }

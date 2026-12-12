@@ -64,6 +64,15 @@ crea la finestra `main`.
   Timer della principale: su Windows con Tauri 2.11 una finestra nascosta o ridotta non rallenta (wry non chiama
   `SetIsVisible(false)`, misurato); su macOS la principale ha `backgroundThrottling: "disabled"` (macOS 14+), così il
   cervello di Pixy e il timer dello Studio non si fermano col dashboard nel tray.
+- **In arrivo** (`src/mail/`: `mod.rs` comandi e controlli, `imap.rs` il giro, `parse.rs` MIME puro; solo desktop,
+  sul telefono i comandi rispondono `nonsupportato`): `mail_add_gmail` (accesso di prova, poi la voce `posta_<id>` nel
+  portachiavi), `mail_forget`, `mail_fetch` (UID dopo il cursore, oppure `SEARCH SINCE` al primo giro o se cambia
+  UIDVALIDITY). Per giro al massimo 300 email e 40 MB: da capo le più nuove, dopo il cursore le più vecchie e il
+  cursore si ferma all'ultima presa, così un giro lento non ricomincia sempre da capo (`parse::choose`, puro); oltre
+  4 MB (o senza grandezza) solo l'intestazione. Timeout per comando (60 s) più uno di sicurezza sul giro; un giro alla
+  volta per casella. La data è l'arrivo sul server (INTERNALDATE), non la `Date` del mittente. TLS: `tokio-rustls` con `ring` e `rustls-platform-verifier` (certificati di sistema), le stesse versioni
+  già nel Cargo.lock per l'updater; IMAP con `async-imap` (`runtime-tokio`). `mail-parser` è pinnata a `=0.11.9`: la
+  1.x vuole Rust 1.98 (sopra il `rust-version`). Niente su disco dal Rust. Test: `cargo test --lib mail`.
 - **Icona vicino all'orologio** (`src/app_tray.rs`, feature `tray-icon` di tauri): menu Apri / tempo di oggi / Esci.
   `CloseRequested` nasconde la finestra solo se il frontend ha acceso `closeToTray` (`app_set_close_to_tray`; finché
   non lo dice la X chiude come prima). **Uscita con salvataggio**: "Esci" manda `app:quitting`, il frontend finisce i

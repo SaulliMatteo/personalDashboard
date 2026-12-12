@@ -58,6 +58,11 @@ export const DEFAULT_SETTINGS = {
    * non ha una voce in SETTING_DEFS. L'avvio col computer non è un'impostazione: lo stato vero lo tiene il sistema.
    */
   closeToTray: true,
+  /**
+   * In arrivo (core/mail/): controlla le caselle ogni 5 minuti. Senza caselle non va in rete. Solo sul PC, per
+   * dispositivo; l'interruttore sta in Impostazioni > In arrivo, per questo non ha una voce in SETTING_DEFS.
+   */
+  mailEnabled: true,
 
   // ---- Aspetto ----
   theme: "notte" as ThemeId,
@@ -587,6 +592,8 @@ export const SETTING_DEFS: SettingDef[] = [
 export const PER_DEVICE_SETTINGS: ReadonlySet<SettingKey> = new Set<SettingKey>([
   "autoCheckUpdates",
   "closeToTray",
+  // In arrivo: le caselle e le email stanno solo su questo computer.
+  "mailEnabled",
   "themeMode",
   "animationsEnabled",
   "sidebarPosition",

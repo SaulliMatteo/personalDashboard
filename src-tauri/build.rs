@@ -78,6 +78,9 @@ fn main() {
             "app_quit",
             "tray_set_today",
             "app_launch_at_startup",
+            "mail_add_gmail",
+            "mail_forget",
+            "mail_fetch",
             "app_set_launch_at_startup",
         ]),
     ))

@@ -5,6 +5,7 @@ mod desk_pixy;
 mod file_open;
 mod file_send;
 mod file_transfer;
+mod mail;
 mod notify;
 mod screen_block;
 mod screen_time;
@@ -141,6 +142,7 @@ pub fn run() {
         .manage(screen_block::ScreenBlockState::default())
         .manage(desk_pixy::DeskPixyState::default())
         .manage(app_tray::TrayState::default())
+        .manage(mail::MailState::default())
         .invoke_handler(tauri::generate_handler![
             file_transfer::ft_start_server,
             file_transfer::ft_stop_server,
@@ -189,6 +191,9 @@ pub fn run() {
             app_tray::tray_set_today,
             app_tray::app_launch_at_startup,
             app_tray::app_set_launch_at_startup,
+            mail::mail_add_gmail,
+            mail::mail_forget,
+            mail::mail_fetch,
         ])
         .on_window_event(|window, event| {
             // Chiudendo la finestra il server C va fermato, altrimenti la

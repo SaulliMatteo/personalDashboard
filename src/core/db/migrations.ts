@@ -932,4 +932,113 @@ export const MIGRATIONS: Migration[] = [
       ...syncTracking("subjects", "id", ["name", "created_at", "color", "mode", "work_minutes", "short_break_minutes", "long_break_minutes", "cycles_before_long_break", "archived_at", "study_days", "daily_goal_minutes", "allowed_apps"]),
     ],
   },
+  {
+    version: 39,
+    description: "In arrivo: caselle email, email scaricate e regole delle importanti (solo su questo dispositivo)",
+    statements: [
+      // Tabelle SOLO LOCALI: mai in core/sync/tables.ts (le email restano sul computer che le scarica). La password o
+      // l'accesso di una casella non stanno qui ma nel portachiavi (voce `posta_<id>`, src-tauri/src/mail/).
+      // uid_validity NULL = casella mai scaricata; last_uid = ultimo UID visto nella Posta in arrivo; error = codice
+      // dell'ultimo giro fallito (auth, rete…), NULL se è andato bene.
+      `CREATE TABLE IF NOT EXISTS mail_accounts (
+        id TEXT PRIMARY KEY,
+        kind TEXT NOT NULL,
+        address TEXT NOT NULL,
+        name TEXT NOT NULL,
+        color TEXT NOT NULL,
+        position INTEGER NOT NULL DEFAULT 0,
+        uid_validity INTEGER,
+        last_uid INTEGER NOT NULL DEFAULT 0,
+        checked_at INTEGER,
+        error TEXT,
+        created_at INTEGER NOT NULL
+      )`,
+      // Le email (ultimi 30 giorni). body_html è l'HTML dell'email così com'è, NON fidato: si mostra solo dopo
+      // core/mail/mailHtml.ts. category = pacco | abbo | esame | NULL (core/mail/rules.ts), ricalcolata quando cambiano
+      // le regole. read_at = letta nella dashboard (sul server non cambia nulla).
+      `CREATE TABLE IF NOT EXISTS mail_messages (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        account_id TEXT NOT NULL,
+        uid INTEGER NOT NULL,
+        from_name TEXT NOT NULL DEFAULT '',
+        from_addr TEXT NOT NULL DEFAULT '',
+        subject TEXT NOT NULL DEFAULT '',
+        date_ms INTEGER NOT NULL,
+        snippet TEXT NOT NULL DEFAULT '',
+        body_text TEXT,
+        body_html TEXT,
+        attachments_json TEXT NOT NULL DEFAULT '[]',
+        too_big INTEGER NOT NULL DEFAULT 0,
+        web_id TEXT,
+        category TEXT,
+        read_at INTEGER,
+        fetched_at INTEGER NOT NULL,
+        UNIQUE(account_id, uid)
+      )`,
+      `CREATE INDEX IF NOT EXISTS idx_mail_messages_date ON mail_messages(date_ms)`,
+      // Categorie fisse: modo (or = mittente oppure parola, and = mittente e parola) e notifica di sistema.
+      `CREATE TABLE IF NOT EXISTS mail_categories (
+        key TEXT PRIMARY KEY,
+        mode TEXT NOT NULL,
+        notify INTEGER NOT NULL DEFAULT 1
+      )`,
+      `INSERT OR IGNORE INTO mail_categories (key, mode, notify) VALUES ('esame', 'and', 1), ('pacco', 'or', 1), ('abbo', 'or', 1)`,
+      // kind = from (mittente) | word (parola); value già normalizzato (minuscole, senza accenti).
+      `CREATE TABLE IF NOT EXISTS mail_rules (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        category TEXT NOT NULL,
+        kind TEXT NOT NULL,
+        value TEXT NOT NULL,
+        UNIQUE(category, kind, value)
+      )`,
+      // Regole di partenza (le stesse di DEFAULT_RULES in core/mail/rules.ts): strette apposta contro le pubblicità.
+      `INSERT OR IGNORE INTO mail_rules (category, kind, value) VALUES
+         ('pacco', 'from', 'poste italiane'),
+         ('pacco', 'from', 'posteitaliane'),
+         ('pacco', 'from', 'brt'),
+         ('pacco', 'from', 'gls'),
+         ('pacco', 'from', 'dhl'),
+         ('pacco', 'from', 'sda'),
+         ('pacco', 'from', 'ups'),
+         ('pacco', 'from', 'fedex'),
+         ('pacco', 'from', 'inpost'),
+         ('pacco', 'from', 'tnt'),
+         ('pacco', 'word', 'spedito'),
+         ('pacco', 'word', 'spedita'),
+         ('pacco', 'word', 'spediti'),
+         ('pacco', 'word', 'in consegna'),
+         ('pacco', 'word', 'consegnato'),
+         ('pacco', 'word', 'consegnata'),
+         ('pacco', 'word', 'consegna prevista'),
+         ('pacco', 'word', 'in transito'),
+         ('pacco', 'word', 'tracciamento'),
+         ('pacco', 'word', 'traccia il pacco'),
+         ('pacco', 'word', 'il tuo pacco'),
+         ('pacco', 'word', 'i tuoi pacchi'),
+         ('abbo', 'word', 'il tuo abbonamento'),
+         ('abbo', 'word', 'rinnovo'),
+         ('abbo', 'word', 'rinnovato'),
+         ('abbo', 'word', 'si rinnova'),
+         ('abbo', 'word', 'addebito'),
+         ('abbo', 'word', 'addebitato'),
+         ('abbo', 'word', 'ricevuta di pagamento'),
+         ('abbo', 'word', 'pagamento ricevuto'),
+         ('abbo', 'word', 'pagamento non riuscito'),
+         ('abbo', 'word', 'problema con il pagamento'),
+         ('abbo', 'word', 'fattura'),
+         ('abbo', 'word', 'periodo di prova'),
+         ('esame', 'from', 'unipg.it'),
+         ('esame', 'word', 'appello'),
+         ('esame', 'word', 'appelli'),
+         ('esame', 'word', 'esame'),
+         ('esame', 'word', 'esami'),
+         ('esame', 'word', 'verbalizzazione'),
+         ('esame', 'word', 'verbalizzato'),
+         ('esame', 'word', 'prova scritta'),
+         ('esame', 'word', 'prova orale'),
+         ('esame', 'word', 'esito'),
+         ('esame', 'word', 'voto'),
+         ('esame', 'word', 'prenotazione')`,
+    ],
+  },
 ];

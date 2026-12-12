@@ -44,6 +44,8 @@ reagire agli altri.
   Del singolo dispositivo (non sincronizzate): `PER_DEVICE_SETTINGS`. Solo desktop: `desktopOnly`; solo dove ci sono i
   segnali di sistema (Windows e macOS): `systemSignals`; testi diversi su Android: `android: { label, description }`.
 - Metadati interni dell'app: store chiave/valore `core/db/meta.ts`, non le impostazioni.
+- Tabelle **solo locali** volute (mai in `tables.ts`): la campanella (`app_notifications`) e In arrivo (migrazione 39:
+  `mail_accounts`, `mail_messages`, `mail_categories`, `mail_rules`): le email restano sul computer che le scarica.
 - Il DB reale è `dashboard.db` nella cartella dati dell'app (Windows: `%APPDATA%\it.matteo.personalDashboard\`), lo
   stesso in dev e nell'app installata: se l'installata è aperta lo blocca, chiuderla prima di `npm run tauri dev`.
 
@@ -100,6 +102,9 @@ src/
 │   │                        decoratore registrato dal Companion le firma Pixy. notifyApi.ts: invoke
 │   │                        "notify_with_image" / "notify_with_actions" (src-tauri/src/notify.rs, toast con
 │   │                        immagine e pulsanti su Windows)
+│   ├─ mail/                 In arrivo (solo PC): mailApi.ts = UNICO invoke dei comandi mail_* (src-tauri/src/mail/),
+│   │                        mailRepository.ts (SQL), mailStore.ts (stato a livello di modulo, giri ogni 5 minuti,
+│   │                        regole), rules.ts e mailLogic.ts (puri), useMailPolling.ts (montato in app/App.tsx)
 │   ├─ updater/              aggiornamenti dell'app (Impostazioni > Generale > Versione e aggiornamenti):
 │   │                        updaterApi.ts = UNICO punto con getVersion/check/download/install/relaunch
 │   │                        (tauri-plugin-updater/process) e invoke("updater_prepare_install") → src-tauri/

@@ -7,6 +7,7 @@ import { SyncProvider } from "../core/sync/SyncContext";
 import { NavProvider } from "../core/nav/NavContext";
 import { useAutoUpdateCheck } from "../core/updater/autoCheck";
 import { useAppWindowBridge } from "../core/system/useAppWindowBridge";
+import { useMailPolling } from "../core/mail/useMailPolling";
 import { useNav } from "../core/nav/useNav";
 import WidgetProviders from "../widgets/WidgetProviders";
 import SocialProviders from "../social/SocialProviders";
@@ -33,6 +34,8 @@ function CurrentView() {
   useAutoUpdateCheck();
   // icona vicino all'orologio: la X nasconde la finestra, "Esci" salva prima di uscire
   useAppWindowBridge();
+  // In arrivo: controlla le caselle email ogni 5 minuti (solo sul PC, solo con delle caselle)
+  useMailPolling();
   // sul telefono ogni vista ha la sua barra in alto (la dashboard se la disegna da sé, con la matita)
   let bar: CompactBarSpec | undefined;
   // gli amici (social) nell'intestazione della dashboard (features non importa social)
