@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { useCloud } from "../../../core/cloud/useCloud";
 import { normalizeUsername, usernameProblem, USERNAME_RULES } from "../../../core/cloud/username";
 import ConfirmButton from "../../../ui/ConfirmButton";
-import ExpandableText from "../../../ui/ExpandableText";
+import InfoTip from "../../../ui/InfoTip";
 import SyncSection from "./SyncSection";
 
 /** Messaggio di un errore delle azioni di useCloud (sempre una frase nostra, mai il testo del server). */
@@ -40,12 +40,15 @@ function UsernameForm({ current }: { current: string | null }) {
   return (
     <form className="settings-field" onSubmit={handleSubmit}>
       <div className="settings-field-text">
-        <label className="settings-field-label" htmlFor="account-username">
-          {current === null ? "Scegli il tuo nome utente" : "Nome utente"}
-        </label>
-        <ExpandableText className="settings-field-description">
-          È l'unica cosa di te che vedono gli altri membri dei gruppi. {USERNAME_RULES}
-        </ExpandableText>
+        <span className="itip-label">
+          <label className="settings-field-label" htmlFor="account-username">
+            {current === null ? "Scegli il tuo nome utente" : "Nome utente"}
+          </label>
+          <InfoTip label="Nome utente">
+            <p>L'unica cosa di te che vedono i membri dei gruppi.</p>
+            <p>{USERNAME_RULES}</p>
+          </InfoTip>
+        </span>
         {error && (
           <p className="settings-field-description" role="alert">
             {error}
@@ -76,12 +79,14 @@ function SignInField() {
   return (
     <div className="settings-field">
       <div className="settings-field-text">
-        <span className="settings-field-label">{signingIn ? "Completa l'accesso nel browser" : "Accedi con Google"}</span>
-        <ExpandableText className="settings-field-description">
-          {signingIn
-            ? "Si è aperta una pagina nel browser: scegli l'account Google e torna qui."
-            : "L'accesso avviene nel browser. A Google chiediamo solo l'identità: email e nome reale non vengono mostrati a nessuno."}
-        </ExpandableText>
+        <span className="itip-label">
+          <span className="settings-field-label">{signingIn ? "Completa l'accesso nel browser" : "Accedi con Google"}</span>
+          <InfoTip label="Accesso">
+            {signingIn
+              ? "Scegli l'account Google nel browser e torna qui."
+              : "L'accesso si fa nel browser. Email e nome reale non si mostrano a nessuno."}
+          </InfoTip>
+        </span>
         {signInError && (
           <p className="settings-field-description" role="alert">
             {signInError}
@@ -133,8 +138,10 @@ function AccountActions({ canDelete }: { canDelete: boolean }) {
       <div className="settings-fields">
         <div className="settings-field">
           <div className="settings-field-text">
-            <span className="settings-field-label">Esci</span>
-            <ExpandableText className="settings-field-description">Esci da questo computer. I tuoi dati locali restano dove sono.</ExpandableText>
+            <span className="itip-label">
+              <span className="settings-field-label">Esci</span>
+              <InfoTip label="Esci">Esci da questo computer. I dati locali restano.</InfoTip>
+            </span>
           </div>
           <div className="settings-field-control">
             <button type="button" className="sp-btn" onClick={() => void run(signOut)}>
@@ -145,12 +152,13 @@ function AccountActions({ canDelete }: { canDelete: boolean }) {
         {canDelete && (
           <div className="settings-field">
             <div className="settings-field-text">
-              <span className="settings-field-label">Elimina account</span>
-              <ExpandableText className="settings-field-description">
-                Cancella dal servizio online il tuo profilo, i dispositivi, le iscrizioni ai gruppi, i totali di studio
-                condivisi e i dati sincronizzati. Se sei owner, il gruppo passa al membro più anziano. Le sessioni di studio su questo computer
-                restano.
-              </ExpandableText>
+              <span className="itip-label">
+                <span className="settings-field-label">Elimina account</span>
+                <InfoTip label="Elimina account">
+                  <p>Cancella dal servizio online profilo, dispositivi, gruppi, totali condivisi e dati sincronizzati.</p>
+                  <p>I tuoi gruppi passano al membro più anziano. Lo studio su questo computer resta.</p>
+                </InfoTip>
+              </span>
             </div>
             <div className="settings-field-control">
               <ConfirmButton className="sp-btn sp-btn--danger" label="Elimina account" onConfirm={() => run(deleteAccount)} />
@@ -166,20 +174,21 @@ function AccountActions({ canDelete }: { canDelete: boolean }) {
 function PrivacySection() {
   return (
     <div className="settings-section">
-      <h4 className="settings-section-title">Cosa viene condiviso</h4>
-      <p className="settings-field-description">
-        Con chi è in almeno un gruppo con te: il nome utente, i minuti di studio di ogni giorno (degli ultimi 14 giorni al
-        primo accesso, poi man mano), l'ultima volta che sei stato collegato e, mentre lo sei, se stai studiando o sei
-        in pausa con il timer in corso e la sala che hai scelto nella stanza comune. Del tuo Pixy, la personalità, il
-        colore e se ha la bocca.
-      </p>
-      <p className="settings-field-description">
-        Il nome della materia, le pose e le espressioni di Pixy (rivelano che tipo di app hai in primo piano) e i suoi
-        fumetti solo se li attivi tu. Le singole sessioni, le materie, le note e tutto il resto non escono
-        dal dispositivo, a meno che tu non accenda "Sincronizza i miei dati": allora studio, note, raccolte e
-        impostazioni vanno anche nel tuo spazio online, che vedi solo tu. I dati online stanno su Supabase, in Europa; eliminando
-        l'account vengono cancellati.
-      </p>
+      <h4 className="settings-section-title">
+        <span className="itip-label">
+          Cosa viene condiviso
+          <InfoTip label="Cosa viene condiviso">
+            <p>
+              Ai compagni di gruppo: nome utente, minuti di studio al giorno, ultimo collegamento, se studi o sei in pausa,
+              la sala scelta e l'aspetto di Pixy.
+            </p>
+            <p>
+              Materia, pose e fumetti di Pixy solo se li attivi. Il resto non esce dal dispositivo, tranne col sync: allora va
+              nel tuo spazio online (Supabase, in Europa), che vedi solo tu.
+            </p>
+          </InfoTip>
+        </span>
+      </h4>
     </div>
   );
 }
@@ -215,10 +224,10 @@ function AccountTab() {
             <div className="settings-fields">
               <div className="settings-field">
                 <div className="settings-field-text">
-                  <span className="settings-field-label">Gruppi non raggiungibili</span>
-                  <ExpandableText className="settings-field-description">
-                    Sei offline oppure il servizio è in pausa. Riprovo da solo; intanto l'app funziona normalmente.
-                  </ExpandableText>
+                  <span className="itip-label">
+                    <span className="settings-field-label">Gruppi non raggiungibili</span>
+                    <InfoTip label="Gruppi non raggiungibili">Sei offline o il servizio è in pausa. Riprova da solo.</InfoTip>
+                  </span>
                 </div>
                 <div className="settings-field-control">
                   <button type="button" className="sp-btn" onClick={retry}>

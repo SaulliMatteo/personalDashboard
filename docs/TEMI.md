@@ -122,6 +122,12 @@ nella Stanza comune (`AppShell scroll={false}`): lì la pagina sta nella finestr
 - Le scritte non sono pulsanti: etichette, tag, chip e allegati hanno angoli piccoli (al massimo 4px, es.
   `min(4px, var(--radius-item))`), mai la pillola o il cerchio dei pulsanti (`--radius-item`, `--radius-pill`).
   Richiesta ripetuta dell'utente.
+- Spiegazioni: niente paragrafi di spiegazione sotto etichette e titoli. Ogni spiegazione va in `ui/InfoTip` (icona
+  "i" accanto all'etichetta, dentro `<span className="itip-label">`): al passaggio del mouse, col focus o col tocco
+  compare un riquadro con il testo, corto (una o due frasi; `<p>` per andare a capo). Restano scritti solo i dati, gli
+  errori, gli stati ("Controllo…") e i messaggi degli stati vuoti, che dicono cosa fare. Con un controllo vicino si
+  passa `id` all'InfoTip e lo si usa in `aria-describedby`. Richiesta dell'utente (2026-12-22), mockup
+  `docs/mockup/temi/info-spiegazioni.html`.
 
 
 ## Insidie

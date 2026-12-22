@@ -7,7 +7,7 @@ import { useSettings } from "../../../core/settings/useSettings";
 import { useThemeVariant } from "../../../core/theme/variants";
 import { WIDGET_REGISTRY } from "../../../widgets/registry";
 import ConfirmButton from "../../../ui/ConfirmButton";
-import ExpandableText from "../../../ui/ExpandableText";
+import InfoTip from "../../../ui/InfoTip";
 
 /** I widget che hanno una versione mini, nell'ordine del registry. */
 const MINI_OPTIONS = WIDGET_REGISTRY.filter((widget) => widget.mini).map((widget) => ({ value: widget.id, label: widget.name }));
@@ -73,8 +73,10 @@ function DashboardTab() {
         <div className="settings-fields">
           <div className="settings-field">
             <div className="settings-field-text">
-              <span className="settings-field-label">Ripristina il layout</span>
-              <ExpandableText className="settings-field-description">Rimette i widget nelle posizioni iniziali e toglie quelli aggiunti dal catalogo.</ExpandableText>
+              <span className="itip-label">
+                <span className="settings-field-label">Ripristina il layout</span>
+                <InfoTip label="Ripristina il layout">Widget nelle posizioni iniziali, senza quelli aggiunti dal catalogo.</InfoTip>
+              </span>
             </div>
             <div className="settings-field-control">
               <ConfirmButton className="sp-btn sp-btn--danger" label="Ripristina" onConfirm={resetLayout} />

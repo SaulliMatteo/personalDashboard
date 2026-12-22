@@ -3,7 +3,7 @@ import type { SettingDef } from "../../../core/settings/schema";
 import SettingsField from "../../../core/settings/components/SettingsField";
 import { APP_TRAY_AVAILABLE, getLaunchAtStartup, setLaunchAtStartup } from "../../../core/system/appWindowApi";
 import { isMac } from "../../../core/system/platform";
-import ExpandableText from "../../../ui/ExpandableText";
+import InfoTip from "../../../ui/InfoTip";
 
 /** La X che nasconde la finestra (src-tauri/src/app_tray.rs): qui e non in SETTING_DEFS, solo nell'app desktop. */
 const CLOSE_TO_TRAY_DEF: SettingDef = {
@@ -13,7 +13,7 @@ const CLOSE_TO_TRAY_DEF: SettingDef = {
   type: "boolean",
   label: isMac() ? "Chiudendo la finestra resta nella barra dei menu" : "Chiudendo la finestra resta vicino all'orologio",
   description:
-    "La dashboard continua a contare il tempo al PC, a ricevere i file e le notifiche. Per chiuderla davvero usa Esci nel menu dell'icona. Spento: la X chiude l'app.",
+    "Continua a contare, ricevere file e notifiche. Per chiuderla davvero: Esci nel menu dell'icona. Spento: la X chiude l'app.",
 };
 
 /**
@@ -55,14 +55,14 @@ function WindowSection() {
         <SettingsField def={CLOSE_TO_TRAY_DEF} />
         <div className={`settings-field settings-field--boolean${startup === null ? " is-disabled" : ""}`}>
           <div className="settings-field-text">
-            <label htmlFor={startupId} className="settings-field-label">
-              Avvia con il computer
-            </label>
-            <ExpandableText id={`${startupId}-desc`} className="settings-field-description">
-              {isMac()
-                ? "All'accesso la dashboard parte nascosta nella barra dei menu e comincia a contare."
-                : "All'accesso a Windows la dashboard parte nascosta vicino all'orologio e comincia a contare."}
-            </ExpandableText>
+            <span className="itip-label">
+              <label htmlFor={startupId} className="settings-field-label">
+                Avvia con il computer
+              </label>
+              <InfoTip id={`${startupId}-desc`} label="Avvia con il computer">
+                {isMac() ? "Parte nascosta nella barra dei menu e comincia a contare." : "Parte nascosta vicino all'orologio e comincia a contare."}
+              </InfoTip>
+            </span>
           </div>
           <div className="settings-field-control">
             <input

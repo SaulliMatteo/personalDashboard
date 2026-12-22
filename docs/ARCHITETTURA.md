@@ -142,7 +142,8 @@ src/
 │   ├─ widget/               il widget Gruppi (registrato in widgets/registry.ts) e la pagina Gruppi
 │   └─ room/                 la Stanza comune (vista "room"): sale da 8 posti con i Pixy veri
 ├─ ui/                       componenti riusabili senza logica di dominio
-│                            (BackButton, ConfirmButton, NumberField, BorderGlow, ProgressBar per tema)
+│                            (BackButton, ConfirmButton, NumberField, BorderGlow, ProgressBar per tema,
+│                            InfoTip: la "i" delle spiegazioni)
 └─ styles/                   tokens.css (colori/raggi/font, varianti native), tokens-varianti.css
 │                            (le altre varianti giorno/notte), base.css, tailwind.css
 ```

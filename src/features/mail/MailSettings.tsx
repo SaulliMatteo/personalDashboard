@@ -5,7 +5,7 @@ import type { MailAccount } from "../../core/mail/mailRepository";
 import { CATEGORY_LABEL, type MailCategory, type RuleKind } from "../../core/mail/rules";
 import { useSettings } from "../../core/settings/useSettings";
 import ConfirmButton from "../../ui/ConfirmButton";
-import ExpandableText from "../../ui/ExpandableText";
+import InfoTip from "../../ui/InfoTip";
 import GmailDialog from "./GmailDialog";
 import { CATEGORY_DISPLAY, timeText } from "./mailUi";
 import "./mail.css";
@@ -100,12 +100,14 @@ function MailSettings() {
         <div className="settings-fields">
           <div className="settings-field settings-field--boolean">
             <div className="settings-field-text">
-              <label htmlFor={switchId} className="settings-field-label">
-                Controlla la posta
-              </label>
-              <ExpandableText id={`${switchId}-desc`} className="settings-field-description">
-                Ogni 5 minuti, anche con la dashboard vicino all'orologio. Spento: niente connessioni.
-              </ExpandableText>
+              <span className="itip-label">
+                <label htmlFor={switchId} className="settings-field-label">
+                  Controlla la posta
+                </label>
+                <InfoTip id={`${switchId}-desc`} label="Controlla la posta">
+                  Ogni 5 minuti, anche con la dashboard vicino all'orologio. Spento: niente connessioni.
+                </InfoTip>
+              </span>
             </div>
             <div className="settings-field-control">
               <input
@@ -123,11 +125,14 @@ function MailSettings() {
       </div>
 
       <div className="settings-section">
-        <h4 className="settings-section-title">Caselle</h4>
-        <p className="mail-privacy">
-          Le password restano nel portachiavi del computer; le email solo su questo computer, ultimi 30 giorni. Su Gmail non cambia niente: la
-          dashboard legge e basta.
-        </p>
+        <h4 className="settings-section-title">
+          <span className="itip-label">
+            Caselle
+            <InfoTip label="Caselle">
+              Password nel portachiavi del computer, email solo qui (ultimi 30 giorni). Su Gmail non cambia niente: la dashboard legge e basta.
+            </InfoTip>
+          </span>
+        </h4>
         {mail.accounts.length > 0 && (
           <ul className="mail-accs">
             {mail.accounts.map((a) => (
@@ -162,14 +167,29 @@ function MailSettings() {
       </div>
 
       <div className="settings-section">
-        <h4 className="settings-section-title">Email importanti</h4>
+        <h4 className="settings-section-title">
+          <span className="itip-label">
+            Email importanti
+            <InfoTip label="Email importanti">
+              Le email che rispettano queste regole finiscono in Importanti. Maiuscole e accenti non contano. L'interruttore accende la
+              notifica di Windows.
+            </InfoTip>
+          </span>
+        </h4>
         {CATEGORY_DISPLAY.map((key) => {
           const config = mail.categories.find((c) => c.key === key);
           const rules = mail.rules.filter((r) => r.category === key);
           const ordered = [...rules.filter((r) => r.kind === "from"), ...rules.filter((r) => r.kind === "word")];
           return (
             <div key={key} className="mail-rule">
-              <span className={`mail-cat cat-${key}`}>{CATEGORY_LABEL[key]}</span>
+              <span className="itip-label">
+                <span className={`mail-cat cat-${key}`}>{CATEGORY_LABEL[key]}</span>
+                <InfoTip label={`Regole di ${CATEGORY_LABEL[key]}`}>
+                  {config?.mode === "and"
+                    ? "Importante se arriva da uno di questi mittenti e contiene una di queste parole."
+                    : "Importante se arriva da uno di questi mittenti, oppure ha una di queste parole nell'oggetto o nell'anteprima."}
+                </InfoTip>
+              </span>
               <div className="mail-chips">
                 {ordered.map((r) => (
                   <span key={r.id} className={`mail-chip${r.kind === "from" ? " is-from" : ""}`}>
@@ -193,16 +213,6 @@ function MailSettings() {
                 checked={config?.notify ?? true}
                 onChange={(e) => void setMailCategory(key, { notify: e.target.checked })}
               />
-              <p className="mail-rule-note">
-                {config?.mode === "and" ? (
-                  <>
-                    Uno di questi mittenti <b>e</b> una di queste parole.
-                  </>
-                ) : (
-                  "Uno di questi mittenti, oppure una parola nell'oggetto o nell'anteprima."
-                )}{" "}
-                L'interruttore = notifica di Windows.
-              </p>
             </div>
           );
         })}

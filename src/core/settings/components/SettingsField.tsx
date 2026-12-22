@@ -1,7 +1,7 @@
 import { useId } from "react";
 import { useSettings } from "../useSettings";
 import type { SettingDef, SettingKey } from "../schema";
-import ExpandableText from "../../../ui/ExpandableText";
+import InfoTip from "../../../ui/InfoTip";
 import NumberField from "../../../ui/NumberField";
 import "./settingsFields.css";
 
@@ -12,7 +12,7 @@ function formatNumber(value: number, step: number) {
 
 /**
  * Renderizza UN controllo a partire dalla sua definizione nello schema:
- * una riga con etichetta e descrizione a sinistra, controllo a destra.
+ * una riga con etichetta (e la "i" con la spiegazione) a sinistra, controllo a destra.
  * Aggiungere un tipo di controllo = aggiungere un caso qui.
  */
 function SettingsField({ def }: { def: SettingDef }) {
@@ -106,14 +106,16 @@ function SettingsField({ def }: { def: SettingDef }) {
   return (
     <div className={`settings-field settings-field--${def.type}${disabled ? " is-disabled" : ""}`}>
       <div className="settings-field-text">
-        <label htmlFor={id} className="settings-field-label">
-          {def.label}
-        </label>
-        {def.description && (
-          <ExpandableText id={descId} className="settings-field-description">
-            {def.description}
-          </ExpandableText>
-        )}
+        <span className="itip-label">
+          <label htmlFor={id} className="settings-field-label">
+            {def.label}
+          </label>
+          {def.description && (
+            <InfoTip id={descId} label={def.label}>
+              {def.description}
+            </InfoTip>
+          )}
+        </span>
       </div>
       <div className="settings-field-control">
         {valueText && <span className="settings-field-value">{valueText}</span>}

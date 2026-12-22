@@ -348,7 +348,7 @@ export const SETTING_DEFS: SettingDef[] = [
   { key: "sidebarPosition", desktopOnly: true, group: "appearance", section: "Barra laterale", type: "select", label: "Posizione", options: [{ value: "left", label: "Sinistra" }, { value: "right", label: "Destra" }] },
   { key: "sidebarShowTitle", group: "appearance", section: "Barra laterale", type: "boolean", label: "Mostra il titolo dell'app" },
 
-  { key: "animationsEnabled", group: "appearance", section: "Movimento", type: "boolean", label: "Animazioni", description: "Disattivandole si spengono transizioni e sweep del glow." },
+  { key: "animationsEnabled", group: "appearance", section: "Movimento", type: "boolean", label: "Animazioni", description: "Spente: niente transizioni né giro di luce del glow." },
 
   // ======================= EFFETTI (GLOW) =======================
   { key: "glowEnabled", group: "glow", section: "Glow dei widget", type: "boolean", label: "Effetto glow sui widget", description: "Il bordo luminoso che segue il mouse." },
@@ -359,13 +359,13 @@ export const SETTING_DEFS: SettingDef[] = [
 
   { key: "glowIntensity", group: "glow", section: "Intensità e forma", type: "number", control: "slider", min: 0.1, max: 1, step: 0.05, dependsOn: "glowEnabled", label: "Intensità" },
   { key: "glowRadius", group: "glow", section: "Intensità e forma", type: "number", control: "slider", min: 0, max: 60, step: 1, unit: "px", dependsOn: "glowEnabled", label: "Raggio" },
-  { key: "glowEdgeSensitivity", group: "glow", section: "Intensità e forma", type: "number", control: "slider", min: 5, max: 45, step: 1, dependsOn: "glowEnabled", label: "Sensibilità al bordo", description: "Valori alti: il glow si accende solo con il mouse molto vicino al bordo. Valori bassi: si accende da più lontano." },
+  { key: "glowEdgeSensitivity", group: "glow", section: "Intensità e forma", type: "number", control: "slider", min: 5, max: 45, step: 1, dependsOn: "glowEnabled", label: "Sensibilità al bordo", description: "Alta: si accende solo col mouse vicino al bordo. Bassa: anche da lontano." },
   { key: "glowConeSpread", group: "glow", section: "Intensità e forma", type: "number", control: "slider", min: 10, max: 45, step: 1, dependsOn: "glowEnabled", label: "Ampiezza del cono" },
   { key: "glassSheen", group: "glass", section: "Effetti del vetro", type: "boolean", label: "Riflesso che segue il mouse" },
   { key: "glassAnimatedWall", group: "glass", section: "Effetti del vetro", type: "boolean", label: "Sfondo animato", description: "La stanza dietro il vetro si muove piano." },
   {
     key: "glassStrongBlur", group: "glass", section: "Effetti del vetro", type: "boolean", label: "Sfocatura forte",
-    description: "Più lenta su computer e telefoni vecchi: spenta, il vetro resta solo sul riquadro principale.",
+    description: "Pesante sui dispositivi vecchi. Spenta, il vetro resta solo sul riquadro principale.",
   },
   { key: "glowFillOpacity", group: "glow", section: "Intensità e forma", type: "number", control: "slider", min: 0, max: 1, step: 0.05, dependsOn: "glowEnabled", label: "Riempimento vicino ai bordi" },
 
@@ -380,14 +380,14 @@ export const SETTING_DEFS: SettingDef[] = [
   { key: "headerSlot1", desktopOnly: true, group: "dashboard", section: "Intestazione", type: "text", maxLength: 40, dependsOn: "showDashboardHeader", label: "Spazio in alto a destra", description: "Un mini widget accanto al saluto." },
   { key: "headerSlot2", desktopOnly: true, group: "dashboard", section: "Intestazione", type: "text", maxLength: 40, dependsOn: "showDashboardHeader", label: "Secondo spazio", description: "Un altro mini widget, affiancato al primo." },
 
-  { key: "gridRows", desktopOnly: true, group: "dashboard", section: "Griglia", type: "number", control: "slider", min: 4, max: 8, step: 1, label: "Righe disponibili", description: "Più righe = più spazio per i widget, che diventano più bassi: la dashboard resta sempre dentro lo schermo. Non scende mai sotto le righe già occupate." },
+  { key: "gridRows", desktopOnly: true, group: "dashboard", section: "Griglia", type: "number", control: "slider", min: 4, max: 8, step: 1, label: "Righe disponibili", description: "Più righe, widget più bassi: la dashboard resta dentro lo schermo. Mai meno delle righe già occupate." },
 
   { key: "lockLayout", desktopOnly: true, group: "dashboard", section: "Trascinamento", type: "boolean", label: "Blocca layout", description: "Impedisce di trascinare i widget." },
-  { key: "gridPushDelayMs", desktopOnly: true, group: "dashboard", section: "Trascinamento", type: "number", control: "slider", min: 0, max: 1500, step: 50, unit: "ms", label: "Ritardo spinta widget", description: "Quanto tieni un widget sopra un altro prima che lo sposti (se lo rilasci lì, lo sposta subito)." },
-  { key: "dragThreshold", desktopOnly: true, group: "dashboard", section: "Trascinamento", type: "number", control: "slider", min: 0, max: 20, step: 1, unit: "px", label: "Distanza prima che parta il trascinamento", description: "Evita trascinamenti involontari quando clicchi." },
+  { key: "gridPushDelayMs", desktopOnly: true, group: "dashboard", section: "Trascinamento", type: "number", control: "slider", min: 0, max: 1500, step: 50, unit: "ms", label: "Ritardo spinta widget", description: "Quanto aspetta un widget tenuto sopra un altro prima di spostarlo. Rilasciandolo lo sposta subito." },
+  { key: "dragThreshold", desktopOnly: true, group: "dashboard", section: "Trascinamento", type: "number", control: "slider", min: 0, max: 20, step: 1, unit: "px", label: "Distanza prima che parta il trascinamento", description: "Evita di trascinare per sbaglio quando clicchi." },
   { key: "openDetailOnClick", desktopOnly: true, group: "dashboard", section: "Trascinamento", type: "boolean", label: "Apri il dettaglio con un doppio click sul widget" },
 
-  { key: "showDragGhost", desktopOnly: true, group: "dashboard", section: "Anteprima di spostamento", type: "boolean", label: "Mostra l'anteprima fantasma", description: "La copia sfocata che indica dove atterrerà il widget." },
+  { key: "showDragGhost", desktopOnly: true, group: "dashboard", section: "Anteprima di spostamento", type: "boolean", label: "Mostra l'anteprima fantasma", description: "La copia sfocata che mostra dove andrà il widget." },
   { key: "ghostOpacity", desktopOnly: true, group: "dashboard", section: "Anteprima di spostamento", type: "number", control: "slider", min: 0.15, max: 0.8, step: 0.05, dependsOn: "showDragGhost", label: "Opacità" },
   { key: "ghostBlur", desktopOnly: true, group: "dashboard", section: "Anteprima di spostamento", type: "number", control: "slider", min: 0, max: 6, step: 0.5, unit: "px", dependsOn: "showDragGhost", label: "Sfocatura" },
 
@@ -398,13 +398,13 @@ export const SETTING_DEFS: SettingDef[] = [
   { key: "pomodoroWorkMinutes", group: "study", section: "Nuove materie", type: "number", control: "input", min: 1, max: 180, step: 1, label: "Lavoro (min)" },
   { key: "pomodoroShortBreakMinutes", group: "study", section: "Nuove materie", type: "number", control: "input", min: 1, max: 60, step: 1, label: "Pausa breve (min)" },
   { key: "pomodoroLongBreakMinutes", group: "study", section: "Nuove materie", type: "number", control: "input", min: 1, max: 120, step: 1, label: "Pausa lunga (min)" },
-  { key: "pomodoroCyclesBeforeLongBreak", group: "study", section: "Nuove materie", type: "number", control: "input", min: 1, max: 12, step: 1, label: "Cicli prima della pausa lunga", description: "Valgono solo per le materie create da ora in poi." },
+  { key: "pomodoroCyclesBeforeLongBreak", group: "study", section: "Nuove materie", type: "number", control: "input", min: 1, max: 12, step: 1, label: "Cicli prima della pausa lunga", description: "Valgono per le materie create da ora in poi." },
 
-  { key: "studyAutoStartNext", group: "study", section: "Timer", type: "boolean", label: "Avvia in automatico la fase successiva", description: "Solo pomodoro. Se spento, a fine fase il timer si ferma e aspetta che premi play." },
-  { key: "studyStopwatchLapMinutes", group: "study", section: "Timer", type: "number", control: "input", min: 1, max: 240, step: 1, label: "Giro dell'anello del cronometro (min)", description: "Ogni quanti minuti l'anello del cronometro compie un giro." },
+  { key: "studyAutoStartNext", group: "study", section: "Timer", type: "boolean", label: "Avvia in automatico la fase successiva", description: "Solo pomodoro. Spento, a fine fase il timer aspetta play." },
+  { key: "studyStopwatchLapMinutes", group: "study", section: "Timer", type: "number", control: "input", min: 1, max: 240, step: 1, label: "Giro dell'anello del cronometro (min)", description: "Ogni quanti minuti l'anello fa un giro." },
 
-  { key: "studyAutoStopEnabled", group: "study", section: "Stop automatico", type: "boolean", label: "Ferma il timer se sei inattivo", description: "Senza mouse né tastiera per il tempo qui sotto, il timer si ferma e registra lo studio fino a quando hai smesso. Solo Windows e macOS.", android: { label: "Ferma il timer se usi altre app", description: "Se mentre studi usi il telefono in altre app per il tempo qui sotto, al rientro il timer si ferma e registra lo studio fino a quando sei uscito. Lo schermo spento conta come studio." } },
-  { key: "studyAutoStopMinutes", group: "study", section: "Stop automatico", type: "number", control: "input", min: 1, max: 120, step: 1, dependsOn: "studyAutoStopEnabled", label: "Inattività prima dello stop (min)", description: "Vale anche per le distrazioni scelte nel Guardiano della concentrazione: un'app che distrae per questo tempo ferma il timer. Le assenze più brevi contano come studio.", android: { label: "Minuti in altre app prima dello stop", description: "Le uscite più brevi contano come studio." } },
+  { key: "studyAutoStopEnabled", group: "study", section: "Stop automatico", type: "boolean", label: "Ferma il timer se sei inattivo", description: "Senza mouse né tastiera per il tempo qui sotto, il timer si ferma e salva lo studio fino a quando hai smesso. Windows e macOS.", android: { label: "Ferma il timer se usi altre app", description: "Se resti in altre app per il tempo qui sotto, al rientro il timer si ferma e salva lo studio fino all'uscita. Lo schermo spento conta come studio." } },
+  { key: "studyAutoStopMinutes", group: "study", section: "Stop automatico", type: "number", control: "input", min: 1, max: 120, step: 1, dependsOn: "studyAutoStopEnabled", label: "Inattività prima dello stop (min)", description: "Vale anche per le distrazioni del Guardiano. Le assenze più brevi contano come studio.", android: { label: "Minuti in altre app prima dello stop", description: "Le uscite più brevi contano come studio." } },
 
   // Il Guardiano ha un pannello suo (widgets/study/guard/GuardSettings.tsx): queste definizioni servono alla validazione.
   { key: "studyGuardEnabled", custom: true, systemSignals: true, group: "study", section: "Guardiano della concentrazione", type: "boolean", label: "Guardiano della concentrazione" },
@@ -420,11 +420,11 @@ export const SETTING_DEFS: SettingDef[] = [
   { key: "studyVolume", group: "study", section: "Suoni e notifiche", type: "number", control: "slider", min: 5, max: 100, step: 5, unit: "%", dependsOn: "studySoundEnabled", label: "Volume" },
   { key: "studyNotificationsEnabled", group: "study", section: "Suoni e notifiche", type: "boolean", label: "Notifica di sistema a fine fase" },
 
-  { key: "studyDailyGoalMinutes", group: "study", section: "Obiettivi e registrazione", type: "number", control: "input", min: 0, max: 720, step: 5, label: "Obiettivo giornaliero (min)", description: "Usato solo quando nessuna materia di oggi ha un obiettivo. 0 = nessun obiettivo." },
-  { key: "studyMinLoggableSeconds", group: "study", section: "Obiettivi e registrazione", type: "number", control: "input", min: 1, max: 300, step: 1, label: "Durata minima da registrare (sec)", description: "Le sessioni più brevi vengono scartate (avvii accidentali)." },
-  { key: "studySleepHours", group: "study", section: "Obiettivi e registrazione", type: "number", control: "input", min: 0, max: 16, step: 1, label: "Ore di sonno al giorno", description: "Servono alla scheda Prospettiva: il tempo da sveglio è 24 ore meno queste." },
+  { key: "studyDailyGoalMinutes", group: "study", section: "Obiettivi e registrazione", type: "number", control: "input", min: 0, max: 720, step: 5, label: "Obiettivo giornaliero (min)", description: "Se nessuna materia di oggi ha un obiettivo. 0 = nessuno." },
+  { key: "studyMinLoggableSeconds", group: "study", section: "Obiettivi e registrazione", type: "number", control: "input", min: 1, max: 300, step: 1, label: "Durata minima da registrare (sec)", description: "Le sessioni più brevi si scartano (avvii per sbaglio)." },
+  { key: "studySleepHours", group: "study", section: "Obiettivi e registrazione", type: "number", control: "input", min: 0, max: 16, step: 1, label: "Ore di sonno al giorno", description: "Per la scheda Prospettiva: il tempo da sveglio è 24 ore meno queste." },
 
-  { key: "studyPlanDayStart", group: "study", section: "Pianificatore", type: "select", label: "Studio dalle", description: "Il Pianificatore del Calendario mette i blocchi di preparazione agli esami solo in questa fascia, nei buchi liberi.", options: HALF_HOUR_OPTIONS.slice(0, 48) },
+  { key: "studyPlanDayStart", group: "study", section: "Pianificatore", type: "select", label: "Studio dalle", description: "Il Pianificatore mette i blocchi per gli esami solo in questa fascia, nei buchi liberi.", options: HALF_HOUR_OPTIONS.slice(0, 48) },
   { key: "studyPlanDayEnd", group: "study", section: "Pianificatore", type: "select", label: "Studio fino alle", options: HALF_HOUR_OPTIONS.slice(1) },
 
   { key: "studyBreakColor", group: "study", section: "Aspetto", type: "color", label: "Colore delle pause" },
@@ -435,77 +435,77 @@ export const SETTING_DEFS: SettingDef[] = [
     key: "youtubeCountAsStudy", group: "youtube", section: "Collegamento con lo Studio", type: "boolean",
     label: "Conta i video come tempo di studio",
     description:
-      "Mentre guardi un video, il tempo in riproduzione si aggiunge allo studio della materia che ha lo stesso nome della cartella in cui il video è salvato (solo la cartella diretta; maiuscole e accenti non contano). Non conta se nessuna materia attiva ha quel nome, né mentre il timer dello Studio sta lavorando.",
+      "Il tempo di riproduzione va alla materia con lo stesso nome della cartella del video (maiuscole e accenti non contano). Non conta col timer dello Studio già acceso.",
   },
 
   // ======================= WIDGET: METEO =======================
   {
     key: "weatherCity", group: "weather", section: "Località", type: "text", maxLength: 60, placeholder: "Es. Milano", label: "Città",
-    description: "Il meteo usa internet (Open-Meteo, gratuito e senza account) solo se il widget o il suo mini sono in uso e la città è impostata.",
+    description: "Usa internet (Open-Meteo, senza account) solo col widget in uso e la città impostata.",
   },
 
   // ======================= WIDGET: MONITOR DI SISTEMA =======================
   {
     key: "sysmonInterval", group: "sysmon", section: "Aggiornamento", type: "select", label: "Aggiorna ogni",
     options: [{ value: "1", label: "1 secondo" }, { value: "2", label: "2 secondi" }, { value: "5", label: "5 secondi" }],
-    description: "Il monitor misura solo mentre il widget è in dashboard o la sua pagina è aperta. Vale solo per questo computer.",
+    description: "Misura solo col widget in dashboard o la pagina aperta. Vale per questo computer.",
   },
 
   // ======================= WIDGET: TEMPO AL PC =======================
   {
     key: "screentimeEnabled", screenUsage: true, group: "screentime", section: "Conteggio", type: "boolean", label: "Conta il tempo al PC",
-    description: "Guarda l'app in primo piano. Su disco restano solo app, categoria e minuti, mai i titoli delle finestre. Col sync acceso i minuti vanno anche agli altri tuoi dispositivi, nel tuo account.",
+    description: "Guarda l'app in primo piano. Salva solo app, categoria e minuti, mai i titoli. Col sync, anche sugli altri tuoi dispositivi.",
     android: {
       label: "Conta il tempo sul telefono",
-      description: "Legge la cronologia delle app di Android quando apri la dashboard (serve il permesso \"Accesso ai dati di utilizzo\"). Su disco restano solo app, categoria e minuti. Col sync acceso i minuti vanno anche agli altri tuoi dispositivi, nel tuo account.",
+      description: "Legge l'uso delle app quando apri la dashboard (permesso \"Accesso ai dati di utilizzo\"). Salva solo app, categoria e minuti. Col sync, anche sugli altri tuoi dispositivi.",
     },
   },
   {
     key: "screentimeIdleMinutes", systemSignals: true, group: "screentime", section: "Conteggio", type: "number", control: "input", min: 1, max: 30, step: 1, dependsOn: "screentimeEnabled",
-    label: "Via dal PC dopo (min)", description: "Minuti senza mouse né tastiera. Video, musica e chiamate contano lo stesso.",
+    label: "Via dal PC dopo (min)", description: "Senza mouse né tastiera. Video, musica e chiamate contano.",
   },
   {
     key: "screentimeBreakMinutes", systemSignals: true, group: "screentime", section: "Pause e obiettivi", type: "number", control: "input", min: 0, max: 240, step: 5, dependsOn: "screentimeEnabled",
-    label: "Ricordami una pausa dopo (min)", description: "Minuti al PC senza una pausa di almeno 5. 0 = nessun promemoria.",
+    label: "Ricordami una pausa dopo (min)", description: "Minuti senza una pausa di almeno 5. 0 = mai.",
   },
   {
     key: "screentimeFocusGoalMinutes", screenUsage: true, group: "screentime", section: "Pause e obiettivi", type: "number", control: "input", min: 0, max: 960, step: 15, dependsOn: "screentimeEnabled",
-    label: "Obiettivo di focus al giorno (min)", description: "Quali categorie sono focus si sceglie nella pagina del widget. 0 = nessun obiettivo.",
+    label: "Obiettivo di focus al giorno (min)", description: "Le categorie di focus si scelgono nella pagina del widget. 0 = nessuno.",
   },
 
   // ======================= GRUPPI =======================
   {
     key: "groupsShowSubject", group: "groups", section: "Cosa vedono i gruppi", type: "boolean", label: "Mostra la materia che sto studiando",
-    description: "Spento: i compagni di gruppo vedono che stai studiando e da quanto, ma non cosa.",
+    description: "Spento: vedono che studi e da quanto, ma non cosa.",
   },
   {
     key: "groupsReportSubjects", group: "groups", section: "Cosa vedono i gruppi", type: "boolean", label: "Includi le mie materie nei report dei gruppi",
-    description: "Solo quelle che abbini nel report di ogni gruppo; spento, il tuo tempo conta in \"Altre materie\". Vale per il tuo account, su tutti i dispositivi.",
+    description: "Solo quelle abbinate nel report del gruppo. Spento, il tuo tempo va in \"Altre materie\".",
   },
   {
     key: "groupsSharePixy", group: "groups", section: "Cosa vedono i gruppi", type: "boolean", label: "Condividi le espressioni di Pixy",
     description:
-      "Nella Stanza comune i compagni vedono il tuo Pixy con le stesse pose ed espressioni che vedi tu. Le pose rivelano che tipo di app hai in primo piano (un gioco, YouTube, Discord…). Spento: vedono solo se studi o sei in pausa.",
+      "Le pose rivelano che tipo di app usi (un gioco, YouTube…). Spento: vedono solo se studi o sei in pausa.",
   },
   {
     key: "groupsSharePixyBubbles", group: "groups", section: "Cosa vedono i gruppi", type: "boolean", dependsOn: "groupsSharePixy", label: "Condividi anche i fumetti",
-    description: "Le frasi di Pixy arrivano ai compagni. Possono contenere il tuo nome (Impostazioni › Generale) e il nome delle app.",
+    description: "Le frasi possono contenere il tuo nome e il nome delle app.",
   },
   {
     key: "groupsShareTodo", group: "groups", section: "Cosa vedono i gruppi", type: "boolean", label: "Mostra la mia lista Da fare",
-    description: "Ai compagni connessi, in sola lettura, nei dettagli della tua riga in Membri. Non viene salvata sul server.",
+    description: "In sola lettura, ai compagni connessi. Non resta sul server.",
   },
   {
     key: "groupsNotifyMessages", group: "groups", section: "Stanza comune", type: "boolean", label: "Notifica i messaggi nuovi",
-    description: "Quando l'app non è in primo piano o la scheda Messaggi è chiusa.",
+    description: "Con l'app in secondo piano o la scheda Messaggi chiusa.",
   },
   {
     key: "groupsSitInRoom", group: "groups", section: "Stanza comune", type: "boolean", label: "Siediti nella stanza anche col timer fermo",
-    description: "Spento: in sala ci sei solo mentre studi. Si cambia anche con \"Alzati\" e \"Siediti in questa sala\".",
+    description: "Spento: in sala ci sei solo mentre studi.",
   },
   {
     key: "groupsShowOthersBubbles", group: "groups", section: "Stanza comune", type: "boolean", label: "Mostra i fumetti degli altri",
-    description: "Spento: non vedi le frasi dei Pixy dei compagni, anche se loro le condividono.",
+    description: "Spento: non vedi le frasi dei Pixy dei compagni.",
   },
 
   // ======================= WIDGET: COMPANION =======================
@@ -523,7 +523,7 @@ export const SETTING_DEFS: SettingDef[] = [
   { key: "companionColor", group: "companion", section: "Aspetto", type: "select", label: "Colore della faccia", options: [{ value: "text", label: "Quello del tema" }, { value: "accent", label: "Colore accent" }] },
   { key: "companionShowMouth", group: "companion", section: "Aspetto", type: "boolean", label: "Mostra la bocca" },
 
-  { key: "companionBubbles", group: "companion", section: "Fumetti ed emozioni", type: "boolean", label: "Fumetti", description: "Frasi brevi quando succede qualcosa o, ogni tanto, spontanee." },
+  { key: "companionBubbles", group: "companion", section: "Fumetti ed emozioni", type: "boolean", label: "Fumetti", description: "Frasi brevi quando succede qualcosa, o ogni tanto." },
   {
     key: "companionBubbleRate", group: "companion", section: "Fumetti ed emozioni", type: "select", dependsOn: "companionBubbles", label: "Quanto chiacchiera",
     options: [{ value: "rare", label: "Poco" }, { value: "normal", label: "Normale" }, { value: "often", label: "Tanto" }],
@@ -534,11 +534,11 @@ export const SETTING_DEFS: SettingDef[] = [
     options: [{ value: "rare", label: "Rara" }, { value: "normal", label: "Normale" }, { value: "often", label: "Frequente" }],
   },
 
-  { key: "companionIdleMinutes", group: "companion", section: "Comportamento", type: "number", control: "input", min: 1, max: 120, step: 1, label: "Si addormenta dopo (min)", description: "Minuti senza usare il dispositivo (sul telefono contano i tocchi nell'app). Non dorme mentre studi o guardi un video." },
+  { key: "companionIdleMinutes", group: "companion", section: "Comportamento", type: "number", control: "input", min: 1, max: 120, step: 1, label: "Si addormenta dopo (min)", description: "Minuti senza usare il dispositivo. Non dorme mentre studi o guardi un video." },
   {
     key: "companionWatchForegroundApp", systemSignals: true, group: "companion", section: "Comportamento", type: "boolean",
     label: "Osserva l'app in primo piano (Windows e macOS)",
-    description: "Legge nome e titolo della finestra attiva per capire se stai ascoltando musica, programmando o guardando un video. I titoli restano sul PC e non vengono mai salvati; il Guardiano della concentrazione salva solo il nome dei programmi aperti durante i pomodori (nello Studio, sincronizzato coi tuoi dispositivi, mai coi Gruppi).",
+    description: "Capisce se ascolti musica, programmi o guardi un video. I titoli delle finestre non si salvano mai; il Guardiano salva solo i nomi dei programmi usati nei pomodori, mai condivisi coi Gruppi.",
   },
   { key: "deskPixyEnabled", custom: true, desktopOnly: true, group: "companion", section: "Pixy sul desktop", type: "boolean", label: "Pixy sul desktop" },
   {
@@ -576,7 +576,7 @@ export const SETTING_DEFS: SettingDef[] = [
   },
   {
     key: "companionHotC", group: "companion", section: "Meteo", type: "number", control: "input", min: 15, max: 45, step: 1, label: "Caldo da (°C)",
-    description: "Sopra questa temperatura ogni tanto diventa una fiamma. Serve il widget Meteo con la città impostata, in dashboard o nell'intestazione.",
+    description: "Sopra questa temperatura ogni tanto diventa una fiamma. Serve il Meteo con la città impostata.",
   },
   {
     key: "companionColdC", group: "companion", section: "Meteo", type: "number", control: "input", min: -20, max: 20, step: 1, label: "Freddo da (°C)",

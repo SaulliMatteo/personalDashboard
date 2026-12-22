@@ -8,6 +8,7 @@ import { ACCENT_PRESETS, THEME_IDS, THEMES } from "../../../core/theme/themes";
 import { useTheme } from "../../../core/theme/useTheme";
 import { GRID_COLS } from "../../../core/layout/gridConfig";
 import { useCompact } from "../../../core/layout/useCompact";
+import InfoTip from "../../../ui/InfoTip";
 
 /** Opzioni del controllo "Variante"; con "auto" le anteprime mostrano la variante risolta. */
 const MODE_OPTIONS = [
@@ -50,7 +51,12 @@ function GlassSettings() {
       <div className="sp-block">
         <div className="sp-block-head">
           <h3>
-            Sfondo del vetro <span className="sp-block-sub">solo su questo dispositivo</span>
+            <span className="itip-label">
+              Sfondo del vetro
+              <InfoTip label="Sfondo del vetro">
+                Una stanza disegnata o una tua immagine, sfocata. Resta solo su questo dispositivo.
+              </InfoTip>
+            </span>
           </h3>
         </div>
         <div className="sp-actions">
@@ -61,7 +67,7 @@ function GlassSettings() {
             Torna alla stanza
           </button>
         </div>
-        <p className="sp-note">{error ?? "Dietro il vetro c'è una stanza disegnata, oppure una tua immagine: resta sfocata e non lascia il dispositivo."}</p>
+        {error && <p className="sp-note">{error}</p>}
       </div>
       <SettingsSection group="glass" />
     </>
@@ -125,7 +131,12 @@ function AppearanceTab() {
 
       <div className="sp-block">
         <div className="sp-block-head">
-          <h3>Variante</h3>
+          <h3>
+            <span className="itip-label">
+              Variante
+              <InfoTip label="Variante">Automatico segue il tema chiaro o scuro del sistema.</InfoTip>
+            </span>
+          </h3>
         </div>
         <div className="sp-segmented" role="radiogroup" aria-label="Variante">
           {MODE_OPTIONS.map((option) => {
@@ -145,7 +156,6 @@ function AppearanceTab() {
             );
           })}
         </div>
-        <p className="sp-note">Automatico segue il tema chiaro o scuro del sistema.</p>
       </div>
 
       <div className="sp-block">
@@ -200,11 +210,11 @@ function AppearanceTab() {
       {effects === "glass" ? (
         <GlassSettings />
       ) : compact ? (
-        <p className="sp-note">Glow dei widget, griglia e posizione della barra laterale si regolano dal desktop.</p>
+        <p className="sp-note">Glow, griglia e barra laterale si regolano dal desktop.</p>
       ) : theme.glow ? (
         <SettingsSection group="glow" />
       ) : (
-        <p className="sp-note">Il bordo luminoso dei widget c'è solo nel tema {THEMES.notte.label}, variante notte: le sue impostazioni compaiono quando lo scegli.</p>
+        <p className="sp-note">Il glow dei widget c'è solo in {THEMES.notte.label}, variante notte.</p>
       )}
     </>
   );

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-screenblock-current"
+description = "Enables the screenblock_current command without any pre-configured scope."
+commands.allow = ["screenblock_current"]
+
+[[permission]]
+identifier = "deny-screenblock-current"
+description = "Denies the screenblock_current command without any pre-configured scope."
+commands.deny = ["screenblock_current"]

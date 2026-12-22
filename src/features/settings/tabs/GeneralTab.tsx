@@ -4,7 +4,7 @@ import { BACKUP_FILE_FILTERS, BackupError, exportDatabase, exportFileName, impor
 import SettingsSection from "../../../core/settings/components/SettingsSection";
 import { useSettings } from "../../../core/settings/useSettings";
 import ConfirmButton from "../../../ui/ConfirmButton";
-import ExpandableText from "../../../ui/ExpandableText";
+import InfoTip from "../../../ui/InfoTip";
 import UpdateSection from "./UpdateSection";
 import WindowSection from "./WindowSection";
 
@@ -41,8 +41,12 @@ function BackupSection() {
 
   return (
     <div className="settings-section">
-      <h4 className="settings-section-title">Backup</h4>
-      <p className="settings-field-description">Copia tutte le impostazioni come testo, oppure incolla un backup per ripristinarlo.</p>
+      <h4 className="settings-section-title">
+        <span className="itip-label">
+          Backup
+          <InfoTip label="Backup">Copia le impostazioni come testo, o incolla un backup per ripristinarlo.</InfoTip>
+        </span>
+      </h4>
       <div className="settings-backup">
         <textarea
           className="settings-backup-text"
@@ -105,10 +109,10 @@ function DataSection() {
       <div className="settings-fields">
         <div className="settings-field">
           <div className="settings-field-text">
-            <span className="settings-field-label">Esporta i dati</span>
-            <ExpandableText className="settings-field-description">
-              Salva in un file tutto ciò che l'app ricorda: impostazioni, dashboard, studio, note e raccolte. Gli allegati delle note restano fuori.
-            </ExpandableText>
+            <span className="itip-label">
+              <span className="settings-field-label">Esporta i dati</span>
+              <InfoTip label="Esporta i dati">Impostazioni, dashboard, studio, note e raccolte in un file. Senza allegati.</InfoTip>
+            </span>
           </div>
           <div className="settings-field-control">
             <button type="button" className="sp-btn" onClick={() => void handleExport()} disabled={busy}>
@@ -118,10 +122,10 @@ function DataSection() {
         </div>
         <div className="settings-field">
           <div className="settings-field-text">
-            <span className="settings-field-label">Importa i dati</span>
-            <ExpandableText className="settings-field-description">
-              Sostituisce tutti i dati di questo dispositivo con quelli di un file esportato, poi l'app si riavvia. I dati di adesso si perdono: esportali prima se ti servono.
-            </ExpandableText>
+            <span className="itip-label">
+              <span className="settings-field-label">Importa i dati</span>
+              <InfoTip label="Importa i dati">I dati di un file esportato prendono il posto di quelli di adesso, poi l'app si riavvia.</InfoTip>
+            </span>
           </div>
           <div className="settings-field-control">
             {busy ? (
@@ -160,8 +164,10 @@ function GeneralTab() {
         <div className="settings-fields">
           <div className="settings-field">
             <div className="settings-field-text">
-              <span className="settings-field-label">Torna alle impostazioni iniziali</span>
-              <ExpandableText className="settings-field-description">Tutte le impostazioni tornano ai valori di default. La posizione dei widget non cambia.</ExpandableText>
+              <span className="itip-label">
+                <span className="settings-field-label">Torna alle impostazioni iniziali</span>
+                <InfoTip label="Impostazioni iniziali">Tutte le impostazioni ai valori iniziali. I widget restano dove sono.</InfoTip>
+              </span>
             </div>
             <div className="settings-field-control">
               <ConfirmButton className="sp-btn sp-btn--danger" label="Ripristina" onConfirm={resetSettings} />

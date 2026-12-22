@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-screenblock-extend"
+description = "Enables the screenblock_extend command without any pre-configured scope."
+commands.allow = ["screenblock_extend"]
+
+[[permission]]
+identifier = "deny-screenblock-extend"
+description = "Denies the screenblock_extend command without any pre-configured scope."
+commands.deny = ["screenblock_extend"]

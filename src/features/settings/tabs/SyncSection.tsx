@@ -6,7 +6,7 @@ import { useSettings } from "../../../core/settings/useSettings";
 import { useSync } from "../../../core/sync/useSync";
 import type { SyncStatus } from "../../../core/sync/useSync";
 import ConfirmButton from "../../../ui/ConfirmButton";
-import ExpandableText from "../../../ui/ExpandableText";
+import InfoTip from "../../../ui/InfoTip";
 
 const time = (ms: number) => new Date(ms).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
 
@@ -67,19 +67,18 @@ function FirstSyncChoice() {
     <>
       <div className="settings-field">
         <div className="settings-field-text">
-          <span className="settings-field-label">Nel cloud ci sono già dei dati</span>
-          <ExpandableText className="settings-field-description">
-            Vengono da un altro dispositivo. Scegli cosa fare con quelli che ci sono qui.
-          </ExpandableText>
+          <span className="itip-label">
+            <span className="settings-field-label">Nel cloud ci sono già dei dati</span>
+            <InfoTip label="Dati nel cloud">Vengono da un altro dispositivo: scegli cosa fare con quelli di qui.</InfoTip>
+          </span>
         </div>
       </div>
       <div className="settings-field">
         <div className="settings-field-text">
-          <span className="settings-field-label">Unisci</span>
-          <ExpandableText className="settings-field-description">
-            Studio, note e raccolte di qui si aggiungono a quelli del cloud; gli elementi uguali (stessa materia, stessa
-            sessione, stessa nota…) diventano uno solo. Dove sono diversi, e per le impostazioni, vale il cloud.
-          </ExpandableText>
+          <span className="itip-label">
+            <span className="settings-field-label">Unisci</span>
+            <InfoTip label="Unisci">I dati di qui si aggiungono al cloud; i doppioni diventano uno. Dove sono diversi vale il cloud.</InfoTip>
+          </span>
         </div>
         <div className="settings-field-control">
           <button type="button" className="sp-btn" onClick={() => void run("merge")} disabled={busy}>
@@ -89,11 +88,10 @@ function FirstSyncChoice() {
       </div>
       <div className="settings-field">
         <div className="settings-field-text">
-          <span className="settings-field-label">Usa i dati del cloud</span>
-          <ExpandableText className="settings-field-description">
-            Studio, note e raccolte di questo dispositivo si cancellano e arrivano quelli del cloud. Prima ti chiedo dove
-            salvare una copia di tutti i dati di qui (si ripristina da Generale › Dati).
-          </ExpandableText>
+          <span className="itip-label">
+            <span className="settings-field-label">Usa i dati del cloud</span>
+            <InfoTip label="Usa i dati del cloud">I dati di qui si cancellano e arrivano quelli del cloud. Prima ti chiede dove salvarne una copia.</InfoTip>
+          </span>
         </div>
         <div className="settings-field-control">
           <ConfirmButton className="sp-btn sp-btn--danger" label="Usa i dati del cloud" onConfirm={() => run("replace")} />
@@ -120,15 +118,15 @@ function SyncSection() {
       <div className="settings-fields">
         <div className="settings-field">
           <div className="settings-field-text">
-            <label className="settings-field-label" htmlFor="account-sync">
-              Sincronizza i miei dati
-            </label>
-            <ExpandableText className="settings-field-description">
-              Studio, note, raccolte e impostazioni uguali su tutti i dispositivi dove accedi con questo account.
-              Viaggiano anche allegati, immagini e PDF delle note (fino a 50 MB l'uno). Aspetto, suoni e disposizione
-              restano di ogni dispositivo. I dati passano dal servizio online e li vedi
-              solo tu, nemmeno i membri dei tuoi gruppi.
-            </ExpandableText>
+            <span className="itip-label">
+              <label className="settings-field-label" htmlFor="account-sync">
+                Sincronizza i miei dati
+              </label>
+              <InfoTip label="Sincronizza i miei dati">
+                <p>Studio, note (con allegati fino a 50 MB), raccolte e impostazioni uguali su tutti i tuoi dispositivi.</p>
+                <p>Aspetto, suoni e disposizione restano di ogni dispositivo. Li vedi solo tu.</p>
+              </InfoTip>
+            </span>
             {settings.syncEnabled && text && <p className="settings-field-description">{text}</p>}
           </div>
           <div className="settings-field-control">

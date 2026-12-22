@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-screentime-usage-open-settings"
+description = "Enables the screentime_usage_open_settings command without any pre-configured scope."
+commands.allow = ["screentime_usage_open_settings"]
+
+[[permission]]
+identifier = "deny-screentime-usage-open-settings"
+description = "Denies the screentime_usage_open_settings command without any pre-configured scope."
+commands.deny = ["screentime_usage_open_settings"]
