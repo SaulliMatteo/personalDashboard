@@ -166,7 +166,7 @@ import {
 import { getAnchorsState, loadAnchors, reloadAnchorsSoon, useAnchors } from "../lib/anchorsStore";
 import AnchorCitations, { type CitingNote } from "./AnchorCitations";
 import { ToolbarSettingsDialog } from "./ToolbarSettings";
-import { parseHidden } from "../lib/toolbarConfig";
+import { TOOLBAR_GROUPS, parseHidden } from "../lib/toolbarConfig";
 import { useSettings } from "../../../core/settings/useSettings";
 import { createCodeBlock, createFileBlock, createImageBlock, createRowRef, createViewBlock, insertBlocks, caretAt, serializeEditor } from "../lib/blocks";
 import { detectCode } from "../lib/codeDetect";
@@ -3943,12 +3943,21 @@ async function changePageColor(color: string | null) {
         }}
       >
         {toolbarGroups.length > 0 ? (
-          toolbarGroups.map((g, i) => (
-            <Fragment key={g.id}>
-              {i > 0 && <span className="nq-tsep" />}
-              {g.nodes}
-            </Fragment>
-          ))
+          toolbarGroups.map((g, i) => {
+            const info = TOOLBAR_GROUPS.find((t) => t.id === g.id);
+            return (
+              <Fragment key={g.id}>
+                {i > 0 && <span className="nq-tsep" />}
+                {/* Il nome del gruppo sopra i suoi comandi. */}
+                <div className="nq-tgroup" role="group" aria-label={info?.label}>
+                  <span className="nq-tgroup-label" aria-hidden="true">
+                    {info?.short}
+                  </span>
+                  <div className="nq-tgroup-items">{g.nodes}</div>
+                </div>
+              </Fragment>
+            );
+          })
         ) : (
           <button type="button" className="nq-tb-empty" onClick={() => setToolbarSetup(true)}>
             <MdTune aria-hidden="true" /> Barra nascosta: scegli cosa vedere

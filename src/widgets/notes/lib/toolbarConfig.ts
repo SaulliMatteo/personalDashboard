@@ -14,6 +14,8 @@ export interface ToolbarItem {
 export interface ToolbarGroup {
   id: string;
   label: string;
+  /** Nome scritto sopra il gruppo nella barra (corto: non deve allargare il gruppo). */
+  short: string;
   items: readonly ToolbarItem[];
 }
 
@@ -21,6 +23,7 @@ export const TOOLBAR_GROUPS: readonly ToolbarGroup[] = [
   {
     id: "modifica",
     label: "Modifica",
+    short: "Modifica",
     items: [
       { id: "undo", label: "Annulla" },
       { id: "redo", label: "Ripeti" },
@@ -29,6 +32,7 @@ export const TOOLBAR_GROUPS: readonly ToolbarGroup[] = [
   {
     id: "testo",
     label: "Testo",
+    short: "Testo",
     items: [
       { id: "block", label: "Stile del paragrafo" },
       { id: "font", label: "Font" },
@@ -38,6 +42,7 @@ export const TOOLBAR_GROUPS: readonly ToolbarGroup[] = [
   {
     id: "formato",
     label: "Formato",
+    short: "Formato",
     items: [
       { id: "bold", label: "Grassetto" },
       { id: "italic", label: "Corsivo" },
@@ -51,6 +56,7 @@ export const TOOLBAR_GROUPS: readonly ToolbarGroup[] = [
   {
     id: "elenchi",
     label: "Elenchi e collegamenti",
+    short: "Elenchi",
     items: [
       { id: "bullets", label: "Elenco puntato" },
       { id: "checklist", label: "Checklist" },
@@ -61,6 +67,7 @@ export const TOOLBAR_GROUPS: readonly ToolbarGroup[] = [
   {
     id: "inserisci",
     label: "Inserisci",
+    short: "Inserisci",
     items: [
       { id: "table", label: "Tabella" },
       { id: "code", label: "Blocco di codice" },
@@ -73,11 +80,13 @@ export const TOOLBAR_GROUPS: readonly ToolbarGroup[] = [
   {
     id: "pagina",
     label: "Pagina",
+    short: "Pagina",
     items: [{ id: "pageColor", label: "Colore della pagina" }],
   },
   {
     id: "altro",
     label: "Altro",
+    short: "Altro",
     items: [
       { id: "ink", label: "Scrittura a mano" },
       { id: "help", label: "Scorciatoie" },
