@@ -77,6 +77,7 @@ import {
   saveCodeDetect,
   saveInkShapes,
   savePage,
+  anchorCitations,
   setPageBackground,
   setPagePdf,
   insertPdfPage,
@@ -162,6 +163,7 @@ import {
   type NoteLinksApi,
 } from "../lib/anchors";
 import { getAnchorsState, loadAnchors, reloadAnchorsSoon, useAnchors } from "../lib/anchorsStore";
+import AnchorCitations, { type CitingNote } from "./AnchorCitations";
 import { createCodeBlock, createFileBlock, createImageBlock, createRowRef, createViewBlock, insertBlocks, caretAt, serializeEditor } from "../lib/blocks";
 import { detectCode } from "../lib/codeDetect";
 import { normalizeLang, type CodeLang } from "../lib/codeLanguages";
@@ -374,6 +376,11 @@ function NoteEditor({
   }, []);
   /** Collegamento a una nota nel cestino (o a una frase di una nota nel cestino): riquadro con "Ripristina". */
   const [goneLink, setGoneLink] = useState<{ noteId: number; title: string; phrase: boolean } | null>(null);
+  /** Riquadro "Citata in" di una frase collegabile (passaggio del mouse o tasto destro). */
+  const [citePop, setCitePop] = useState<{ id: string; rect: DOMRect; notes: CitingNote[] | null } | null>(null);
+  const citeTimer = useRef<number | undefined>(undefined);
+  const citeHoverId = useRef<string | null>(null);
+  const citeInside = useRef(false);
   const [mentionState, setMention] = useState<SlashState | null>(null);
   /** Riga aperta da un riferimento @ (scheda della riga). */
   const [refRow, setRefRow] = useState<number | null>(null);
@@ -1522,6 +1529,36 @@ async function changePageColor(color: string | null) {
     showToast("La frase non è più collegabile");
   }
 
+  /** Apre "Citata in" per la frase e cerca le note che la collegano (nelle pagine salvate). */
+  function openCitations(el: HTMLElement) {
+    const id = el.dataset.anchor;
+    if (!id) return;
+    setCitePop({ id, rect: el.getBoundingClientRect(), notes: null });
+    anchorCitations(id)
+      .then((notes) => setCitePop((p) => (p && p.id === id ? { ...p, notes } : p)))
+      .catch((error) => {
+        console.error("Ricerca di \"Citata in\" non riuscita:", error);
+        setCitePop((p) => (p && p.id === id ? { ...p, notes: [] } : p));
+      });
+  }
+
+  /** Il mouse sopra una frase collegabile: dopo un attimo "Citata in"; uscendo si chiude (non se è sul riquadro). */
+  function handleAnchorHover(el: HTMLElement | null) {
+    const id = el?.dataset.anchor ?? null;
+    if (id === citeHoverId.current) return;
+    citeHoverId.current = id;
+    window.clearTimeout(citeTimer.current);
+    if (el && id) {
+      citeTimer.current = window.setTimeout(() => openCitations(el), 450);
+      return;
+    }
+    citeTimer.current = window.setTimeout(() => {
+      if (!citeInside.current) setCitePop(null);
+    }, 250);
+  }
+
+  useEffect(() => () => window.clearTimeout(citeTimer.current), []);
+
   /** Clic su un collegamento @ a una nota o a una frase. */
   function handleLinkClick(target: LinkTarget, other: boolean) {
     if (target.kind === "note") {
@@ -2580,6 +2617,18 @@ async function changePageColor(color: string | null) {
     return [
       [
         { label: "Inserisci un segno qui", icon: <MdOutlineBookmarkAdd />, hint: shortcutLabel("bookmark"), onSelect: insertBookmark },
+        ...(anchor
+          ? [
+              {
+                label: "Citata in…",
+                icon: <MdFormatQuote />,
+                onSelect: () => {
+                  const el = editorRef.current?.querySelector<HTMLElement>(`span[data-anchor="${anchor}"]`);
+                  if (el) openCitations(el);
+                },
+              },
+            ]
+          : []),
         anchor
           ? { label: "Non più collegabile", icon: <MdLinkOff />, onSelect: () => removeAnchor(anchor) }
           : {
@@ -3151,6 +3200,7 @@ async function changePageColor(color: string | null) {
           collections={collections}
           linkNotes={links.notes}
           onLinkClick={handleLinkClick}
+          onAnchorHover={handleAnchorHover}
           onRefClick={(rowId) => {
             const info = rowInfo(store, rowId);
             if (!info) showToast("Riga eliminata per sempre dalla sua raccolta");
@@ -3200,6 +3250,27 @@ async function changePageColor(color: string | null) {
           top={mention.top}
           onPick={pickMention}
           onHover={(i) => setMention({ ...mention, active: i })}
+        />
+      )}
+
+      {citePop && (
+        <AnchorCitations
+          anchor={citePop.rect}
+          notes={citePop.notes}
+          currentNoteId={note.id}
+          onHover={(inside) => {
+            citeInside.current = inside;
+            if (!inside && citeHoverId.current !== citePop.id) {
+              window.clearTimeout(citeTimer.current);
+              citeTimer.current = window.setTimeout(() => setCitePop(null), 250);
+            } else window.clearTimeout(citeTimer.current);
+          }}
+          onOpen={(id, other) => {
+            setCitePop(null);
+            citeInside.current = false;
+            if (id === note.id && !other) showToast("Sei già in questa nota");
+            else links.onOpen(id, null, other);
+          }}
         />
       )}
 

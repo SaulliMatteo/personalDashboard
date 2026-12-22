@@ -3,7 +3,8 @@ import { fieldsOf, getCollectionsState, rowInfo, rowsOf, type CollectionsState }
 
 /**
  * Esportazione (Markdown, PDF/PNG, copia su disco): le viste collegate diventano tabelle con i
- * dati del momento, i riferimenti @ il titolo della riga. Si lavora su una copia dell'HTML.
+ * dati del momento, i riferimenti @ il titolo della riga; i collegamenti a note e frasi (lib/anchors.ts) il
+ * testo dell'etichetta (aggiornato dall'editor a ogni salvataggio). Si lavora su una copia dell'HTML.
  */
 
 function escapeHtml(text: string): string {
@@ -18,7 +19,8 @@ export interface ExpandOptions {
 }
 
 export function expandCollectionBlocks(html: string, options: ExpandOptions = {}, s: CollectionsState = getCollectionsState()): string {
-  if (!html.includes("data-view=") && !html.includes("data-ref-row=")) return html;
+  if (!html.includes("data-view=") && !html.includes("data-ref-row=") && !html.includes("data-ref-note=") && !html.includes("data-ref-anchor="))
+    return html;
   const doc = new DOMParser().parseFromString(html, "text/html");
   const ctx: ValueContext = { now: new Date(), noteTitle: (id) => options.noteTitle?.(id) ?? "nota collegata" };
 
@@ -46,5 +48,15 @@ export function expandCollectionBlocks(html: string, options: ExpandOptions = {}
     if (options.refsAsText) el.replaceWith(doc.createTextNode(`@${title}`));
     else el.textContent = title;
   });
+
+  // Collegamenti a note e frasi: nel Markdown "@titolo" e "@“inizio della frase”"; nel PDF restano etichette.
+  if (options.refsAsText) {
+    doc.body.querySelectorAll<HTMLElement>("[data-ref-note]").forEach((el) => {
+      el.replaceWith(doc.createTextNode(`@${el.textContent?.trim() || "nota"}`));
+    });
+    doc.body.querySelectorAll<HTMLElement>("[data-ref-anchor]").forEach((el) => {
+      el.replaceWith(doc.createTextNode(`@\u201C${el.textContent?.trim() || "frase"}\u201D`));
+    });
+  }
   return doc.body.innerHTML;
 }

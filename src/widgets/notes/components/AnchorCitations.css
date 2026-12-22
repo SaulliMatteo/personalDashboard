@@ -1,0 +1,111 @@
+/* "Citata in" sopra una frase collegabile (components/AnchorCitations.tsx): nello stile dei menu della pagina. */
+
+.nq-cite {
+  position: fixed;
+  z-index: 65;
+  width: max-content;
+  min-width: 200px;
+  max-width: min(320px, calc(100vw - 16px));
+  padding: 8px;
+  border: var(--modal-border);
+  border-radius: 12px;
+  background: var(--modal-bg);
+  box-shadow: var(--shadow-pop);
+  color: var(--text-primary);
+  font-family: var(--font-family);
+  font-size: 13px;
+}
+
+.nq-cite-head {
+  margin: 0 4px 4px;
+  font-size: max(11px, var(--fs-min));
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.nq-cite-empty {
+  margin: 0 4px 2px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.nq-cite-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  max-height: 220px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.nq-cite-list button {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.nq-cite-list button:hover {
+  background: var(--surface-2);
+}
+
+.nq-cite-list button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.nq-cite-list svg {
+  flex: none;
+  font-size: 16px;
+  color: var(--text-secondary);
+}
+
+.nq-cite-list span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nq-cite-list small {
+  font-size: max(11px, var(--fs-min));
+  color: var(--text-muted);
+}
+
+/* Forme per tema, come i menu della pagina. */
+:root[data-theme="quaderno"] .nq-cite,
+:root[data-theme="quaderno"] .nq-cite-list button {
+  border-radius: 4px;
+}
+
+:root[data-theme="fosforo"] .nq-cite,
+:root[data-theme="fosforo"] .nq-cite-list button {
+  border-radius: 0;
+}
+
+:root[data-theme="fosforo"] .nq-cite-head {
+  font-family: var(--font-title);
+  letter-spacing: 0.12em;
+}
+
+:root[data-theme="vetro"] .nq-cite {
+  border-radius: 16px;
+}
+
+:root[data-theme="ombra"][data-mode="notte"] .nq-cite,
+:root[data-theme="ombra"][data-mode="notte"] .nq-cite-list button {
+  border-radius: 3px;
+}
+
+:root[data-theme="ombra"][data-mode="giorno"] .nq-cite {
+  border-radius: 16px;
+}

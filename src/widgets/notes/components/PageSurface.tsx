@@ -23,7 +23,7 @@ import { caretCell, layoutTables, moveToCell } from "../lib/tableDom";
 import { exitEmptyCheck, indentSelection, outdentAtCaretStart } from "../lib/indent";
 import { getCollectionsState, rowInfo, subscribeCollections } from "../lib/collectionsStore";
 import { rowTitle } from "../lib/collections";
-import { LINK_REF_SELECTOR, anchorLabel, dedupeAnchors, type LinkNote, type LinkTarget } from "../lib/anchors";
+import { ANCHOR_SELECTOR, LINK_REF_SELECTOR, anchorLabel, dedupeAnchors, type LinkNote, type LinkTarget } from "../lib/anchors";
 import { getAnchorsState, subscribeAnchors } from "../lib/anchorsStore";
 import CollectionView, { type CollectionLinks } from "../collections/CollectionView";
 import type { NoteFont } from "../lib/textStyle";
@@ -73,6 +73,8 @@ interface PageSurfaceProps {
   linkNotes: LinkNote[];
   /** Clic su un collegamento a una nota o a una frase; `other` = Ctrl+clic (altro lato dello schermo diviso). */
   onLinkClick?: (target: LinkTarget, other: boolean) => void;
+  /** Il mouse entra in una frase collegabile (o ne esce: null), per il riquadro "Citata in". */
+  onAnchorHover?: (anchor: HTMLElement | null) => void;
   /** Clic su un segno nel testo (si apre il suo popover). */
   onMarkerClick?: (marker: HTMLElement) => void;
   /** Clic su un collegamento a un blocco PDF (id del blocco). */
@@ -598,6 +600,12 @@ function PageSurface(props: PageSurfaceProps) {
             if (e.target instanceof Element && e.target.closest("[data-block]")) e.preventDefault();
           }}
           onPointerDown={linkDrag.onPointerDown}
+          onMouseOver={(e) => {
+            if (!props.onAnchorHover || props.mode !== "text") return;
+            const anchor = (e.target as HTMLElement).closest<HTMLElement>(ANCHOR_SELECTOR);
+            props.onAnchorHover(anchor && editorRef.current?.contains(anchor) ? anchor : null);
+          }}
+          onMouseLeave={() => props.onAnchorHover?.(null)}
           onClick={handleClick}
           onKeyDown={handleKeyDown}
           onFocus={(e) => {

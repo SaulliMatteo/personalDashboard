@@ -2256,6 +2256,41 @@
   font-weight: 400;
 }
 
+/* Forme per tema, come i riferimenti alle righe (collections/CollectionView.css). */
+:root[data-theme="quaderno"] .nq-doc [data-ref-note],
+:root[data-theme="quaderno"] .nq-doc [data-ref-anchor] {
+  border-radius: 3px;
+}
+
+:root[data-theme="fosforo"] .nq-doc [data-ref-note],
+:root[data-theme="fosforo"] .nq-doc [data-ref-anchor] {
+  border: 1px solid var(--border-subtle);
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+}
+
+:root[data-theme="fosforo"] .nq-doc [data-ref-anchor] {
+  border-style: dashed;
+}
+
+:root[data-theme="fosforo"] .nq-doc span[data-anchor]:hover {
+  background: transparent;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+}
+
+:root[data-theme="vetro"] .nq-doc [data-ref-note],
+:root[data-theme="vetro"] .nq-doc [data-ref-anchor] {
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+/* Ombra: di notte raggi stretti come le sue card, di giorno pillole morbide. */
+:root[data-theme="ombra"][data-mode="notte"] .nq-doc [data-ref-note],
+:root[data-theme="ombra"][data-mode="notte"] .nq-doc [data-ref-anchor] {
+  border-radius: 2px;
+}
+
 /* Strumento "segno" della scrittura a mano. */
 .nq-ink.is-pin {
   cursor: copy;
