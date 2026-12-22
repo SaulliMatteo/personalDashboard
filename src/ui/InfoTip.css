@@ -107,6 +107,16 @@
   color: var(--text-secondary);
 }
 
+/* Il suggerimento dei title (titleTips.ts): più piccolo, non si tocca */
+.itip--title {
+  max-width: min(260px, calc(100vw - 16px));
+  padding: 5px 9px;
+  font-size: max(12px, var(--fs-min));
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
 @keyframes itip-in {
   from {
     opacity: 0;

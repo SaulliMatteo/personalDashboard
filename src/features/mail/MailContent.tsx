@@ -25,7 +25,15 @@ function render(nodes: MailNode[], prefix: string): ReactNode[] {
     }
     if (node.colSpan) props.colSpan = node.colSpan;
     if (node.rowSpan) props.rowSpan = node.rowSpan;
-    return createElement(node.tag, props, ...render(node.children, `${key}.`));
+    const el = createElement(node.tag, node.tag === "table" ? {} : props, ...render(node.children, `${key}.`));
+    // una tabella di dati larga scorre da sola, senza allargare l'email
+    return node.tag === "table" ? (
+      <div key={key} className="mail-table">
+        {el}
+      </div>
+    ) : (
+      el
+    );
   });
 }
 

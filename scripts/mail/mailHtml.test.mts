@@ -86,7 +86,7 @@ test("link: solo https, http e mailto", () => {
   assert.equal(clean(h("a", { href: "https://a.it" }, h("a", { href: "https://b.it" }, "b"))), "<a href=https://a.it><span>b</span></a>");
 });
 
-test("immagini mai caricate: riquadro col testo alternativo, niente per i pixel spia", () => {
+test("immagini mai caricate: resta il testo alternativo, niente per pixel spia e immagini senza testo", () => {
   const res = cleanMailDom(
     body(
       h("img", { src: "https://track.example/p.gif", width: "1", height: "1" }),
@@ -95,7 +95,7 @@ test("immagini mai caricate: riquadro col testo alternativo, niente per i pixel 
       h("img", { src: "https://x/y.png", style: "width:1px;height:1px" })
     )
   );
-  assert.equal(show(res.nodes), "[img:Logo Amazon][img:]");
+  assert.equal(show(res.nodes), "[img:Logo Amazon]");
   assert.equal(res.blockedImages, 4);
   assert.equal(show(cleanMailDom(body(h("img", { src: "https://x", alt: "a\u202eb  c" }))).nodes), "[img:ab c]");
 });
@@ -113,21 +113,46 @@ test("tag sconosciuti lasciano solo il testo", () => {
 });
 
 test("tabelle in ordine, celle con colspan controllato", () => {
+  const row = (...cells: Child[]) => h("tr", {}, ...cells);
   assert.equal(
-    clean(h("table", {}, "\n ", h("tr", {}, h("td", { colspan: "2", style: "x" }, "a"), h("td", { colspan: "999" }, "b")))),
-    "<table><tbody><tr><td colspan=2>a</td><td>b</td></tr></tbody></table>"
+    clean(h("table", {}, "\n ", row(h("td", { colspan: "2", style: "x" }, "a"), h("td", { colspan: "999" }, "b")), row(h("td", {}, "c"), h("td", {}, "d")))),
+    "<table><tbody><tr><td colspan=2>a</td><td>b</td></tr><tr><td>c</td><td>d</td></tr></tbody></table>"
   );
   assert.equal(
-    clean(h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "T"))), h("tbody", {}, h("tr", {}, "sciolto", h("td", {}, "c"))))),
+    clean(h("table", {}, h("thead", {}, row(h("th", {}, "T"))), h("tbody", {}, row("sciolto", h("td", {}, "c"))))),
     "<table><tbody><tr><th>T</th></tr></tbody><tbody><tr><td>sciolto</td><td>c</td></tr></tbody></table>"
   );
   // celle e righe fuori dalle tabelle
   assert.equal(clean(h("td", {}, "x"), h("tr", {}, "y")), "<div>x</div><div>y</div>");
-  // tabella dentro una cella
+});
+
+test("tabelle per impaginare: blocchi uno sotto l'altro, niente colonne schiacciate", () => {
+  // tabella dentro una cella (impaginazione tipica delle newsletter)
   assert.equal(
     clean(h("table", {}, h("tr", {}, h("td", {}, h("table", {}, h("tr", {}, h("td", {}, "dentro"))))))),
-    "<table><tbody><tr><td><table><tbody><tr><td>dentro</td></tr></tbody></table></td></tr></tbody></table>"
+    "<div><div><div><div>dentro</div></div></div></div>"
   );
+  // una colonna sola
+  assert.equal(clean(h("table", {}, h("tr", {}, h("td", {}, "uno")), h("tr", {}, h("td", {}, "due")))), "<div><div>uno</div></div><div><div>due</div></div>");
+  // tabella di dati dentro un'impaginazione: resta tabella
+  const dati = h("table", {}, h("tr", {}, h("th", {}, "Prodotto"), h("th", {}, "Prezzo")), h("tr", {}, h("td", {}, "Libro"), h("td", {}, "12 €")));
+  assert.equal(
+    clean(h("table", {}, h("tr", {}, h("td", {}, dati)))),
+    "<div><div><table><tbody><tr><th>Prodotto</th><th>Prezzo</th></tr><tr><td>Libro</td><td>12 €</td></tr></tbody></table></div></div>"
+  );
+});
+
+test("ordine nel testo: spaziatori, a capo in fila e blocchi vuoti", () => {
+  assert.equal(clean(h("p", {}, "Ciao\u200c\u00a0\u200c\u00a0\u034f  a tutti")), "<p>Ciao a tutti</p>");
+  assert.equal(clean(h("div", {}, h("br"), "a", h("br"), h("br"), h("br"), h("br"), "b", h("br"))), "<div>a<br></br><br></br>b</div>");
+  assert.equal(clean(h("div", {}, " "), h("p", {}, h("span", {}, "\u00a0"), h("br")), h("div", {}, "x")), "<div>x</div>");
+  // righe vuote volute (Gmail, Outlook): una sola, mai all'inizio o in fondo
+  assert.equal(
+    clean(h("div", {}, "Ciao"), h("div", {}, h("br")), h("p", {}, "\u00a0"), h("div", {}, "a presto"), h("div", {}, h("br"))),
+    "<div>Ciao</div><div><br></br></div><div>a presto</div>"
+  );
+  assert.equal(clean(h("pre", {}, "a    b")), "<pre>a    b</pre>");
+  assert.equal(clean(h("p", {}, "a ", h("b", {}, "b"), " c")), "<p>a <b>b</b> c</p>");
 });
 
 test("tetti a profondità e numero di nodi", () => {
@@ -185,7 +210,8 @@ test("immagine con larghezza vuota non è un pixel spia", () => {
 
 test("email HTML che resta vuota", () => {
   assert.ok(!hasContent(cleanMailDom(body(h("div", { style: "display:none" }, "tutto nascosto"), h("p", {}, "  "))).nodes));
-  assert.ok(hasContent(cleanMailDom(body(h("img", { src: "https://x", alt: "" }))).nodes));
+  assert.ok(hasContent(cleanMailDom(body(h("img", { src: "https://x", alt: "Logo" }))).nodes));
+  assert.ok(!hasContent(cleanMailDom(body(h("img", { src: "https://x", alt: "" }))).nodes));
   assert.ok(hasContent(cleanMailDom(body(h("table", {}, h("tr", {}, h("td", {}, "x"))))).nodes));
 });
 

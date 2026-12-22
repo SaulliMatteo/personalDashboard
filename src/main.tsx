@@ -30,11 +30,14 @@ import BlockScreen from "./widgets/screentime/block/BlockScreen";
 import { widgetPigment } from "./widgets/registry";
 import { installAndroidInsets } from "./core/system/androidInsets";
 import { installExternalLinks } from "./core/system/externalLinks";
+import { installTitleTips } from "./ui/titleTips";
 
 // Su Android: barre di sistema e tastiera nelle variabili CSS (--safe-*, --keyboard), prima del primo render.
 installAndroidInsets();
 // Link esterni nel browser di sistema, non nella finestra dell'app.
 installExternalLinks();
+// Suggerimenti dei `title` coi colori del tema, non il riquadro bianco di sistema.
+installTitleTips();
 
 // La finestra "blocco" di Tempo allo schermo (Windows, src-tauri/src/screen_block.rs) carica lo stesso frontend con
 // `?view=blocco` e mostra solo la schermata di blocco: niente DB, impostazioni o sync.

@@ -6,8 +6,10 @@
  *   svg, iframe, form…) o lasciano solo il testo (tag sconosciuti);
  * - nessun attributo, tranne `href` dei link (solo https, http e mailto) e colspan/rowspan delle celle: via stili,
  *   classi, colori, eventi; l'email prende i colori del tema;
- * - le immagini non si caricano mai (spesso servono a sapere se hai aperto l'email): un riquadro col testo
- *   alternativo, niente per i pixel spia; il conto va in `blockedImages`;
+ * - le immagini non si caricano mai (spesso servono a sapere se hai aperto l'email): resta il testo alternativo,
+ *   se c'è; il conto va in `blockedImages`;
+ * - impaginazione da leggere: le tabelle usate per impaginare (quasi tutte nelle email) diventano blocchi uno sotto
+ *   l'altro, restano tabelle solo quelle di dati; via blocchi vuoti, spaziatori e righe vuote in fila (`tidy`);
  * - il testo nascosto apposta (anteprime invisibili, `display:none`) si toglie;
  * - tetti a nodi e profondità, contro le email costruite per far piantare la pagina.
  * Il lavoro vero lo fa `cleanMailDom`, puro su un'interfaccia minima di DOM: prove in `scripts/mail/mailHtml.test.mts`.
@@ -163,7 +165,9 @@ export function cleanMailDom(root: DomLike): CleanMail {
       if (name === "img") {
         const src = (child.getAttribute?.("src") ?? "").trim();
         if (src) blockedImages++;
-        if (!isTiny(child)) out.push({ tag: "img", alt: cleanAlt(child.getAttribute?.("alt")) });
+        const alt = cleanAlt(child.getAttribute?.("alt"));
+        // senza testo alternativo non c'è niente da mostrare (loghi, decorazioni)
+        if (alt && !isTiny(child)) out.push({ tag: "img", alt });
         continue;
       }
       // troppo in profondità: resta solo il testo
@@ -198,7 +202,7 @@ export function cleanMailDom(root: DomLike): CleanMail {
     return out;
   }
 
-  const nodes = fixTables(children(root, 0, false));
+  const nodes = trimEdges(tidy(linearize(fixTables(children(root, 0, false))), false));
   return { nodes, blockedImages, truncated };
 }
 
@@ -281,6 +285,137 @@ function tableCells(children: MailNode[]): MailElement[] {
     }
   }
   return cells;
+}
+
+const BLOCK_TAGS = new Set<string>(["table", "div", "p", "ul", "ol", "li", "h1", "h2", "h3", "h4", "blockquote", "pre", "hr"]);
+
+function containsTable(nodes: readonly MailNode[]): boolean {
+  return nodes.some((n) => typeof n !== "string" && n.tag !== "img" && (n.tag === "table" || containsTable(n.children)));
+}
+
+function elementsOf(nodes: readonly MailNode[], tag: MailTag): MailElement[] {
+  return nodes.filter((n): n is MailElement => typeof n !== "string" && n.tag === tag);
+}
+
+/**
+ * Una tabella di dati (orari, riepilogo di un ordine) resta tabella: niente tabelle dentro e intestazioni, o almeno
+ * metà delle righe con due celle o più. Le altre servono solo a impaginare: le colonne strette schiacciano il testo
+ * fino a una lettera per riga.
+ */
+function isDataTable(table: MailElement, nested: boolean): boolean {
+  if (nested) return false;
+  const rows = elementsOf(table.children, "tbody").flatMap((b) => elementsOf(b.children, "tr"));
+  if (rows.length === 0) return false;
+  let multi = 0;
+  for (const row of rows) {
+    const cells = row.children.filter((c) => typeof c !== "string" && (c.tag === "td" || c.tag === "th"));
+    if (cells.some((c) => typeof c !== "string" && c.tag === "th")) return true;
+    if (cells.length >= 2) multi++;
+  }
+  return rows.length >= 2 && multi * 2 >= rows.length;
+}
+
+/** Tabelle di impaginazione → blocchi uno sotto l'altro (righe e celle diventano div). */
+function linearize(nodes: MailNode[]): MailNode[] {
+  const out: MailNode[] = [];
+  for (const node of nodes) {
+    if (typeof node === "string" || node.tag === "img") {
+      out.push(node);
+      continue;
+    }
+    const nested = node.tag === "table" && containsTable(node.children);
+    const el: MailElement = { ...node, children: linearize(node.children) };
+    if (el.tag !== "table" || isDataTable(el, nested)) {
+      out.push(el);
+      continue;
+    }
+    for (const body of elementsOf(el.children, "tbody")) {
+      for (const row of elementsOf(body.children, "tr")) {
+        const cells: MailNode[] = row.children.map((c) =>
+          typeof c !== "string" && c.tag !== "img" && (c.tag === "td" || c.tag === "th") ? { tag: "div", children: c.children } : c
+        );
+        out.push({ tag: "div", children: cells });
+      }
+    }
+  }
+  return out;
+}
+
+/** Spaziatori invisibili usati per riempire le anteprime e i bordi (non U+200D, che unisce le emoji). */
+const FILLER = /[\u200b\u200c\u2060\ufeff\u00ad]|\u034f/g;
+const SPACES = /[\s\u00a0]{2,}/g;
+
+function isBlank(node: MailNode): boolean {
+  if (typeof node === "string") return node.trim() === "";
+  if (node.tag === "img") return false;
+  if (node.tag === "br") return true;
+  if (node.tag === "hr" || node.tag === "td" || node.tag === "th" || node.tag === "tr" || node.tag === "tbody") return false;
+  return node.children.every(isBlank);
+}
+
+/**
+ * Ordine nel testo: via spaziatori invisibili, spazi ripetuti, blocchi vuoti, più di due a capo in fila e gli a capo
+ * all'inizio e in fondo a un blocco. Dentro `pre` il testo resta com'è.
+ */
+function tidy(nodes: MailNode[], inPre: boolean): MailNode[] {
+  const out: MailNode[] = [];
+  let breaks = 0;
+  for (const node of nodes) {
+    if (typeof node === "string") {
+      const text = inPre ? node : node.replace(FILLER, "").replace(SPACES, " ");
+      if (text === "") continue;
+      if (text.trim() !== "") breaks = 0;
+      const last = out[out.length - 1];
+      if (typeof last === "string") out[out.length - 1] = last + text;
+      else out.push(text);
+      continue;
+    }
+    if (node.tag === "img") {
+      breaks = 0;
+      out.push(node);
+      continue;
+    }
+    if (node.tag === "br") {
+      if (++breaks <= 2) out.push(node);
+      continue;
+    }
+    const inner = node.children.length ? tidy(node.children, inPre || node.tag === "pre") : [];
+    const el: MailElement = { ...node, children: BLOCK_TAGS.has(node.tag) || node.tag === "td" || node.tag === "th" ? trimEdges(inner) : inner };
+    if (isBlank(el)) {
+      // una riga vuota voluta (Gmail scrive <div><br></div>, Outlook <p>&nbsp;</p>): ne resta una, mai due in fila
+      if ((el.tag === "div" || el.tag === "p") && inner.length > 0 && out.length > 0 && !isSpacer(out[out.length - 1])) {
+        out.push({ tag: "div", children: [{ tag: "br", children: [] }] });
+      }
+      continue;
+    }
+    if (BLOCK_TAGS.has(el.tag)) {
+      // un blocco va già a capo da solo: gli a capo prima di lui sono di troppo
+      while (out.length && (isBr(out[out.length - 1]) || (typeof out[out.length - 1] === "string" && (out[out.length - 1] as string).trim() === ""))) out.pop();
+    }
+    breaks = 0;
+    out.push(el);
+  }
+  return out;
+}
+
+function isBr(node: MailNode | undefined): boolean {
+  return node !== undefined && typeof node !== "string" && node.tag === "br";
+}
+
+/** La riga vuota lasciata da `tidy`. */
+function isSpacer(node: MailNode | undefined): boolean {
+  return node !== undefined && typeof node !== "string" && node.tag === "div" && node.children.length === 1 && isBr(node.children[0]);
+}
+
+const isEdge = (node: MailNode | undefined) => isBr(node) || isSpacer(node) || (typeof node === "string" && node.trim() === "");
+
+/** A capo e spazi all'inizio e in fondo a un blocco non servono. */
+function trimEdges(nodes: MailNode[]): MailNode[] {
+  let start = 0;
+  let end = nodes.length;
+  while (start < end && isEdge(nodes[start])) start++;
+  while (end > start && isEdge(nodes[end - 1])) end--;
+  return nodes.slice(start, end);
 }
 
 /** Ripulisce l'HTML di un'email (nel browser: `DOMParser` non esegue script né carica immagini). */

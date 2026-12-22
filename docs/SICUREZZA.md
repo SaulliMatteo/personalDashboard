@@ -81,8 +81,10 @@ titoli delle finestre non vanno mai nei log né nei messaggi di errore.
   e si mostra solo dopo `core/mail/mailHtml.ts`, che NON torna HTML: lo trasforma in un albero di nodi con pochi tag
   ammessi che `features/mail/MailContent.tsx` disegna con React (mai `innerHTML`). Nessun attributo tranne `href`
   (solo `http(s)`/`mailto`, senza caratteri invisibili o di direzione) e colspan/rowspan; script, stili, svg, iframe,
-  form e simili si tolgono col contenuto; immagini mai caricate (riquadro col testo alternativo, niente per i pixel
-  spia); testo nascosto apposta tolto; tetti a nodi e profondità. È separato da `sanitizeHtml` delle note, che non
+  form e simili si tolgono col contenuto; immagini mai caricate (resta il testo alternativo, se c'è; niente per i pixel
+  spia); testo nascosto apposta tolto; tetti a nodi e profondità. Per leggerla: le tabelle di impaginazione diventano
+  blocchi uno sotto l'altro (restano tabelle solo quelle di dati), via spaziatori invisibili, blocchi vuoti e a capo
+  in fila; nel CSS `overflow-wrap: break-word`, mai `anywhere` (stringe le celle a una lettera per riga). È separato da `sanitizeHtml` delle note, che non
   si allarga per le email. Prove: `scripts/mail/mailHtml.test.mts`.
 - Il codice evidenziato non passa da `innerHTML` (`lib/codeHighlight.ts`); i testi costruiti a mano usano `escapeHtml`
   (`lib/viewExport.ts`).

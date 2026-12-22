@@ -128,6 +128,8 @@ nella Stanza comune (`AppShell scroll={false}`): lì la pagina sta nella finestr
   errori, gli stati ("Controllo…") e i messaggi degli stati vuoti, che dicono cosa fare. Con un controllo vicino si
   passa `id` all'InfoTip e lo si usa in `aria-describedby`. Richiesta dell'utente (2026-12-22), mockup
   `docs/mockup/temi/info-spiegazioni.html`.
+- Suggerimenti al passaggio: i `title` non mostrano il riquadro bianco di sistema; `ui/titleTips.ts` (installato in
+  `main.tsx`) li disegna coi colori del tema, stesso aspetto della "i" (`.itip--title`). Basta mettere `title`.
 
 
 ## Insidie
