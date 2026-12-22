@@ -119,6 +119,9 @@ nella Stanza comune (`AppShell scroll={false}`): lì la pagina sta nella finestr
 - Token di forma utili: `--card-*`, `--panel-*`, `--radius-item` (pillola in Opaco/Fosforo, non usarlo per
   righe alte), `--btn-ghost-*`/`--btn-primary-*`, `--row-active-*`, `--display-texture`/`--display-border`,
   `--thumb-*` (miniature video), `--main-bg` (in Quaderno è il foglio a quadretti).
+- Le scritte non sono pulsanti: etichette, tag, chip e allegati hanno angoli piccoli (al massimo 4px, es.
+  `min(4px, var(--radius-item))`), mai la pillola o il cerchio dei pulsanti (`--radius-item`, `--radius-pill`).
+  Richiesta ripetuta dell'utente.
 
 
 ## Insidie
