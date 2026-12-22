@@ -101,3 +101,10 @@
 :root[data-compact] .nq-rowcard-del {
   min-height: 44px;
 }
+
+/* Vetro: vetro smerigliato come nel mockup (colori e trasparenza; i menu nativi <option> restano pieni). */
+:root[data-theme="vetro"] .nq-rowcard {
+  background: color-mix(in srgb, var(--modal-bg) 62%, transparent);
+  backdrop-filter: blur(var(--blur)) saturate(170%);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(170%);
+}

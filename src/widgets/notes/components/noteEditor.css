@@ -3011,3 +3011,50 @@
 :root[data-compact] .nq-menu:not(.nq-menu--sheet, .nq-pdf-range) > button {
   min-height: 44px;
 }
+
+/* ==========================================================================
+   VETRO · colori e trasparenze del mockup (sezione Quaderno): foglio e barra di vetro smerigliato.
+   Le forme (raggi, misure) restano quelle comuni: la geometria della pagina non cambia.
+   ========================================================================== */
+
+/* Il foglio senza colore scelto è vetro (i colori della palette e quelli liberi restano pieni). */
+:root[data-theme="vetro"] .nq-editor .nq-paper:not([data-page-color]) {
+  background: var(--note-page-pattern), var(--card-bg);
+  border: var(--card-border);
+  box-shadow: var(--card-shadow);
+}
+
+:root[data-theme="vetro"] .nq-tb:hover:not(:disabled),
+:root[data-theme="vetro"] .nq-tsel,
+:root[data-theme="vetro"] .nq-tsize,
+:root[data-theme="vetro"] .nq-attach,
+:root[data-theme="vetro"] .nq-link-pop {
+  background: var(--surface-2);
+  box-shadow: var(--card-inset);
+}
+
+:root[data-theme="vetro"] .nq-tb[aria-pressed="true"] {
+  background: var(--surface-3);
+  box-shadow: var(--card-inset);
+}
+
+:root[data-theme="vetro"] .nq-tsep {
+  background: var(--glass-line);
+}
+
+:root[data-theme="vetro"] .nq-pdot {
+  background: var(--surface-2);
+  border-color: var(--glass-line);
+}
+
+/* Menu della nota: vetro sopra la pagina. */
+:root[data-theme="vetro"] .nq-menu {
+  background: color-mix(in srgb, var(--modal-bg) 62%, transparent);
+  backdrop-filter: blur(var(--blur)) saturate(170%);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(170%);
+}
+
+:root[data-theme="vetro"] .nq-menu-search {
+  background: var(--field-bg);
+  border: var(--field-border);
+}

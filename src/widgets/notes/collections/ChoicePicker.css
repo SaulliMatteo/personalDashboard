@@ -139,3 +139,10 @@
   color: var(--text-secondary);
   font-size: max(12.5px, var(--fs-min));
 }
+
+/* Vetro: vetro smerigliato come nel mockup (colori e trasparenza; i menu nativi <option> restano pieni). */
+:root[data-theme="vetro"] .nq-pick-pop {
+  background: color-mix(in srgb, var(--modal-bg) 62%, transparent);
+  backdrop-filter: blur(var(--blur)) saturate(170%);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(170%);
+}

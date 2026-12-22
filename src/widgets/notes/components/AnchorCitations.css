@@ -109,3 +109,10 @@
 :root[data-theme="ombra"][data-mode="giorno"] .nq-cite {
   border-radius: 16px;
 }
+
+/* Vetro: vetro smerigliato come nel mockup (colori e trasparenza; i menu nativi <option> restano pieni). */
+:root[data-theme="vetro"] .nq-cite {
+  background: color-mix(in srgb, var(--modal-bg) 62%, transparent);
+  backdrop-filter: blur(var(--blur)) saturate(170%);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(170%);
+}
