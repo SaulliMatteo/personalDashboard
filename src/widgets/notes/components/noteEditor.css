@@ -3059,3 +3059,26 @@
   background: var(--field-bg);
   border: var(--field-border);
 }
+
+/* Barra con tutti i comandi nascosti (components/ToolbarSettings.tsx): resta il pulsante per riaverli. */
+.nq-tb-empty {
+  all: unset;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: var(--radius-item);
+  color: var(--text-secondary);
+  font-size: max(12.5px, var(--fs-min));
+  cursor: pointer;
+}
+
+.nq-tb-empty:hover {
+  background: var(--surface-2);
+}
+
+.nq-tb-empty:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

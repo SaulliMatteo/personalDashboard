@@ -242,6 +242,11 @@ Collegamenti dentro le note (tutti nell'HTML della pagina, che resta l'unica fon
   cercano l'attributo nelle pagine salvate. Da fuori (altre app, note ricevute dagli Amici) `sanitizeHtml` li toglie;
   copiati dentro l'app restano, e una frase copiata che esiste ancora altrove torna testo normale.
 
+Barra degli strumenti (desktop): i comandi sono in gruppi (`lib/toolbarConfig.ts`); quelli nascosti stanno
+nell'impostazione per dispositivo `notesToolbarHidden` (id separati da virgole, "" = tutto visibile). Si sceglie in
+`components/ToolbarSettings.tsx`, aperto dal menu ⋯, dal tasto destro sulla barra e da Impostazioni → Widget → Notes
+(`settingsPanel`). La barra del telefono non cambia; i comandi nascosti restano con scorciatoie e menu "/".
+
 ### Il widget Companion (`widgets/companion/`)
 
 ```

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent, type ReactNode } from "react";
 import {
   MdAdd,
   MdArrowBack,
@@ -51,6 +51,7 @@ import {
   MdOutlineStorage,
   MdAlternateEmail,
   MdFormatQuote,
+  MdTune,
   MdLinkOff,
   MdOutlineDescription,
   MdOutlineVerticalSplit,
@@ -164,6 +165,9 @@ import {
 } from "../lib/anchors";
 import { getAnchorsState, loadAnchors, reloadAnchorsSoon, useAnchors } from "../lib/anchorsStore";
 import AnchorCitations, { type CitingNote } from "./AnchorCitations";
+import { ToolbarSettingsDialog } from "./ToolbarSettings";
+import { parseHidden } from "../lib/toolbarConfig";
+import { useSettings } from "../../../core/settings/useSettings";
 import { createCodeBlock, createFileBlock, createImageBlock, createRowRef, createViewBlock, insertBlocks, caretAt, serializeEditor } from "../lib/blocks";
 import { detectCode } from "../lib/codeDetect";
 import { normalizeLang, type CodeLang } from "../lib/codeLanguages";
@@ -376,6 +380,11 @@ function NoteEditor({
   }, []);
   /** Collegamento a una nota nel cestino (o a una frase di una nota nel cestino): riquadro con "Ripristina". */
   const [goneLink, setGoneLink] = useState<{ noteId: number; title: string; phrase: boolean } | null>(null);
+  // Barra degli strumenti: comandi nascosti su questo dispositivo (lib/toolbarConfig.ts) e il riquadro per sceglierli.
+  const { settings: appSettings } = useSettings();
+  const hiddenTools = parseHidden(appSettings.notesToolbarHidden);
+  const [toolbarSetup, setToolbarSetup] = useState(false);
+  const [toolbarMenu, setToolbarMenu] = useState<{ x: number; y: number } | null>(null);
   /** Riquadro "Citata in" di una frase collegabile (passaggio del mouse o tasto destro). */
   const [citePop, setCitePop] = useState<{ id: string; rect: DOMRect; notes: CitingNote[] | null } | null>(null);
   const citeTimer = useRef<number | undefined>(undefined);
@@ -2844,6 +2853,17 @@ async function changePageColor(color: string | null) {
           {!phone && <small>{modKeyLabel()}+Shift+V incolla sempre come testo</small>}
         </span>
       </label>
+      {!phone && (
+        <button
+          type="button"
+          onClick={() => {
+            setMenu(null);
+            setToolbarSetup(true);
+          }}
+        >
+          <MdTune aria-hidden="true" /> Personalizza la barra degli strumenti…
+        </button>
+      )}
       {!phone && trashButton}
     </>
   );
@@ -3253,6 +3273,16 @@ async function changePageColor(color: string | null) {
         />
       )}
 
+      {toolbarSetup && <ToolbarSettingsDialog onClose={() => setToolbarSetup(false)} />}
+      {toolbarMenu && (
+        <PageMenu
+          x={toolbarMenu.x}
+          y={toolbarMenu.y}
+          groups={[[{ label: "Personalizza la barra…", icon: <MdTune />, onSelect: () => setToolbarSetup(true) }]]}
+          onClose={() => setToolbarMenu(null)}
+        />
+      )}
+
       {citePop && (
         <AnchorCitations
           anchor={citePop.rect}
@@ -3643,6 +3673,139 @@ async function changePageColor(color: string | null) {
 
   // ---------------- Desktop e tablet ----------------
 
+  // Barra degli strumenti per gruppi (stesso ordine di lib/toolbarConfig.ts): solo i comandi non nascosti; un gruppo
+  // senza comandi visibili sparisce con il suo separatore.
+  const show = (id: string) => !hiddenTools.has(id);
+  const toolGroup = (id: string, nodes: (ReactNode | false)[]) => ({ id, nodes: nodes.filter((n): n is ReactNode => n !== false) });
+  const toolbarGroups = [
+    toolGroup("modifica", [
+      show("undo") && <ToolButton key="undo" label="Annulla" shortcut="undo" icon={<MdUndo />} onClick={handleUndo} />,
+      show("redo") && <ToolButton key="redo" label="Ripeti" shortcut="redo" icon={<MdRedo />} onClick={handleRedo} />,
+    ]),
+    toolGroup("testo", [
+      show("block") && (
+        <select
+          key="block"
+          className="nq-tsel"
+          value={block}
+          disabled={textOff}
+          onChange={(e) => handleBlockChange(e.target.value)}
+          aria-label="Stile del paragrafo"
+          title="Stile del paragrafo"
+        >
+          <option value="p">Testo normale</option>
+          <option value="h1">Titolo 1</option>
+          <option value="h2">Titolo 2</option>
+          <option value="h3">Titolo 3</option>
+        </select>
+      ),
+      show("font") && <Fragment key="font">{fontSelect}</Fragment>,
+      show("size") && <Fragment key="size">{sizeControl}</Fragment>,
+    ]),
+    toolGroup("formato", [
+      show("bold") && <ToolButton key="bold" label="Grassetto" shortcut="bold" icon={<MdFormatBold />} disabled={textOff} onClick={() => exec("bold")} />,
+      show("italic") && <ToolButton key="italic" label="Corsivo" shortcut="italic" icon={<MdFormatItalic />} disabled={textOff} onClick={() => exec("italic")} />,
+      show("underline") && (
+        <ToolButton key="underline" label="Sottolineato" shortcut="underline" icon={<MdFormatUnderlined />} disabled={textOff} onClick={() => exec("underline")} />
+      ),
+      show("strike") && (
+        <ToolButton key="strike" label="Barrato" shortcut="strike" icon={<MdFormatStrikethrough />} disabled={textOff} onClick={() => exec("strikeThrough")} />
+      ),
+      show("color") && (
+        <div key="color" className="nq-menu-anchor">
+          <ToolButton
+            label="Colore del testo"
+            legend="colore"
+            icon={<MdFormatColorText className="nq-color-ico" data-color={colorKey || undefined} />}
+            disabled={textOff}
+            pressed={menu === "color"}
+            onClick={() => setMenu(menu === "color" ? null : "color")}
+          />
+          {menu === "color" && (
+            <>
+              <div className="nq-menu-backdrop" onClick={() => setMenu(null)} />
+              <div className="nq-menu nq-menu--swatches" role="dialog" aria-label="Colore del testo">
+                {textColorPanel}
+              </div>
+            </>
+          )}
+        </div>
+      ),
+      show("mark") && (
+        <div key="mark" className="nq-menu-anchor">
+          <ToolButton label="Evidenzia" legend="evid." icon={<MdHighlight />} disabled={textOff} pressed={menu === "mark"} onClick={() => setMenu(menu === "mark" ? null : "mark")} />
+          {menu === "mark" && (
+            <>
+              <div className="nq-menu-backdrop" onClick={() => setMenu(null)} />
+              <div className="nq-menu nq-menu--swatches" role="dialog" aria-label="Evidenziatore">
+                {markPanel}
+              </div>
+            </>
+          )}
+        </div>
+      ),
+      show("clear") && (
+        <ToolButton key="clear" label="Cancella la formattazione" legend="pulisci" icon={<MdFormatClear />} disabled={textOff} onClick={() => withSelection(clearFormatting)} />
+      ),
+    ]),
+    toolGroup("elenchi", [
+      show("bullets") && (
+        <ToolButton key="bullets" label="Elenco puntato" shortcut="bullets" icon={<MdFormatListBulleted />} disabled={textOff} onClick={() => exec("insertUnorderedList")} />
+      ),
+      show("checklist") && <ToolButton key="checklist" label="Checklist" shortcut="checklist" icon={<MdChecklist />} disabled={textOff} onClick={handleChecklist} />,
+      show("link") && <ToolButton key="link" label="Link" shortcut="link" icon={<MdLink />} disabled={textOff} pressed={linkOpen} onClick={openLink} />,
+      show("bookmark") && <ToolButton key="bookmark" label="Inserisci un segno" shortcut="bookmark" icon={<MdOutlineBookmarkAdd />} onClick={insertBookmark} />,
+    ]),
+    toolGroup("inserisci", [
+      show("table") && <ToolButton key="table" label="Inserisci tabella" shortcut="table" icon={<MdOutlineTableChart />} disabled={textOff} onClick={insertTable} />,
+      show("code") && <ToolButton key="code" label="Blocco di codice" shortcut="code" icon={<MdCode />} disabled={textOff} onClick={() => insertCodeBlock()} />,
+      show("image") && (
+        <ToolButton key="image" label="Inserisci immagine" legend="img" icon={<MdOutlineImage />} disabled={busy} onClick={() => void pickAndInsert("image")} />
+      ),
+      show("file") && <ToolButton key="file" label="Allega file" legend="file" icon={<MdOutlineAttachFile />} onClick={() => void pickFiles()} />,
+      show("pdf") && Boolean(onStorePdf) && (
+        <ToolButton key="pdf" label="Inserisci un PDF (pagine nuove dopo questa)" legend="pdf" icon={<MdOutlinePictureAsPdf />} disabled={busy} onClick={() => void pickPdf()} />
+      ),
+      show("views") && (
+        <div key="views" className="nq-menu-anchor">
+          <ToolButton
+            label="Inserisci vista di una raccolta"
+            legend="racc."
+            icon={<MdOutlineStorage />}
+            disabled={textOff}
+            pressed={menu === "views"}
+            onClick={() => {
+              commitEditor();
+              setMenu(menu === "views" ? null : "views");
+            }}
+          />
+          {menu === "views" && (
+            <>
+              <div className="nq-menu-backdrop" onClick={() => setMenu(null)} />
+              <div className="nq-menu" role="menu" aria-label="Vista di una raccolta" onMouseDown={(e) => e.preventDefault()}>
+                {viewsItems}
+              </div>
+            </>
+          )}
+        </div>
+      ),
+    ]),
+    toolGroup("pagina", [show("pageColor") && <Fragment key="pageColor">{pageColorControls}</Fragment>]),
+    toolGroup("altro", [
+      show("ink") && (
+        <ToolButton
+          key="ink"
+          label={mode === "ink" ? "Torna al testo" : "Scrittura a mano"}
+          legend="mano"
+          icon={<MdOutlineGesture />}
+          pressed={mode === "ink"}
+          onClick={() => setMode(mode === "ink" ? "text" : "ink")}
+        />
+      ),
+      show("help") && Boolean(onOpenShortcuts) && <ToolButton key="help" label="Scorciatoie" shortcut="help" icon={<MdKeyboard />} onClick={() => onOpenShortcuts?.()} />,
+    ]),
+  ].filter((g) => g.nodes.length > 0);
+
   return (
     <div className={`nq-editor${compact ? " nq-editor--compact" : ""}`}>
       <header className="nq-ed-head">
@@ -3769,113 +3932,29 @@ async function changePageColor(color: string | null) {
         )}
       </header>
 
-      <div className="nq-toolbar" role="toolbar" aria-label="Strumenti di scrittura" onMouseDown={keepSelection}>
-        <ToolButton label="Annulla" shortcut="undo" icon={<MdUndo />} onClick={handleUndo} />
-        <ToolButton label="Ripeti" shortcut="redo" icon={<MdRedo />} onClick={handleRedo} />
-        <span className="nq-tsep" />
-        <select
-          className="nq-tsel"
-          value={block}
-          disabled={textOff}
-          onChange={(e) => handleBlockChange(e.target.value)}
-          aria-label="Stile del paragrafo"
-          title="Stile del paragrafo"
-        >
-          <option value="p">Testo normale</option>
-          <option value="h1">Titolo 1</option>
-          <option value="h2">Titolo 2</option>
-          <option value="h3">Titolo 3</option>
-        </select>
-        {fontSelect}
-        {sizeControl}
-        <span className="nq-tsep" />
-        <ToolButton label="Grassetto" shortcut="bold" icon={<MdFormatBold />} disabled={textOff} onClick={() => exec("bold")} />
-        <ToolButton label="Corsivo" shortcut="italic" icon={<MdFormatItalic />} disabled={textOff} onClick={() => exec("italic")} />
-        <ToolButton label="Sottolineato" shortcut="underline" icon={<MdFormatUnderlined />} disabled={textOff} onClick={() => exec("underline")} />
-        <ToolButton label="Barrato" shortcut="strike" icon={<MdFormatStrikethrough />} disabled={textOff} onClick={() => exec("strikeThrough")} />
-        <div className="nq-menu-anchor">
-          <ToolButton
-            label="Colore del testo"
-            legend="colore"
-            icon={<MdFormatColorText className="nq-color-ico" data-color={colorKey || undefined} />}
-            disabled={textOff}
-            pressed={menu === "color"}
-            onClick={() => setMenu(menu === "color" ? null : "color")}
-          />
-          {menu === "color" && (
-            <>
-              <div className="nq-menu-backdrop" onClick={() => setMenu(null)} />
-              <div className="nq-menu nq-menu--swatches" role="dialog" aria-label="Colore del testo">
-                {textColorPanel}
-              </div>
-            </>
-          )}
-        </div>
-        <div className="nq-menu-anchor">
-          <ToolButton
-            label="Evidenzia"
-            legend="evid."
-            icon={<MdHighlight />}
-            disabled={textOff}
-            pressed={menu === "mark"}
-            onClick={() => setMenu(menu === "mark" ? null : "mark")}
-          />
-          {menu === "mark" && (
-            <>
-              <div className="nq-menu-backdrop" onClick={() => setMenu(null)} />
-              <div className="nq-menu nq-menu--swatches" role="dialog" aria-label="Evidenziatore">
-                {markPanel}
-              </div>
-            </>
-          )}
-        </div>
-        <ToolButton label="Cancella la formattazione" legend="pulisci" icon={<MdFormatClear />} disabled={textOff} onClick={() => withSelection(clearFormatting)} />
-        <span className="nq-tsep" />
-        <ToolButton label="Elenco puntato" shortcut="bullets" icon={<MdFormatListBulleted />} disabled={textOff} onClick={() => exec("insertUnorderedList")} />
-        <ToolButton label="Checklist" shortcut="checklist" icon={<MdChecklist />} disabled={textOff} onClick={handleChecklist} />
-        <ToolButton label="Link" shortcut="link" icon={<MdLink />} disabled={textOff} pressed={linkOpen} onClick={openLink} />
-        <ToolButton label="Inserisci un segno" shortcut="bookmark" icon={<MdOutlineBookmarkAdd />} onClick={insertBookmark} />
-        {linkOpen && linkInput}
-        <span className="nq-tsep" />
-        <ToolButton label="Inserisci tabella" shortcut="table" icon={<MdOutlineTableChart />} disabled={textOff} onClick={insertTable} />
-        <ToolButton label="Blocco di codice" shortcut="code" icon={<MdCode />} disabled={textOff} onClick={() => insertCodeBlock()} />
-        <ToolButton label="Inserisci immagine" legend="img" icon={<MdOutlineImage />} disabled={busy} onClick={() => void pickAndInsert("image")} />
-        <ToolButton label="Allega file" legend="file" icon={<MdOutlineAttachFile />} onClick={() => void pickFiles()} />
-        {onStorePdf && <ToolButton label="Inserisci un PDF (pagine nuove dopo questa)" legend="pdf" icon={<MdOutlinePictureAsPdf />} disabled={busy} onClick={() => void pickPdf()} />}
-        <div className="nq-menu-anchor">
-          <ToolButton
-            label="Inserisci vista di una raccolta"
-            legend="racc."
-            icon={<MdOutlineStorage />}
-            disabled={textOff}
-            pressed={menu === "views"}
-            onClick={() => {
-              commitEditor();
-              setMenu(menu === "views" ? null : "views");
-            }}
-          />
-          {menu === "views" && (
-            <>
-              <div className="nq-menu-backdrop" onClick={() => setMenu(null)} />
-              <div className="nq-menu" role="menu" aria-label="Vista di una raccolta" onMouseDown={(e) => e.preventDefault()}>
-                {viewsItems}
-              </div>
-            </>
-          )}
-        </div>
-        <span className="nq-tsep" />
-        {pageColorControls}
-        <span className="nq-tsep" />
-        <ToolButton
-          label={mode === "ink" ? "Torna al testo" : "Scrittura a mano"}
-          legend="mano"
-          icon={<MdOutlineGesture />}
-          pressed={mode === "ink"}
-          onClick={() => setMode(mode === "ink" ? "text" : "ink")}
-        />
-        {onOpenShortcuts && (
-          <ToolButton label="Scorciatoie" shortcut="help" icon={<MdKeyboard />} onClick={onOpenShortcuts} />
+      <div
+        className="nq-toolbar"
+        role="toolbar"
+        aria-label="Strumenti di scrittura"
+        onMouseDown={keepSelection}
+        onContextMenu={(e) => {
+          e.preventDefault();
+          setToolbarMenu({ x: e.clientX, y: e.clientY });
+        }}
+      >
+        {toolbarGroups.length > 0 ? (
+          toolbarGroups.map((g, i) => (
+            <Fragment key={g.id}>
+              {i > 0 && <span className="nq-tsep" />}
+              {g.nodes}
+            </Fragment>
+          ))
+        ) : (
+          <button type="button" className="nq-tb-empty" onClick={() => setToolbarSetup(true)}>
+            <MdTune aria-hidden="true" /> Barra nascosta: scegli cosa vedere
+          </button>
         )}
+        {linkOpen && linkInput}
       </div>
 
       {mode === "ink" && (

@@ -254,11 +254,13 @@ export const DEFAULT_SETTINGS = {
   groupsShareTodo: false,
   /** Notifica di sistema per i messaggi nuovi dei gruppi. */
   groupsNotifyMessages: true,
+  /** Comandi nascosti nella barra degli strumenti delle note, separati da virgole ("" = tutti visibili; widgets/notes/lib/toolbarConfig.ts). */
+  notesToolbarHidden: "",
 };
 
 export type AppSettings = typeof DEFAULT_SETTINGS;
 export type SettingKey = keyof AppSettings;
-export type SettingsGroup = "general" | "appearance" | "glow" | "glass" | "dashboard" | "study" | "youtube" | "companion" | "weather" | "sysmon" | "screentime" | "groups";
+export type SettingsGroup = "general" | "appearance" | "glow" | "glass" | "dashboard" | "study" | "youtube" | "companion" | "weather" | "sysmon" | "screentime" | "groups" | "notes";
 
 interface BaseDef {
   key: SettingKey;
@@ -565,6 +567,9 @@ export const SETTING_DEFS: SettingDef[] = [
     key: "companionColdC", group: "companion", section: "Meteo", type: "number", control: "input", min: -20, max: 20, step: 1, label: "Freddo da (°C)",
     description: "Sotto questa temperatura ogni tanto diventa un fiocco di neve.",
   },
+
+  // La barra delle note ha un pannello suo (widgets/notes/components/ToolbarSettings.tsx): qui solo la validazione.
+  { key: "notesToolbarHidden", custom: true, desktopOnly: true, group: "notes", section: "Barra degli strumenti", type: "text", maxLength: 400, label: "Comandi nascosti nella barra delle note" },
 ];
 
 /**
@@ -640,6 +645,7 @@ export const PER_DEVICE_SETTINGS: ReadonlySet<SettingKey> = new Set<SettingKey>(
   "screentimeDeviceFilter",
   "hourglassEventId",
   "syncEnabled",
+  "notesToolbarHidden",
 ]);
 
 const DEFS_BY_KEY = new Map<SettingKey, SettingDef>(SETTING_DEFS.map((d) => [d.key, d]));
