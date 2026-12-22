@@ -210,26 +210,6 @@ html.dk-doc #root {
   background: var(--display-texture), var(--desk-display);
 }
 
-/* Ombra: il corpo (l'ombra o la fiamma) lo disegna la faccia stessa (ombraRenderer), senza guscio né schermo. */
-:root[data-theme="ombra"] .dk-shell {
-  inset: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  box-shadow: none;
-  transform: none;
-}
-
-:root[data-theme="ombra"] .dk-shell::after {
-  display: none;
-}
-
-:root[data-theme="ombra"] .dk-screen {
-  overflow: visible;
-  border-radius: 0;
-  background: none;
-}
-
 .dk-face {
   flex: 1 1 auto;
   min-width: 0;
@@ -237,7 +217,7 @@ html.dk-doc #root {
 }
 
 /* La corda: dall'angolo di una finestra (o dal soffitto) fino al centro della cima del corpo. Parte dal punto
-   d'attacco e ruota verso il corpo (l'angolo lo dà la pagina). In Ombra è il filo d'ombra, col suo token. */
+   d'attacco e ruota verso il corpo (l'angolo lo dà la pagina). */
 .dk-thread {
   position: absolute;
   width: 1.6px;
@@ -303,16 +283,6 @@ html.dk-doc #root {
   0%, 100% { transform: translateY(0) scale(1.08, 0.9); }
   25%, 75% { transform: translateY(0) scale(1, 1); }
   50% { transform: translateY(-11%) scale(0.96, 1.05); }
-}
-
-/* Ombra non saltella: scivola (l'ombra) o galleggia (la fiamma), con un'onda e piegato in avanti. */
-:root[data-theme="ombra"] .dk-body[data-pose="hop"] .dk-move {
-  transform-origin: 50% 100%;
-  animation: dk-glide 1.2s ease-in-out infinite;
-}
-@keyframes dk-glide {
-  0%, 100% { transform: translateY(0) skewX(calc(var(--dk-dir) * -5deg)); }
-  50% { transform: translateY(-6%) skewX(calc(var(--dk-dir) * -9deg)); }
 }
 
 /* Guarda il mouse: si piega verso di lui. */

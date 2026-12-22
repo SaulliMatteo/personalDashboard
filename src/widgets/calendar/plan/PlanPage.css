@@ -1,5 +1,5 @@
 /* Pagina del piano di preparazione (mockup "Pianificatore" e "Ritardo", Notte/Opaco/Quaderno/Fosforo). Colori dai
-   token --plan-* (styles/tokens.css e tokens-varianti.css); Vetro e Ombra usano la versione di Notte coi loro token. */
+   token --plan-* (styles/tokens.css e tokens-varianti.css); Vetro usa la versione di Notte coi suoi token. */
 
 .plan-page {
   flex: 1;

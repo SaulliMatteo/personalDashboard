@@ -32,18 +32,6 @@
   --st-fun: var(--accent-2);
   --st-neutral: color-mix(in srgb, var(--text-muted) 45%, transparent);
 }
-/* Ombra di notte: bianco e grigi (focus il più chiaro), l'avviso in oro. */
-:root[data-theme="ombra"][data-mode="notte"] {
-  --st-fun: var(--accent-2);
-  --st-neutral: color-mix(in srgb, var(--text-muted) 70%, transparent);
-}
-/* Ombra di giorno (Fiamma): il focus è la fiamma dorata, lo svago l'argento scuro, l'avviso rosso. */
-:root[data-theme="ombra"][data-mode="giorno"] {
-  --st-focus: var(--accent-2);
-  --st-fun: var(--accent);
-  --st-neutral: color-mix(in srgb, var(--text-muted) 45%, transparent);
-  --st-warn: var(--danger);
-}
 
 /* Un pezzo colorato (barre, colonne, pallini). */
 .st-seg {
@@ -59,7 +47,6 @@
 :root[data-theme="quaderno"] .st-seg.is-fun { background: repeating-linear-gradient(45deg, var(--st-fun) 0 2px, transparent 2px 3.5px); }
 :root[data-theme="fosforo"] .st-seg { background: radial-gradient(circle, var(--c) 2.2px, transparent 2.6px) 0 0 / 7px 7px repeat; }
 :root[data-theme="vetro"] .st-seg { background: linear-gradient(180deg, var(--glass-shine), transparent 65%), var(--c); }
-:root[data-theme="ombra"][data-mode="giorno"] .st-seg.is-focus { background: var(--prog); }
 
 /* ---------- Linea del giorno (pagina) ---------- */
 .st-day {
@@ -394,30 +381,6 @@
 :root[data-theme="vetro"] .stw-split > .st-seg { border-radius: 99px; }
 :root[data-theme="vetro"] .stw-moment { border-radius: 12px; padding: 2px; background: var(--st-track); }
 :root[data-theme="vetro"] .stw-moment > .st-seg { border-radius: 10px; }
-
-/* OMBRA di notte: fili sottili e luminosi, spigoli vivi. */
-:root[data-theme="ombra"][data-mode="notte"] { --stw-nbar-h: 3px; --stw-split-h: 4px; }
-:root[data-theme="ombra"][data-mode="notte"] .stw-title { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; }
-:root[data-theme="ombra"][data-mode="notte"] .stw-nbar,
-:root[data-theme="ombra"][data-mode="notte"] .stw-split { border-radius: 0; overflow: visible; }
-:root[data-theme="ombra"][data-mode="notte"] .stw-split { gap: 4px; background: transparent; }
-:root[data-theme="ombra"][data-mode="notte"] .stw-nbar > .st-seg,
-:root[data-theme="ombra"][data-mode="notte"] .stw-split > .st-seg { border-radius: 0; }
-:root[data-theme="ombra"][data-mode="notte"] .stw .st-seg.is-focus { box-shadow: 0 0 9px var(--prog-glow); }
-:root[data-theme="ombra"][data-mode="notte"] .stw-moments { gap: 14px; }
-:root[data-theme="ombra"][data-mode="notte"] .stw-moment { border-radius: 0; overflow: visible; background: linear-gradient(var(--st-track), var(--st-track)) 50% 0 / 1px 100% no-repeat; }
-:root[data-theme="ombra"][data-mode="notte"] .stw-moments-lab { text-transform: uppercase; letter-spacing: 0.14em; font-size: 9px; }
-:root[data-theme="ombra"][data-mode="notte"] .stw-alert { background: transparent; border-left: 2px solid var(--st-warn); border-radius: 0; }
-
-/* OMBRA di giorno (Fiamma): pillole morbide, il focus è la fiamma. */
-:root[data-theme="ombra"][data-mode="giorno"] .stw-title { font-size: 15px; font-weight: 500; color: var(--text-secondary); letter-spacing: 0; }
-:root[data-theme="ombra"][data-mode="giorno"] .stw .st-seg.is-focus { box-shadow: 0 0 10px var(--prog-glow); }
-:root[data-theme="ombra"][data-mode="giorno"] .stw-nbar { overflow: visible; }
-:root[data-theme="ombra"][data-mode="giorno"] .stw-split { gap: 3px; background: transparent; overflow: visible; }
-:root[data-theme="ombra"][data-mode="giorno"] .stw-split > .st-seg { border-radius: 99px; }
-:root[data-theme="ombra"][data-mode="giorno"] .stw-moment { border-radius: 99px 99px 8px 8px; }
-:root[data-theme="ombra"][data-mode="giorno"] .stw-moments-lab { font-family: var(--font-flavor); font-style: italic; font-size: 12px; }
-:root[data-theme="ombra"] .stw .stw-num { font-weight: 300; }
 
 /* ---------- "Prima lo studio": righe delle materie (pagina e schermata di blocco, docs/mockup/widget/prima-lo-studio.html) ---------- */
 /* --c = colore scelto dall'utente per la materia (impostato in linea); senza, il focus del tema. */

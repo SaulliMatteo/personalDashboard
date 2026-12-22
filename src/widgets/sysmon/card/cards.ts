@@ -12,9 +12,8 @@ export const SYSMON_GAUGES: ThemeVariants<ComponentType<GaugeProps>> = {
   opaco: GaugeOpaco,
   quaderno: GaugeQuaderno,
   fosforo: GaugeFosforo,
-  // Vetro e Ombra usano quelli di Notte: con i loro token bastano (docs/TEMI.md).
+  // Vetro usa quelli di Notte: con i suoi token bastano (docs/TEMI.md).
   vetro: GaugeNotte,
-  ombra: GaugeNotte,
 };
 
 export const SYSMON_CHARTS: ThemeVariants<ComponentType<ChartProps>> = {
@@ -23,5 +22,4 @@ export const SYSMON_CHARTS: ThemeVariants<ComponentType<ChartProps>> = {
   quaderno: ChartQuaderno,
   fosforo: ChartFosforo,
   vetro: ChartNotte,
-  ombra: ChartNotte,
 };

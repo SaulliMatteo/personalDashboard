@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
-import { perMode, type ThemeVariants } from "../../../core/theme/variants";
-import { RingEclisse, RingFosforo, RingNotte, RingOpaco, RingQuaderno, RingStella, RingVetro, type RingProps } from "./rings";
+import type { ThemeVariants } from "../../../core/theme/variants";
+import { RingFosforo, RingNotte, RingOpaco, RingQuaderno, RingVetro, type RingProps } from "./rings";
 
 /**
  * Le parti di Tempo allo schermo che cambiano forma col tema (docs/mockup/widget/tempo-allo-schermo.html). Barre,
@@ -12,6 +12,4 @@ export const SCREENTIME_RINGS: ThemeVariants<ComponentType<RingProps>> = {
   quaderno: RingQuaderno,
   fosforo: RingFosforo,
   vetro: RingVetro,
-  // Ombra: due linguaggi, eclisse di notte e stella di giorno (docs/TEMI.md).
-  ombra: perMode({ notte: RingEclisse, giorno: RingStella }),
 };

@@ -53,13 +53,6 @@
 }
 :root[data-theme="vetro"] .stk-panel { padding: 26px 30px; border-radius: var(--radius-card); background: var(--card-gloss), var(--card-bg); border: var(--card-border); box-shadow: var(--card-shadow); backdrop-filter: blur(var(--blur)) saturate(175%); }
 :root[data-theme="vetro"] .stk h2 { font-weight: 600; }
-:root[data-theme="ombra"] .stk h2 { font-family: var(--font-flavor); font-weight: 300; font-size: 29px; }
-:root[data-theme="ombra"][data-mode="notte"] .stk { background: radial-gradient(40% 50% at 50% 42%, color-mix(in srgb, var(--core-glow) 8%, transparent), transparent 70%), var(--bg); }
-:root[data-theme="ombra"][data-mode="notte"] .stk-kicker { letter-spacing: 0.3em; }
-:root[data-theme="ombra"][data-mode="notte"] .stk-btn { border-radius: 0; }
-:root[data-theme="ombra"][data-mode="giorno"] .stk { background: radial-gradient(60% 50% at 50% 0%, var(--wall-top), transparent 70%), var(--bg); }
-:root[data-theme="ombra"][data-mode="giorno"] .stk-panel { position: relative; padding: 26px 30px; border-radius: var(--radius-card); background: var(--card-gloss), var(--card-bg); box-shadow: 0 12px 30px var(--fx-shadow); }
-:root[data-theme="ombra"][data-mode="giorno"] .stk-panel::after { content: ""; position: absolute; inset: -1px 18% auto; height: 2px; border-radius: 2px; background: var(--flame-line); box-shadow: 0 0 12px var(--flame-glow); }
 
 /* ---------- "Prima lo studio" (docs/mockup/widget/prima-lo-studio.html, parte 3): le materie al posto dell'anello ---------- */
 .stk-lockbig { width: 34px; height: 34px; color: var(--st-warn); }

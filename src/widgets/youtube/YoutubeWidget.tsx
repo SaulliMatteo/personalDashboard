@@ -41,7 +41,6 @@ const POSITION_TEXT = {
   },
   fosforo: positionOfTotal,
   vetro: continueFrom,
-  ombra: continueFrom,
 };
 
 /**
@@ -54,7 +53,6 @@ const LARGE_LAYOUT = {
   quaderno: { titleLeft: false, showCount: false, nextAsList: true },
   fosforo: { titleLeft: true, showCount: true, nextAsList: true },
   vetro: { titleLeft: true, showCount: true, nextAsList: true },
-  ombra: { titleLeft: true, showCount: true, nextAsList: true },
 };
 
 /** I pulsanti dentro la cella non devono arrivare alla cella (click, doppio click). */

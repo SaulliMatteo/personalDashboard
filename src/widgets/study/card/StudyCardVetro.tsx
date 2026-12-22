@@ -1,36 +1,23 @@
 import { createElement, type ComponentType, type CSSProperties, type MouseEvent } from "react";
 import type { SizeKey } from "../../../core/widgets/sizes";
 import { MODE_LABEL, formatHoursMinutes } from "../lib/format";
-import { CoreDial, DialFit, GlassDial, type DialProps } from "../components/dial/Dials";
+import { DialFit, GlassDial, type DialProps } from "../components/dial/Dials";
 import OthersToggle from "./OthersToggle";
 import StudyCell from "./StudyCell";
 import StudyControls from "./StudyControls";
 import StudyWide from "./StudyWide";
-import { useProgression } from "../progression/useProgression";
 import { useStudyCard, type StudyCardData } from "./useStudyCard";
 import "./StudyCardVetro.css";
 
 /**
- * Temi Vetro e Ombra (Temi Vetro e Ombra.html, `.st`): nel mockup la card ha la stessa disposizione nei due temi,
- * cambiano il quadrante e il CSS (prefisso `sv`; le regole di Ombra sono in fondo a StudyCardVetro.css).
- * Vetro: tubo di vetro, pulsanti a pillola, materie in piccole lastre. Ombra: il nucleo, righe sottili, cicli come
- * piccoli nuclei.
+ * Tema Vetro (Temi Vetro e Ombra.html, `.st`; CSS col prefisso `sv`): tubo di vetro, pulsanti a pillola, materie
+ * in piccole lastre.
  */
 export function StudyCardVetro({ size }: { size: SizeKey }) {
   return <StudyCardLayout size={size} dial={GlassDial} />;
 }
 
-/** Ombra: al posto del tempo di oggi, i frammenti di oggi sull'obiettivo ("155 / 240 frammenti"). */
-export function StudyCardOmbra({ size }: { size: SizeKey }) {
-  const progression = useProgression();
-  const fragments = progression
-    ? `${progression.todayFragments}${progression.todayGoalFragments > 0 ? ` / ${progression.todayGoalFragments}` : ""} frammenti`
-    : undefined;
-  return <StudyCardLayout size={size} dial={CoreDial} todayAs={fragments} />;
-}
-
-/** `todayAs`: cosa scrivere al posto del tempo di oggi nell'intestazione delle materie. */
-function StudyCardLayout({ size, dial, todayAs }: { size: SizeKey; dial: ComponentType<DialProps>; todayAs?: string }) {
+function StudyCardLayout({ size, dial }: { size: SizeKey; dial: ComponentType<DialProps> }) {
   const data = useStudyCard({ withWeek: size === "XL" });
 
   if (size === "S") {
@@ -78,7 +65,7 @@ function StudyCardLayout({ size, dial, todayAs }: { size: SizeKey; dial: Compone
   const body = (
     <div className="sv-body">
       {timer}
-      <Subjects data={data} max={4} withCycles={size === "L"} todayAs={todayAs} />
+      <Subjects data={data} max={4} withCycles={size === "L"} />
     </div>
   );
 
@@ -131,20 +118,16 @@ function Cycles({ data }: { data: StudyCardData }) {
   );
 }
 
-function Subjects({ data, max, withCycles, todayAs }: { data: StudyCardData; max: number; withCycles: boolean; todayAs?: string }) {
+function Subjects({ data, max, withCycles }: { data: StudyCardData; max: number; withCycles: boolean }) {
   const rows = data.fitRows(max);
   return (
     <div className="sv-subjects">
       <div className="sv-subjects-head">
         <span>Materie di {data.todayName}</span>
-        {todayAs ? (
-          <b>{todayAs}</b>
-        ) : (
-          <b>
-            {data.todayText}
-            {data.goalText && <span className="sv-muted"> / {data.goalText}</span>}
-          </b>
-        )}
+        <b>
+          {data.todayText}
+          {data.goalText && <span className="sv-muted"> / {data.goalText}</span>}
+        </b>
       </div>
       {rows.length === 0 && <p className="sv-empty">{data.emptyText}</p>}
       {rows.map((row) => (

@@ -24,7 +24,6 @@ const THEME_EFFECTS: ThemeVariants<"glow" | "glass"> = {
   quaderno: "glow",
   fosforo: "glow",
   vetro: "glass",
-  ombra: "glow",
 };
 
 /** Vetro: lo sfondo dietro il vetro (di questo dispositivo) e gli effetti, come nel mockup. */
@@ -84,8 +83,6 @@ function AppearanceTab() {
   const accentKeys = ACCENT_KEYS[theme.mode];
   const effectiveAccent = theme.accent.toLowerCase();
   const isPreset = ACCENT_PRESETS.some((p) => p.color.toLowerCase() === effectiveAccent);
-  // Ombra chiama le varianti "Ombra" e "Fiamma"; gli altri temi "Giorno" e "Notte".
-  const modeLabels = THEMES[settings.theme].modeLabels;
   const effects = useThemeVariant(THEME_EFFECTS);
 
   function pickAccent(color: string) {
@@ -141,7 +138,7 @@ function AppearanceTab() {
         <div className="sp-segmented" role="radiogroup" aria-label="Variante">
           {MODE_OPTIONS.map((option) => {
             const selected = settings.themeMode === option.value;
-            const label = option.value === "auto" ? option.label : (modeLabels?.[option.value] ?? option.label);
+            const label = option.label;
             return (
               <button
                 key={option.value}
@@ -161,7 +158,7 @@ function AppearanceTab() {
       <div className="sp-block">
         <div className="sp-block-head">
           <h3>
-            Colore accent <span className="sp-block-sub">per la variante {modeLabels?.[theme.mode] ?? theme.mode}</span>
+            Colore accent <span className="sp-block-sub">per la variante {theme.mode}</span>
           </h3>
           <button type="button" className="sp-link" disabled={!settings[accentKeys.override]} onClick={() => updateSetting(accentKeys.override, false)}>
             Usa quello del tema

@@ -39,7 +39,6 @@ export const HEADER_SLOT_AUTO: ThemeVariants<string> = {
   quaderno: "none",
   fosforo: "clock",
   vetro: "study",
-  ombra: "study",
 };
 
 export const DEFAULT_SETTINGS = {
@@ -147,12 +146,6 @@ export const DEFAULT_SETTINGS = {
    */
   studyPlanDayStart: "09:00",
   studyPlanDayEnd: "21:00",
-  /**
-   * Livello più alto raggiunto nella progressione (1–7, widgets/study/lib/progression.ts): il livello non scende mai.
-   * Viaggia col sync come le altre impostazioni; le Prove si ricalcolano dalle sessioni. Lo scrive lo Studio da solo:
-   * nessuna voce in SETTING_DEFS (il valore si ripulisce in progression.ts).
-   */
-  studyLevelReached: 1,
 
   // ---- Widget: Clessidra delle scadenze ----
   /**
@@ -714,7 +707,8 @@ export function accentFor(settings: AppSettings, mode: ThemeMode): string | null
 }
 
 /** Vecchi valori del tema (prima dei 4 temi) -> tema nuovo, così l'utente non perde la scelta. */
-const LEGACY_THEMES: Record<string, ThemeId> = { dark: "notte", light: "quaderno", system: "notte" };
+/** Temi che non ci sono più: Ombra (tolto il 2026-12-23) torna a Notte. */
+const LEGACY_THEMES: Record<string, ThemeId> = { dark: "notte", light: "quaderno", system: "notte", ombra: "notte" };
 
 /**
  * Converte i valori salvati da versioni precedenti PRIMA della validazione

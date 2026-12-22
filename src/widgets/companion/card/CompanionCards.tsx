@@ -192,34 +192,6 @@ export function CompanionCardVetro({ size }: CardProps) {
   );
 }
 
-/**
- * Ombra (Temi Vetro e Ombra.html, card di Pixy): la faccia libera sulla card, a destra il fumetto in Spectral corsivo
- * con un filo a sinistra e, sotto, nome e stato. La faccia è il corpo di Ombra (ombraRenderer.ts): ombra di notte, fiamma di giorno.
- */
-export function CompanionCardOmbra({ size }: CardProps) {
-  const { name, status, out } = useCompanionCard();
-  if (size === "S") {
-    return (
-      <article className="widget cm cm--S">
-        <Face />
-      </article>
-    );
-  }
-  return (
-    <article className={`widget cm cm--${size} dk-host`}>
-      {size === "M" && out ? <DeskOutPanel /> : <Face className="cm-face" />}
-      {size === "M" && !out && <DeskSendButton />}
-      <div className="cm-text">
-        <div className="cm-bubble-slot">
-          <Bubble className="cm-bubble" />
-        </div>
-        <span className="cm-name">{name}</span>
-        <span className="cm-status">{status}</span>
-      </div>
-    </article>
-  );
-}
-
 /** Fosforo: faccia a punti dentro una "lente" sul display. */
 export function CompanionCardFosforo({ size }: CardProps) {
   const { name, status, out } = useCompanionCard();

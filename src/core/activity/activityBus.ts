@@ -35,18 +35,6 @@ export interface StudyTimerSnapshot {
   changedAt: number;
 }
 
-/** Riassunto della progressione dello Studio (widgets/study/lib/progression.ts) per la card delle rune (Ombra). */
-export interface StudyProgressSummary {
-  /** Livello e grado della Serie già scritti in numeri romani ("III"; grado "" = nessuna serie). */
-  levelText: string;
-  gradeText: string;
-  fullCores: number;
-  coreFill: number;
-  coreCap: number;
-  /** Cosa viene dopo, già scritto ("Prova del livello III tra 520 frammenti"). */
-  nextText: string;
-}
-
 /** Una materia dello Studio com'è oggi: la legge "Prima lo studio" di Tempo allo schermo, che non conosce lo Studio. */
 export interface StudySubjectToday {
   id: number;
@@ -96,8 +84,6 @@ export interface ActivityStatus {
   studyTimer: StudyTimerSnapshot | null;
   /** Guardiano dello Studio: sei su un'app che distrae da un po' ("glare") o è partita la notifica ("alarm"). */
   studyGuard: "glare" | "alarm" | null;
-  /** Progressione dello Studio; null finché non è calcolata. */
-  studyProgress: StudyProgressSummary | null;
 }
 
 export type ActivityEvent =
@@ -144,7 +130,6 @@ const IDLE: ActivityStatus = {
   studySubjectsDayStart: 0,
   studyTimer: null,
   studyGuard: null,
-  studyProgress: null,
 };
 
 let status: ActivityStatus = IDLE;

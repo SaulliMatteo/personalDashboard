@@ -109,7 +109,7 @@
 }
 
 /* ---------- Schede dei temi ---------- */
-/* Sei temi in tre colonne, anteprima con barra laterale e quattro card (Temi Vetro e Ombra.html). */
+/* I temi in tre colonne, anteprima con barra laterale e quattro card (Temi Vetro e Ombra.html). */
 .sp-themes {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -240,27 +240,6 @@
   --pv-b: var(--preview-vetro-notte-b);
   --pv-border: var(--preview-vetro-notte-border);
   --pv-radius: var(--preview-vetro-notte-radius);
-}
-
-.sp-theme--ombra {
-  --pv-bg: var(--preview-ombra-bg);
-  --pv-a: var(--preview-ombra-a);
-  --pv-b: var(--preview-ombra-b);
-  --pv-border: var(--preview-ombra-border);
-  --pv-radius: var(--preview-ombra-radius);
-}
-
-/* nel mockup il foglio di Ombra ha anche il bordo */
-.sp-theme--ombra .sp-theme-preview {
-  border: var(--pv-border);
-}
-
-:root[data-mode="giorno"] .sp-theme--ombra {
-  --pv-bg: var(--preview-ombra-giorno-bg);
-  --pv-a: var(--preview-ombra-giorno-a);
-  --pv-b: var(--preview-ombra-giorno-b);
-  --pv-border: var(--preview-ombra-giorno-border);
-  --pv-radius: var(--preview-ombra-giorno-radius);
 }
 
 .sp-theme-name {

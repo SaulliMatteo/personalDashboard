@@ -4,9 +4,8 @@ import "./sidebar.css";
 import { useActivityStatus } from "../../core/activity/activityBus";
 import { useNav } from "../../core/nav/useNav";
 import { useSettings } from "../../core/settings/useSettings";
-import { perMode, useThemeVariant, type ThemeVariants } from "../../core/theme/variants";
+import { useThemeVariant, type ThemeVariants } from "../../core/theme/variants";
 import ProgressBar from "../../ui/ProgressBar";
-import "../../ui/runes.css";
 
 /** Simbolo accanto al titolo dell'app, uno per tema (mockup). */
 const LOGOS: ThemeVariants<React.JSX.Element | null> = {
@@ -36,36 +35,10 @@ const LOGOS: ThemeVariants<React.JSX.Element | null> = {
       <path d="M9 13.5a3.3 3.3 0 0 0 2.4 3.6" stroke="var(--on-accent)" strokeWidth="1.6" fill="none" strokeLinecap="round" opacity=".8" />
     </svg>
   ),
-  // Ombra: eclisse di notte, stella di giorno.
-  ombra: perMode({
-    notte: (
-      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-        <defs>
-          <filter id="sb-logo-ombra" x="-50%" y="-50%" width="200%" height="200%">
-            <feGaussianBlur stdDeviation="1.4" />
-          </filter>
-        </defs>
-        <circle cx="12" cy="12" r="7.6" fill="var(--core-glow)" filter="url(#sb-logo-ombra)" />
-        <circle cx="12" cy="12" r="7" fill="var(--core-fill)" />
-        <circle cx="12" cy="12" r="7" fill="none" stroke="var(--core-glow)" strokeWidth=".6" />
-      </svg>
-    ),
-    giorno: (
-      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-        <defs>
-          <filter id="sb-logo-fiamma" x="-50%" y="-50%" width="200%" height="200%">
-            <feGaussianBlur stdDeviation="1.6" />
-          </filter>
-        </defs>
-        <path d="M12 1.5l2.2 8.3 8.3 2.2-8.3 2.2L12 22.5l-2.2-8.3L1.5 12l8.3-2.2z" fill="var(--core-glow)" filter="url(#sb-logo-fiamma)" />
-        <path d="M12 3l1.8 7.2L21 12l-7.2 1.8L12 21l-1.8-7.2L3 12l7.2-1.8z" fill="var(--core-fill)" stroke="var(--accent-2)" strokeWidth=".5" />
-      </svg>
-    ),
-  }),
 };
 
-/** La card in fondo alla barra laterale: "Obiettivo di oggi" in Notte e Vetro, le rune in Ombra (mockup). */
-const SIDE_CARD: ThemeVariants<"goal" | "runes" | null> = { notte: "goal", opaco: null, quaderno: null, fosforo: null, vetro: "goal", ombra: "runes" };
+/** "Obiettivo di oggi" in fondo alla barra laterale: solo Notte e Vetro (mockup). */
+const SHOW_GOAL: ThemeVariants<boolean> = { notte: true, opaco: false, quaderno: false, fosforo: false, vetro: true };
 
 /** "2h 05m". */
 function hoursMinutes(seconds: number): string {
@@ -92,38 +65,6 @@ function GoalCard({ goalSeconds }: { goalSeconds: number }) {
   );
 }
 
-/** Ombra: le rune della progressione dello Studio (dal bus delle attività); apre la scheda Rune. */
-function RunesCard() {
-  const { studyProgress: p } = useActivityStatus();
-  const { settings } = useSettings();
-  const { openWidgetDetail } = useNav();
-  if (!p) return null;
-  return (
-    <button type="button" className="sidebar-goal sidebar-runes" onClick={() => openWidgetDetail("study", "runes")} aria-label={`Le tue rune: livello ${p.levelText}. ${p.nextText}`}>
-      <dl className="runes">
-        <dt>Nome:</dt>
-        <dd>{settings.userName.trim() || "Tu"}</dd>
-        <dt>Livello:</dt>
-        <dd>{p.levelText}</dd>
-        <dt>Serie:</dt>
-        <dd>{p.gradeText || "nessuna"}</dd>
-        <dt>Nuclei:</dt>
-        <dd>{p.fullCores}/7</dd>
-        {p.coreCap > 0 && (
-          <>
-            <dt>Frammenti:</dt>
-            <dd>
-              {p.coreFill}/{p.coreCap}
-            </dd>
-          </>
-        )}
-      </dl>
-      {p.coreCap > 0 && <ProgressBar value={p.coreFill / p.coreCap} label="Riempimento del nucleo" />}
-      <span className="sidebar-runes-next">{p.nextText}</span>
-    </button>
-  );
-}
-
 /** `extraNav`: voci in più sotto "Dashboard", passate da app/ (es. la Stanza comune dei Gruppi). */
 function Sidebar({ extraNav }: { extraNav?: ReactNode }) {
   const { view, goToDashboard, openSettings } = useNav();
@@ -131,8 +72,7 @@ function Sidebar({ extraNav }: { extraNav?: ReactNode }) {
   const logo = useThemeVariant(LOGOS);
   // L'obiettivo di oggi lo calcola lo Studio (materie di oggi o impostazione generale): 0 = nessun obiettivo.
   const { studyTodayGoalSeconds } = useActivityStatus();
-  const sideCard = useThemeVariant(SIDE_CARD);
-  const showGoal = sideCard === "goal" && studyTodayGoalSeconds > 0;
+  const showGoal = useThemeVariant(SHOW_GOAL) && studyTodayGoalSeconds > 0;
 
   const item = (label: string, active: boolean, onClick: () => void) => (
     <button
@@ -162,7 +102,6 @@ function Sidebar({ extraNav }: { extraNav?: ReactNode }) {
 
       <div className="sidebar-bottom">
         {showGoal && <GoalCard goalSeconds={studyTodayGoalSeconds} />}
-        {sideCard === "runes" && <RunesCard />}
         <button
           type="button"
           className={`nav-item setting-button${view.type === "settings" ? " active" : ""}`}

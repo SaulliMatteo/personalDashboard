@@ -1,6 +1,6 @@
 /* ==========================================================================
    TOKEN DI TEMA. Unico posto in cui vivono i colori.
-   - il tema si sceglie con <html data-theme="notte|opaco|quaderno|fosforo|vetro|ombra">
+   - il tema si sceglie con <html data-theme="notte|opaco|quaderno|fosforo|vetro">
      (impostazione "theme"); i valori vengono dai mockup in
      temi-dashboard/docs/design/temi/
    - --accent viene sovrascritto da <html style> solo se "accentOverride"
@@ -63,13 +63,8 @@
   --preview-vetro-b: rgba(255, 255, 255, 0.5);
   --preview-vetro-border: 0;
   --preview-vetro-radius: 5px;
-  --preview-ombra-bg: #030304;
-  --preview-ombra-a: #EEEDE8;
-  --preview-ombra-b: #0A0A0B;
-  --preview-ombra-border: 1px solid rgba(230, 224, 210, 0.15);
-  --preview-ombra-radius: 2px;
 
-  /* Token usati solo da Vetro e Ombra (Temi Vetro e Ombra.html): negli altri temi
+  /* Token usati solo da Vetro (Temi Vetro e Ombra.html): negli altri temi
      restano spenti, così ogni tema li ha definiti. */
   --accent-2: var(--accent);
   --font-flavor: var(--font-title);
@@ -87,50 +82,8 @@
   --glass-knob: var(--text-primary);
   /* pulsante principale "di vetro": riflesso in alto e alone del suo colore */
   --btn-glass-shadow: none;
-  /* Ombra: lucido delle card, il nucleo (eclisse o stella), barre di progresso e luce del puntatore. */
+  /* lucido fisso delle card (spento) */
   --card-gloss: linear-gradient(transparent, transparent);
-  --core-fill: var(--panel-bg);
-  --core-ink: var(--text-primary);
-  --core-glow: transparent;
-  --prog: var(--accent);
-  --prog-glow: transparent;
-  --rune-glow: transparent;
-  --fx-light: transparent;
-  --fx-shadow: transparent;
-  --fx-len: 0px;
-  /* Ombra: filo chiaro sugli angoli tagliati, testo nascosto che si rivela al passaggio,
-     fiamma sul bordo alto, alone in cima allo sfondo e scintille del puntatore (Fiamma). */
-  --cut: 0px;
-  --cut-edge: transparent;
-  --cut-edge-2: transparent;
-  --text-hidden: var(--text-muted);
-  --flame-line: none;
-  --flame-glow: transparent;
-  --wall-top: transparent;
-  --spark-hot: transparent;
-  --spark-glow: transparent;
-  /* Ombra: colori del Pixy (core/pixy/render/ombraRenderer.ts); l'inchiostro è --face-on o --accent. */
-  --pixy-body-1: transparent;
-  --pixy-body-2: transparent;
-  --pixy-body-3: transparent;
-  --pixy-body-line: transparent;
-  --pixy-body-glow: transparent;
-  --pixy-ink-glow: transparent;
-  --pixy-eye-dot: transparent;
-  --pixy-halo: transparent;
-  --pixy-flame: transparent;
-  --pixy-flame-line: transparent;
-  --pixy-flame-glow: transparent;
-  --pixy-deco: transparent;
-  --pixy-fill: transparent;
-  --pixy-pop: transparent;
-  --pixy-blush: transparent;
-  --pixy-steel: transparent;
-  --pixy-cool: transparent;
-  --pixy-screen: transparent;
-  --pixy-lens-l: transparent;
-  --pixy-lens-r: transparent;
-  --pixy-mask: transparent;
   /* Calendario (widgets/calendar, mockup docs/design/calendario/): valori derivati, ritoccati per tema sotto. */
   --cal-line: var(--divider);
   --cal-head-bg: var(--surface-3);
@@ -161,8 +114,8 @@
   /* Linee dentro le card del Calendario (agenda del 2×1 e 2×2): più visibili di --divider sul fondo della card. */
   --cal-card-line: var(--divider);
 
-  /* Pianificatore a ritroso del Calendario (widgets/calendar/plan): valori di partenza derivati dal tema (Notte,
-     Vetro e Ombra); Notte, Opaco, Quaderno e Fosforo hanno i valori dei mockup in fondo al file. */
+  /* Pianificatore a ritroso del Calendario (widgets/calendar/plan): valori di partenza derivati dal tema (Notte e
+     Vetro); Notte, Opaco, Quaderno e Fosforo hanno i valori dei mockup in fondo al file. */
   --plan-late: var(--warn);
   --plan-fill: var(--accent);
   --plan-track: var(--panel-bg);
@@ -1494,270 +1447,6 @@
 }
 
 /* ==========================================================================
-   OMBRA: nero assoluto, rune bianche, il nucleo a eclisse. Variante nativa:
-   notte ("Ombra"); il giorno ("Fiamma", alabastro e argento) è in
-   tokens-varianti.css. Unica eccezione: le due varianti cambiano anche forma
-   (card con angoli tagliati di notte, arrotondate con il filo di fiamma di
-   giorno), con perMode di core/theme/variants.ts e i selettori data-mode.
-   ========================================================================== */
-:root[data-theme="ombra"] {
-  color-scheme: dark;
-
-  --font-family: "Figtree Variable", system-ui, sans-serif;
-  --font-display: "Spectral", Georgia, serif;
-  --display-weight: 300;
-  --display-tracking: 0;
-  --font-title: "Figtree Variable", system-ui, sans-serif;
-  --font-flavor: "Spectral", Georgia, serif;
-  --title-weight: 600;
-  --heading-weight: 300;
-  --body-size: 14px;
-  --line-height: 1.5;
-
-  --bg: #000000;
-  --main-bg: #000000;
-  --bg-sidebar: #000000;
-  --sidebar-border: 1px solid rgba(238, 237, 232, 0.05);
-  --sidebar-width: 224px;
-
-  --accent-2: #8B8F99;
-  --card-gloss: linear-gradient(165deg, rgba(255, 255, 255, 0.04), transparent 38%);
-  --core-fill: #000000;
-  --core-ink: #EEEDE8;
-  --core-glow: rgba(238, 237, 232, 0.85);
-  --prog: #EEEDE8;
-  --prog-glow: rgba(238, 237, 232, 0.45);
-  --rune-glow: rgba(238, 237, 232, 0.35);
-  --fx-light: rgba(238, 237, 232, 0.05);
-  --fx-shadow: rgba(0, 0, 0, 0.95);
-  --fx-len: 26px;
-  --cut: 12px;
-  --cut-edge: rgba(238, 237, 232, 0.22);
-  --cut-edge-2: rgba(238, 237, 232, 0.14);
-  --text-hidden: #5D5B55;
-  --flame-line: none;
-  --flame-glow: transparent;
-  --wall-top: transparent;
-  --spark-hot: transparent;
-  --spark-glow: transparent;
-  /* Pixy: l'ombra (corpo nero col bordo che luccica, occhi chiari luminosi). */
-  --pixy-body-1: #1D1D20;
-  --pixy-body-2: #060606;
-  --pixy-body-3: #000000;
-  --pixy-body-line: rgba(238, 237, 232, 0.25);
-  --pixy-body-glow: rgba(238, 237, 232, 0.28);
-  --pixy-ink-glow: rgba(244, 242, 236, 0.85);
-  --pixy-eye-dot: #000000;
-  --pixy-halo: transparent;
-  --pixy-flame: transparent;
-  --pixy-flame-line: transparent;
-  --pixy-flame-glow: transparent;
-  --pixy-deco: #F4F2EC;
-  --pixy-fill: #151515;
-  --pixy-pop: #E8E4DA;
-  --pixy-blush: rgba(238, 237, 232, 0.22);
-  --pixy-steel: #C9CCD2;
-  --pixy-cool: #F4F2EC;
-  --pixy-screen: rgba(140, 170, 255, 0.35);
-  --pixy-lens-l: rgba(200, 80, 70, 0.55);
-  --pixy-lens-r: rgba(80, 120, 200, 0.55);
-  --pixy-mask: #0D0D0D;
-
-  --bg-card: #080808;
-  --card-bg: #080808;
-  --card-border: 1px solid rgba(240, 238, 230, 0.08);
-  --card-shadow: none;
-  --card-transform: none;
-  --radius-card: 2px;
-  --widget-padding: 18px;
-  --grid-gap: 12px;
-  --main-padding: 20px 22px;
-  --main-gap: 14px;
-
-  --panel-bg: #050505;
-  --panel-border: 1px solid rgba(238, 237, 232, 0.08);
-  --radius-panel: 2px;
-  --display-bg: #050505;
-  --display-texture: none;
-  --display-border: 1px solid rgba(238, 237, 232, 0.08);
-  --radius-display: 2px;
-
-  --border-subtle: rgba(238, 237, 232, 0.08);
-  --divider: rgba(238, 237, 232, 0.08);
-  --row-active-bg: rgba(238, 237, 232, 0.06);
-  --row-active-border: rgba(238, 237, 232, 0.16);
-  --track: rgba(238, 237, 232, 0.08);
-  --tick-off: rgba(238, 237, 232, 0.1);
-  --tick-off-long: rgba(238, 237, 232, 0.2);
-  --bar-off: rgba(238, 237, 232, 0.1);
-  --dot-off: rgba(238, 237, 232, 0.12);
-  --dot-on: #EEEDE8;
-
-  --text-primary: #EEEDE8;
-  --text-secondary: #A4A29B;
-  --text-muted: #66645E;
-  --text-soft: #C9C7C0;
-
-  --accent: #EEEDE8;
-  --accent-strong: color-mix(in srgb, var(--accent) 70%, #ffffff);
-  --on-accent: #030304;
-  --success: #C9C7C0;
-  --success-text: #C9C7C0;
-  --warn: #C9A15A;
-  --led: #EEEDE8;
-  --danger: #C8615A;
-  --on-danger: #030304;
-
-  --surface-1: rgba(238, 237, 232, 0.03);
-  --surface-2: rgba(238, 237, 232, 0.06);
-  --surface-3: rgba(238, 237, 232, 0.11);
-
-  --radius-item: 3px;
-  --btn-primary-bg: var(--accent);
-  --btn-primary-fg: var(--on-accent);
-  --btn-ghost-border: 1px solid rgba(238, 237, 232, 0.12);
-  --btn-ghost-fg: #EEEDE8;
-  --chip-bg: transparent;
-  --chip-fg: var(--text-secondary);
-  --slot-border: 1px dashed rgba(238, 237, 232, 0.14);
-  --slot-bg: transparent;
-  --slot-fg: #66645E;
-  --slot-gap: 6px;
-  --slot-font-size: 13px;
-  --slot-weight: 400;
-  --slot-svg-display: block;
-  --slot-svg-stroke: 1.6;
-  --slot-text-display: none;
-  --slot-plus-font: inherit;
-  --slot-plus-size: 30px;
-
-  --nav-active-bg: rgba(238, 237, 232, 0.06);
-  --nav-active-fg: #EEEDE8;
-  --nav-fg: #66645E;
-
-  --bubble-bg: transparent;
-  --bubble-fg: #A4A29B;
-  --bubble-radius: 0;
-  --face-on: #EEEDE8;
-  --face-halo: rgba(238, 237, 232, 0.1);
-
-  --thumb-bg: linear-gradient(135deg, #1A1B1E 0%, #070708 100%);
-  --thumb-play-bg: rgba(238, 237, 232, 0.85);
-  --thumb-play-fg: #030304;
-  --thumb-badge-bg: rgba(0, 0, 0, 0.75);
-  --thumb-track: rgba(238, 237, 232, 0.15);
-
-  --highlight: var(--accent-soft);
-  --overlay: rgba(0, 0, 0, 0.7);
-  --modal-bg: #0A0A0B;
-  --modal-border: 1px solid rgba(238, 237, 232, 0.1);
-  --shadow-pop: 0 30px 80px rgba(0, 0, 0, 0.8);
-  --focus-ring: 2px solid var(--accent);
-
-  --group-work: var(--accent);
-  --group-break: var(--study-break);
-  --group-off: var(--tick-off-long);
-  --group-bar-track: var(--track);
-  --group-soon-border: var(--slot-border);
-  --group-me-bg: var(--accent-soft);
-  --group-rank-1: var(--accent);
-  --group-rank-2: var(--text-secondary);
-  --group-rank-3: var(--accent-2);
-  --group-rank-n: var(--text-muted);
-  --group-seg-bg: var(--surface-3);
-  --group-seg-fg: var(--text-primary);
-  --group-seg-idle: var(--text-muted);
-
-  --field-bg: rgba(238, 237, 232, 0.03);
-  --field-border: 1px solid rgba(238, 237, 232, 0.12);
-  --field-focus: 1px solid rgba(238, 237, 232, 0.45);
-  --field-error: 1px solid rgba(200, 97, 90, 0.55);
-  --modal-title-weight: 500;
-
-  --group-warn-fg: var(--warn);
-  --group-warn-bg: rgba(201, 161, 90, 0.1);
-  --group-warn-border: 1px solid rgba(201, 161, 90, 0.3);
-  --group-danger-card: var(--card-bg);
-  --group-danger-border: 1px solid rgba(200, 97, 90, 0.45);
-  --group-danger-soft: rgba(200, 97, 90, 0.14);
-  --group-danger-line: 1px solid rgba(200, 97, 90, 0.28);
-  --group-danger-row: transparent;
-  --group-tabs-line: 1px solid rgba(238, 237, 232, 0.08);
-  --group-subject-0: #EEEDE8;
-  --group-subject-1: #8E8E92;
-  --group-subject-2: #5F5F63;
-  --group-subject-3: #8F7068;
-  --group-subject-other: rgba(238, 237, 232, 0.14);
-
-  --scene-bg: #030304;
-  --scene-wall: #030304;
-  --scene-floor: #000000;
-  --scene-floor-line: rgba(238, 237, 232, 0.06);
-  --scene-win: #050506;
-  --scene-win-frame: rgba(238, 237, 232, 0.14);
-  --scene-win-sw: 4;
-  --scene-mullion: 3;
-  --scene-moon: #EEEDE8;
-  --scene-star: #66645E;
-  --scene-shelf: #0A0A0B;
-  --scene-board: #121214;
-  --scene-b1: #1F1F22;
-  --scene-b2: #2A2A2E;
-  --scene-b3: #161618;
-  --scene-chair: #0E0E10;
-  --scene-top: #121214;
-  --scene-top-hi: #1A1A1D;
-  --scene-front: #0A0A0B;
-  --scene-head: #000000;
-  --scene-head-stroke: rgba(238, 237, 232, 0.3);
-  --scene-head-sw: 1.5;
-  --scene-body: #0A0A0B;
-  --scene-face: #EEEDE8;
-  --scene-page: #A4A29B;
-  --scene-lamp: #1F1F22;
-  --scene-lamp-on: #2A2A2E;
-  --scene-lamp-off: #161618;
-  --scene-bulb-on: #EEEDE8;
-  --scene-bulb-brk: #8B8F99;
-  --scene-cone: rgba(238, 237, 232, 0.07);
-  --scene-cone-op: 1;
-  --scene-pool: rgba(238, 237, 232, 0.14);
-  --scene-warm: rgba(139, 143, 153, 0.08);
-  --scene-mug: #1F1F22;
-  --scene-steam: #66645E;
-  --scene-line: none;
-  --scene-sw: 0;
-  --scene-plate-bg: #050505;
-  --scene-free-fg: #66645E;
-  --scene-dot-a: #000;
-  --scene-dot-b: #000;
-  --scene-dot-r: #000;
-  --scene-plate-border: rgba(238, 237, 232, 0.12);
-  --scene-pill-work-bg: rgba(238, 237, 232, 0.08);
-  --scene-pill-work-fg: #EEEDE8;
-  --scene-pill-break-bg: rgba(139, 143, 153, 0.14);
-  --scene-pill-break-fg: #A4A8B2;
-
-  --note-page-bg: #050505;
-  --note-page-ink: #EEEDE8;
-  --note-page-pattern: none;
-  --note-page-border: 1px solid rgba(238, 237, 232, 0.08);
-  --note-page-shadow: none;
-  --note-margin: transparent;
-  --note-postit-bg: #1A1A1D;
-  --note-postit-ink: #EEEDE8;
-  --note-key-shadow: none;
-  --tint-salvia: #1E2420;
-  --tint-salvia-ink: #C9D3C0;
-  --tint-blu: #1B2026;
-  --tint-blu-ink: #C3D1E0;
-  --tint-senape: #26211A;
-  --tint-senape-ink: #E3CFA2;
-  --tint-malva: #241E24;
-  --tint-malva-ink: #DCCBD8;
-}
-
-/* ==========================================================================
    NOTES: palette di pagine, testo ed evidenziatore — variante GIORNO
    (la notte è in tokens-varianti.css). Dipendono solo dalla variante, non dal
    tema: una pagina crema resta leggibile in ogni tema. .nq-export-light forza
@@ -1915,38 +1604,10 @@
   --cal-seg-item-radius: 999px;
 }
 
-/* Ombra: carta nera (di giorno chiara) con filo sottile, raggi del tema (stretti di notte, morbidi di giorno).
-   Le linee della griglia un po' più visibili del --divider, quasi invisibile sul nero. */
-:root[data-theme="ombra"] {
-  --cal-line: var(--row-active-border);
-  --cal-head-bg: var(--surface-2);
-  --cal-cell-bg: var(--card-bg);
-  --cal-cell-out-bg: var(--bg);
-  --cal-cell-today-bg: color-mix(in srgb, var(--text-primary) 6%, var(--card-bg));
-  --cal-hour-line: var(--divider);
-  --cal-today-col: var(--surface-1);
-  --cal-note-border: var(--text-muted);
-  --cal-now: var(--text-primary);
-  --cal-event-bg: var(--surface-2);
-  --cal-event-border: var(--card-border);
-  --cal-chip-radius: var(--radius-item);
-  --cal-block-border: var(--card-border);
-  --cal-block-radius: var(--radius-item);
-  --cal-filter-off-bg: transparent;
-  --cal-filter-on-bg: var(--nav-active-bg);
-  --cal-filter-on-fg: var(--nav-active-fg);
-  --cal-seg-bg: transparent;
-  --cal-seg-border: var(--panel-border);
-  --cal-seg-on-bg: var(--accent);
-  --cal-seg-on-fg: var(--on-accent);
-  --cal-seg-radius: var(--radius-item);
-  --cal-seg-item-radius: var(--radius-item);
-}
-
 /* ==========================================================================
    PIANIFICATORE A RITROSO per tema (widgets/calendar/plan, mockup "Pianificatore" e "Ritardo"). Per ora solo
-   Notte, Opaco, Quaderno e Fosforo: Vetro e Ombra prendono i valori di partenza di :root (la versione di Notte coi
-   loro token). La variante opposta di ogni tema è in tokens-varianti.css.
+   Notte, Opaco, Quaderno e Fosforo: Vetro prende i valori di partenza di :root (la versione di Notte coi
+   suoi token). La variante opposta di ogni tema è in tokens-varianti.css.
    ========================================================================== */
 
 :root[data-theme="notte"] {
@@ -2060,8 +1721,8 @@
 
 /* ==========================================================================
    CLESSIDRA DELLE SCADENZE (widgets/hourglass, mockup "Clessidra" e docs/mockup/widget/clessidra-extra.html).
-   Per ora solo Notte, Opaco, Quaderno e Fosforo: Vetro e Ombra prendono i valori di partenza (la versione di Notte
-   coi loro token). Quasi tutto segue i token del Pianificatore (--plan-*), così le varianti giorno/notte vengono da
+   Per ora solo Notte, Opaco, Quaderno e Fosforo: Vetro prende i valori di partenza (la versione di Notte
+   coi suoi token). Quasi tutto segue i token del Pianificatore (--plan-*), così le varianti giorno/notte vengono da
    sole; quelle che cambiano davvero sono in tokens-varianti.css.
    Dichiarati anche su [data-pigment]: in Opaco il pigmento ridefinisce --accent e il testo dentro la cella, e una
    var() si risolve dove la proprietà è dichiarata.
@@ -2166,7 +1827,7 @@
    PIXY GUARDIANO DELLA CONCENTRAZIONE (widgets/study/guard, mockup docs/mockup/widget/guardiano-extra.html).
    Due superfici: quelle dello Studio (barra delle tre scelte, resoconto del pomodoro, riga del report: in Opaco col
    pigmento salvia della pagina) e quelle neutre delle impostazioni e del dialog delle app consentite. Per ora solo
-   Notte, Opaco, Quaderno e Fosforo: Vetro e Ombra prendono i valori di partenza (la versione di Notte coi loro token).
+   Notte, Opaco, Quaderno e Fosforo: Vetro prende i valori di partenza (la versione di Notte coi suoi token).
    Quasi tutto segue i token di base, che hanno già la loro variante; quelle che cambiano davvero sono in
    tokens-varianti.css. Dichiarati anche su [data-pigment], come la Clessidra.
    ========================================================================== */
@@ -2271,8 +1932,7 @@
 /* ==========================================================================
    PIXY SUL DESKTOP (widgets/companion/desk, mockup docs/mockup/widget/pixy-desktop-extra.html).
    Il quadratino (mockup pixy-desktop-vivo.html: guscio, bordo chiaro intorno, schermo, filo) e il fumetto della
-   finestra "pixy"; il pulsantino della card e il riquadro "è uscito". Vetro ha il suo vetro lucido; in Ombra il corpo
-   lo disegna la faccia (ombraRenderer: ombra o fiamma) e il guscio sparisce (desk.css). Opaco usa il pigmento di
+   finestra "pixy"; il pulsantino della card e il riquadro "è uscito". Vetro ha il suo vetro lucido. Opaco usa il pigmento di
    Pixy (blu polvere): la finestra "pixy" mette data-pigment sul suo contenitore. Varianti in tokens-varianti.css.
    ========================================================================== */
 

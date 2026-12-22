@@ -1,10 +1,9 @@
 import { createElement, useEffect, useMemo, useState, type ComponentType, type MouseEvent, type ReactNode } from "react";
 import Sidebar from "../features/sidebar/Sidebar";
 import { useSettings } from "../core/settings/useSettings";
-import { perMode, useThemeVariant, type ThemeVariants } from "../core/theme/variants";
-import EmberSparks from "./EmberSparks";
+import { useThemeVariant, type ThemeVariants } from "../core/theme/variants";
 import GlassWall from "./GlassWall";
-import { usePointerFx, type PointerFx } from "./usePointerFx";
+import { usePointerFx } from "./usePointerFx";
 import RoomNavItem from "../social/room/RoomNavItem";
 import CompactBar from "../ui/CompactBar";
 import { useCompact } from "../core/layout/useCompact";
@@ -28,30 +27,15 @@ const WALLS: ThemeVariants<ComponentType | null> = {
   quaderno: null,
   fosforo: null,
   vetro: GlassWall,
-  ombra: null,
 };
 
-/**
- * Effetti che seguono il puntatore (usePointerFx): il riflesso del vetro, che si spegne con l'impostazione
- * `glassSheen`; in Ombra le ombre proiettate e la luce sullo sfondo.
- */
-const POINTER_FX: ThemeVariants<(PointerFx & { sheenSetting?: boolean }) | null> = {
-  notte: null,
-  opaco: null,
-  quaderno: null,
-  fosforo: null,
-  vetro: { local: true, shadow: false, wall: false, sheenSetting: true },
-  ombra: { local: false, shadow: true, wall: true },
-};
-
-/** Sopra l'app, solo con le animazioni accese: le scintille di Fiamma. */
-const OVERLAYS: ThemeVariants<ComponentType | null> = {
-  notte: null,
-  opaco: null,
-  quaderno: null,
-  fosforo: null,
-  vetro: null,
-  ombra: perMode({ notte: null, giorno: EmberSparks }),
+/** Il riflesso del vetro che segue il puntatore (usePointerFx): solo Vetro, si spegne con `glassSheen`. */
+const POINTER_SHEEN: ThemeVariants<boolean> = {
+  notte: false,
+  opaco: false,
+  quaderno: false,
+  fosforo: false,
+  vetro: true,
 };
 
 /** La voce "Widget" (il catalogo) del menu del telefono: sul desktop il catalogo si apre dalla griglia. */
@@ -96,12 +80,9 @@ function AppShell({ children, scroll = true, compactBar }: { children: ReactNode
 
   const { settings } = useSettings();
   const Wall = useThemeVariant(WALLS);
-  const fx = useThemeVariant(POINTER_FX);
-  const Overlay = useThemeVariant(OVERLAYS);
+  const sheen = useThemeVariant(POINTER_SHEEN);
   // Sul telefono non c'è un puntatore da seguire; il riflesso del vetro si può spegnere.
-  const fxOn = !compact && settings.animationsEnabled && (!fx?.sheenSetting || settings.glassSheen);
-  usePointerFx(fxOn ? fx : null);
-  const overlay = !compact && settings.animationsEnabled && Overlay ? createElement(Overlay) : null;
+  usePointerFx(sheen && !compact && settings.animationsEnabled && settings.glassSheen);
 
   const deco = (
     <>
@@ -110,7 +91,7 @@ function AppShell({ children, scroll = true, compactBar }: { children: ReactNode
         <span className="app-deco-fill" />
         <span className="app-deco-ring" />
       </div>
-      {/* Lo sfondo dietro il vetro (Vetro: la stanza sfocata o l'immagine scelta; Ombra: la luce del puntatore). */}
+      {/* Lo sfondo dietro il vetro (Vetro: la stanza sfocata o l'immagine scelta). */}
       <div className="app-wall" aria-hidden="true">
         {Wall && createElement(Wall)}
       </div>
@@ -124,7 +105,6 @@ function AppShell({ children, scroll = true, compactBar }: { children: ReactNode
         {deco}
         <Sidebar extraNav={<RoomNavItem />} />
         <main className={mainClass}>{children}</main>
-        {overlay}
       </div>
     );
   }

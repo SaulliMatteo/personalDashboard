@@ -13,7 +13,6 @@ export const FT_CELLS: ThemeVariants<ComponentType> = {
   opaco: FtCellOpaco,
   quaderno: FtCellQuaderno,
   fosforo: FtCellFosforo,
-  // Vetro e Ombra usano quella di Notte: con i loro token basta (docs/TEMI.md).
+  // Vetro usa quella di Notte: con i suoi token basta (docs/TEMI.md).
   vetro: FtCellNotte,
-  ombra: FtCellNotte,
 };

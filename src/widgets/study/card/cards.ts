@@ -5,7 +5,7 @@ import StudyCardNotte from "./StudyCardNotte";
 import StudyCardOpaco from "./StudyCardOpaco";
 import StudyCardQuaderno from "./StudyCardQuaderno";
 import StudyCardFosforo from "./StudyCardFosforo";
-import { StudyCardOmbra, StudyCardVetro } from "./StudyCardVetro";
+import { StudyCardVetro } from "./StudyCardVetro";
 
 /**
  * Ogni tema ha la sua card: nei mockup cambiano anche i pezzi, non solo i
@@ -17,5 +17,4 @@ export const STUDY_CARDS: ThemeVariants<ComponentType<{ size: SizeKey }>> = {
   quaderno: StudyCardQuaderno,
   fosforo: StudyCardFosforo,
   vetro: StudyCardVetro,
-  ombra: StudyCardOmbra,
 };

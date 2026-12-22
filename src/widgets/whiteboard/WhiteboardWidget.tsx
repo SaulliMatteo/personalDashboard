@@ -47,7 +47,6 @@ const WIDE_LAYOUTS: ThemeVariants<ComponentType> = {
   quaderno: WideSheet,
   fosforo: WideSplit,
   vetro: WideSplit,
-  ombra: WideSplit,
 };
 
 /** 1×1 ultra minimal: tutta la cella è il pulsante che apre la lavagna. */

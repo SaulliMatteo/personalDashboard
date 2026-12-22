@@ -5,8 +5,7 @@ import type { RingClass, RingColor, RingPart } from "./ringParts";
  * Anello del widget, una forma per tema (docs/mockup/widget/tempo-allo-schermo.html): il giro è diviso tra i pezzi.
  * Serve per le classi della giornata (Piccola) e per riempire una sola quantità (il focus della Media: il resto è
  * "off", spento). Notte archi sottili staccati, Opaco spessi a taglio netto, Quaderno tacche (focus più lunghe),
- * Fosforo un cerchio di punti, Vetro un tubo col filo di vetro, Ombra di notte un'eclisse (disco nero con la corona
- * luminosa), Ombra di giorno una stella di raggi (i più lunghi per il focus).
+ * Fosforo un cerchio di punti, Vetro un tubo col filo di vetro.
  */
 export interface RingProps {
   parts: RingPart[];
@@ -160,45 +159,6 @@ export function RingVetro(props: RingProps) {
           {arcs(props.parts, { thick, gap: 3, cap: "round" })}
           <circle cx="50" cy="50" r={r - thick / 2 - 0.6} fill="none" stroke="var(--glass-line)" strokeWidth="0.8" />
           <circle cx="50" cy="50" r={r + thick / 2 + 0.6} fill="none" stroke="var(--glass-line)" strokeWidth="0.8" />
-        </>
-      }
-    />
-  );
-}
-
-/** Ombra di notte: eclisse, un disco nero con la corona sottile; il focus brilla. */
-export function RingEclisse(props: RingProps) {
-  const thick = 2.4;
-  const r = 50 - thick / 2 - 3;
-  const glow = (cls: RingColor) => (cls === "focus" || cls === "warn" ? "drop-shadow(0 0 3px var(--core-glow))" : undefined);
-  return (
-    <Frame
-      {...props}
-      ring={
-        <>
-          <circle cx="50" cy="50" r={r - 6} fill="var(--core-fill)" stroke="var(--st-track)" strokeWidth="1" />
-          {arcs(props.parts, { thick, gap: 7, cap: "butt", margin: 3, glow })}
-        </>
-      }
-    />
-  );
-}
-
-/** Ombra di giorno: stella di raggi con l'alone dorato dietro; il focus ha i raggi più lunghi e la fiamma. */
-export function RingStella(props: RingProps) {
-  const lines = rays(props.parts, 36, 37, (cls) => ({
-    r2: cls === "focus" || cls === "warn" ? 49 : cls === "fun" ? 45.5 : cls === "neutral" ? 43 : 41,
-    width: cls === "focus" || cls === "warn" ? 2.6 : 1.7,
-    stroke: cls && cls !== "off" ? VAR[cls] : "var(--tick-off)",
-    glow: cls === "focus" || cls === "warn" ? "drop-shadow(0 0 2.5px var(--prog-glow))" : undefined,
-  }));
-  return (
-    <Frame
-      {...props}
-      ring={
-        <>
-          <circle cx="50" cy="50" r="30" fill="var(--wall-top)" />
-          {lines}
         </>
       }
     />

@@ -18,7 +18,6 @@ const NOTICE_PLACE: ThemeVariants<"above" | "inside"> = {
   quaderno: "above",
   fosforo: "inside",
   vetro: "above",
-  ombra: "above",
 };
 
 /**

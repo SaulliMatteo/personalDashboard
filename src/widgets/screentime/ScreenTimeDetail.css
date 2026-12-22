@@ -956,8 +956,6 @@
 :root[data-theme="fosforo"] .std-switch::after { border-radius: 0; }
 :root[data-theme="opaco"] .std-block.is-on { background: var(--pg-light, var(--surface-1)); border-color: var(--text-primary); }
 :root[data-theme="opaco"] .std-block.is-on .std-switch { background: var(--text-primary); }
-:root[data-theme="ombra"][data-mode="notte"] .std-block { border-radius: 0; border-width: 0 0 0 2px; border-color: var(--divider); }
-:root[data-theme="ombra"][data-mode="notte"] .std-block.is-on { border-color: var(--st-warn); }
 
 /* ---------- "Prima lo studio": scheda e dialog (docs/mockup/widget/prima-lo-studio.html) ---------- */
 .psl-state {
@@ -1048,4 +1046,3 @@
 :root[data-theme="fosforo"] .psl-state b { font-weight: 500; text-transform: lowercase; }
 :root[data-theme="opaco"] .psl-state { background: var(--pg-light, var(--surface-1)); border: 1.5px solid var(--text-primary); }
 :root[data-theme="opaco"] .psl-state .psl-ico { color: var(--text-primary); }
-:root[data-theme="ombra"][data-mode="notte"] .psl-state { border-radius: 0; border-left: 2px solid var(--st-warn); }

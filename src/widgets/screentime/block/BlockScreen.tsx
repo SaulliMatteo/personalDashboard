@@ -52,7 +52,7 @@ export default function BlockScreen({ pigment }: { pigment: Pigment }) {
 
   if (!shown) return <div className="stk" />;
 
-  const Ring = resolveVariant(SCREENTIME_RINGS, theme, mode);
+  const Ring = resolveVariant(SCREENTIME_RINGS, theme);
   const run = (action: () => Promise<unknown>) => () => {
     if (busy) return;
     setBusy(true);

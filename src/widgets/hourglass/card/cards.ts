@@ -13,7 +13,6 @@ export const HOURGLASS_CARDS: ThemeVariants<ComponentType<{ size: SizeKey }>> = 
   opaco: HourglassCardNotte,
   quaderno: HourglassCardNotte,
   fosforo: HourglassCardFosforo,
-  // Vetro e Ombra: per ora la card di Notte coi loro token (eccezione temporanea di CLAUDE.md)
+  // Vetro: per ora la card di Notte coi suoi token (eccezione temporanea di CLAUDE.md)
   vetro: HourglassCardNotte,
-  ombra: HourglassCardNotte,
 };

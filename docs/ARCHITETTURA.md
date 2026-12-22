@@ -153,12 +153,10 @@ src/
 ```
 study/
 ├─ index.ts                  WidgetDefinition (nome, taglie, provider, pagina di dettaglio)
-├─ StudyProviders.tsx        il provider del widget: TimerProvider e, dentro, ProgressionProvider
+├─ StudyProviders.tsx        il provider del widget: TimerProvider
 ├─ StudyWidget.tsx/.css      widget in dashboard (1x1 anello aperto, 2x2 con elenco materie)
-├─ StudyDetail.tsx/.css      pagina a schermo intero: schede Timer, Report, Prospettiva e (solo Ombra) Rune
-├─ detail/                   TimerTab, SubjectList, ReportTab, PerspectiveTab, RunesTab (+ css accanto)
-├─ progression/              ProgressionProvider (carica le sessioni, calcola, salva il livello, pubblica
-│                            `studyProgress` sul bus per la barra laterale) e useProgression
+├─ StudyDetail.tsx/.css      pagina a schermo intero: schede Timer, Report e Prospettiva
+├─ detail/                   TimerTab, SubjectList, ReportTab, PerspectiveTab (+ css accanto)
 ├─ components/               TimerRing, ModeToggle, SubjectSettingsPopup, NumberField
 ├─ timer/                    TimerContext (stato e logica), useTimerView (come si DISEGNA il timer),
 │                            alerts.ts (suono di fine fase), autoStop.ts (quando fermarsi da solo:
@@ -166,20 +164,8 @@ study/
 │                            guardApp.ts (Guardiano della concentrazione, docs/WIDGET.md)
 ├─ guard/                    barra delle tre scelte, resoconto, riga del report, impostazioni del Guardiano
 ├─ data/studyRepository.ts   tutte le query SQL di Studio
-└─ lib/                      format.ts, colors.ts, report.ts, schedule.ts, progression.ts (funzioni pure)
+└─ lib/                      format.ts, colors.ts, report.ts, schedule.ts (funzioni pure)
 ```
-
-Progressione (`lib/progression.ts`, regole in cima al file, prove in `scripts/studio/progression.test.mts`): 1 minuto
-= 1 frammento, il nucleo n contiene n×1000 frammenti, livelli I–VII (dal III serve anche la Prova: 5 giorni su 7
-sull'obiettivo, esito fissato appena è certo), Serie coi gradi I–VII e tratti sugli ultimi 30 giorni. Si calcola in
-ogni tema ma si vede solo in Ombra (scheda Rune, card delle rune nella barra laterale, frammenti di oggi sulla card).
-Le Prove non si salvano: si ricalcolano dalle sessioni (sincronizzate), con gli obiettivi attuali delle materie.
-Si salva solo il livello più alto raggiunto, nell'impostazione sincronizzata `studyLevelReached`, così il livello non
-scende mai, nemmeno se cambiano gli obiettivi. Scelta fatta con l'utente al posto di una tabella `study_trials`:
-un tipo nuovo in `sync_records` avrebbe fatto rifiutare a Supabase ogni blocco del sync finché non si applicava la
-migrazione.
-Il livello resta tuo: viaggia solo tra i tuoi dispositivi col sync e non va ai Gruppi (deciso con l'utente, quindi
-niente tabella sul server e nessun livello nella classifica, anche se il mockup lo mostra).
 
 ### Il widget YouTube (`widgets/youtube/`)
 
@@ -262,9 +248,7 @@ core/pixy/
 ├─ engine/                   logica PURA: face.ts (parametri ed emozioni), animator.ts (interpola, battiti di ciglia,
 │                            sguardo, respiro), personalities.ts (frasi, ritmo, ritocchi), poses.ts (pose e varianti),
 │                            snapshot.ts (BrainSnapshot: lo stato del cervello che serve per animare)
-├─ themePersonality.ts       temi che decidono il carattere (Ombra: per variante), sopra a companionPersonality
-└─ render/                   stili grafici: ledRenderer.ts (matrice LED), solidRenderer.ts, ombraRenderer.ts (i due
-                             corpi di Ombra), styles.ts (registro); costumes.ts (forme dei costumi: fiamma, coperta,
+└─ render/                   stili grafici: ledRenderer.ts (matrice LED), solidRenderer.ts, styles.ts (registro); costumes.ts (forme dei costumi: fiamma, coperta,
                              libro…) e sdf.ts (distanze)
 ```
 
@@ -352,14 +336,13 @@ restringe (`min-width: 0`, testi con l'ellissi) invece di allargarsi.
 1. Nel widget che "sa" la cosa: `publishActivity({...})` (stato) o `emitActivityEvent({...})` (momento),
    da `core/activity/activityBus.ts` (aggiungi il tipo lì).
 2. In `widgets/companion/engine/brain.ts`: gestiscilo in `handleEvent` o `decideBehavior`.
-3. Se serve una frase: una chiave in `personalities.ts` per ogni personalità (anche Sarcastico e Stoico di Ombra).
+3. Se serve una frase: una chiave in `personalities.ts` per ogni personalità.
 
 ### Mandare una notifica di sistema
 1. Un nuovo `kind` in `AppNotificationKind` (`core/notify/notifier.ts`), poi `sendAppNotification({ kind, title, body })`
    dal widget (rispettando le sue impostazioni di notifica). Mai `sendNotification` del plugin direttamente.
 2. In `widgets/companion/notify/pixyNotifications.ts`: espressione, emoji e chiave della frase per quel `kind`;
-   se la frase è nuova, una chiave in `personalities.ts` per ogni personalità. Se la posa porta un oggetto, va
-   pensato anche per Ombra (`ombraRenderer.ts`): un costume nuovo lì si vede a punti finché non lo si ridisegna.
+   se la frase è nuova, una chiave in `personalities.ts` per ogni personalità.
 
 ### Cambiare lo schema del DB
 Aggiungi un elemento **in fondo** a `core/db/migrations.ts` (`version` = ultima + 1).

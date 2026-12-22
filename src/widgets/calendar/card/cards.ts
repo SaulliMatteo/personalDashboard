@@ -15,7 +15,6 @@ export const CALENDAR_CARDS: ThemeVariants<ComponentType<{ size: SizeKey }>> = {
   opaco: CalendarCardOpaco,
   quaderno: CalendarCardQuaderno,
   fosforo: CalendarCardFosforo,
-  // Vetro e Ombra: la card di base, che prende colori e forme dai token del tema
+  // Vetro: la card di base, che prende colori e forme dai token del tema
   vetro: CalendarCardNotte,
-  ombra: CalendarCardNotte,
 };

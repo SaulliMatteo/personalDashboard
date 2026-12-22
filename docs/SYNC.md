@@ -43,7 +43,7 @@ zero), `round.test.mts` (due dispositivi su SQLite vero e un server finto), `fil
 - I tipi accesi sono `SYNC_KINDS` in `syncSetup.ts`: uno nuovo entra nel registro da solo al primo giro.
 - Un tipo nuovo va prima aggiunto al check `sync_records_kind` su Supabase: `sync_push` scrive un blocco intero in una
   volta, e un tipo sconosciuto fa rifiutare tutto il blocco, quindi il sync di ogni cosa si ferma finché la
-  migrazione non è applicata. Per dati piccoli si può usare un'impostazione (come `studyLevelReached` dello Studio).
+  migrazione non è applicata. Per dati piccoli si può usare un'impostazione sincronizzata.
 - Tabelle con `origin: true` (`study_sessions`, `screen_usage`): `origin_device` NULL = riga fatta qui; al push diventa
   l'id di questo dispositivo, al pull torna NULL se è il mio. I totali dei Gruppi contano solo le sessioni con
   `origin_device` NULL; limiti e menu dell'icona di Tempo allo schermo solo le righe di qui.

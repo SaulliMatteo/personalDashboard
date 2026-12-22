@@ -1,6 +1,6 @@
 //! Come si muove Pixy sulla barra e in "Esplora" (puro, provato con `cargo test`; mockup
 //! docs/mockup/widget/pixy-desktop-vivo.html e pixy-desktop-corde.html). Niente braccia né gambe: si sposta a
-//! saltellini (in Ombra scivola), sale i fianchi a gradini, si cala dall'angolo di una finestra con la corda, si
+//! saltellini, sale i fianchi a gradini, si cala dall'angolo di una finestra con la corda, si
 //! appende sotto i soffitti e passa di corda in corda, salta e si butta dai bordi, cade, vola lanciato.
 //!
 //! Tempi in secondi (`t` cresce sempre), posizioni in pixel fisici: `cx` = centro, `bottom` = fondo del corpo.

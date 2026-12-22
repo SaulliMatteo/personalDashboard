@@ -26,6 +26,6 @@ export const studyWidget: WidgetDefinition = {
   roomControls: RoomTimerControls,
   // nella chat degli amici: invito a studiare insieme
   chatActions: [inviteChatAction],
-  // Il timer deve continuare a girare anche se il widget non è in dashboard (e con lui la progressione).
+  // Il timer deve continuare a girare anche se il widget non è in dashboard.
   provider: StudyProviders,
 };

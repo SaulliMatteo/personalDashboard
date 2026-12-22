@@ -143,8 +143,7 @@ focus e serie, limiti, pause e sessioni, settimana, etichette delle date, dispos
   frase, sotto i 250 via anche la barra delle classi. Limiti, pausa e permesso del telefono sono **un solo avviso**, il più urgente (`pickAlert` in
   `lib/widgetText.ts`: app bloccata → proroga in corso → limite all'80 % → pausa oltre `screentimeBreakMinutes` →
   permesso), e con l'avviso le app
-  sono meno. L'anello ha una forma per tema (`card/rings.tsx`, `SCREENTIME_RINGS`; Ombra con `perMode`:
-  eclisse di notte, stella di giorno), il resto cambia forma col CSS. Il dettaglio sta tutto nella pagina.
+  sono meno. L'anello ha una forma per tema (`card/rings.tsx`, `SCREENTIME_RINGS`), il resto cambia forma col CSS. Il dettaglio sta tutto nella pagina.
 - Pagina (`ScreenTimeDetail.tsx` + `detail/`): `usePeriodData` legge il giorno o la settimana dal DB e per oggi usa le
   righe del provider; si rilegge a ogni `revision` (una categoria cambiata a mano si vede anche nei giorni passati;
   dopo un giro del sync con `screen_usage` il provider rilegge, `onSyncApplied`). Il
@@ -181,8 +180,8 @@ da fare, piena fatto), chip tratteggiato = nota collegata. Griglia fatta a mano 
 ```
 calendar/
 ├─ index.ts                  WidgetDefinition (taglie 2×2, 1×1, 2×1; pagina; mini; provider)
-├─ CalendarWidget.tsx        card per tema con useThemeVariant(CALENDAR_CARDS) (card/cards.ts; Vetro e Ombra per ora
-│                            usano la card di base)
+├─ CalendarWidget.tsx        card per tema con useThemeVariant(CALENDAR_CARDS) (card/cards.ts; Vetro per ora
+│                            usa la card di base)
 ├─ CalendarDetail.tsx/.css   pagina: Mese / Settimana / Giorno (l'ultima vista in meta), filtri, evento rapido,
 │                            pannello; legge l'intento "calendar" (openView / new delle card, openPlan dello Studio)
 ├─ CalendarWatchProvider.tsx sempre montato: hooks/useCalendarWatch.ts manda i promemoria (solo con l'app aperta,
@@ -225,7 +224,7 @@ calendar/
 ### Pianificatore a ritroso (`plan/`, `lib/planner.ts`, `core/calendar/`)
 
 Dal pannello di un evento con una materia: "Pianifica la preparazione" (o "Apri il piano"). Mockup "Pianificatore" e
-"Ritardo", per ora solo Notte, Opaco, Quaderno e Fosforo (Vetro e Ombra: versione di Notte coi loro token
+"Ritardo", per ora solo Notte, Opaco, Quaderno e Fosforo (Vetro: versione di Notte coi suoi token
 `--plan-*`, in fondo a `tokens.css` e `tokens-varianti.css`). Non cambia mai niente da solo: ogni modifica è un
 pulsante.
 
@@ -257,8 +256,8 @@ pulsante.
 Quanto manca alle scadenze del Calendario: la sabbia è il tempo, la barra sotto la preparazione (solo con un piano).
 Mockup: tavola "Clessidra" di `docs/mockup/widget/mockup-clessidra-pianificatore-pixy.html` e
 `docs/mockup/widget/clessidra-extra.html` (scelta della scadenza, ultime 24 ore in 1×2/2×2, stati vuoti, interruttore
-nella categoria, telefono). Per ora solo Notte, Opaco, Quaderno e Fosforo; Vetro e Ombra usano la card di Notte coi
-loro token `--hg-*` (in fondo a `tokens.css` e `tokens-varianti.css`). Pigmento Opaco: `senape`.
+nella categoria, telefono). Per ora solo Notte, Opaco, Quaderno e Fosforo; Vetro usa la card di Notte coi
+suoi token `--hg-*` (in fondo a `tokens.css` e `tokens-varianti.css`). Pigmento Opaco: `senape`.
 
 ```
 hourglass/
@@ -296,8 +295,8 @@ Pixy guarda l'app in primo piano durante il **lavoro** del pomodoro (cronometro 
 distrazioni. Mockup: tavola "Pixy guardiano" di `docs/mockup/widget/mockup-clessidra-pianificatore-pixy.html` e
 `docs/mockup/widget/guardiano-extra.html` (tre scelte nella dashboard, resoconto, riga "Concentrazione" del report,
 impostazioni, dialog delle app consentite, telefono). Per ora solo Notte, Opaco (pigmento salvia della pagina dello
-Studio; impostazioni e dialog neutri), Quaderno (post-it, che resta chiaro anche di notte) e Fosforo; Vetro e Ombra
-prendono i valori di partenza dei token `--guard-*` (in fondo a `tokens.css` e `tokens-varianti.css`).
+Studio; impostazioni e dialog neutri), Quaderno (post-it, che resta chiaro anche di notte) e Fosforo; Vetro
+prende i valori di partenza dei token `--guard-*` (in fondo a `tokens.css` e `tokens-varianti.css`).
 
 ```
 study/
@@ -345,8 +344,7 @@ Windows e macOS; su Linux e sul telefono l'opzione non c'è (sul telefono la pag
 `docs/mockup/widget/pixy-desktop-extra.html` (pulsante nella card 2×2 e nella pagina, card "è uscito"; le scelte
 stanno nella scheda "Sul desktop" della pagina) e `docs/mockup/widget/pixy-desktop-vivo.html` (seconda versione,
 approvata: **solo il quadratino**, niente braccia né gambe, e come si muove). Tutti e 6 i temi: Notte, Opaco
-(pigmento blu polvere di Pixy), Quaderno (post-it), Fosforo, Vetro (vetro lucido col riflesso, `--desk-sheen`) e Ombra
-(il corpo lo disegna la faccia, ombra o fiamma, e il guscio sparisce). Token `--desk-*` in fondo a `tokens.css` e
+(pigmento blu polvere di Pixy), Quaderno (post-it), Fosforo, Vetro (vetro lucido col riflesso, `--desk-sheen`). Token `--desk-*` in fondo a `tokens.css` e
 `tokens-varianti.css`.
 
 ```
@@ -384,7 +382,7 @@ companion/desk/
   si allunga. "In un angolo" non sale oltre il posto del fumetto. Prove: `cargo test --lib desk_pixy`.
 - **Come si muove** (`motion.rs`, puro, mockup `pixy-desktop-vivo.html` e `pixy-desktop-corde.html`). Pose (`data-pose` in `desk.css`): `rest`,
   `look` (si piega verso il mouse vicino, a meno di 140 px), `hop` (cammina, sulla barra e in Esplora: saltelli
-  continui a 36 px/s; **niente rotolata**, tolta dall'utente; in Ombra scivola o galleggia con un'onda, `dk-glide`),
+  continui a 36 px/s; **niente rotolata**, tolta dall'utente),
   `climb` (sale il fianco come un bruco: si allunga, poi è il 35% del lato più su, un gradino ogni 0,6 s; lo
   spostamento si fa **alla fine** del gradino, `pending`, così l'animazione finisce dove va il corpo), `peek` (inclinato sul bordo),
   `over` (si cala: va fino all'**angolo vero** della finestra, si sporge e gira sullo spigolo; alla fine il corpo è

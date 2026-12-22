@@ -62,7 +62,7 @@ export interface FacePlacement {
 /**
  * Campiona una forma dello spazio della faccia (luminosità 0..1 in punti) su un canvas piccolo e la disegna
  * ingrandita, del colore dato, nel canvas di `ctx`. Copre anche i margini visibili intorno alla faccia (dove
- * escono i costumi). Lo usa anche il renderer di Ombra per i costumi che disegna a punti.
+ * escono i costumi).
  */
 export function paintField(
   ctx: CanvasRenderingContext2D,

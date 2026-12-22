@@ -13,7 +13,6 @@ import type { PoseId } from "../../core/pixy/engine/poses";
 import { PERSONALITIES } from "../../core/pixy/engine/personalities";
 import { readSystemSnapshot } from "../../core/system/systemApi";
 import { FACE_STYLES } from "../../core/pixy/render/styles";
-import { useThemePersonality } from "../../core/pixy/themePersonality";
 import { publishMyPixy } from "../../core/pixy/myPixy";
 import { pixyLook, pixyText } from "./notify/pixyNotifications";
 import { renderNotificationFace } from "./notify/renderNotificationFace";
@@ -55,8 +54,7 @@ export function CompanionProvider({ children }: { children: ReactNode }) {
 
   const disabled = useMemo(() => parseDisabled(settings.companionDisabledAnimations), [settings.companionDisabledAnimations]);
 
-  // In Ombra il carattere lo decide la variante (themePersonality.ts); altrove quello scelto.
-  const personality = useThemePersonality(settings.companionPersonality);
+  const personality = settings.companionPersonality;
   const personalityRef = useLatestRef(personality);
 
   const config: BrainConfig = useMemo(
