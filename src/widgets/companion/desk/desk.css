@@ -96,6 +96,16 @@
   gap: 8px;
 }
 
+.dk-page-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.dk-page-row > .dk-btn {
+  flex: 1;
+}
+
 .dk-page-note {
   margin: 0;
   font-size: max(11.5px, var(--fs-min));
@@ -534,12 +544,6 @@ html.dk-doc #root {
   padding-top: 18px;
   font-size: 13px;
   color: var(--text-secondary);
-}
-
-.dk-options-note {
-  margin: 0;
-  padding: 10px 0 4px;
-  border-top: 1px solid var(--divider);
 }
 
 /* Scheda "Sul desktop" della pagina (DeskSection): le scelte con le righe delle impostazioni (DeskOptions). */

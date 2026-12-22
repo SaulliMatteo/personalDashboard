@@ -72,13 +72,6 @@
   color: var(--danger);
 }
 
-.widget-catalog-description {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--text-muted);
-}
-
 .widget-catalog-settings {
   padding-top: 6px;
   border-top: 1px solid var(--divider);
@@ -191,8 +184,6 @@
 :root[data-compact] .widget-catalog-card > .widget-catalog-settings {
   grid-column: 1 / -1;
 }
-
-:root[data-compact] .widget-catalog-description,
 :root[data-compact] .widget-catalog-status {
   display: none;
 }

@@ -18,6 +18,7 @@ import { isMac } from "../../core/system/platform";
 import "./CompanionDetail.css";
 import { DeskPageAction, DeskSection } from "./desk/DeskCardParts";
 import { deskPixySupported } from "./desk/deskApi";
+import InfoTip from "../../ui/InfoTip";
 
 const CATEGORY_LABELS: Record<AppCategory, string> = {
   coding: "programmazione",
@@ -240,7 +241,16 @@ function CompanionDetail() {
           <DeskPageAction />
 
           <section className="companion-card">
-            <h2 className="companion-card-title">Cosa vede adesso</h2>
+            <h2 className="companion-card-title">
+              <span className="itip-label">
+                Cosa vede adesso
+                <InfoTip label="Cosa vede adesso">
+                  {SYSTEM_SIGNALS
+                    ? "Tutto resta sul PC e si dimentica subito: nessun titolo di finestra si salva o si invia."
+                    : "Pixy vede solo quello che fai nell'app: niente si salva né si invia."}
+                </InfoTip>
+              </span>
+            </h2>
             <dl className="companion-status">
               <dt>Stato</dt>
               <dd>{snapshot.status}</dd>
@@ -257,11 +267,6 @@ function CompanionDetail() {
               <dt>Inattivo da</dt>
               <dd>{formatIdle(idleSeconds)}</dd>
             </dl>
-            <p className="companion-note">
-              {SYSTEM_SIGNALS
-                ? "Tutto viene elaborato sul PC e dimenticato subito: nessun titolo di finestra viene salvato o inviato."
-                : "Pixy vede solo quello che fai nell'app: niente viene salvato né inviato."}
-            </p>
           </section>
         </aside>
 
@@ -286,10 +291,11 @@ function CompanionDetail() {
           <div id="companion-tabpanel" role="tabpanel" aria-labelledby={`companion-tab-${tab}`} className="companion-detail-panel">
             {tab === "animations" && (
               <section className="companion-card">
-                <p className="companion-note companion-note-top">
-                  Scegli un gruppo, tocca una posa per vederla sulla faccia di Pixy o premi "Guarda tutte". Le pose cambiano con la
-                  personalità ({PERSONALITIES[personality].label}).
-                </p>
+                <span className="itip-corner">
+                  <InfoTip label="Animazioni">
+                    {`Tocca una posa per vederla su Pixy, o "Guarda tutte". Le pose cambiano con la personalità (${PERSONALITIES[personality].label}).`}
+                  </InfoTip>
+                </span>
 
                 <div className="companion-cats" aria-label="Gruppi di animazioni">
                   {VISIBLE_CATEGORIES.map((c) => {
@@ -426,10 +432,11 @@ function CompanionDetail() {
             {tab === "personality" &&
               (themeOwnsPersonality ? (
                 <section className="companion-card">
-                  <p className="companion-note companion-note-top">
-                    In Ombra il carattere lo decide la variante del tema: sceglierne uno cambia anche la variante. Negli altri
-                    temi torna la personalità scelta da te ({PERSONALITIES[settings.companionPersonality].label}).
-                  </p>
+                  <span className="itip-corner">
+                    <InfoTip label="Carattere">
+                      {`In Ombra il carattere segue la variante del tema. Negli altri temi torna il tuo (${PERSONALITIES[settings.companionPersonality].label}).`}
+                    </InfoTip>
+                  </span>
                   <div className="companion-personalities">
                     {OMBRA_CHARACTERS.map((c) => {
                       const p = PERSONALITIES[c.personality];
@@ -459,9 +466,9 @@ function CompanionDetail() {
                 </section>
               ) : (
                 <section className="companion-card">
-                  <p className="companion-note companion-note-top">
-                    Cambia il modo in cui {name} si muove, parla e reagisce. Dopo averla scelta, riprova le pose in "Animazioni".
-                  </p>
+                  <span className="itip-corner">
+                    <InfoTip label="Personalità">Cambia come {name} si muove, parla e reagisce.</InfoTip>
+                  </span>
                   <div className="companion-personalities">
                     {CHOOSABLE_PERSONALITY_IDS.map((id) => {
                       const p = PERSONALITIES[id];
@@ -485,9 +492,9 @@ function CompanionDetail() {
 
             {tab === "apps" && (
               <section className="companion-card">
-                <p className="companion-note companion-note-top">
-                  Le ultime app che hai usato e come {name} le ha capite. Se sbaglia, scegli tu la categoria: vale da subito e resta salvata.
-                </p>
+                <span className="itip-corner">
+                  <InfoTip label="App">Le ultime app usate e come {name} le ha capite. Se sbaglia, scegli tu la categoria.</InfoTip>
+                </span>
                 {!settings.companionWatchForegroundApp || !systemSupported ? (
                   <p className="companion-note">{foregroundText}.</p>
                 ) : seenApps.length === 0 ? (

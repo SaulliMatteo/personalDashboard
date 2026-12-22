@@ -6,6 +6,7 @@ import { CloseIcon } from "../groups/components/icons";
 import { messageOf } from "../groups/messages";
 import { useGroups } from "../groups/useGroups";
 import "./GroupInfoTab.css";
+import InfoTip from "../../ui/InfoTip";
 
 const DAY_MS = 86_400_000;
 const HIDDEN_CODE = "••••-••••";
@@ -98,7 +99,12 @@ function InviteCode({ group, isOwner }: { group: CloudGroup; isOwner: boolean })
       </span>
       {isOwner && (
         <div className="gi-code-foot">
-          <span className="gi-note">Rigenerandolo, il vecchio codice smette subito di funzionare.</span>
+          <span className="gi-note">
+            <span className="itip-label">
+              Nuovo codice
+              <InfoTip label="Rigenera il codice">Il vecchio codice smette subito di funzionare.</InfoTip>
+            </span>
+          </span>
           <ConfirmButton
             label="Rigenera"
             confirmLabel="Sicuro? Clicca di nuovo"

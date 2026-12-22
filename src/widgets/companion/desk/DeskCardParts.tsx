@@ -1,6 +1,7 @@
 import { useCompanion } from "../useCompanion";
 import { DeskOptions } from "./DeskOptions";
 import "./desk.css";
+import InfoTip from "../../../ui/InfoTip";
 
 /*
  * Pixy sul desktop nella dashboard (mockup docs/mockup/widget/pixy-desktop-extra.html): il pulsantino della card 2×2,
@@ -67,20 +68,22 @@ export function DeskPageAction() {
   }
   return (
     <div className="dk-page">
-      {desk.out ? (
-        <button type="button" className="dk-btn dk-btn--primary dk-btn--tall" onClick={desk.callBack}>
-          Richiamalo qui
-        </button>
-      ) : (
-        <button type="button" className="dk-btn dk-btn--primary dk-btn--tall" onClick={desk.sendOut}>
-          Vai sul desktop
-        </button>
-      )}
-      <p className="dk-page-note">
-        {desk.out
-          ? "Pixy è sul desktop, sopra le altre app. Le sue scelte sono nella scheda «Sul desktop»."
-          : "Pixy esce dalla finestra e resta sopra le altre app. Lo richiami da qui."}
-      </p>
+      <div className="dk-page-row">
+        {desk.out ? (
+          <button type="button" className="dk-btn dk-btn--primary dk-btn--tall" onClick={desk.callBack}>
+            Richiamalo qui
+          </button>
+        ) : (
+          <button type="button" className="dk-btn dk-btn--primary dk-btn--tall" onClick={desk.sendOut}>
+            Vai sul desktop
+          </button>
+        )}
+        <InfoTip label="Pixy sul desktop">
+          {desk.out
+            ? "Pixy è sul desktop, sopra le altre app. Le sue scelte sono nella scheda «Sul desktop»."
+            : "Pixy esce dalla finestra e resta sopra le altre app. Lo richiami da qui."}
+        </InfoTip>
+      </div>
     </div>
   );
 }

@@ -7,6 +7,7 @@ import { widgetPigment } from "../../../widgets/registry";
 import { useCatalogLayout } from "./useCatalogLayout";
 import SettingsSection from "../../../core/settings/components/SettingsSection";
 import WidgetSettingsButton from "./WidgetSettingsButton";
+import InfoTip from "../../../ui/InfoTip";
 
 /**
  * Le card del catalogo: aggiungere o togliere un widget e, con la rotellina,
@@ -74,7 +75,12 @@ function CatalogGrid({ initialOpenId = null, onAdded }: { initialOpenId?: string
           >
             {compact && <CatalogPreview widget={widget} />}
             <div className="widget-catalog-card-head">
-              <h2>{widget.name}</h2>
+              <h2>
+                <span className="itip-label">
+                  {widget.name}
+                  <InfoTip label={widget.name}>{widget.description}</InfoTip>
+                </span>
+              </h2>
               <div className="widget-catalog-card-tools">
                 <span
                   className={`widget-catalog-status ${present ? "is-present" : hasAnyFreeSlot ? "is-available" : "is-full"}`}
@@ -88,8 +94,6 @@ function CatalogGrid({ initialOpenId = null, onAdded }: { initialOpenId?: string
                 />
               </div>
             </div>
-
-            <p className="widget-catalog-description">{widget.description}</p>
 
             {open && widget.settingsGroup && (
               <SettingsSection group={widget.settingsGroup} className="widget-catalog-settings" />

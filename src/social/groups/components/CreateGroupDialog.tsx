@@ -3,6 +3,7 @@ import { GROUP_DESCRIPTION_MAX, GROUP_NAME_MAX } from "../../../core/cloud/group
 import { useGroups } from "../useGroups";
 import GroupsDialog from "./GroupsDialog";
 import { messageOf } from "../messages";
+import InfoTip from "../../../ui/InfoTip";
 
 /** "Crea un gruppo": nome e descrizione facoltativa; chi lo crea ne è il proprietario. */
 function CreateGroupDialog({ onClose }: { onClose: () => void }) {
@@ -35,7 +36,10 @@ function CreateGroupDialog({ onClose }: { onClose: () => void }) {
       <form className="grp-form" onSubmit={handleSubmit}>
         <label className="grp-label">
           <span className="grp-label-row">
-            <span>Nome</span>
+            <span className="itip-label">
+              Nome
+              <InfoTip label="Nuovo gruppo">Riceverai un codice invito da mandare agli amici. Massimo 30 membri.</InfoTip>
+            </span>
             <span className="grp-muted">
               {name.length} / {GROUP_NAME_MAX}
             </span>
@@ -65,7 +69,6 @@ function CreateGroupDialog({ onClose }: { onClose: () => void }) {
             placeholder="Per cosa studiate insieme?"
           />
         </label>
-        <p className="grp-note">Riceverai un codice invito da mandare agli amici. Massimo 30 membri.</p>
         {error && <p className="grp-error" role="alert">{error}</p>}
         <div className="grp-actions">
           <button type="button" className="grp-btn grp-btn--ghost" onClick={onClose}>

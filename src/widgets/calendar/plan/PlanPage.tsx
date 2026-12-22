@@ -25,6 +25,7 @@ import {
 } from "../lib/planner";
 import type { CalendarCategory, CalendarEvent } from "../lib/types";
 import { usePlanData, type PlanData } from "./usePlanData";
+import InfoTip from "../../../ui/InfoTip";
 
 /*
  * Pagina del piano di preparazione di un esame (mockup "Pianificatore" e "Ritardo"): senza piano, o con "Modifica il
@@ -294,7 +295,13 @@ export function PlanEditor({ data, now, categories, onCancel, onSaved, onClose }
       <div className="plan-body">
         <section className="plan-card plan-settings" aria-label="Impostazioni del piano">
           <div className="plan-field">
-            <span className="plan-label">Ore di studio che ti servono</span>
+            <span className="itip-label">
+              <span className="plan-label">Ore di studio che ti servono</span>
+              <InfoTip label="Ore di studio">
+                <p>Le sessioni restano collegate all'esame. Se ne sposti una a mano, il piano non la tocca più quando ridistribuisce.</p>
+                <p>Già coperte: studio fatto, sessioni di oggi e quelle spostate da te.</p>
+              </InfoTip>
+            </span>
             <div className="plan-hours">
               <button type="button" className="plan-square" aria-label="Un'ora in meno" disabled={hours <= 1} onClick={() => setHours((h) => Math.max(1, h - 1))}>
                 −
@@ -308,10 +315,10 @@ export function PlanEditor({ data, now, categories, onCancel, onSaved, onClose }
             </div>
             {reference && (
               <span className="plan-note">
-                Come riferimento: per {reference.subjectName} hai registrato {hoursText(reference.minutes)} nelle tre settimane prima dell'esame.
+                Riferimento: {hoursText(reference.minutes)} di {reference.subjectName} nelle 3 settimane prima dell'esame.
               </span>
             )}
-            {plan && covered > 0 && <span className="plan-note">Già coperte: {hoursText(Math.round(covered))} tra studio fatto, sessioni di oggi e quelle spostate da te.</span>}
+            {plan && covered > 0 && <span className="plan-note">Già coperte: {hoursText(Math.round(covered))}.</span>}
           </div>
 
           <div className="plan-field">
@@ -364,9 +371,6 @@ export function PlanEditor({ data, now, categories, onCancel, onSaved, onClose }
 
           {window.fallback && <p className="plan-note">La fascia di studio nelle impostazioni non è valida: uso 09:00–21:00.</p>}
           {dayChanged && <p className="plan-note">È cambiato il giorno: controlla l'anteprima aggiornata e riprova.</p>}
-          <p className="plan-note plan-settings-foot">
-            Le sessioni restano collegate all'esame. Se ne sposti una a mano, il piano non la tocca più quando ridistribuisce.
-          </p>
         </section>
 
         <section className="plan-card plan-preview" aria-label="Anteprima del piano">
@@ -606,7 +610,7 @@ export function PlanStatus({ data, now, onEdit, onClose, onChanged }: StatusProp
             )}
           </div>
           {past.length === 0 ? (
-            <p className="plan-note">Il piano parte domani: qui vedrai giorno per giorno quello che era in programma e quello che hai fatto.</p>
+            <p className="plan-note">Il piano parte domani: qui vedrai giorno per giorno il programma e quello che hai fatto.</p>
           ) : (
             <div className="plan-cols plan-cols--past" role="list">
               {past.map((d) => {

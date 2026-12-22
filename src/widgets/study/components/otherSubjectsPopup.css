@@ -4,13 +4,6 @@
   width: min(360px, 100%);
 }
 
-.study-others-intro {
-  margin: 0;
-  padding: 0 18px 10px;
-  font-size: 12px;
-  color: var(--text-muted);
-}
-
 .study-others-list {
   display: flex;
   flex-direction: column;

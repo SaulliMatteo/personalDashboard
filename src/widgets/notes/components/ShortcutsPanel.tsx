@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { MdClose } from "react-icons/md";
 import { SHORTCUTS, shortcutKeys, type ShortcutAction, type ShortcutGroup } from "../lib/shortcuts";
 import "./ShortcutsPanel.css";
+import InfoTip from "../../../ui/InfoTip";
 
 const GROUPS: ShortcutGroup[] = ["Modifica", "Testo", "Tabelle", "Navigazione", "Segni", "Scrittura a mano"];
 
@@ -44,7 +45,12 @@ function ShortcutsPanel({ onClose }: { onClose: () => void }) {
     >
       <div className="nq-keys" role="dialog" aria-modal="true" aria-labelledby="nq-keys-title">
         <div className="nq-keys-head">
-          <h3 id="nq-keys-title">Scorciatoie</h3>
+          <h3>
+            <span className="itip-label">
+              <span id="nq-keys-title">Scorciatoie</span>
+              <InfoTip label="Scorciatoie">Le lettere della scrittura a mano valgono solo in modalità disegno. Su macOS Ctrl diventa ⌘.</InfoTip>
+            </span>
+          </h3>
           <button ref={closeRef} type="button" className="nq-icon-btn" onClick={onClose} aria-label="Chiudi le scorciatoie">
             <MdClose />
           </button>
@@ -70,7 +76,6 @@ function ShortcutsPanel({ onClose }: { onClose: () => void }) {
             </section>
           ))}
         </div>
-        <p className="nq-keys-note">Le lettere della scrittura a mano valgono solo in modalità disegno. Su macOS Ctrl diventa ⌘.</p>
       </div>
     </div>
   );

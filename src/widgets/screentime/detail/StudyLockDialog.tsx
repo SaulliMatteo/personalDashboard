@@ -6,6 +6,7 @@ import { LockIcon } from "../components/parts";
 import { funCategories, parseUntil, type LockApp, type StudyLockSource } from "../lib/studyLock";
 import type { ClassifyContext } from "../lib/summary";
 import type { StudyLockPatch, StudyLockView } from "../useScreenTime";
+import InfoTip from "../../../ui/InfoTip";
 
 interface StudyLockDialogProps {
   lock: StudyLockView;
@@ -124,7 +125,10 @@ function StudyLockDialog({ lock, classify, onSave, onClose }: StudyLockDialogPro
             <small>Solo su questo computer. Non c'è proroga: per sbloccare prima, spegnila.</small>
           </button>
           <div className="std-field">
-            Obiettivi da
+            <span className="itip-label">
+              Obiettivi da
+              <InfoTip label="Obiettivi da">{SOURCE_HELP[source]}</InfoTip>
+            </span>
             <div className="stp-tabs" role="group" aria-label="Da dove vengono gli obiettivi">
               {(Object.keys(SOURCE_LABEL) as StudyLockSource[]).map((s) => (
                 <button key={s} type="button" aria-pressed={source === s} onClick={() => setSource(s)}>
@@ -132,7 +136,6 @@ function StudyLockDialog({ lock, classify, onSave, onClose }: StudyLockDialogPro
                 </button>
               ))}
             </div>
-            <p className="psl-help">{SOURCE_HELP[source]}</p>
           </div>
           <div className="std-field">
             Oppure libero alle
@@ -157,7 +160,14 @@ function StudyLockDialog({ lock, classify, onSave, onClose }: StudyLockDialogPro
             )}
           </div>
           <div className="std-field">
-            Blocca
+            <span className="itip-label">
+              Blocca
+              <InfoTip label="Blocca">
+                Le categorie di svago della scheda "Focus o svago".
+                {classify.classes.browser !== "fun" ? " Il browser non si blocca: aggiungilo sotto se vuoi." : ""} Un'app nuova si blocca entro
+                mezzo minuto.
+              </InfoTip>
+            </span>
             <div className="psl-chips">
               {fun.length > 0 ? (
                 fun.map((c) => (
@@ -169,20 +179,17 @@ function StudyLockDialog({ lock, classify, onSave, onClose }: StudyLockDialogPro
                 <span className="psl-help">Nessuna categoria è di svago.</span>
               )}
             </div>
-            <p className="psl-help">
-              Le categorie di svago della scheda "Focus o svago".
-              {classify.classes.browser !== "fun" ? " Il browser non si blocca (serve per studiare): aggiungilo sotto se vuoi." : ""} Un'app nuova si blocca appena il
-              conteggio la vede (entro mezzo minuto).
-            </p>
           </div>
           <div className="std-field">
             Blocca anche
             <AppChips label="Blocca anche" apps={blockApps} choices={choices} tone="block" onChange={setBlockApps} />
           </div>
           <div className="std-field">
-            Non bloccare mai
+            <span className="itip-label">
+              Non bloccare mai
+              <InfoTip label="Non bloccare mai">Le app di svago che ti servono per studiare.</InfoTip>
+            </span>
             <AppChips label="Non bloccare mai" apps={allowApps} choices={choices} tone="allow" onChange={setAllowApps} />
-            <p className="psl-help">Le app di svago che ti servono per studiare.</p>
           </div>
         </div>
         <footer className="std-actions">

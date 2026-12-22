@@ -4,6 +4,7 @@ import { monthCoverage } from "../modules/study/totals/aggregate";
 import { useStudyTotals } from "../modules/study/totals/useStudyTotals";
 import { useLeaderboard } from "../modules/study/useLeaderboard";
 import "./GroupRankingTab.css";
+import InfoTip from "../../ui/InfoTip";
 
 const PERIODS: { id: LeaderboardPeriod; label: string }[] = [
   { id: "today", label: "Oggi" },
@@ -52,6 +53,12 @@ function GroupRankingTab({ groupId }: { groupId: string }) {
             {p.label}
           </button>
         ))}
+        {anyPartial && (
+          <InfoTip label="Classifica">
+            Il mese conta da quando ognuno usa i Gruppi: per chi è arrivato da poco è parziale ("dal …"); chi non ha inviato
+            niente non ha dati.
+          </InfoTip>
+        )}
       </div>
 
       <ol className="gr-rows">
@@ -78,12 +85,6 @@ function GroupRankingTab({ groupId }: { groupId: string }) {
         })}
       </ol>
 
-      {anyPartial && (
-        <p className="gr-note">
-          Il mese conta dal giorno in cui ognuno ha iniziato a usare i Gruppi: per chi è arrivato da poco è parziale ("dal
-          …"), chi non ha ancora inviato niente non ha dati.
-        </p>
-      )}
       {totals.stale && totals.loadedAt !== null && (
         <p className="gr-note">Il server non risponde: i tempi degli altri sono quelli delle {timeOf(totals.loadedAt)}.</p>
       )}

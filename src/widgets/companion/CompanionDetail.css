@@ -98,7 +98,13 @@
 }
 
 /* ---- Card generiche ---- */
+/* con la "i" nell'angolo (.itip-corner) il contenuto non le va sotto */
+.companion-card:has(> .itip-corner) {
+  padding-right: 40px;
+}
+
 .companion-card {
+  position: relative;
   padding: 16px 18px;
   border-radius: var(--radius-card);
   border: var(--card-border);
@@ -247,10 +253,6 @@
 
 .companion-detail-panel {
   min-width: 0;
-}
-
-.companion-note-top {
-  margin: 0 0 12px;
 }
 
 /* Sotto il palco: cosa sta facendo, o quale posa della galleria mostra. */

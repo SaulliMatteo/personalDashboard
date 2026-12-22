@@ -126,7 +126,8 @@ nella Stanza comune (`AppShell scroll={false}`): lì la pagina sta nella finestr
   "i" accanto all'etichetta, dentro `<span className="itip-label">`): al passaggio del mouse, col focus o col tocco
   compare un riquadro con il testo, corto (una o due frasi; `<p>` per andare a capo). Restano scritti solo i dati, gli
   errori, gli stati ("Controllo…") e i messaggi degli stati vuoti, che dicono cosa fare. Con un controllo vicino si
-  passa `id` all'InfoTip e lo si usa in `aria-describedby`. Richiesta dell'utente (2026-12-22), mockup
+  passa `id` all'InfoTip e lo si usa in `aria-describedby`. Senza un titolo vicino (schede della pagina di Pixy) la
+  "i" va nell'angolo del riquadro con `<span className="itip-corner">` (riquadro con `position: relative`). Richiesta dell'utente (2026-12-22), mockup
   `docs/mockup/temi/info-spiegazioni.html`.
 - Suggerimenti al passaggio: i `title` non mostrano il riquadro bianco di sistema; `ui/titleTips.ts` (installato in
   `main.tsx`) li disegna coi colori del tema, stesso aspetto della "i" (`.itip--title`). Basta mettere `title`.
