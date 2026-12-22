@@ -217,14 +217,30 @@ Va spostato in `core/` (o fatto passare dall'activityBus) quando si tocca quella
 ```
 notes/
 ├─ index.ts                  WidgetDefinition (taglie 3×1, 1×1, 2×2)
-├─ NotesWidget.tsx/.css      widget in dashboard
-├─ NotesDetail.tsx/.css      pagina: cartelle a sinistra, elenco note, editor
+├─ NotesWidget.tsx           smista le card per tema (card/)
+├─ NotesDetail.tsx/.css      pagina: cartelle a sinistra, elenco note, editor (anche schermo diviso)
+├─ card/, mini/, chat/, sync/ card della dashboard, finestra mini, note tra Amici, sync
+├─ collections/              raccolte (pagina, tabella, schede, bacheca, vista collegata nella nota)
 ├─ components/               FolderPanel, FolderTree, NoteCollection, NoteEditor,
 │                            PageSurface (pagina di carta: contentEditable NON controllato da React),
-│                            InkLayer (canvas per penna/evidenziatore/gomma)
-├─ data/notesRepository.ts   tutte le query SQL (note_folders, notes, note_pages)
-└─ lib/                      drag.ts, editorDom.ts, folders.ts, html.ts (sanitizeHtml)
+│                            InkLayer (canvas per penna/evidenziatore/gomma), AnchorCitations ("Citata in")…
+├─ data/                     notesRepository.ts (note_folders, notes, note_pages, indici note_bookmarks e
+│                            note_anchors), collectionsRepository.ts (note_collection_*): tutto l'SQL
+└─ lib/                      html.ts (sanitizeHtml), blocks.ts (blocchi e serializzazione dell'editor),
+                             bookmarks.ts (segni), anchors.ts + anchorsStore.ts (frasi collegabili e collegamenti
+                             @ a note e frasi), collections.ts + collectionsStore.ts, tables.ts, history.ts,
+                             exportNote.ts, viewExport.ts, vault.ts (copia su disco)…
 ```
+
+Collegamenti dentro le note (tutti nell'HTML della pagina, che resta l'unica fonte):
+
+- **Segni** `<span data-bm>` e **frasi collegabili** `<span data-anchor>` (tasto destro "Rendi collegabile",
+  Ctrl+Alt+L). Le tabelle `note_bookmarks` e `note_anchors` sono solo **indici locali**: si ricalcolano dall'HTML a
+  ogni salvataggio della pagina (`savePage`, `insertPage`) e dopo il sync, e non viaggiano col sync.
+- **Collegamenti @** (menu "@": note, frasi, righe delle raccolte): `<span data-ref-note>`, `<span data-ref-anchor>`,
+  `<span data-ref-row>`. Il testo dell'etichetta lo riallinea `PageSurface` dall'indice; "Citata in" e "Usata in"
+  cercano l'attributo nelle pagine salvate. Da fuori (altre app, note ricevute dagli Amici) `sanitizeHtml` li toglie;
+  copiati dentro l'app restano, e una frase copiata che esiste ancora altrove torna testo normale.
 
 ### Il widget Companion (`widgets/companion/`)
 
