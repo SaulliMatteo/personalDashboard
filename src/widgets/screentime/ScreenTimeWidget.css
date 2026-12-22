@@ -179,6 +179,9 @@
 
 /* Le app: nome e barra proporzionale, il tempo solo sulla prima */
 .stw-apps { display: flex; flex-direction: column; gap: 11px; min-width: 0; min-height: 0; }
+/* Alta e Media: la lista prende lo spazio che resta e mostra solo le app intere (AppBars `fit`); il resto non si stringe */
+.stw-apps.is-fit { position: relative; flex: 1 1 0; overflow: hidden; }
+.stw--T > :not(.stw-apps), .stw--M > :not(.stw-apps) { flex-shrink: 0; }
 .stw-app { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .stw-app-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 12.5px; }
 .stw-app-top > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -189,7 +192,16 @@
 /* La giornata a parole, nei colori delle classi */
 .stw-words { display: flex; flex-direction: column; gap: 8px; }
 .stw-words .stw-split { height: var(--stw-split-h, 10px); }
-.stw-mix { margin: 0; font-size: 12px; line-height: 1.45; color: var(--text-secondary); }
+.stw-mix {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
 .stw-mix b { font-weight: 650; }
 .stw-mix .is-focus { color: var(--st-focus); }
 .stw-mix .is-fun { color: var(--st-fun); }
@@ -222,6 +234,7 @@
   flex: none;
 }
 .stw-alert > i { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--st-warn); }
+.stw-alert-text { min-width: 0; display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 /* Limite che blocca l'app (Windows, docs/mockup/widget/tempo-blocco.html): lucchetto e fondo più deciso. */
 .stw-lock { width: 13px; height: 13px; flex: none; color: var(--st-warn); }
 .stw-alert.is-blocked { background: color-mix(in srgb, var(--st-warn) 22%, transparent); }
@@ -281,6 +294,13 @@
 @container (max-height: 320px) {
   .stw--T .stw-mix { display: none; }
 }
+/* Alta molto bassa: resta il totale con le app (la barra delle classi è anche nella Piccola e nella pagina) */
+@container (max-height: 250px) {
+  .stw--T .stw-words { display: none; }
+}
+/* Alta stretta: "Concedi l'accesso" va sotto il testo invece di uscire dalla card */
+.stw--T .stw-alert.is-action { flex-wrap: wrap; }
+.stw--T .stw-alert.is-action b { margin-left: 22px; }
 @container (max-height: 75px) {
   .stw--W .stw-lead > .stw-num { font-size: 28px; }
 }

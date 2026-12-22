@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import { MdOutlineDesktopWindows, MdOutlineLock, MdOutlineSmartphone } from "react-icons/md";
 import { DEVICE_FILTERS, DEVICE_KINDS, DEVICE_LABEL, FILTER_LABEL, type DeviceFilter, type DeviceKind } from "../lib/devices";
 import { CLASS_LABEL, FOCUS_CLASSES, type FocusClass } from "../lib/focus";
@@ -113,11 +113,45 @@ export function DeviceMark({ byDevice }: { byDevice: Record<DeviceKind, number> 
  * Le app più usate come barre lunghe quanto il loro tempo (la più usata è piena); il tempo scritto solo sulla prima
  * (docs/mockup/widget/tempo-allo-schermo.html). Con `marks` il segno del dispositivo accanto al nome.
  */
-export function AppBars({ items, max, marks = false }: { items: RankItem[]; max: number; marks?: boolean }) {
+/**
+ * `fit`: la lista prende lo spazio che resta nella card e mostra solo le app che ci stanno intere (rimisurato quando
+ * cambia l'altezza): con poco posto meno app, mai una sopra l'avviso o tagliata a metà.
+ */
+export function AppBars({ items, max, marks = false, fit = false }: { items: RankItem[]; max: number; marks?: boolean; fit?: boolean }) {
   const shown = items.slice(0, max);
   const top = shown[0]?.seconds ?? 0;
+  const ref = useRef<HTMLDivElement | null>(null);
+  const shape = shown.map((item) => item.key).join("|");
+
+  useLayoutEffect(() => {
+    const box = ref.current;
+    if (!fit || !box) return;
+    const measure = () => {
+      const rows = Array.from(box.children) as HTMLElement[];
+      for (const row of rows) row.style.removeProperty("display");
+      const limit = box.clientHeight + 0.5;
+      let full = false;
+      for (const row of rows) {
+        if (full || row.offsetTop + row.offsetHeight > limit) {
+          full = true;
+          row.style.display = "none";
+        }
+      }
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(box);
+    // coi caratteri del tema caricati le righe cambiano altezza (la lista no): si rimisura
+    let alive = true;
+    void document.fonts?.ready.then(() => alive && measure());
+    return () => {
+      alive = false;
+      observer.disconnect();
+    };
+  }, [fit, shape, marks]);
+
   return (
-    <div className="stw-apps">
+    <div ref={ref} className={`stw-apps${fit ? " is-fit" : ""}`}>
       {shown.map((item, i) => (
         <div key={item.key} className="stw-app">
           <div className="stw-app-top">

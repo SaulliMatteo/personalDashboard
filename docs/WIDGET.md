@@ -137,10 +137,13 @@ focus e serie, limiti, pause e sessioni, settimana, etichette delle date, dispos
   adattano con `@container`: nella Piccola l'anello prende tutta l'altezza e il testo dentro scala con lui (l'anello
   è un container, unità `cqw`; sotto i 112 px di anello sparisce "oggi"); la Larga non ha titolo, il totale sta al
   centro della metà sinistra (il segno del filtro va davanti alla riga sotto) e con la cella bassa le app sono 2
-  (mai una riga tagliata). Limiti, pausa e permesso del telefono sono **un solo avviso**, il più urgente (`pickAlert` in
+  (mai una riga tagliata). Alta e Media: `AppBars` con `fit` prende lo spazio che resta e mostra solo le app che ci
+  stanno intere (misura con ResizeObserver e di nuovo coi caratteri caricati), quindi mai sopra l'avviso; il resto
+  della card non si stringe; nell'Alta la giornata a parole e l'avviso al massimo 2 righe, sotto i 320 px via la
+  frase, sotto i 250 via anche la barra delle classi. Limiti, pausa e permesso del telefono sono **un solo avviso**, il più urgente (`pickAlert` in
   `lib/widgetText.ts`: app bloccata → proroga in corso → limite all'80 % → pausa oltre `screentimeBreakMinutes` →
   permesso), e con l'avviso le app
-  scendono di una. L'anello ha una forma per tema (`card/rings.tsx`, `SCREENTIME_RINGS`; Ombra con `perMode`:
+  sono meno. L'anello ha una forma per tema (`card/rings.tsx`, `SCREENTIME_RINGS`; Ombra con `perMode`:
   eclisse di notte, stella di giorno), il resto cambia forma col CSS. Il dettaglio sta tutto nella pagina.
 - Pagina (`ScreenTimeDetail.tsx` + `detail/`): `usePeriodData` legge il giorno o la settimana dal DB e per oggi usa le
   righe del provider; si rilegge a ogni `revision` (una categoria cambiata a mano si vede anche nei giorni passati;

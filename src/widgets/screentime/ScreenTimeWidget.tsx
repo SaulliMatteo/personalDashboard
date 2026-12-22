@@ -197,7 +197,7 @@ function LiveWidget({ size }: { size: Size }) {
             <DayInWords byClass={today.byClass} />
           </div>
           <div className="stw-sep" />
-          <AppBars items={today.apps} max={alert ? 2 : 4} marks={marks} />
+          <AppBars items={today.apps} max={alert ? 3 : 5} marks={marks} fit />
           {alert && <AlertRow alert={alert} onGrant={grantAccess} />}
         </article>
       </WidgetFrame>
@@ -223,7 +223,7 @@ function LiveWidget({ size }: { size: Size }) {
           </div>
         </div>
         <DayMoments hours={today.hours} nowHour={new Date().getHours()} />
-        <AppBars items={today.apps} max={alert ? 2 : 3} marks={marks} />
+        <AppBars items={today.apps} max={alert ? 2 : 3} marks={marks} fit />
         {alert && <AlertRow alert={alert} onGrant={grantAccess} />}
       </article>
     </WidgetFrame>
@@ -248,7 +248,7 @@ function AlertRow({ alert, onGrant }: { alert: WidgetAlert; onGrant: () => void 
     return (
       <button type="button" className="stw-alert is-action" onClick={grant}>
         <DeviceIcon device="phone" size={14} />
-        <span>{alertText(alert)}</span>
+        <span className="stw-alert-text">{alertText(alert)}</span>
         <b>Concedi l'accesso</b>
       </button>
     );
@@ -257,7 +257,7 @@ function AlertRow({ alert, onGrant }: { alert: WidgetAlert; onGrant: () => void 
   return (
     <div className={`stw-alert${alert.kind === "blocked" ? " is-blocked" : ""}`} role="status">
       {locked ? <LockIcon className="stw-lock" /> : <i aria-hidden="true" />}
-      <span>{alertText(alert)}</span>
+      <span className="stw-alert-text">{alertText(alert)}</span>
     </div>
   );
 }
