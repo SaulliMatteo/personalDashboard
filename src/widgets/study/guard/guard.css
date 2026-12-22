@@ -476,6 +476,8 @@
   padding: 20px;
   border-radius: var(--radius-card);
   background: var(--guard-dialog-bg);
+  backdrop-filter: var(--glass-pop-filter);
+  -webkit-backdrop-filter: var(--glass-pop-filter);
   border: var(--guard-dialog-border);
   box-shadow: var(--guard-dialog-shadow);
   color: var(--text-primary);

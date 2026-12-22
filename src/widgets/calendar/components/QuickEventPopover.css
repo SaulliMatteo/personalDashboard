@@ -4,7 +4,9 @@
   width: 392px;
   max-width: calc(100vw - 16px);
   padding: 18px;
-  background: var(--modal-bg);
+  background: var(--glass-pop-bg);
+  backdrop-filter: var(--glass-pop-filter);
+  -webkit-backdrop-filter: var(--glass-pop-filter);
   border: var(--modal-border);
   border-radius: 18px;
   box-shadow: var(--shadow-pop);

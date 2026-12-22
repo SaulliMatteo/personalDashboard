@@ -20,7 +20,9 @@
   flex-direction: column;
   border: var(--modal-border);
   border-radius: var(--radius-card);
-  background: var(--modal-bg);
+  background: var(--glass-pop-bg);
+  backdrop-filter: var(--glass-pop-filter);
+  -webkit-backdrop-filter: var(--glass-pop-filter);
   color: var(--text-primary);
   box-shadow: var(--shadow-pop);
 }

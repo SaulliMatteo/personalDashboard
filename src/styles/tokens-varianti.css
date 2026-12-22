@@ -1000,6 +1000,10 @@
   --glass-line: rgba(255, 255, 255, 0.16);
   --glass-knob: #F6F2EC;
   --btn-glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 6px 18px rgba(0, 0, 0, 0.35);
+  --glass-pop-bg: rgba(28, 24, 20, 0.62);
+  --glass-pop-filter: blur(30px) saturate(180%);
+  --hg-pop-bg: var(--glass-pop-bg);
+  --guard-dialog-bg: var(--glass-pop-bg);
   --accent-2: #FF8A6B;
   /* La stanza di sera: più scura, finestra blu, lampade calde e la lampada da terra accesa. */
   --room-wall-top: #4A3B30;

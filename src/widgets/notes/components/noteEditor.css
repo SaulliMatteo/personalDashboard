@@ -3019,7 +3019,8 @@
 
 /* Il foglio senza colore scelto è vetro (i colori della palette e quelli liberi restano pieni). */
 :root[data-theme="vetro"] .nq-editor .nq-paper:not([data-page-color]) {
-  background: var(--note-page-pattern), var(--card-bg);
+  /* Un po' più pieno del vetro delle card, per leggere bene sopra la foto. */
+  background: var(--note-page-pattern), color-mix(in srgb, var(--card-bg) 70%, var(--note-page-bg));
   border: var(--card-border);
   box-shadow: var(--card-shadow);
 }
@@ -3049,9 +3050,9 @@
 
 /* Menu della nota: vetro sopra la pagina. */
 :root[data-theme="vetro"] .nq-menu {
-  background: color-mix(in srgb, var(--modal-bg) 62%, transparent);
-  backdrop-filter: blur(var(--blur)) saturate(170%);
-  -webkit-backdrop-filter: blur(var(--blur)) saturate(170%);
+  background: var(--glass-pop-bg);
+  backdrop-filter: var(--glass-pop-filter);
+  -webkit-backdrop-filter: var(--glass-pop-filter);
 }
 
 :root[data-theme="vetro"] .nq-menu-search {

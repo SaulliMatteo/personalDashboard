@@ -10,6 +10,15 @@
   color: var(--text-primary);
 }
 
+/* Vetro: la pagina è un pannello di vetro smerigliato (colori e trasparenze del mockup "Temi Vetro e Ombra"). */
+:root[data-theme="vetro"] .sp {
+  background: var(--card-bg);
+  border: var(--card-border);
+  box-shadow: var(--card-shadow);
+  backdrop-filter: blur(var(--blur)) saturate(175%);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(175%);
+}
+
 /* ---------- Elenco delle sezioni ---------- */
 .sp-nav {
   position: sticky;

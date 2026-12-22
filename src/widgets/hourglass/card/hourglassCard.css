@@ -409,6 +409,8 @@
   display: flex;
   flex-direction: column;
   background: var(--hg-pop-bg);
+  backdrop-filter: var(--glass-pop-filter);
+  -webkit-backdrop-filter: var(--glass-pop-filter);
   border: var(--hg-pop-border);
   border-radius: var(--hg-pop-radius);
   box-shadow: var(--shadow-pop);

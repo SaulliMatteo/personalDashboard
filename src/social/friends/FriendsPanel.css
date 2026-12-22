@@ -4,7 +4,9 @@
 .frp {
   display: flex;
   box-sizing: border-box;
-  background: var(--modal-bg);
+  background: var(--glass-pop-bg);
+  backdrop-filter: var(--glass-pop-filter);
+  -webkit-backdrop-filter: var(--glass-pop-filter);
   color: var(--text-primary);
   font-family: var(--font-family);
   font-size: max(14px, var(--fs-min));
@@ -480,7 +482,9 @@
   padding: 6px;
   border: var(--modal-border);
   border-radius: var(--radius-panel);
-  background: var(--modal-bg);
+  background: var(--glass-pop-bg);
+  backdrop-filter: var(--glass-pop-filter);
+  -webkit-backdrop-filter: var(--glass-pop-filter);
   box-shadow: 0 14px 40px rgb(0 0 0 / 0.35);
 }
 
@@ -770,7 +774,9 @@
   padding: 6px;
   border: var(--modal-border);
   border-radius: var(--radius-panel);
-  background: var(--modal-bg);
+  background: var(--glass-pop-bg);
+  backdrop-filter: var(--glass-pop-filter);
+  -webkit-backdrop-filter: var(--glass-pop-filter);
   box-shadow: 0 14px 40px rgb(0 0 0 / 0.35);
 }
 

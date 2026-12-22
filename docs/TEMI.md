@@ -56,6 +56,11 @@ nella Stanza comune (`AppShell scroll={false}`): lì la pagina sta nella finestr
   un'isola di vetro e `.main` un grande pannello (`shell.css`), le card hanno `backdrop-filter` (`BorderGlow.css`).
   `--modal-bg` resta pieno, perché lo usano anche le `<option>` dei menu nativi. In Vetro `--btn-primary-bg` è un
   gradiente: va usato solo come `background`, mai in `color-mix` o come colore.
+- Vetro, finestre e pannelli: `--modal-bg` è pieno, quindi finestre, pannelli laterali e menu a comparsa usano
+  `--glass-pop-bg` + `backdrop-filter: var(--glass-pop-filter)` (vetro del mockup; negli altri temi `--modal-bg` e
+  nessun filtro). Un `backdrop-filter` fa da riferimento ai figli `position: fixed`: non va su contenitori grandi
+  con menu fissi dentro (per il foglio delle Note solo il colore). La pagina Notes, le Impostazioni e i loro pezzi
+  hanno anche regole `:root[data-theme="vetro"]` con i colori del mockup (vetro su vetro, forme invariate).
 - Vetro, sfondo: senza immagine `app/GlassWall.tsx` disegna su canvas una stanza con i token `--room-*` (ridisegnata
   al cambio di variante); con un'immagine scelta in Aspetto (`core/theme/wallpaper.ts`) mostra quella. L'immagine
   sta nella tabella locale `device_wallpaper` (migrazione 28, non sincronizzata, già ridimensionata a 1600 px JPEG
