@@ -78,7 +78,12 @@ titoli delle finestre non vanno mai nei log né nei messaggi di errore.
   immagine/file e i collegamenti `data-pdf` che rimandano a uno di quei nomi; viste, righe collegate e segni si tolgono
   sempre. Un attributo nuovo va aggiunto lì con il suo validatore, mai lasciato passare così com'è.
 - L'HTML delle email di In arrivo (`mail_messages.body_html`) è non fidato come una nota ricevuta: si salva così com'è
-  e si mostra solo dopo il suo sanitizzatore (`core/mail/`, fase dell'interfaccia), mai con `innerHTML` diretto.
+  e si mostra solo dopo `core/mail/mailHtml.ts`, che NON torna HTML: lo trasforma in un albero di nodi con pochi tag
+  ammessi che `features/mail/MailContent.tsx` disegna con React (mai `innerHTML`). Nessun attributo tranne `href`
+  (solo `http(s)`/`mailto`, senza caratteri invisibili o di direzione) e colspan/rowspan; script, stili, svg, iframe,
+  form e simili si tolgono col contenuto; immagini mai caricate (riquadro col testo alternativo, niente per i pixel
+  spia); testo nascosto apposta tolto; tetti a nodi e profondità. È separato da `sanitizeHtml` delle note, che non
+  si allarga per le email. Prove: `scripts/mail/mailHtml.test.mts`.
 - Il codice evidenziato non passa da `innerHTML` (`lib/codeHighlight.ts`); i testi costruiti a mano usano `escapeHtml`
   (`lib/viewExport.ts`).
 - Ciò che arriva da un'altra persona (chat dei Gruppi e degli amici, schede dei widget, presenza) il server non lo

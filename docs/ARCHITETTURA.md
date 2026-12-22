@@ -106,7 +106,8 @@ src/
 │   │                        immagine e pulsanti su Windows)
 │   ├─ mail/                 In arrivo (solo PC): mailApi.ts = UNICO invoke dei comandi mail_* (src-tauri/src/mail/),
 │   │                        mailRepository.ts (SQL), mailStore.ts (stato a livello di modulo, giri ogni 5 minuti,
-│   │                        regole), rules.ts e mailLogic.ts (puri), useMailPolling.ts (montato in app/App.tsx)
+│   │                        regole), rules.ts e mailLogic.ts (puri), mailHtml.ts (HTML delle email → nodi, puro),
+│   │                        useMailPolling.ts (montato in app/App.tsx: giri e notifiche)
 │   ├─ updater/              aggiornamenti dell'app (Impostazioni > Generale > Versione e aggiornamenti):
 │   │                        updaterApi.ts = UNICO punto con getVersion/check/download/install/relaunch
 │   │                        (tauri-plugin-updater/process) e invoke("updater_prepare_install") → src-tauri/
@@ -115,7 +116,8 @@ src/
 │   │                        giornaliero `autoCheckUpdates` (docs/SICUREZZA.md); la UI è features/settings/tabs/UpdateSection.tsx. Nessun widget lo importa
 │   ├─ report/               periods.ts: periodi (settimana/mese/anno) e barre per i grafici di report
 │   └─ hooks/                hook generici (useLatestRef, useNow, useDocumentVisible)
-├─ features/                 schermate dell'app (dashboard + intestazione, sidebar,
+├─ features/                 schermate dell'app (dashboard + intestazione, sidebar, mail/ = In arrivo: pulsante e
+│                            pannello nell'intestazione, lettura, Impostazioni > In arrivo, dialog del Gmail,
 │                            settings/SettingsPage.tsx: pagina Impostazioni con le schede in tabs/;
 │                            settings/catalog/: le card del catalogo, usate dalla scheda Widget e dalla pagina catalogo)
 ├─ widgets/                  un widget = una cartella

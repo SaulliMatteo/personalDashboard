@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useSettings } from "../../core/settings/useSettings";
 import { useThemeVariant, type ThemeVariants } from "../../core/theme/variants";
+import MailButton from "../mail/MailButton";
 import HeaderSlots from "./HeaderSlots";
 import NotificationBell from "./NotificationBell";
 import { useGreeting } from "./useGreeting";
@@ -18,7 +19,7 @@ const HEADER_CLASS: ThemeVariants<string> = {
 
 /**
  * Intestazione della dashboard: il saluto e, a destra, i mini scelti in Impostazioni > Dashboard e la campanella
- * delle notifiche, poi gli amici (`actions`, da app/App.tsx; docs/mockup/gruppi/amici-notifiche.html). Con la finestra stretta
+ * delle notifiche, In arrivo (solo PC, con almeno una casella: features/mail/), poi gli amici (`actions`, da app/App.tsx; docs/mockup/gruppi/amici-notifiche.html). Con la finestra stretta
  * cedono i mini, le icone restano.
  */
 function DashboardHeader({ actions }: { actions?: ReactNode }) {
@@ -35,6 +36,7 @@ function DashboardHeader({ actions }: { actions?: ReactNode }) {
         <HeaderSlots />
         <span className="dh-sep" aria-hidden="true" />
         <NotificationBell />
+        <MailButton />
         {actions}
       </div>
     </header>

@@ -46,7 +46,7 @@ node node_modules/.tmp/gruppi-chat.test.mjs
 | Pianificatore (`widgets/calendar/lib/planner.ts`, `core/calendar/planStatus.ts`, `data/planRepository.ts`) | `scripts/calendar/planner.test.mts` (fuso Europe/Rome, cambio d'ora) e `scripts/sync/round.test.mts` (due dispositivi) |
 | Clessidra (`core/calendar/deadlines.ts`, `deadlineReadRepository.ts`, `widgets/hourglass/`) | `scripts/calendar/deadlines.test.mts` (fuso Europe/Rome, mezzanotte, cambio d'ora); flag della categoria in `scripts/sync/schema.test.mts` e `records.test.mts` |
 | `core/notify/inbox.ts` | `scripts/notify/inbox.test.mts` |
-| In arrivo (`core/mail/`, `src-tauri/src/mail/`) | `scripts/mail/rules.test.mts` (bundle con rolldown), `cd src-tauri && cargo test --lib mail`; dal vivo: aggiungere un Gmail con la password per le app, primo giro, email nuova dopo 5 minuti |
+| In arrivo (`core/mail/`, `features/mail/`, `src-tauri/src/mail/`) | `scripts/mail/rules.test.mts` e `scripts/mail/mailHtml.test.mts` (bundle con rolldown), `cd src-tauri && cargo test --lib mail`; dal vivo: aggiungere un Gmail con la password per le app, primo giro, aprire un'email con immagini e link, email importante nuova dopo 5 minuti (notifica) |
 | Monitor di sistema | `scripts/sysmon/metrics.test.mts` e `cd src-tauri && cargo test --lib system_monitor` |
 | `widgets/screentime/lib/`, `src-tauri/src/screen_time/` | `scripts/screentime/siteFromTitle.test.mts`, `logic.test.mts`, `studyLock.test.mts` e `cd src-tauri && cargo test --lib screen_time` (blocco: `--lib screen_block`) |
 | `src-tauri/src/file_transfer.rs` | `cd src-tauri && cargo test --lib file_transfer` |

@@ -29,6 +29,8 @@ export function pixyLook(n: AppNotification): PixyLook | null {
     case "friendAccepted":
     case "friendMessage":
     case "trayHidden":
+    // il testo di un'email lo scrive chi la manda
+    case "mail":
       return null;
     case "screenLimitNear":
       return { emotion: "surprised", glyph: "exclaim", emoji: "⏳", phrase: "screen_limit_near" };

@@ -1,5 +1,7 @@
 import { createElement, type ComponentType } from "react";
+import { MAIL_SUPPORTED } from "../../core/mail/mailApi";
 import { useNav } from "../../core/nav/useNav";
+import MailSettings from "../mail/MailSettings";
 import AccountTab from "./tabs/AccountTab";
 import AppearanceTab from "./tabs/AppearanceTab";
 import DashboardTab from "./tabs/DashboardTab";
@@ -7,11 +9,15 @@ import GeneralTab from "./tabs/GeneralTab";
 import WidgetsTab from "./tabs/WidgetsTab";
 import "./settingsPage.css";
 
-/** Sezioni fisse, nell'ordine del mockup impostazioni-aspetto.html (Account, dei Gruppi, in fondo). */
+/**
+ * Sezioni fisse, nell'ordine del mockup impostazioni-aspetto.html (Account, dei Gruppi, in fondo). In arrivo solo sul
+ * PC (docs/mockup/widget/posta.html).
+ */
 const SECTIONS: { id: string; label: string; component: ComponentType }[] = [
   { id: "appearance", label: "Aspetto", component: AppearanceTab },
   { id: "dashboard", label: "Dashboard", component: DashboardTab },
   { id: "widgets", label: "Widget", component: WidgetsTab },
+  ...(MAIL_SUPPORTED ? [{ id: "mail", label: "In arrivo", component: MailSettings }] : []),
   { id: "general", label: "Generale", component: GeneralTab },
   { id: "account", label: "Account", component: AccountTab },
 ];

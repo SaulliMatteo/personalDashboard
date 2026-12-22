@@ -2,7 +2,7 @@
  * Decisioni pure di In arrivo (orologio passato da fuori), provate in `scripts/mail/rules.test.mts`.
  */
 import type { MailErrorCode } from "./mailApi";
-import type { MailCategory } from "./rules";
+import { CATEGORY_LABEL, type MailCategory } from "./rules";
 
 /** Le email si tengono per questi giorni (e il primo giro di una casella scarica questi). */
 export const KEEP_DAYS = 30;
@@ -48,4 +48,32 @@ export function mailBadge(messages: readonly Countable[], seenId: number): { cou
     else if (m.id > seenId) dot = true;
   }
   return { count, dot: count === 0 && dot };
+}
+
+/** Oltre quante email nuove insieme arriva una notifica sola di riepilogo. */
+export const MAX_SINGLE_NOTIFICATIONS = 3;
+
+export interface MailForNotice {
+  fromName: string;
+  fromAddr: string;
+  subject: string;
+  category: MailCategory | null;
+}
+
+/**
+ * Le notifiche di sistema per le importanti nuove di un giro: una per email, oppure (più di 3, per esempio dopo che il
+ * PC è stato spento) una sola col conto per categoria.
+ */
+export function mailNotices(mails: readonly MailForNotice[]): { title: string; body: string }[] {
+  if (mails.length === 0) return [];
+  if (mails.length <= MAX_SINGLE_NOTIFICATIONS) {
+    return mails.map((m) => ({
+      title: `${m.category ? CATEGORY_LABEL[m.category] : "Email"} · ${m.fromName || m.fromAddr || "Mittente sconosciuto"}`,
+      body: m.subject || "(senza oggetto)",
+    }));
+  }
+  const counts = new Map<MailCategory, number>();
+  for (const m of mails) if (m.category) counts.set(m.category, (counts.get(m.category) ?? 0) + 1);
+  const parts = [...counts].map(([c, n]) => `${CATEGORY_LABEL[c]} ${n}`);
+  return [{ title: `${mails.length} email importanti`, body: parts.length > 0 ? parts.join(" · ") : "Aprile in In arrivo." }];
 }

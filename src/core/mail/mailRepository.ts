@@ -114,7 +114,7 @@ export async function saveAccountCursor(id: string, uidValidity: number, lastUid
   ]);
 }
 
-export async function setAccountError(id: string, error: MailErrorCode): Promise<void> {
+export async function setAccountError(id: string, error: MailErrorCode | null): Promise<void> {
   const db = await getDatabase();
   await db.execute(`UPDATE mail_accounts SET error = ? WHERE id = ?`, [error, id]);
 }

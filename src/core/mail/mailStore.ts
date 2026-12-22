@@ -31,7 +31,7 @@ import { categoriesInOrder, classify, cleanRuleValue, type CategoryConfig, type 
 
 /**
  * In arrivo: caselle, email e regole, a livello di modulo (come `core/notify/inbox.ts`): lo stesso stato per il
- * pulsante, il pannello e le Impostazioni. Il controllo periodico lo accende `MailProvider` (`startMailPolling`).
+ * pulsante, il pannello e le Impostazioni. Il controllo periodico lo accende `useMailPolling` (`startMailPolling`).
  * Le scritture passano una alla volta da una coda, così un giro e un "Rimuovi" non si incrociano.
  */
 
@@ -162,6 +162,31 @@ export async function addGmail(input: NewGmail): Promise<void> {
   void checkAccount(id);
 }
 
+/** Nuova password per le app di una casella (quella vecchia revocata): la prova, la salva e rifà subito il giro. */
+export async function updateGmailPassword(id: string, password: string): Promise<void> {
+  const account = state.accounts.find((a) => a.id === id);
+  if (!account) throw new Error("Questa casella non c'è più.");
+  if (adding.has(account.address)) throw new Error("Sto già provando questa casella.");
+  adding.add(account.address);
+  try {
+    await addGmailAccount(id, account.address, password);
+  } finally {
+    adding.delete(account.address);
+  }
+  const still = await enqueue(async () => {
+    if (!state.accounts.some((a) => a.id === id)) return false;
+    await setAccountError(id, null);
+    update({ accounts: await listAccounts() });
+    return true;
+  });
+  if (!still) {
+    // tolta mentre si provava: niente password orfana nel portachiavi
+    await forgetMailAccount(id).catch(() => undefined);
+    throw new Error("Questa casella non c'è più.");
+  }
+  void checkAccount(id);
+}
+
 export async function renameAccount(id: string, name: string, color: string): Promise<void> {
   await enqueue(async () => {
     await updateAccountLook(id, name.trim().slice(0, 40) || "Casella", color);
@@ -223,7 +248,8 @@ export async function checkAccount(id: string): Promise<void> {
       if (fetched.reset) await deleteAccountMessages(id);
       const ordered = state.categories;
       const fresh = fetched.messages
-        .map((m) => ({ ...m, dateMs: m.dateMs > 0 ? m.dateMs : now }))
+        // senza data, o nel futuro (orologio del mittente sbagliato): adesso, se no resterebbe in cima per anni
+        .map((m) => ({ ...m, dateMs: m.dateMs > 0 ? Math.min(m.dateMs, now) : now }))
         .filter((m) => m.dateMs >= now - KEEP_DAYS * DAY_MS)
         .map((m) => ({ ...m, category: classify(m, state.rules, ordered), readAt: initialReadAt(fetched.reset, m.dateMs, now) }));
       const added = await insertMessages(id, fresh, now);

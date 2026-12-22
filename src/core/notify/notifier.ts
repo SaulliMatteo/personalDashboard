@@ -33,6 +33,8 @@ import { pluginNotify, showNotificationWithActions, showNotificationWithImage, t
  * calendarReminder: un promemoria del Calendario (solo desktop, mandato all'ora giusta dal suo provider).
  * focusGuard: il Guardiano dello Studio, da troppo su un'app che distrae (solo desktop, con pulsanti su Windows:
  * `sendActionNotification`).
+ * mail: In arrivo, un'email importante nuova (solo desktop, `inbox: false`: le email hanno il loro pannello; il testo
+ * viene da fuori, nessun decoratore lo veste).
  */
 export type AppNotificationKind =
   | "pomodoroDone"
@@ -51,7 +53,8 @@ export type AppNotificationKind =
   | "screenBreak"
   | "trayHidden"
   | "calendarReminder"
-  | "focusGuard";
+  | "focusGuard"
+  | "mail";
 
 /**
  * Dove porta il clic sulla notifica: la pagina di un widget, la Stanza comune o una sezione delle Impostazioni.
@@ -129,6 +132,8 @@ const CHANNEL_OF: Record<AppNotificationKind, ChannelId> = {
   calendarReminder: "avvisi",
   // solo desktop: la voce serve al tipo
   focusGuard: "avvisi",
+  // solo desktop: la voce serve al tipo
+  mail: "avvisi",
 };
 
 let channelsReady: Promise<void> | null = null;

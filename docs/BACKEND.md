@@ -73,6 +73,9 @@ crea la finestra `main`.
   volta per casella. La data è l'arrivo sul server (INTERNALDATE), non la `Date` del mittente. TLS: `tokio-rustls` con `ring` e `rustls-platform-verifier` (certificati di sistema), le stesse versioni
   già nel Cargo.lock per l'updater; IMAP con `async-imap` (`runtime-tokio`). `mail-parser` è pinnata a `=0.11.9`: la
   1.x vuole Rust 1.98 (sopra il `rust-version`). Niente su disco dal Rust. Test: `cargo test --lib mail`.
+  Solo Gmail: l'accesso Microsoft (OAuth XOAUTH2) è stato tolto perché UniPG non lascia registrare app agli studenti
+  (2026-12-22); la posta UniPG arriva inoltrata a un Gmail dalle impostazioni di Outlook, e la regola Esame la
+  riconosce dal mittente `unipg.it`.
 - **Icona vicino all'orologio** (`src/app_tray.rs`, feature `tray-icon` di tauri): menu Apri / tempo di oggi / Esci.
   `CloseRequested` nasconde la finestra solo se il frontend ha acceso `closeToTray` (`app_set_close_to_tray`; finché
   non lo dice la X chiude come prima). **Uscita con salvataggio**: "Esci" manda `app:quitting`, il frontend finisce i

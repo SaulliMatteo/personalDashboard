@@ -16,7 +16,7 @@ import {
   type MailForRules,
   type MailRule,
 } from "../../src/core/mail/rules";
-import { DAY_MS, initialReadAt, mailBadge, shouldNotify, skipAutomatic } from "../../src/core/mail/mailLogic";
+import { DAY_MS, initialReadAt, mailBadge, mailNotices, shouldNotify, skipAutomatic } from "../../src/core/mail/mailLogic";
 import { MIGRATIONS } from "../../src/core/db/migrations";
 
 let passed = 0;
@@ -130,6 +130,17 @@ test("notifiche solo per le importanti nuove", () => {
   assert.ok(!shouldNotify(true, "pacco", on));
   assert.ok(!shouldNotify(false, "abbo", on));
   assert.ok(!shouldNotify(false, null, on));
+});
+
+test("notifiche: una per email, oltre 3 un riepilogo", () => {
+  const m = (category: "pacco" | "esame" | null, fromName = "BRT") => ({ fromName, fromAddr: "x@brt.it", subject: "In consegna", category });
+  assert.deepEqual(mailNotices([]), []);
+  assert.deepEqual(mailNotices([m("pacco")]), [{ title: "Pacco · BRT", body: "In consegna" }]);
+  assert.deepEqual(mailNotices([{ fromName: "", fromAddr: "", subject: "", category: "esame" }]), [{ title: "Esame · Mittente sconosciuto", body: "(senza oggetto)" }]);
+  assert.equal(mailNotices([m("pacco"), m("pacco"), m("esame")]).length, 3);
+  assert.deepEqual(mailNotices([m("pacco"), m("pacco"), m("esame"), m("pacco")]), [{ title: "4 email importanti", body: "Pacco 3 · Esame 1" }]);
+  assert.deepEqual(mailNotices([m("pacco", "")]), [{ title: "Pacco · x@brt.it", body: "In consegna" }]);
+  assert.deepEqual(mailNotices([m(null), m(null), m(null), m(null)]), [{ title: "4 email importanti", body: "Aprile in In arrivo." }]);
 });
 
 test("il controllo automatico salta gli accessi rifiutati", () => {

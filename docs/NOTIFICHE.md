@@ -19,6 +19,10 @@ I file senza cartella stanno in `src/core/notify/`.
   Il clic che apre una vista da fuori da `NavProvider` passa da `requestView` (`core/nav/viewRequests.ts`).
 - Promemoria del Calendario (`calendarReminder`): li manda `widgets/calendar/hooks/useCalendarWatch.ts` ogni 20 s
   con l'app aperta, e all'apertura quelli scaduti nel frattempo se l'impegno non è ancora iniziato. Solo desktop.
+- In arrivo (`mail`): le email importanti nuove di un giro (`core/mail/useMailPolling.ts`, testo da `mailNotices` in
+  `core/mail/mailLogic.ts`: una per email, oltre 3 insieme un riepilogo col conto per categoria). Solo per le categorie
+  con l'interruttore acceso, mai al primo giro di una casella; `inbox: false` (le email hanno il loro pannello) e senza
+  Pixy (il testo lo scrive chi manda l'email). Solo desktop.
 
 ## Android
 
