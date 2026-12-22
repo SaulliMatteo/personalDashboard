@@ -5,7 +5,6 @@ import { useLatestRef } from "../../../core/hooks/useLatestRef";
 import type { OtherRow } from "../card/useStudyCard";
 import "./subjectSettingsPopup.css";
 import "./otherSubjectsPopup.css";
-import InfoTip from "../../../ui/InfoTip";
 
 interface OtherSubjectsPopupProps {
   rows: OtherRow[];
@@ -45,16 +44,12 @@ function OtherSubjectsPopup({ rows, onPick, onClose }: OtherSubjectsPopupProps) 
     >
       <div className="study-popup study-others-popup" role="dialog" aria-modal="true" aria-label="Altre materie">
         <div className="study-popup-header">
-          <h3>
-            <span className="itip-label">
-              Altre materie
-              <InfoTip label="Altre materie">Non previste oggi: scegline una per studiarla adesso.</InfoTip>
-            </span>
-          </h3>
+          <h3>Altre materie</h3>
           <button type="button" className="study-popup-close" onClick={onClose} aria-label="Chiudi">
             <MdClose />
           </button>
         </div>
+        <p className="study-others-intro">Non previste oggi: scegline una per studiarla adesso.</p>
         <div className="study-others-list">
           {rows.map((row) => (
             <button

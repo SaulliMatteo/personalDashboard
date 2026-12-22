@@ -93,7 +93,6 @@ import {
 import { useCompact, useTouchOnly } from "../../core/layout/useCompact";
 import { useBackHandler } from "../../core/nav/backHandlers";
 import "./NotesDetail.css";
-import InfoTip from "../../ui/InfoTip";
 
 type View =
   | { kind: "all" }
@@ -1278,16 +1277,13 @@ function NotesDetail() {
             )}
 
             <h3 className="nq-section-head">
-              <span className="itip-label">
-                Raccolte
-                <InfoTip label="Raccolte">Tabelle di dati da usare in più note.</InfoTip>
-              </span>
+              <span>Raccolte</span>
               <button type="button" className="nq-icon-btn nq-icon-btn--small" onClick={() => void handleNewCollection()} aria-label="Nuova raccolta" title="Nuova raccolta">
                 <MdAdd />
               </button>
             </h3>
             <nav className="nq-nav" aria-label="Raccolte">
-              {liveCollections.length === 0 && <p className="nq-side-hint">Ancora nessuna raccolta.</p>}
+              {liveCollections.length === 0 && <p className="nq-side-hint">Tabelle di dati da usare in più note.</p>}
               {liveCollections.map((c) => (
                 <button
                   key={c.id}

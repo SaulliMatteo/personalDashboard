@@ -3,7 +3,6 @@ import { MdCheck, MdClose, MdOutlineCreateNewFolder } from "react-icons/md";
 import ConfirmButton from "../../../ui/ConfirmButton";
 import type { Folder } from "../data/notesRepository";
 import { FOLDER_COLORS, FOLDER_ICONS, folderIcon } from "../lib/folders";
-import InfoTip from "../../../ui/InfoTip";
 
 interface FolderPanelProps {
   folder: Folder;
@@ -96,12 +95,8 @@ function FolderPanel({ folder, parentName, noteCount, onSave, onAddSubfolder, on
         </div>
 
         <div className="nq-panel-field">
-          <span className="nq-panel-label">
-            <span className="itip-label">
-              Icona
-              <InfoTip label="Icona">Un piccolo segno per ritrovarla al volo.</InfoTip>
-            </span>
-          </span>
+          <span className="nq-panel-label">Icona</span>
+          <p className="nq-panel-hint">Un piccolo segno per ritrovarla al volo.</p>
           <div className="nq-icon-grid">
             {FOLDER_ICONS.map(({ key, Icon: Choice }) => (
               <button
@@ -118,12 +113,7 @@ function FolderPanel({ folder, parentName, noteCount, onSave, onAddSubfolder, on
         </div>
 
         <div className="nq-panel-field">
-          <span className="nq-panel-label nq-panel-label--muted">
-            <span className="itip-label">
-              Anteprima
-              <InfoTip label="Anteprima">Le modifiche valgono per la cartella, non per i documenti dentro.</InfoTip>
-            </span>
-          </span>
+          <span className="nq-panel-label nq-panel-label--muted">Anteprima</span>
           <div className="nq-preview">
             <span className="nq-preview-icon" style={{ color: tint, background: `color-mix(in srgb, ${tint} 16%, transparent)` }}>
               {createElement(Icon)}
@@ -135,6 +125,7 @@ function FolderPanel({ folder, parentName, noteCount, onSave, onAddSubfolder, on
               </span>
             </div>
           </div>
+          <p className="nq-panel-hint">Le modifiche si applicano alla cartella, non ai documenti al suo interno.</p>
         </div>
 
         <div className="nq-panel-field nq-panel-extra">

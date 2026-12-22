@@ -8,7 +8,6 @@ import { WEEKDAYS, daysLabel, daysPerWeek } from "../lib/schedule";
 import type { AddSubjectResult } from "../timer/useTimer";
 import ModeToggle from "./ModeToggle";
 import "./subjectSettingsPopup.css";
-import InfoTip from "../../../ui/InfoTip";
 
 interface SubjectSettingsPopupProps {
   subject: Subject;
@@ -170,15 +169,7 @@ function SubjectSettingsPopup({ subject, color, locked, onChange, onRename, onCl
           </div>
 
           <div className="study-setting-line">
-            <span className="study-setting-label">
-              <span className="itip-label">
-                Modalità
-                <InfoTip label="Modalità">
-                  <p>Pomodoro: lavoro e pause a tempo, poi la pausa lunga dopo i cicli scelti.</p>
-                  <p>Cronometro: conta da zero senza pause; lo fermi tu e la sessione si salva.</p>
-                </InfoTip>
-              </span>
-            </span>
+            <span className="study-setting-label">Modalità</span>
             <ModeToggle mode={subject.mode} disabled={locked} onChange={(mode) => onChange({ mode })} />
           </div>
 
@@ -191,7 +182,11 @@ function SubjectSettingsPopup({ subject, color, locked, onChange, onRename, onCl
                 </label>
               ))}
             </div>
-          ) : null}
+          ) : (
+            <p className="study-setting-note">
+              Il cronometro conta in avanti da zero, senza pause né cicli: lo fermi tu e la sessione viene salvata.
+            </p>
+          )}
           {locked && <p className="study-setting-note">Modalità bloccata finché questa materia è in corso.</p>}
         </div>
       </div>

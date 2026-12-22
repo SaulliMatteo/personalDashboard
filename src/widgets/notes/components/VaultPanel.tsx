@@ -1,6 +1,5 @@
 import { useEffect } from "react";
 import { MdClose } from "react-icons/md";
-import InfoTip from "../../../ui/InfoTip";
 
 interface VaultPanelProps {
   enabled: boolean;
@@ -29,15 +28,7 @@ function VaultPanel({ enabled, busy, pathLabel, onToggle, onSyncAll, onImport, o
       <div className="nq-modal" role="dialog" aria-label="Cartella su disco" onClick={(e) => e.stopPropagation()}>
         <header className="nq-panel-head">
           <div>
-            <h3>
-              <span className="itip-label">
-                Cartella su disco
-                <InfoTip label="Cartella su disco">
-                  <p>L'app lavora sul suo database: la cartella è una copia che si aggiorna da sola. Gli allegati stanno in «allegati» di ogni nota.</p>
-                  <p>«Importa» aggiunge le note su disco che l'app non conosce (es. dopo una reinstallazione). Non sovrascrive nulla.</p>
-                </InfoTip>
-              </span>
-            </h3>
+            <h3>Cartella su disco</h3>
             <p>Le tue note anche come file aperti, sempre leggibili.</p>
           </div>
           <button type="button" className="nq-icon-btn" onClick={onClose} aria-label="Chiudi">
@@ -49,15 +40,16 @@ function VaultPanel({ enabled, busy, pathLabel, onToggle, onSyncAll, onImport, o
           <label className="nq-modal-toggle">
             <input type="checkbox" checked={enabled} disabled={busy} onChange={(e) => onToggle(e.target.checked)} />
             <span>
-              <strong>
-                Tieni una copia su disco
-                <InfoTip label="Copia su disco">Ogni nota diventa una cartella con nota.md (testo) e canvas.json (scrittura a mano, sfondo e formattazione).</InfoTip>
-              </strong>
+              <strong>Tieni una copia su disco</strong>
+              <em>Ogni nota diventa una cartella con <code>nota.md</code> (testo) e <code>canvas.json</code> (scrittura a mano, sfondo e formattazione).</em>
             </span>
           </label>
 
           <p className="nq-panel-hint">
             Posizione: <code>{pathLabel}</code>
+            <br />
+            L'app continua a lavorare sul suo database: la cartella è una copia che si aggiorna da sola a ogni modifica.
+            I file allegati vivono nella sottocartella <code>allegati</code> di ogni nota.
           </p>
 
           <div className="nq-modal-actions">
@@ -74,6 +66,10 @@ function VaultPanel({ enabled, busy, pathLabel, onToggle, onSyncAll, onImport, o
             </button>
           </div>
 
+          <p className="nq-panel-hint">
+            «Importa» aggiunge le note presenti su disco che l'app non conosce (per esempio dopo una reinstallazione, o file
+            Markdown che hai scritto tu seguendo la stessa struttura). Non sovrascrive nulla di esistente.
+          </p>
         </div>
       </div>
     </div>

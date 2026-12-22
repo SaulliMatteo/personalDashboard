@@ -140,7 +140,7 @@ function NoteCompose({ send, onClose, myId, friendId }: ChatComposeProps) {
           ? `Carico i file… ${uploaded}/${prepared.files.length}`
           : prepared.state === "ready" && prepared.note
             ? prepared.note
-            : "Si manda una copia completa della nota, con file fino a 10 MB."}
+            : "Si manda una copia completa: testo, tabelle, scrittura a mano, immagini, allegati e PDF (fino a 10 MB di file)."}
       </p>
       <ChatComposeFoot
         payload={prepared.state === "ready" ? prepared.payload : null}

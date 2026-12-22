@@ -27,7 +27,6 @@ import { useFieldSizing } from "../lib/fieldSizing";
 import RowCard from "./RowCard";
 import ViewBar from "./ViewBar";
 import "./CollectionPage.css";
-import InfoTip from "../../../ui/InfoTip";
 
 interface CollectionPageProps {
   collectionId: number;
@@ -254,17 +253,9 @@ function CollectionPage({ collectionId, notes, onOpenNote, onNotice, onTrashed }
       </div>
 
       <aside className="nq-usedin" aria-label="Usata in">
-        <h4>
-          <span className="itip-label">
-            Usata in
-            <InfoTip label="Usata in">
-              <p>Inseriscila in una nota con «racc.» nella barra, o scrivendo /.</p>
-              <p>Eliminandola, le viste nelle note mostrano «Raccolta eliminata» con Ripristina.</p>
-            </InfoTip>
-          </span>
-        </h4>
+        <h4>Usata in</h4>
         {uses === null && <p className="nq-usedin-hint">Cerco nelle note…</p>}
-        {uses?.length === 0 && <p className="nq-usedin-hint">Non è ancora in nessuna nota.</p>}
+        {uses?.length === 0 && <p className="nq-usedin-hint">Non è ancora mostrata in nessuna nota. Inseriscila con il pulsante «racc.» della barra o scrivendo / nella nota.</p>}
         {uses?.map((u) => (
           <button key={u.noteId} type="button" className="nq-usedin-item" onClick={() => onOpenNote(u.noteId)}>
             <MdOutlineDescription aria-hidden="true" />
@@ -278,6 +269,7 @@ function CollectionPage({ collectionId, notes, onOpenNote, onNotice, onTrashed }
             </span>
           </button>
         ))}
+        <p className="nq-usedin-hint">Eliminando la raccolta, le viste nelle note mostrano «Raccolta eliminata» con il pulsante Ripristina.</p>
       </aside>
 
       {shownRow && (

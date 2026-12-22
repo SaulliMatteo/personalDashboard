@@ -5,7 +5,6 @@ import { changeFieldType, deleteField, moveField, newChoiceId, nextChoiceColor, 
 import ChoiceChip from "./ChoiceChip";
 import Popover from "../../../ui/Popover";
 import "./FieldMenu.css";
-import InfoTip from "../../../ui/InfoTip";
 
 interface FieldMenuProps {
   field: Field;
@@ -54,10 +53,7 @@ function FieldMenu({ field, anchor, isFirst, isLast, canDelete, ctx, onClose, on
           />
         </label>
         <label className="nq-fmenu-row">
-          <span className="itip-label">
-            Tipo
-            <InfoTip label="Tipo">Cambiando tipo, i valori che non si possono convertire si perdono.</InfoTip>
-          </span>
+          <span>Tipo</span>
           <select
             value={field.type}
             onChange={(e) => void run(() => changeFieldType(field.id, e.target.value as FieldType, ctx), "Impossibile cambiare il tipo")}
@@ -69,6 +65,7 @@ function FieldMenu({ field, anchor, isFirst, isLast, canDelete, ctx, onClose, on
             ))}
           </select>
         </label>
+        <p className="nq-fmenu-hint">Cambiando tipo, i valori che non si possono convertire si perdono.</p>
 
         {hasChoices && (
           <div className="nq-fmenu-choices" role="group" aria-label="Scelte">

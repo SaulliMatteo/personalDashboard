@@ -58,3 +58,21 @@
 .gs-label {
   font-weight: 500;
 }
+
+.gs-help {
+  font-size: max(12px, var(--fs-min));
+  color: var(--text-muted);
+}
+
+.gs-info {
+  padding: 12px 14px;
+  border: var(--group-soon-border);
+  border-radius: var(--radius-panel);
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.gs-info strong {
+  font-weight: 600;
+  color: var(--text-primary);
+}

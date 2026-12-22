@@ -4,7 +4,6 @@ import { useSettings } from "../../../core/settings/useSettings";
 import { isMac } from "../../../core/system/platform";
 import "../../../core/settings/components/settingsFields.css";
 import "./desk.css";
-import InfoTip from "../../../ui/InfoTip";
 
 const PLACES = [
   { value: "bar", label: "Sulla barra" },
@@ -77,14 +76,7 @@ export function DeskOptions() {
   );
 
   const wanders = moves && settings.deskPixyWalk;
-  const title = (text: string, info?: string) => (
-    <h4 className="settings-section-title dk-options-group">
-      <span className="itip-label">
-        {text}
-        {info && <InfoTip label={text}>{info}</InfoTip>}
-      </span>
-    </h4>
-  );
+  const title = (text: string) => <h4 className="settings-section-title dk-options-group">{text}</h4>;
 
   return (
     <div className="settings-fields">
@@ -118,7 +110,7 @@ export function DeskOptions() {
         </>
       )}
 
-      {title("Con il mouse", "I clic passano attraverso Pixy, tranne sul suo corpo. Non prende mai il focus dalla finestra in cui scrivi.")}
+      {title("Con il mouse")}
       {toggle("deskPixyApproach", "Viene verso di me", "Ogni tanto va incontro al mouse.", !wanders)}
       {toggle("deskPixyLook", "Mi guarda", "Gli occhi seguono il mouse; se passi vicino si ferma e si piega verso di te.")}
 
@@ -139,6 +131,9 @@ export function DeskOptions() {
           : "Serve «Osserva l'app in primo piano», nelle impostazioni di Pixy."
       )}
       {toggle("deskPixyHideWithDashboard", "Nascondi con la dashboard aperta", "Resta solo nel widget.")}
+      <p className="settings-field-description dk-options-note">
+        I clic passano attraverso Pixy, tranne sul suo corpo. Non prende mai il focus dalla finestra in cui stai scrivendo.
+      </p>
     </div>
   );
 }
@@ -149,16 +144,10 @@ function Row({ label, description, disabled, children }: { label: string; descri
   return (
     <div className={`settings-field${disabled ? " is-disabled" : ""}`}>
       <div className="settings-field-text">
-        <span className="itip-label">
-          <label htmlFor={id} className="settings-field-label">
-            {label}
-          </label>
-          {description && (
-            <InfoTip id={`${id}-desc`} label={label}>
-              {description}
-            </InfoTip>
-          )}
-        </span>
+        <label htmlFor={id} className="settings-field-label">
+          {label}
+        </label>
+        {description && <p className="settings-field-description">{description}</p>}
       </div>
       <div className="settings-field-control">{children(id)}</div>
     </div>

@@ -226,7 +226,8 @@ function GroupReportTab({ group, isOwner, onOpenSharing }: { group: CloudGroup; 
 
       {partial && firstDay && (
         <p className="grp-note">
-          Dati dal {dayText(firstDay)}: periodo parziale.
+          Ci sono dati dal {dayText(firstDay)}: prima nessuno del gruppo li aveva ancora inviati, quindi questo periodo è
+          parziale.
         </p>
       )}
 
