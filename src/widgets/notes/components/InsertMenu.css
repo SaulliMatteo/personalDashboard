@@ -19,6 +19,20 @@
   font-size: 13px;
 }
 
+/* Titolo di un gruppo di voci (menu "@": Note, Frasi, Righe delle raccolte). */
+.nq-slash-group {
+  margin: 6px 10px 2px;
+  font-size: max(10.5px, var(--fs-min));
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.nq-slash-group:first-child {
+  margin-top: 2px;
+}
+
 .nq-slash-opt {
   all: unset;
   box-sizing: border-box;

@@ -2146,6 +2146,116 @@
   }
 }
 
+/*
+ * Frasi collegabili (lib/anchors.ts): nessun segno fisso, solo un fondo leggero al passaggio del mouse; si
+ * illuminano quando le raggiunge un collegamento @ o appena create.
+ */
+.nq-doc span[data-anchor] {
+  border-radius: 3px;
+  transition: background-color 0.2s ease;
+}
+
+.nq-doc span[data-anchor]:hover {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.nq-doc span[data-anchor][data-anchor-flash] {
+  animation: nq-anchor-flash 1.8s ease-out;
+}
+
+@keyframes nq-anchor-flash {
+  0%,
+  40% {
+    background: color-mix(in srgb, var(--accent) 32%, transparent);
+    box-shadow: 0 0 0 0.15em color-mix(in srgb, var(--accent) 32%, transparent);
+  }
+  100% {
+    background: transparent;
+    box-shadow: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nq-doc span[data-anchor][data-anchor-flash] {
+    animation: none;
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+/* Collegamenti @ a una nota e a una frase: pezzi unici nel testo, come i riferimenti alle righe. */
+.nq-doc [data-ref-note],
+.nq-doc [data-ref-anchor] {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0 0.45em;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+  line-height: 1.35;
+  vertical-align: baseline;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: all;
+}
+
+.nq-doc [data-ref-note]::before {
+  content: "@";
+  margin-right: 0.1em;
+  opacity: 0.6;
+}
+
+/* La frase: tra virgolette, in corsivo, con il fondo più leggero. */
+.nq-doc [data-ref-anchor] {
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  font-weight: 500;
+  font-style: italic;
+}
+
+.nq-doc [data-ref-anchor]::before {
+  content: "@\201C";
+  margin-right: 0.05em;
+  opacity: 0.6;
+  font-style: normal;
+}
+
+.nq-doc [data-ref-anchor]::after {
+  content: "\201D";
+  margin-left: 0.05em;
+  opacity: 0.6;
+  font-style: normal;
+}
+
+.nq-doc [data-ref-note]:focus-visible,
+.nq-doc [data-ref-anchor]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Nota nel cestino: tratteggio sotto; nota o frase che non c'è più: barrato e spento. */
+.nq-doc [data-ref-note][data-trashed],
+.nq-doc [data-ref-anchor][data-trashed] {
+  text-decoration: underline dashed;
+  text-underline-offset: 0.2em;
+  opacity: 0.75;
+}
+
+.nq-doc [data-ref-note][data-missing],
+.nq-doc [data-ref-anchor][data-missing] {
+  background: color-mix(in srgb, var(--note-page-ink) 8%, transparent);
+  color: color-mix(in srgb, var(--note-page-ink) 55%, transparent);
+  text-decoration: line-through;
+}
+
+.nq-doc [data-ref-anchor][data-missing]::after {
+  content: "\201D  non più presente";
+  font-style: normal;
+  font-weight: 400;
+}
+
 /* Strumento "segno" della scrittura a mano. */
 .nq-ink.is-pin {
   cursor: copy;

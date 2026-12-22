@@ -7,7 +7,8 @@ import { prepareMarkers } from "./bookmarks";
  * <div data-block="collection-view" data-view="ID"> (vista collegata di una raccolta).
  * Blocco di codice: <pre data-block="code" data-lang="python" data-lines="1"><code>testo</code></pre>;
  * il codice è SOLO testo (textContent), mai HTML, e non viene mai eseguito.
- * Riferimenti a una riga di raccolta: <span data-ref-row="ID">titolo</span> nel testo.
+ * Riferimenti a una riga di raccolta: <span data-ref-row="ID">titolo</span> nel testo; collegamenti a note e
+ * frasi (<span data-ref-note>, <span data-ref-anchor>) e frasi collegabili (<span data-anchor>): lib/anchors.ts.
  * Nell'HTML salvato c'è solo la descrizione (file, modifiche, didascalia); quello che si vede
  * (immagine, barra, maniglie, scheda del file) lo disegna React dentro un nodo "di servizio"
  * [data-runtime], che non viene mai salvato.
@@ -23,16 +24,23 @@ function kindOf(el: HTMLElement): BlockKind {
 
 /** HTML da salvare: senza i nodi di React e senza gli attributi messi solo per l'editor. */
 export function serializeEditor(root: HTMLElement): string {
-  if (!root.querySelector("[data-runtime], [data-block], [data-cur], [data-ref-row], [data-bm], [data-pdf], table")) return root.innerHTML;
+  if (!root.querySelector("[data-runtime], [data-block], [data-cur], [data-ref-row], [data-ref-note], [data-ref-anchor], [data-anchor], [data-bm], [data-pdf], table"))
+    return root.innerHTML;
   const clone = root.cloneNode(true) as HTMLElement;
   clone.querySelectorAll("[data-runtime]").forEach((n) => n.remove());
   // La riga della tabella dove sta il cursore (lib/tableDom.ts): solo per l'editor.
   clone.querySelectorAll("[data-cur]").forEach((n) => n.removeAttribute("data-cur"));
   // Colori delle tabelle in linea: si rifanno dagli attributi (lib/tableDom.ts).
   stripLookVars(clone);
-  clone.querySelectorAll("[data-ref-row]").forEach((el) => {
+  clone.querySelectorAll("[data-ref-row], [data-ref-note], [data-ref-anchor]").forEach((el) => {
     el.removeAttribute("contenteditable");
     el.removeAttribute("data-missing");
+    el.removeAttribute("data-trashed");
+    el.removeAttribute("title");
+  });
+  clone.querySelectorAll("[data-anchor]").forEach((el) => {
+    el.removeAttribute("data-anchor-flash");
+    el.removeAttribute("data-cited");
   });
   // Segni (lib/bookmarks.ts): si salvano solo id, nome, tipo e colore.
   clone.querySelectorAll("[data-bm], [data-pdf]").forEach((el) => {
@@ -79,7 +87,7 @@ export function hydrateBlocks(root: HTMLElement): { el: HTMLElement; host: HTMLE
     out.push({ el, host, kind });
   });
   // I riferimenti a una riga sono un pezzo unico nel testo (si cancellano interi).
-  root.querySelectorAll<HTMLElement>("[data-ref-row]").forEach((el) => {
+  root.querySelectorAll<HTMLElement>("[data-ref-row], [data-ref-note], [data-ref-anchor]").forEach((el) => {
     if (el.getAttribute("contenteditable") !== "false") el.setAttribute("contenteditable", "false");
   });
   // Anche i segni (nome al passaggio, colore libero).

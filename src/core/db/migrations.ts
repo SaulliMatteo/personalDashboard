@@ -932,4 +932,22 @@ export const MIGRATIONS: Migration[] = [
       ...syncTracking("subjects", "id", ["name", "created_at", "color", "mode", "work_minutes", "short_break_minutes", "long_break_minutes", "cycles_before_long_break", "archived_at", "study_days", "daily_goal_minutes", "allowed_apps"]),
     ],
   },
+  {
+    version: 39,
+    description: "Notes: indice delle frasi collegabili (collegamenti @ a una frase)",
+    statements: [
+      // Indice delle frasi collegabili (<span data-anchor>, widgets/notes/lib/anchors.ts) per il menu "@" e le
+      // etichette: si ricalcola a ogni salvataggio della pagina dal suo HTML, come note_bookmarks. Non va col sync
+      // (lo rifà ogni dispositivo dalle pagine arrivate). Niente FK, come le altre tabelle delle Note.
+      `CREATE TABLE IF NOT EXISTS note_anchors (
+         id TEXT PRIMARY KEY,
+         note_id INTEGER NOT NULL,
+         page_id INTEGER NOT NULL,
+         text TEXT NOT NULL,
+         position INTEGER NOT NULL
+       )`,
+      `CREATE INDEX IF NOT EXISTS idx_note_anchors_note ON note_anchors(note_id)`,
+      `CREATE INDEX IF NOT EXISTS idx_note_anchors_page ON note_anchors(page_id)`,
+    ],
+  },
 ];

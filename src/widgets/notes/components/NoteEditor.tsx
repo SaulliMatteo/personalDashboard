@@ -50,6 +50,9 @@ import {
   MdOutlineTableChart,
   MdOutlineStorage,
   MdAlternateEmail,
+  MdFormatQuote,
+  MdLinkOff,
+  MdOutlineDescription,
   MdOutlineVerticalSplit,
   MdOutlineViewSidebar,
   MdRedo,
@@ -147,6 +150,18 @@ import { duplicateBlock, moveBlock } from "../lib/blockActions";
 import { caretCell, createTableElement, placeCaret } from "../lib/tableDom";
 import { shortcutLabel, type ShortcutAction } from "../lib/shortcuts";
 import { filterInsertItems, type InsertItem } from "../lib/insertItems";
+import {
+  ANCHOR_SELECTOR,
+  anchorLabel,
+  createAnchorRef,
+  createNoteRef,
+  readAnchors,
+  unwrapAnchor,
+  wrapAnchor,
+  type LinkTarget,
+  type NoteLinksApi,
+} from "../lib/anchors";
+import { getAnchorsState, loadAnchors, reloadAnchorsSoon, useAnchors } from "../lib/anchorsStore";
 import { createCodeBlock, createFileBlock, createImageBlock, createRowRef, createViewBlock, insertBlocks, caretAt, serializeEditor } from "../lib/blocks";
 import { detectCode } from "../lib/codeDetect";
 import { normalizeLang, type CodeLang } from "../lib/codeLanguages";
@@ -208,6 +223,8 @@ interface NoteEditorProps {
   onOpenShortcuts?: () => void;
   /** Note e navigazione per raccolte, viste collegate e riferimenti @. */
   collections: CollectionLinks;
+  /** Collegamenti @ a note e frasi: note (anche nel cestino), apertura e ripristino. */
+  links: NoteLinksApi;
   /** Segno da raggiungere (pannello dei segni): un oggetto nuovo per ogni richiesta. */
   jumpTo?: { id: string; nonce: number } | null;
   /** Il segno di jumpTo è stato raggiunto (chi chiama può dimenticare la richiesta). */
@@ -285,6 +302,7 @@ function NoteEditor({
   onStorePdf,
   onOpenShortcuts,
   collections,
+  links,
   jumpTo = null,
   onJumped,
 }: NoteEditorProps) {
@@ -349,6 +367,13 @@ function NoteEditor({
   const [boldOn, setBoldOn] = useState(false);
   const [italicOn, setItalicOn] = useState(false);
   const store = useCollections();
+  // Indice delle frasi collegabili (menu "@", etichette): caricato una volta, poi segue i salvataggi.
+  const anchorsState = useAnchors();
+  useEffect(() => {
+    if (!getAnchorsState().loaded) void loadAnchors();
+  }, []);
+  /** Collegamento a una nota nel cestino (o a una frase di una nota nel cestino): riquadro con "Ripristina". */
+  const [goneLink, setGoneLink] = useState<{ noteId: number; title: string; phrase: boolean } | null>(null);
   const [mentionState, setMention] = useState<SlashState | null>(null);
   /** Riga aperta da un riferimento @ (scheda della riga). */
   const [refRow, setRefRow] = useState<number | null>(null);
@@ -483,6 +508,7 @@ function NoteEditor({
         const page = pagesRef.current.find((p) => p.id === id);
         if (page) await savePage(page.id, note.id, page.content, page.ink, page.pins, page.pdfInk);
       }
+      if (ids.length > 0) reloadAnchorsSoon();
       setSavedAt(Date.now());
       setSaving(false);
       onChanged();
@@ -1001,7 +1027,15 @@ async function changePageColor(color: string | null) {
 
   const [bmPop, setBmPop] = useState<BookmarkPop | null>(null);
   /** Menu del tasto destro: dove, e il segno sotto il puntatore (id) se c'era. */
-  const [pageMenu, setPageMenu] = useState<{ x: number; y: number; marker: string | null; pdfLink: string | null; hasSelection: boolean } | null>(
+  const [pageMenu, setPageMenu] = useState<{
+    x: number;
+    y: number;
+    marker: string | null;
+    pdfLink: string | null;
+    hasSelection: boolean;
+    /** La frase collegabile dove sta il cursore. */
+    anchor: string | null;
+  } | null>(
     null
   );
   /** Segno da mostrare appena la sua pagina è aperta (pannello, segno dopo/prima). */
@@ -1187,6 +1221,14 @@ async function changePageColor(color: string | null) {
     window.setTimeout(() => el.removeAttribute("data-bm-flash"), 1600);
   }
 
+  /** La frase collegabile raggiunta (o appena creata) si illumina per un attimo. */
+  function flashAnchor(el: HTMLElement) {
+    el.removeAttribute("data-anchor-flash");
+    void el.offsetWidth; // fa ripartire l'animazione
+    el.setAttribute("data-anchor-flash", "");
+    window.setTimeout(() => el.removeAttribute("data-anchor-flash"), 1800);
+  }
+
   /** Il segno è nella pagina aperta: ci si scorre, il cursore va subito dopo e il segno lampeggia. */
   function revealBookmark(id: string): boolean {
     const root = editorRef.current;
@@ -1204,6 +1246,19 @@ async function changePageColor(color: string | null) {
       caretAfterMarker(el);
       flashBookmark(el);
       lastJump.current = { id, pageId, at: getTextOffsets(root) };
+      return true;
+    }
+    // Una frase collegabile (collegamento @ da un'altra nota o da questa).
+    const anchor = root.querySelector<HTMLElement>(`span[data-anchor="${id}"]`);
+    if (anchor) {
+      if (mode !== "text") {
+        pendingJump.current = id;
+        setMode("text");
+        return true;
+      }
+      anchor.scrollIntoView({ block: "center", behavior: "smooth" });
+      caretAfterMarker(anchor);
+      flashAnchor(anchor);
       return true;
     }
     const pin = scrollWrapRef.current?.querySelector<HTMLElement>(`[data-pin="${id}"]`);
@@ -1252,9 +1307,11 @@ async function changePageColor(color: string | null) {
       goToPdfBlock(id);
       return;
     }
-    const target = pagesRef.current.findIndex((p) => readBookmarks(p.content, p.pins).some((b) => b.id === id));
+    const target = pagesRef.current.findIndex(
+      (p) => readBookmarks(p.content, p.pins).some((b) => b.id === id) || p.content.includes(`data-anchor="${id}"`)
+    );
     if (target < 0) {
-      showToast("Il segno non c'è più");
+      showToast(getAnchorsState().byId.has(id) ? "La frase non c'è più" : "Il segno non c'è più");
       return;
     }
     setBmPop(null);
@@ -1380,7 +1437,15 @@ async function changePageColor(color: string | null) {
     setBmPop(null);
     const after = window.getSelection();
     const hasSelection = Boolean(after && !after.isCollapsed && root.contains(after.anchorNode));
-    setPageMenu({ ...point, marker: marker?.dataset.bm ?? null, pdfLink: marker?.dataset.pdf ?? null, hasSelection });
+    const at = after && after.rangeCount > 0 ? after.getRangeAt(0).startContainer : null;
+    const anchorEl = at && root.contains(at) ? (at instanceof Element ? at : at.parentElement)?.closest<HTMLElement>(ANCHOR_SELECTOR) : null;
+    setPageMenu({
+      ...point,
+      marker: marker?.dataset.bm ?? null,
+      pdfLink: marker?.dataset.pdf ?? null,
+      hasSelection,
+      anchor: anchorEl?.dataset.anchor ?? null,
+    });
   }
 
   /** HTML copiato da una nota (con i suoi segni): i segni incollati sono segni nuovi. */
@@ -1390,6 +1455,7 @@ async function changePageColor(color: string | null) {
     const box = document.createElement("template");
     box.innerHTML = sanitizeHtml(html, { source: "esterno", bookmarks: true });
     freshMarkerIds(box.content);
+    box.content.querySelectorAll(ANCHOR_SELECTOR).forEach((a) => a.setAttribute("data-pasted", ""));
     const out = document.createElement("div");
     out.appendChild(box.content);
     commandActive.current = true;
@@ -1399,7 +1465,84 @@ async function changePageColor(color: string | null) {
       commandActive.current = false;
     }
     prepareMarkers(root);
+    keepAnchorsUnique(root);
     commitEditor();
+  }
+
+  /**
+   * Frasi collegabili appena incollate: una copia non ruba il collegamento. Se la frase esiste ancora altrove (in
+   * questa pagina, in un'altra pagina della nota o, per l'indice, in un'altra nota) quella incollata torna testo
+   * normale; se non c'è più (taglia e incolla) resta collegabile e i collegamenti la seguono.
+   */
+  function keepAnchorsUnique(root: HTMLElement) {
+    const pasted = root.querySelectorAll<HTMLElement>("span[data-anchor][data-pasted]");
+    if (pasted.length === 0) return;
+    const otherPages = new Set<string>();
+    pagesRef.current.forEach((p, i) => {
+      if (i !== index) for (const a of readAnchors(p.content)) otherPages.add(a.id);
+    });
+    const indexed = getAnchorsState().byId;
+    pasted.forEach((el) => {
+      el.removeAttribute("data-pasted");
+      const id = el.dataset.anchor ?? "";
+      const twin = Array.from(root.querySelectorAll(`span[data-anchor="${id}"]`)).some((o) => o !== el && !o.hasAttribute("data-pasted"));
+      const otherNote = (indexed.get(id)?.noteId ?? note.id) !== note.id;
+      if (twin || otherPages.has(id) || otherNote) unwrapAnchor(el);
+    });
+  }
+
+  // ---------------- Frasi collegabili (lib/anchors.ts) ----------------
+
+  /** "Rendi collegabile": la selezione diventa una frase che si può collegare con "@" da qualunque nota. */
+  function makeAnchor() {
+    const root = editorRef.current;
+    const sel = window.getSelection();
+    if (!root || mode !== "text" || page?.pdf) return;
+    if (!sel || sel.rangeCount === 0 || sel.isCollapsed || !root.contains(sel.anchorNode)) {
+      showToast("Seleziona prima la frase da rendere collegabile");
+      return;
+    }
+    const result = wrapAnchor(root, sel.getRangeAt(0), newBookmarkId());
+    if (!result.ok) {
+      showToast(result.reason);
+      return;
+    }
+    caretAfterMarker(result.el);
+    flashAnchor(result.el);
+    commitEditor();
+    showToast("Frase collegabile: scrivi @ in una nota per collegarla");
+  }
+
+  /** Toglie "collegabile" alla frase: il testo resta, i collegamenti verso di lei non portano più qui. */
+  function removeAnchor(id: string) {
+    const el = editorRef.current?.querySelector<HTMLElement>(`span[data-anchor="${id}"]`);
+    if (!el) return;
+    unwrapAnchor(el);
+    commitEditor();
+    showToast("La frase non è più collegabile");
+  }
+
+  /** Clic su un collegamento @ a una nota o a una frase. */
+  function handleLinkClick(target: LinkTarget, other: boolean) {
+    if (target.kind === "note") {
+      const n = links.notes.find((x) => x.id === target.id);
+      if (!n) showToast("Questa nota è stata eliminata per sempre");
+      else if (n.trashed) setGoneLink({ noteId: n.id, title: n.title, phrase: false });
+      else if (n.id === note.id && !other) showToast("Sei già in questa nota");
+      else links.onOpen(n.id, null, other);
+      return;
+    }
+    const a = getAnchorsState().byId.get(target.id);
+    if (!a) {
+      showToast("La frase non c'è più: è stata cancellata o non è più collegabile");
+      return;
+    }
+    if (a.noteTrashed) {
+      setGoneLink({ noteId: a.noteId, title: links.notes.find((x) => x.id === a.noteId)?.title ?? "", phrase: true });
+      return;
+    }
+    if (a.noteId === note.id && !other) goToBookmark(a.id);
+    else links.onOpen(a.noteId, a.id, other);
   }
 
   /** Taglia/Copia dal menu: gli stessi eventi di Ctrl+X/C (i segni passano da PageSurface). */
@@ -1648,6 +1791,9 @@ async function changePageColor(color: string | null) {
       case "bookmark":
         insertBookmark();
         return true;
+      case "anchor":
+        makeAnchor();
+        return true;
       case "nextBookmark":
         stepBookmark(1);
         return true;
@@ -1746,19 +1892,38 @@ async function changePageColor(color: string | null) {
 
   // ---------------- Riferimenti "@" a una riga di raccolta ----------------
 
+  // Il menu "@": note, frasi collegabili e righe delle raccolte, in tre gruppi (al massimo 5 voci ciascuno).
   const mentionCtx = { now: new Date(), noteTitle: () => null };
+  const mentionQ = mention ? mention.query.toLowerCase() : "";
+  const noteTitleOf = (id: number) => links.notes.find((n) => n.id === id)?.title.trim() || "Senza titolo";
   const mentionItems: InsertItem[] = mention
-    ? store.rows
-        .flatMap((r) => {
-          if (r.deletedAt !== null) return [];
-          const info = rowInfo(store, r.id);
-          if (!info || info.collection.deletedAt !== null) return [];
-          const label = rowTitle(info.fields, r, mentionCtx);
-          return label.toLowerCase().includes(mention.query.toLowerCase())
-            ? [{ id: String(r.id), label, hint: info.collection.name, icon: <MdAlternateEmail /> }]
-            : [];
-        })
-        .slice(0, 8)
+    ? [
+        ...links.notes
+          .filter((n) => !n.trashed && n.id !== note.id && (n.title.trim() || "Senza titolo").toLowerCase().includes(mentionQ))
+          .slice(0, 5)
+          .map((n) => ({ id: `n:${n.id}`, label: n.title.trim() || "Senza titolo", hint: "nota", icon: <MdOutlineDescription />, group: "Note" })),
+        ...anchorsState.anchors
+          .filter((a) => !a.noteTrashed && a.text.toLowerCase().includes(mentionQ))
+          .slice(0, 5)
+          .map((a) => ({
+            id: `a:${a.id}`,
+            label: anchorLabel(a.text),
+            hint: a.noteId === note.id ? "questa nota" : noteTitleOf(a.noteId),
+            icon: <MdFormatQuote />,
+            group: "Frasi",
+          })),
+        ...store.rows
+          .flatMap((r) => {
+            if (r.deletedAt !== null) return [];
+            const info = rowInfo(store, r.id);
+            if (!info || info.collection.deletedAt !== null) return [];
+            const label = rowTitle(info.fields, r, mentionCtx);
+            return label.toLowerCase().includes(mentionQ)
+              ? [{ id: `r:${r.id}`, label, hint: info.collection.name, icon: <MdAlternateEmail />, group: "Righe delle raccolte" }]
+              : [];
+          })
+          .slice(0, 5),
+      ]
     : [];
 
   /** Il "@testo" appena prima del cursore (anche dentro una cella), o null. */
@@ -1794,13 +1959,23 @@ async function changePageColor(color: string | null) {
   function pickMention(item: InsertItem) {
     setMention(null);
     const found = mentionBefore();
-    const info = rowInfo(store, Number(item.id));
-    if (!found || !info) return;
+    const raw = item.id.slice(2);
+    let chip: HTMLElement | null = null;
+    if (item.id.startsWith("r:")) {
+      const info = rowInfo(store, Number(raw));
+      if (info) chip = createRowRef(info.row.id, rowTitle(info.fields, info.row, mentionCtx));
+    } else if (item.id.startsWith("n:")) {
+      const n = links.notes.find((x) => x.id === Number(raw));
+      if (n) chip = createNoteRef(n.id, n.title);
+    } else if (item.id.startsWith("a:")) {
+      const a = getAnchorsState().byId.get(raw);
+      if (a) chip = createAnchorRef(a.id, a.text);
+    }
+    if (!found || !chip) return;
     const range = document.createRange();
     range.setStart(found.node, found.start);
     range.setEnd(found.node, found.end);
     range.deleteContents();
-    const chip = createRowRef(info.row.id, rowTitle(info.fields, info.row, mentionCtx));
     const space = document.createTextNode("\u00a0");
     range.insertNode(space);
     range.insertNode(chip);
@@ -2370,7 +2545,7 @@ async function changePageColor(color: string | null) {
   }
 
   /** Voci del menu del tasto destro: sul segno (modifica, elimina) o nel testo. */
-  function pageMenuGroups(markerId: string | null, hasSelection: boolean, pdfLink: string | null = null): PageMenuItem[][] {
+  function pageMenuGroups(markerId: string | null, hasSelection: boolean, pdfLink: string | null = null, anchor: string | null = null): PageMenuItem[][] {
     if (pdfLink) {
       return [
         [
@@ -2403,7 +2578,18 @@ async function changePageColor(color: string | null) {
       ];
     }
     return [
-      [{ label: "Inserisci un segno qui", icon: <MdOutlineBookmarkAdd />, hint: shortcutLabel("bookmark"), onSelect: insertBookmark }],
+      [
+        { label: "Inserisci un segno qui", icon: <MdOutlineBookmarkAdd />, hint: shortcutLabel("bookmark"), onSelect: insertBookmark },
+        anchor
+          ? { label: "Non più collegabile", icon: <MdLinkOff />, onSelect: () => removeAnchor(anchor) }
+          : {
+              label: "Rendi collegabile",
+              icon: <MdFormatQuote />,
+              hint: shortcutLabel("anchor"),
+              disabled: !hasSelection || Boolean(page?.pdf),
+              onSelect: makeAnchor,
+            },
+      ],
       [
         { label: "Taglia", icon: <MdContentCut />, hint: `${modKeyLabel()} X`, disabled: !hasSelection, onSelect: () => clipboardCommand("cut") },
         { label: "Copia", icon: <MdContentCopy />, hint: `${modKeyLabel()} C`, disabled: !hasSelection, onSelect: () => clipboardCommand("copy") },
@@ -2963,6 +3149,8 @@ async function changePageColor(color: string | null) {
             checkMention(true);
           }}
           collections={collections}
+          linkNotes={links.notes}
+          onLinkClick={handleLinkClick}
           onRefClick={(rowId) => {
             const info = rowInfo(store, rowId);
             if (!info) showToast("Riga eliminata per sempre dalla sua raccolta");
@@ -3013,6 +3201,27 @@ async function changePageColor(color: string | null) {
           onPick={pickMention}
           onHover={(i) => setMention({ ...mention, active: i })}
         />
+      )}
+
+      {goneLink && (
+        <div className="nq-ref-gone" role="dialog" aria-label="Nota nel cestino">
+          <span>
+            {goneLink.phrase ? "La frase sta in una nota nel cestino" : "La nota è nel cestino"}: «{goneLink.title.trim() || "Senza titolo"}»
+          </span>
+          <button
+            type="button"
+            className="nq-btn nq-btn--small"
+            onClick={() => {
+              setGoneLink(null);
+              links.onRestore(goneLink.noteId);
+            }}
+          >
+            Ripristina
+          </button>
+          <button type="button" className="nq-icon-btn" aria-label="Chiudi" onClick={() => setGoneLink(null)}>
+            ×
+          </button>
+        </div>
       )}
 
       {refRow !== null &&
@@ -3091,7 +3300,7 @@ async function changePageColor(color: string | null) {
         />
       )}
 
-      {pageMenu && <PageMenu x={pageMenu.x} y={pageMenu.y} groups={pageMenuGroups(pageMenu.marker, pageMenu.hasSelection, pageMenu.pdfLink)} onClose={() => setPageMenu(null)} />}
+      {pageMenu && <PageMenu x={pageMenu.x} y={pageMenu.y} groups={pageMenuGroups(pageMenu.marker, pageMenu.hasSelection, pageMenu.pdfLink, pageMenu.anchor)} onClose={() => setPageMenu(null)} />}
 
       {toast && (
         <div className={`nq-toast${toastAction ? " nq-toast--action" : ""}`} role="status">

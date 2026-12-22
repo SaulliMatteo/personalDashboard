@@ -48,6 +48,7 @@ export type ShortcutAction =
   | "textMode"
   | "pinTool"
   | "bookmark"
+  | "anchor"
   | "nextBookmark"
   | "prevBookmark"
   | "help"
@@ -143,6 +144,7 @@ export const SHORTCUTS: Record<ShortcutAction, ShortcutDef> = {
   escape: { label: "Chiudi, deseleziona", group: "Navigazione", combos: [{ code: "Escape" }] },
 
   bookmark: { label: "Inserisci un segno", group: "Segni", combos: optionLetter("b") },
+  anchor: { label: "Rendi collegabile la frase selezionata", group: "Segni", combos: optionLetter("l") },
   nextBookmark: { label: "Segno successivo", group: "Segni", combos: [{ code: "PageDown", alt: true }] },
   prevBookmark: { label: "Segno precedente", group: "Segni", combos: [{ code: "PageUp", alt: true }] },
 

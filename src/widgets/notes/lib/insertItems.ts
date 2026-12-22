@@ -9,6 +9,8 @@ export interface InsertItem {
   hint?: string;
   /** Altre parole con cui trovarla scrivendo dopo "/". */
   keywords?: string;
+  /** Titolo del gruppo (menu "@": Note, Frasi, Righe): scritto sopra la prima voce del gruppo. */
+  group?: string;
 }
 
 /** Voci che corrispondono a quello che si è scritto dopo "/". */

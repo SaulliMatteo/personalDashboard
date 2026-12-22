@@ -11,6 +11,7 @@ import {
   type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
+import { useLatestRef } from "../../../core/hooks/useLatestRef";
 import type { InkStroke, NotePage, PageBackground } from "../data/notesRepository";
 import { LINK_SELECTOR, MARKER_SELECTOR, MARKER_TEXT, PDF_LINK_SELECTOR, prepareMarkers, rememberCopy, type PagePin } from "../lib/bookmarks";
 import { BLOCK_SELECTOR, createCodeBlock, hydrateBlocks, serializeEditor, type BlockKind } from "../lib/blocks";
@@ -22,6 +23,8 @@ import { caretCell, layoutTables, moveToCell } from "../lib/tableDom";
 import { exitEmptyCheck, indentSelection, outdentAtCaretStart } from "../lib/indent";
 import { getCollectionsState, rowInfo, subscribeCollections } from "../lib/collectionsStore";
 import { rowTitle } from "../lib/collections";
+import { LINK_REF_SELECTOR, anchorLabel, dedupeAnchors, type LinkNote, type LinkTarget } from "../lib/anchors";
+import { getAnchorsState, subscribeAnchors } from "../lib/anchorsStore";
 import CollectionView, { type CollectionLinks } from "../collections/CollectionView";
 import type { NoteFont } from "../lib/textStyle";
 import CodeBlock from "./CodeBlock";
@@ -66,6 +69,10 @@ interface PageSurfaceProps {
   collections: CollectionLinks;
   /** Clic su un riferimento a una riga (@). */
   onRefClick?: (rowId: number) => void;
+  /** Note (anche nel cestino) per le etichette dei collegamenti @ a note e frasi. */
+  linkNotes: LinkNote[];
+  /** Clic su un collegamento a una nota o a una frase; `other` = Ctrl+clic (altro lato dello schermo diviso). */
+  onLinkClick?: (target: LinkTarget, other: boolean) => void;
   /** Clic su un segno nel testo (si apre il suo popover). */
   onMarkerClick?: (marker: HTMLElement) => void;
   /** Clic su un collegamento a un blocco PDF (id del blocco). */
@@ -90,6 +97,40 @@ function refreshRefs(root: HTMLElement) {
     const title = info ? rowTitle(info.fields, info.row, ctx) : "Riga eliminata";
     if (el.textContent !== title) el.textContent = title;
     el.title = info ? `${info.collection.name}${gone ? " (eliminata)" : ""}` : "Riga eliminata";
+  });
+}
+
+/**
+ * Testo dei collegamenti @ a note e frasi allineato all'indice: titolo della nota, inizio della frase; segno su
+ * quelli che non portano più da nessuna parte (data-missing) o a una nota nel cestino (data-trashed).
+ */
+function refreshLinks(root: HTMLElement, notes: readonly LinkNote[]) {
+  if (!root.querySelector(LINK_REF_SELECTOR)) return;
+  const byNote = new Map(notes.map((n) => [n.id, n]));
+  const anchors = getAnchorsState();
+  root.querySelectorAll<HTMLElement>("[data-ref-note]").forEach((el) => {
+    const note = byNote.get(Number(el.dataset.refNote));
+    // Prima che arrivi l'elenco delle note non si segna niente come mancante.
+    if (notes.length === 0) return;
+    el.toggleAttribute("data-missing", !note);
+    el.toggleAttribute("data-trashed", Boolean(note?.trashed));
+    const title = note ? note.title.trim() || "Senza titolo" : "Nota eliminata";
+    if (el.textContent !== title) el.textContent = title;
+    el.title = note ? `Nota «${title}»${note.trashed ? " (nel cestino)" : ""}` : "Nota eliminata per sempre";
+  });
+  if (!anchors.loaded) return;
+  root.querySelectorAll<HTMLElement>("[data-ref-anchor]").forEach((el) => {
+    const a = anchors.byId.get(el.dataset.refAnchor ?? "");
+    el.toggleAttribute("data-missing", !a);
+    el.toggleAttribute("data-trashed", Boolean(a?.noteTrashed));
+    if (a) {
+      const label = anchorLabel(a.text);
+      if (el.textContent !== label) el.textContent = label;
+      const where = byNote.get(a.noteId)?.title.trim() || "Senza titolo";
+      el.title = `Frase in «${where}», pagina ${a.pageIndex + 1}${a.noteTrashed ? " (nel cestino)" : ""}`;
+    } else {
+      el.title = "Frase non più presente";
+    }
   });
 }
 
@@ -182,6 +223,7 @@ function PageSurface(props: PageSurfaceProps) {
   const [blocks, setBlocks] = useState<BlockEntry[]>([]);
   const [selectedState, setSelected] = useState<HTMLElement | null>(null);
   const ids = useRef(new WeakMap<HTMLElement, number>());
+  const linkNotesRef = useLatestRef(props.linkNotes);
   const nextId = useRef(1);
   // Il blocco selezionato vale solo finché è ancora nella pagina.
   const selected = selectedState && blocks.some((b) => b.el === selectedState) ? selectedState : null;
@@ -226,6 +268,7 @@ function PageSurface(props: PageSurfaceProps) {
       // Le larghezze delle colonne (colgroup) si rifanno da data-width: dopo annulla, incolla…
       layoutTables(el);
       refreshRefs(el);
+      refreshLinks(el, linkNotesRef.current);
       const found = hydrateBlocks(el).map((b) => {
         let id = ids.current.get(b.el);
         if (id === undefined) {
@@ -254,6 +297,14 @@ function PageSurface(props: PageSurfaceProps) {
     if (!el) return;
     return subscribeCollections(() => refreshRefs(el));
   }, [editorRef]);
+
+  // I collegamenti @ a note e frasi seguono l'indice delle frasi e l'elenco delle note.
+  useEffect(() => {
+    const el = editorRef.current;
+    if (!el) return;
+    refreshLinks(el, props.linkNotes);
+    return subscribeAnchors(() => refreshLinks(el, linkNotesRef.current));
+  }, [editorRef, props.linkNotes, linkNotesRef]);
 
   // Il blocco selezionato ha data-selected (forma per tema nel CSS); il resto no.
   useEffect(() => {
@@ -334,7 +385,8 @@ function PageSurface(props: PageSurfaceProps) {
     if (!root.contains(range.commonAncestorContainer)) return;
     const box = document.createElement("div");
     box.appendChild(range.cloneContents());
-    if (!box.querySelector(LINK_SELECTOR)) return;
+    // Anche frasi collegabili e collegamenti @: all'incolla l'editor li tiene (lib/anchors.ts).
+    if (!box.querySelector(`${LINK_SELECTOR}, [data-anchor], [data-ref-row], ${LINK_REF_SELECTOR}`)) return;
     e.preventDefault();
     const html = serializeEditor(box);
     // Il carattere a larghezza zero dei segni non serve fuori dalla nota.
@@ -373,6 +425,13 @@ function PageSurface(props: PageSurfaceProps) {
     const ref = (e.target as HTMLElement).closest<HTMLElement>("[data-ref-row]");
     if (root && ref && root.contains(ref)) {
       props.onRefClick?.(Number(ref.dataset.refRow));
+      return;
+    }
+    const link = (e.target as HTMLElement).closest<HTMLElement>(LINK_REF_SELECTOR);
+    if (root && link && root.contains(link)) {
+      const other = e.ctrlKey || e.metaKey;
+      if (link.dataset.refNote) props.onLinkClick?.({ kind: "note", id: Number(link.dataset.refNote) }, other);
+      else if (link.dataset.refAnchor) props.onLinkClick?.({ kind: "anchor", id: link.dataset.refAnchor }, other);
       return;
     }
     const block = (e.target as HTMLElement).closest("[data-check]");
@@ -516,6 +575,8 @@ function PageSurface(props: PageSurfaceProps) {
           onInput={() => {
             // Segni arrivati nel testo (incolla, testo trascinato): un pezzo unico, con il nome al passaggio.
             if (editorRef.current) prepareMarkers(editorRef.current);
+            // Invio in mezzo a una frase collegabile: un solo pezzo resta collegabile (lib/anchors.ts).
+            if (editorRef.current) dedupeAnchors(editorRef.current);
             emit();
             props.onAfterInput?.();
           }}
