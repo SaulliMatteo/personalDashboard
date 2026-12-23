@@ -14,36 +14,38 @@
 
 ## Come funzionano
 
-5 temi (`core/theme/themes.ts`), scelti con `data-theme` su `<html>`; ogni tema ridefinisce i
-token di `src/styles/tokens.css` (colori, `--card-*`, `--panel-*`, `--radius-*`, `--font-display`, `--btn-*`…).
+5 temi, scelti con `data-theme` su `<html>`. Ogni tema ha la sua cartella `src/themes/<id>/`: `theme.ts` (soli dati:
+etichetta, variante nativa, accent, colori della splash) e `tokens.css` (i token di tutte e due le varianti e
+l'anteprima di Aspetto). L'elenco è `src/themes/registry.ts`; il resto dell'app importa `ThemeId`, `THEME_IDS` e
+`THEMES` da `core/theme/themes.ts`. I token comuni a tutti stanno in `src/themes/base.css`; `src/themes/tokens.css`
+importa tutto nell'ordine giusto (a parità di specificità vince l'ultimo: prima i comuni, poi Notte, che vale anche da
+ripiego su `:root`, poi gli altri). `registry.ts` e i `theme.ts` non importano niente dell'app: li legge `core`.
 Ogni tema ha due varianti, giorno e notte (`data-mode`, impostazione `themeMode` con `auto` che segue il sistema):
-cambiano solo i colori. La variante nativa sta in `tokens.css`, l'altra in
-`tokens-varianti.css` (un token nuovo va in entrambi). Il codice legge il tema risolto con `useTheme()` (`mode`,
+cambiano solo i colori, e un token nuovo va in entrambi i blocchi. Il codice legge il tema risolto con `useTheme()` (`mode`,
 `accent`…), mai `themeMode`.
 Quando un pezzo cambia *forma* per tema si usa `useThemeVariant(map)` (`core/theme/variants.ts`), mai
 `if (theme === …)`; le varianti-componente si rendono con `createElement` (lint `static-components`). Le card per
 tema dei widget stanno in `card/cards.ts` e le pagine di dettaglio riusano la card M. In Opaco ogni widget ha un
 pigmento (`data-pigment` sulla cella e su `.detail-scope`) che ridefinisce i token. Un `.css` accanto a ogni
-componente, niente CSS globale fuori da `src/styles/`. `.main` in `AppShell` è l'unico elemento che scrolla, tranne
+componente, niente CSS globale fuori da `src/styles/` e `src/themes/`. `.main` in `AppShell` è l'unico elemento che scrolla, tranne
 nella Stanza comune (`AppShell scroll={false}`): lì la pagina sta nella finestra e scorre solo la lista Membri.
 
 ## Cambiare il design
 
-- Colori, raggi, font, spaziature: `styles/tokens.css` (e le impostazioni Aspetto/Effetti, che li sovrascrivono su `<html>`).
+- Colori, raggi, font, spaziature: `src/themes/<id>/tokens.css` (e le impostazioni Aspetto/Effetti, che li sovrascrivono su `<html>`).
 - Usa sempre i token (`--bg-card`, `--surface-1/2/3`, `--accent`, `--on-accent`, `--text-*`): così il tema chiaro funziona da solo.
-- Ogni componente ha il suo `.css` accanto; niente CSS globale fuori da `styles/`.
+- Ogni componente ha il suo `.css` accanto; niente CSS globale fuori da `src/styles/` e `src/themes/`.
 - Come appare il timer (colori, testo, anello): `widgets/study/timer/useTimerView.ts`, usato da widget e pagina.
 - I temi sono 5 (Notte, Opaco, Quaderno, Fosforo, Vetro), ognuno in due varianti, giorno e notte, che
   cambiano **solo i colori** (forme, font e componenti restano quelli del tema). Su `<html>` ci sono `data-theme` e
   `data-mode` (`giorno|notte`, già risolta). La variante nativa (Notte e Fosforo: notte; Opaco, Quaderno e
-  Vetro: giorno) è il blocco `:root[data-theme="<id>"]` di `tokens.css`; l'altra è un blocco completo
-  `:root[data-theme][data-mode]` in `tokens-varianti.css` (con pigmenti di Opaco notte, post-it di Quaderno notte e
-  anteprime della scheda Aspetto). Un token nuovo va aggiunto in entrambi i file. I mockup in `docs/mockup/` sono la
+  Vetro: giorno) è il blocco `:root[data-theme="<id>"]` del suo `tokens.css`; l'altra è un blocco completo
+  `:root[data-theme][data-mode]` nello stesso file. Un token nuovo va aggiunto in entrambi i blocchi. I mockup in `docs/mockup/` sono la
   fonte di verità (Vetro: `docs/mockup/temi/Temi Vetro e Ombra.html`, che ha anche il vecchio tema Ombra).
 - Il tema Ombra (varianti "Ombra"/"Fiamma", Rune dello Studio, Pixy ombra/fiamma, personalità Sarcastico e Stoico)
   è stato tolto su richiesta dell'utente il 2026-12-23: chi l'aveva scelto torna a Notte (`LEGACY_THEMES` di
   `schema.ts`). Con lui sono spariti `perMode` e i nomi delle varianti per tema: ogni tema ha solo Giorno e Notte.
-- Token che usa solo Vetro (default spenti nel `:root` comune di `tokens.css`): `--accent-2`, `--font-flavor`,
+- Token che usa solo Vetro (default spenti in `src/themes/base.css`): `--accent-2`, `--font-flavor`,
   `--photo-filter`, `--pane-*`, `--card-inset`, `--sheen`, `--blur`, `--card-gloss`.
 - Vetro: dietro l'app c'è `.app-wall` (in `AppShell`), con la foto sfocata da `--photo-filter`; la sidebar è
   un'isola di vetro e `.main` un grande pannello (`shell.css`), le card hanno `backdrop-filter` (`BorderGlow.css`).
@@ -67,7 +69,8 @@ nella Stanza comune (`AppShell scroll={false}`): lì la pagina sta nella finestr
   `useTheme()` restituisce il tema risolto (`mode`, `scheme`, `glow`, `defaultAccent`, `accent`): il codice non
   guarda mai `themeMode` direttamente. L'accent personalizzato è uno per variante (`ACCENT_KEYS` in `schema.ts`).
   Lo script in `index.html` applica tema e variante dalla cache (`pd-theme`, `pd-mode`, `pd-theme-mode`) prima del
-  bundle, ricalcolando `auto` dal sistema; la splash ha i colori di tutte le 10 combinazioni. Un tema nuovo va
+  bundle, ricalcolando `auto` dal sistema; la splash ha i colori di tutte le 10 combinazioni. Un tema nuovo ha la
+  sua cartella `src/themes/<id>/`, una riga in `registry.ts` e un `@import` in `src/themes/tokens.css`; per ora va
   aggiunto anche lì (elenco dei temi ammessi, variante nativa, colori della splash) e in `settingsPage.css`
   (anteprime `.sp-theme--<id>`): sono elenchi scritti a mano che il compilatore non controlla.
 - I canvas che leggono i token (faccia del Companion, inchiostro delle Note) li rileggono quando cambiano
@@ -78,7 +81,7 @@ nella Stanza comune (`AppShell scroll={false}`): lì la pagina sta nella finestr
   Se la variante è un componente, si rende con `createElement(Variant, props)` (regola lint `static-components`).
 - Le card per tema dei widget stanno in `card/cards.ts` (es. `STUDY_CARDS`, `COMPANION_CARDS`): la pagina di
   dettaglio riusa la card M del tema, così è identica alla dashboard.
-- In Opaco ogni widget ha un pigmento (`data-pigment`, mappa in `themes.ts`) che ridefinisce i token nel suo riquadro
+- In Opaco ogni widget ha un pigmento (`data-pigment`, mappa in `src/themes/opaco/pigments.ts`) che ridefinisce i token nel suo riquadro
   e nella sua pagina di dettaglio (`.detail-scope`). In Quaderno `.card-postit` dà l'aspetto del post-it.
 - Token di forma utili: `--card-*`, `--panel-*`, `--radius-item` (pillola in Opaco/Fosforo, non usarlo per
   righe alte), `--btn-ghost-*`/`--btn-primary-*`, `--row-active-*`, `--display-texture`/`--display-border`,
@@ -98,12 +101,19 @@ nella Stanza comune (`AppShell scroll={false}`): lì la pagina sta nella finestr
   `main.tsx`) li disegna coi colori del tema, stesso aspetto della "i" (`.itip--title`). Basta mettere `title`.
 
 
+## Prova dei token
+
+`node scripts/theme/tokens.mjs --ref dev` confronta in un browser vero (Edge o Chrome senza finestra) il valore calcolato
+di ogni token con quello di un altro commit: ogni tema × giorno/notte, dentro i pigmenti di Opaco e nei blocchi che
+ridefiniscono i token. Con `--css dist/assets/<file>.css` controlla il CSS compilato. Dura pochi secondi; se si
+aggiunge un blocco con un selettore nuovo lo script lo dice, e va messo in `BLOCKS`.
+
 ## Insidie
 
 - `<select>` nativi: il menu aperto lo disegna il sistema, quindi `color-scheme: inherit` sul select e sfondo pieno
   sulle `option` (`--modal-bg`); `--panel-bg` non va bene, in Fosforo è trasparente e il menu esce bianco.
 - La WebView di Android non conosce `scrollbar-width`: una barra stilizzata con `::-webkit-scrollbar` va tolta a mano.
-- Pixy sul desktop (finestra `pixy`): token `--desk-*` in fondo a `tokens.css` e `tokens-varianti.css`, in tutti e 5 i
+- Pixy sul desktop (finestra `pixy`): token `--desk-*` in `src/themes/`, in tutti e 5 i
   temi (`--desk-body-rim` bordo chiaro, `--desk-sheen` riflesso solo in Vetro, `--desk-thread` il filo). I raggi
   sono in pixel per il corpo Medio (84 px): `desk.css` li moltiplica per `--dk-k`, così Piccolo e Grande hanno le
   stesse proporzioni del mockup.

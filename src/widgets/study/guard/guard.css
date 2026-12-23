@@ -1,7 +1,7 @@
 /*
  * Pixy guardiano della concentrazione (mockup docs/mockup/widget/guardiano-extra.html): barra delle tre scelte,
  * resoconto del pomodoro, riga del report, impostazioni e dialog delle app consentite. Colori dai token --guard-*
- * (styles/tokens.css e tokens-varianti.css): niente esadecimali qui.
+ * (src/themes/): niente esadecimali qui.
  */
 
 /* ---------- superfici dello Studio ---------- */

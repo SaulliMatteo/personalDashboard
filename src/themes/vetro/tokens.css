@@ -1,0 +1,586 @@
+/* ==========================================================================
+   VETRO, variante giorno (quella nativa): vetro smerigliato semitrasparente su una foto sfocata.
+   Mockup: docs/mockup/temi/Temi Vetro e Ombra.html. Il riquadro principale è un grande vetro, le card sono vetro
+   sopra vetro. I due blocchi principali, nativa e opposta, definiscono gli stessi token: uno nuovo va in entrambi.
+   ========================================================================== */
+:root[data-theme="vetro"] {
+  color-scheme: light;
+
+  --font-family: "Plus Jakarta Sans Variable", system-ui, sans-serif;
+  --font-display: "Outfit Variable", system-ui, sans-serif;
+  --display-weight: 200;
+  --display-tracking: -0.02em;
+  --font-title: "Outfit Variable", system-ui, sans-serif;
+  --font-flavor: "Outfit Variable", system-ui, sans-serif;
+  --title-weight: 500;
+  --heading-weight: 400;
+  --body-size: 14px;
+  --line-height: 1.5;
+
+  --bg: #CDBFAE;
+  --main-bg: transparent;
+  --bg-sidebar: rgba(255, 255, 255, 0.2);
+  --sidebar-border: 1px solid rgba(255, 255, 255, 0.5);
+  --sidebar-width: 224px;
+
+  --photo-filter: blur(16px) saturate(0.95) brightness(1.02);
+  --pane-bg: rgba(255, 255, 255, 0.12);
+  --pane-border: 1px solid rgba(255, 255, 255, 0.38);
+  --pane-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  --card-inset: inset 0 1px 0 rgba(255, 255, 255, 0.65), inset 0 -1px 0 rgba(255, 255, 255, 0.12);
+  --sheen: rgba(255, 255, 255, 0.7);
+  --blur: 30px;
+  /* il lucido fisso del vetro: chiaro in alto a sinistra, un filo in basso a destra */
+  --card-gloss: linear-gradient(160deg, rgba(255, 255, 255, 0.21), transparent 32%, transparent 70%, rgba(255, 255, 255, 0.05));
+  --glass-shine: rgba(255, 255, 255, 0.75);
+  --glass-line: rgba(255, 255, 255, 0.35);
+  --glass-knob: #FFFFFF;
+  --btn-glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 6px 16px rgba(0, 0, 0, 0.18);
+  --accent-2: #E8735A;
+  /* La stanza disegnata dietro il vetro (app/GlassWall.tsx), di giorno. */
+  --room-wall-top: #E3D6C5;
+  --room-wall-bottom: #CDBBA5;
+  --room-window: #FBF6EE;
+  --room-window-glow: rgba(255, 250, 240, 0.9);
+  --room-frame: #B9A184;
+  --room-beam: #8A6A4C;
+  --room-cord: #6E5640;
+  --room-lamp: #F4E3C9;
+  --room-lamp-glow: rgba(255, 230, 190, 0.8);
+  --room-shelf: #A58564;
+  --room-book-1: #7D5A45;
+  --room-book-2: #C7B39A;
+  --room-book-3: #4F5A52;
+  --room-book-4: #B68A5C;
+  --room-book-5: #E1D3BF;
+  --room-book-6: #6D4C3B;
+  --room-plant: #56634A;
+  --room-pot: #9C7D61;
+  --room-floor-top: #BFA98F;
+  --room-floor-bottom: #A68E74;
+  --room-sofa: #E8DCCB;
+  --room-cushion: #F2E8DA;
+  --room-floor-lamp: rgba(255, 180, 100, 0);
+
+  --bg-card: #E6DDD2;
+  --card-bg: rgba(255, 255, 255, 0.24);
+  --card-border: 1px solid rgba(255, 255, 255, 0.5);
+  --card-shadow: 0 10px 30px rgba(60, 40, 20, 0.12), 0 1px 2px rgba(60, 40, 20, 0.06), var(--card-inset);
+  --card-transform: none;
+  --radius-card: 26px;
+  --widget-padding: 18px;
+  --grid-gap: 12px;
+  --main-padding: 20px 22px;
+  --main-gap: 14px;
+
+  --panel-bg: rgba(255, 255, 255, 0.2);
+  --panel-border: 1px solid rgba(255, 255, 255, 0.45);
+  --radius-panel: 18px;
+  --display-bg: rgba(255, 255, 255, 0.2);
+  --display-texture: none;
+  --display-border: 1px solid rgba(255, 255, 255, 0.45);
+  --radius-display: 18px;
+
+  --border-subtle: rgba(40, 30, 20, 0.1);
+  --divider: rgba(40, 30, 20, 0.1);
+  --row-active-bg: rgba(255, 255, 255, 0.55);
+  --row-active-border: rgba(255, 255, 255, 0.7);
+  --track: rgba(255, 255, 255, 0.42);
+  --tick-off: rgba(40, 30, 20, 0.14);
+  --tick-off-long: rgba(40, 30, 20, 0.26);
+  --bar-off: rgba(255, 255, 255, 0.42);
+  --dot-off: rgba(40, 30, 20, 0.16);
+  --dot-on: #1D1C1A;
+
+  --text-primary: #1C1A17;
+  --text-secondary: #463F36;
+  --text-muted: #6B6356;
+  --text-soft: #2E2A24;
+
+  --accent: #1D1C1A;
+  --accent-strong: color-mix(in srgb, var(--accent) 82%, #000000);
+  --on-accent: #FFFFFF;
+  --success: #2F8A5B;
+  --success-text: #2F8A5B;
+  --warn: #B9801C;
+  --led: #2F8A5B;
+  --danger: #D0453B;
+  --on-danger: #FFFFFF;
+
+  --surface-1: rgba(255, 255, 255, 0.2);
+  --surface-2: rgba(255, 255, 255, 0.34);
+  --surface-3: rgba(255, 255, 255, 0.62);
+
+  --radius-item: 14px;
+  /* pulsante di vetro: si usa sempre come `background`, quindi può essere un gradiente */
+  --btn-primary-bg: linear-gradient(180deg, color-mix(in srgb, var(--accent) 82%, white), var(--accent));
+  --btn-primary-fg: var(--on-accent);
+  --btn-ghost-border: 1px solid rgba(255, 255, 255, 0.5);
+  --btn-ghost-fg: #1C1A17;
+  --chip-bg: var(--accent-soft);
+  --chip-fg: var(--accent);
+  --slot-border: 1px dashed rgba(40, 30, 20, 0.22);
+  --slot-bg: rgba(255, 255, 255, 0.14);
+  --slot-fg: #6B6356;
+  --slot-gap: 6px;
+  --slot-font-size: 13px;
+  --slot-weight: 400;
+  --slot-svg-display: block;
+  --slot-svg-stroke: 1.6;
+  --slot-text-display: none;
+  --slot-plus-font: inherit;
+  --slot-plus-size: 30px;
+
+  --nav-active-bg: rgba(255, 255, 255, 0.55);
+  --nav-active-fg: #1C1A17;
+  --nav-fg: #6B6356;
+
+  --bubble-bg: rgba(255, 255, 255, 0.34);
+  --bubble-fg: #1C1A17;
+  --bubble-radius: 16px 16px 16px 4px;
+  --face-on: #1D1C1A;
+  --face-halo: rgba(232, 115, 90, 0.16);
+
+  --thumb-bg: linear-gradient(135deg, #C9A98A 0%, #7D6551 100%);
+  --thumb-play-bg: rgba(255, 255, 255, 0.75);
+  --thumb-play-fg: #1C1A17;
+  --thumb-badge-bg: rgba(0, 0, 0, 0.6);
+  --thumb-track: rgba(255, 255, 255, 0.25);
+
+  --highlight: var(--accent-soft);
+  --overlay: rgba(40, 30, 20, 0.12);
+  /* Pieno (non vetro): lo usano anche le <option> dei menu nativi. */
+  --modal-bg: #F3EDE5;
+  --modal-border: 1px solid rgba(255, 255, 255, 0.6);
+  --shadow-pop: 0 30px 80px rgba(60, 40, 20, 0.25);
+  --focus-ring: 2px solid var(--accent);
+
+  --group-work: var(--accent);
+  --group-break: var(--study-break);
+  --group-off: var(--tick-off-long);
+  --group-bar-track: var(--track);
+  --group-soon-border: var(--slot-border);
+  --group-me-bg: var(--accent-soft);
+  --group-rank-1: var(--accent);
+  --group-rank-2: var(--text-secondary);
+  --group-rank-3: var(--accent-2);
+  --group-rank-n: var(--text-muted);
+  --group-seg-bg: var(--surface-3);
+  --group-seg-fg: var(--text-primary);
+  --group-seg-idle: var(--text-muted);
+
+  --field-bg: rgba(255, 255, 255, 0.28);
+  --field-border: 1px solid rgba(255, 255, 255, 0.55);
+  --field-focus: 1px solid rgba(29, 28, 26, 0.45);
+  --field-error: 1px solid rgba(208, 69, 59, 0.55);
+  --modal-title-weight: 500;
+
+  --group-warn-fg: var(--warn);
+  --group-warn-bg: rgba(185, 128, 28, 0.12);
+  --group-warn-border: 1px solid rgba(185, 128, 28, 0.3);
+  --group-danger-card: var(--card-bg);
+  --group-danger-border: 1px solid rgba(208, 69, 59, 0.45);
+  --group-danger-soft: rgba(208, 69, 59, 0.14);
+  --group-danger-line: 1px solid rgba(208, 69, 59, 0.28);
+  --group-danger-row: transparent;
+  --group-tabs-line: 1px solid rgba(40, 30, 20, 0.1);
+  --group-subject-0: #E8735A;
+  --group-subject-1: #1D1C1A;
+  --group-subject-2: #F2B84B;
+  --group-subject-3: #5B8DEF;
+  --group-subject-other: rgba(40, 30, 20, 0.22);
+
+  --scene-bg: #E4D6C4;
+  --scene-wall: #E4D6C4;
+  --scene-floor: #CDBBA4;
+  --scene-floor-line: rgba(90, 64, 40, 0.18);
+  --scene-win: #F6EEE2;
+  --scene-win-frame: #B9A68E;
+  --scene-win-sw: 4;
+  --scene-mullion: 3;
+  --scene-moon: #FFF6E0;
+  --scene-star: #B9A68E;
+  --scene-shelf: #C9B49A;
+  --scene-board: #B9A68E;
+  --scene-b1: #E8735A;
+  --scene-b2: #5B8DEF;
+  --scene-b3: #F2B84B;
+  --scene-chair: #A8927A;
+  --scene-top: #BCA78E;
+  --scene-top-hi: #CDBBA4;
+  --scene-front: #A8927A;
+  --scene-head: #F6EEE2;
+  --scene-head-stroke: #8C7862;
+  --scene-head-sw: 1.5;
+  --scene-body: #D8C8B4;
+  --scene-face: #1D1C1A;
+  --scene-page: #FFFFFF;
+  --scene-lamp: #8C7862;
+  --scene-lamp-on: #6B5A48;
+  --scene-lamp-off: #A8927A;
+  --scene-bulb-on: #FFF1C8;
+  --scene-bulb-brk: #E8735A;
+  --scene-cone: rgba(255, 236, 190, 0.35);
+  --scene-cone-op: 1;
+  --scene-pool: rgba(255, 226, 160, 0.45);
+  --scene-warm: rgba(232, 115, 90, 0.12);
+  --scene-mug: #8C7862;
+  --scene-steam: #A8927A;
+  --scene-line: none;
+  --scene-sw: 0;
+  --scene-plate-bg: rgba(255, 255, 255, 0.6);
+  --scene-free-fg: #6B6356;
+  --scene-dot-a: #000;
+  --scene-dot-b: #000;
+  --scene-dot-r: #000;
+  --scene-plate-border: rgba(255, 255, 255, 0.7);
+  --scene-pill-work-bg: rgba(29, 28, 26, 0.1);
+  --scene-pill-work-fg: #1C1A17;
+  --scene-pill-break-bg: rgba(232, 115, 90, 0.16);
+  --scene-pill-break-fg: #B5503A;
+
+  --note-page-bg: rgba(255, 255, 255, 0.55);
+  --note-page-ink: #1C1A17;
+  --note-page-pattern: none;
+  --note-page-border: 1px solid rgba(255, 255, 255, 0.6);
+  --note-page-shadow: 0 10px 30px rgba(60, 40, 20, 0.12);
+  --note-margin: transparent;
+  --note-postit-bg: #FFF1A8;
+  --note-postit-ink: #5C4E12;
+  --note-key-shadow: none;
+  --tint-salvia: #C9D3C0;
+  --tint-salvia-ink: #1F2B1C;
+  --tint-blu: #C3D1E0;
+  --tint-blu-ink: #1B2A36;
+  --tint-senape: #EBD39A;
+  --tint-senape-ink: #3A2C0A;
+  --tint-malva: #DCCBD8;
+  --tint-malva-ink: #33213A;
+}
+
+/* ---------- Calendario ---------- */
+
+/* Vetro: celle di vetro sopra la foto (fondi traslucidi del tema, mai i blu di Notte), linee chiare, pillole.
+   Selettore e filtri attivi come le voci attive della barra laterale. La linea dell'ora è il secondo accento. */
+:root[data-theme="vetro"] {
+  --cal-line: var(--divider);
+  --cal-head-bg: var(--nav-active-bg);
+  --cal-cell-bg: var(--pane-bg);
+  --cal-cell-out-bg: transparent;
+  --cal-cell-today-bg: var(--row-active-bg);
+  --cal-hour-line: var(--divider);
+  --cal-today-col: var(--pane-bg);
+  --cal-note-border: var(--tick-off-long);
+  --cal-now: var(--accent-2);
+  --cal-event-bg: var(--surface-3);
+  --cal-event-border: 0;
+  --cal-chip-radius: 8px;
+  --cal-block-border: var(--card-border);
+  --cal-block-radius: var(--radius-item);
+  --cal-filter-off-bg: var(--pane-bg);
+  --cal-filter-on-bg: var(--nav-active-bg);
+  --cal-filter-on-fg: var(--nav-active-fg);
+  --cal-seg-bg: var(--pane-bg);
+  --cal-seg-border: var(--pane-border);
+  --cal-seg-on-bg: var(--nav-active-bg);
+  --cal-seg-on-fg: var(--nav-active-fg);
+  --cal-seg-radius: 999px;
+  --cal-seg-item-radius: 999px;
+}
+
+/* ---------- Pixy sul desktop ---------- */
+
+/* Vetro: un monitor di vetro lucido, col riflesso. */
+:root[data-theme="vetro"],
+:root[data-theme="vetro"] [data-pigment] {
+  --desk-body: rgba(255, 255, 255, 0.34);
+  --desk-body-line: rgba(255, 255, 255, 0.85);
+  --desk-body-rim: rgba(40, 30, 20, 0.38);
+  --desk-body-radius: 20px;
+  --desk-display: rgba(255, 255, 255, 0.22);
+  --desk-display-radius: 12.5px;
+  --desk-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 45%);
+}
+
+/* ==========================================================================
+   VETRO, variante notte: la stessa stanza più scura (filtro), vetro scuro, testo chiaro.
+   Cambiano solo i colori.
+   ========================================================================== */
+:root[data-theme="vetro"][data-mode="notte"] {
+  color-scheme: dark;
+
+  --font-family: "Plus Jakarta Sans Variable", system-ui, sans-serif;
+  --font-display: "Outfit Variable", system-ui, sans-serif;
+  --display-weight: 200;
+  --display-tracking: -0.02em;
+  --font-title: "Outfit Variable", system-ui, sans-serif;
+  --font-flavor: "Outfit Variable", system-ui, sans-serif;
+  --title-weight: 500;
+  --heading-weight: 400;
+  --body-size: 14px;
+  --line-height: 1.5;
+
+  --bg: #1B1612;
+  --main-bg: transparent;
+  --bg-sidebar: rgba(24, 20, 17, 0.3);
+  --sidebar-border: 1px solid rgba(255, 255, 255, 0.16);
+  --sidebar-width: 224px;
+
+  --photo-filter: blur(16px) saturate(0.9) brightness(0.55);
+  --pane-bg: rgba(20, 17, 14, 0.18);
+  --pane-border: 1px solid rgba(255, 255, 255, 0.12);
+  --pane-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  --card-inset: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+  --sheen: rgba(255, 255, 255, 0.22);
+  --blur: 30px;
+  --card-gloss: linear-gradient(160deg, rgba(255, 255, 255, 0.09), transparent 32%, transparent 70%, rgba(255, 255, 255, 0.02));
+  --glass-shine: rgba(255, 255, 255, 0.45);
+  --glass-line: rgba(255, 255, 255, 0.16);
+  --glass-knob: #F6F2EC;
+  --btn-glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 6px 18px rgba(0, 0, 0, 0.35);
+  --accent-2: #FF8A6B;
+  /* La stanza di sera: più scura, finestra blu, lampade calde e la lampada da terra accesa. */
+  --room-wall-top: #4A3B30;
+  --room-wall-bottom: #2A211B;
+  --room-window: #1C2333;
+  --room-window-glow: rgba(255, 250, 240, 0);
+  --room-frame: #2B2420;
+  --room-beam: #3A2A1E;
+  --room-cord: #2B2017;
+  --room-lamp: #FFD59A;
+  --room-lamp-glow: rgba(255, 190, 110, 0.95);
+  --room-shelf: #3B2C21;
+  --room-book-1: #2A201A;
+  --room-book-2: #2A201A;
+  --room-book-3: #2A201A;
+  --room-book-4: #2A201A;
+  --room-book-5: #2A201A;
+  --room-book-6: #2A201A;
+  --room-plant: #1D2219;
+  --room-pot: #2D241D;
+  --room-floor-top: #2B221C;
+  --room-floor-bottom: #1A1410;
+  --room-sofa: #3D3029;
+  --room-cushion: #4A3A31;
+  --room-floor-lamp: rgba(255, 180, 100, 0.85);
+
+  --bg-card: #2A241E;
+  --card-bg: rgba(28, 24, 20, 0.34);
+  --card-border: 1px solid rgba(255, 255, 255, 0.16);
+  --card-shadow: 0 14px 40px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.3), var(--card-inset);
+  --card-transform: none;
+  --radius-card: 26px;
+  --widget-padding: 18px;
+  --grid-gap: 12px;
+  --main-padding: 20px 22px;
+  --main-gap: 14px;
+
+  --panel-bg: rgba(255, 255, 255, 0.05);
+  --panel-border: 1px solid rgba(255, 255, 255, 0.12);
+  --radius-panel: 18px;
+  --display-bg: rgba(255, 255, 255, 0.05);
+  --display-texture: none;
+  --display-border: 1px solid rgba(255, 255, 255, 0.12);
+  --radius-display: 18px;
+
+  --border-subtle: rgba(255, 255, 255, 0.1);
+  --divider: rgba(255, 255, 255, 0.1);
+  --row-active-bg: rgba(255, 255, 255, 0.16);
+  --row-active-border: rgba(255, 255, 255, 0.22);
+  --track: rgba(255, 255, 255, 0.14);
+  --tick-off: rgba(255, 255, 255, 0.12);
+  --tick-off-long: rgba(255, 255, 255, 0.24);
+  --bar-off: rgba(255, 255, 255, 0.14);
+  --dot-off: rgba(255, 255, 255, 0.14);
+  --dot-on: #F6F2EC;
+
+  --text-primary: #F6F2EC;
+  --text-secondary: #D2C9BC;
+  --text-muted: #A3998B;
+  --text-soft: #E6DFD4;
+
+  --accent: #F6F2EC;
+  --accent-strong: color-mix(in srgb, var(--accent) 70%, #ffffff);
+  --on-accent: #1D1C1A;
+  --success: #5FCF95;
+  --success-text: #5FCF95;
+  --warn: #FFC65C;
+  --led: #5FCF95;
+  --danger: #FF7A70;
+  --on-danger: #1D1C1A;
+
+  --surface-1: rgba(255, 255, 255, 0.06);
+  --surface-2: rgba(255, 255, 255, 0.11);
+  --surface-3: rgba(255, 255, 255, 0.2);
+
+  --radius-item: 14px;
+  /* pulsante di vetro: si usa sempre come `background`, quindi può essere un gradiente */
+  --btn-primary-bg: linear-gradient(180deg, color-mix(in srgb, var(--accent) 82%, white), var(--accent));
+  --btn-primary-fg: var(--on-accent);
+  --btn-ghost-border: 1px solid rgba(255, 255, 255, 0.16);
+  --btn-ghost-fg: #F6F2EC;
+  --chip-bg: var(--accent-soft);
+  --chip-fg: var(--accent);
+  --slot-border: 1px dashed rgba(255, 255, 255, 0.2);
+  --slot-bg: rgba(255, 255, 255, 0.04);
+  --slot-fg: #A3998B;
+  --slot-gap: 6px;
+  --slot-font-size: 13px;
+  --slot-weight: 400;
+  --slot-svg-display: block;
+  --slot-svg-stroke: 1.6;
+  --slot-text-display: none;
+  --slot-plus-font: inherit;
+  --slot-plus-size: 30px;
+
+  --nav-active-bg: rgba(255, 255, 255, 0.16);
+  --nav-active-fg: #FFFFFF;
+  --nav-fg: #A3998B;
+
+  --bubble-bg: rgba(255, 255, 255, 0.11);
+  --bubble-fg: #F6F2EC;
+  --bubble-radius: 16px 16px 16px 4px;
+  --face-on: #F6F2EC;
+  --face-halo: rgba(255, 138, 107, 0.16);
+
+  --thumb-bg: linear-gradient(135deg, #6B5442 0%, #2A221C 100%);
+  --thumb-play-bg: rgba(255, 255, 255, 0.75);
+  --thumb-play-fg: #1C1A17;
+  --thumb-badge-bg: rgba(0, 0, 0, 0.6);
+  --thumb-track: rgba(255, 255, 255, 0.25);
+
+  --highlight: var(--accent-soft);
+  --overlay: rgba(0, 0, 0, 0.3);
+  --modal-bg: #2A241E;
+  --modal-border: 1px solid rgba(255, 255, 255, 0.16);
+  --shadow-pop: 0 30px 80px rgba(0, 0, 0, 0.5);
+  --focus-ring: 2px solid var(--accent);
+
+  --group-work: var(--accent);
+  --group-break: var(--study-break);
+  --group-off: var(--tick-off-long);
+  --group-bar-track: var(--track);
+  --group-soon-border: var(--slot-border);
+  --group-me-bg: var(--accent-soft);
+  --group-rank-1: var(--accent);
+  --group-rank-2: var(--text-secondary);
+  --group-rank-3: var(--accent-2);
+  --group-rank-n: var(--text-muted);
+  --group-seg-bg: var(--surface-3);
+  --group-seg-fg: var(--text-primary);
+  --group-seg-idle: var(--text-muted);
+
+  --field-bg: rgba(255, 255, 255, 0.07);
+  --field-border: 1px solid rgba(255, 255, 255, 0.16);
+  --field-focus: 1px solid rgba(246, 242, 236, 0.45);
+  --field-error: 1px solid rgba(255, 122, 112, 0.55);
+  --modal-title-weight: 500;
+
+  --group-warn-fg: var(--warn);
+  --group-warn-bg: rgba(255, 198, 92, 0.12);
+  --group-warn-border: 1px solid rgba(255, 198, 92, 0.3);
+  --group-danger-card: var(--card-bg);
+  --group-danger-border: 1px solid rgba(255, 122, 112, 0.45);
+  --group-danger-soft: rgba(255, 122, 112, 0.16);
+  --group-danger-line: 1px solid rgba(255, 122, 112, 0.28);
+  --group-danger-row: transparent;
+  --group-tabs-line: 1px solid rgba(255, 255, 255, 0.1);
+  --group-subject-0: #FF8A6B;
+  --group-subject-1: #F6F2EC;
+  --group-subject-2: #F2C25E;
+  --group-subject-3: #7AA6FF;
+  --group-subject-other: rgba(255, 255, 255, 0.2);
+
+  --scene-bg: #241D17;
+  --scene-wall: #241D17;
+  --scene-floor: #1B1612;
+  --scene-floor-line: rgba(255, 255, 255, 0.06);
+  --scene-win: #14110E;
+  --scene-win-frame: #4A3E33;
+  --scene-win-sw: 4;
+  --scene-mullion: 3;
+  --scene-moon: #F6F2EC;
+  --scene-star: #A3998B;
+  --scene-shelf: #3A3029;
+  --scene-board: #4A3E33;
+  --scene-b1: #FF8A6B;
+  --scene-b2: #7AA6FF;
+  --scene-b3: #F2C25E;
+  --scene-chair: #3A3029;
+  --scene-top: #4A3E33;
+  --scene-top-hi: #5A4C3F;
+  --scene-front: #2E261F;
+  --scene-head: #1B1612;
+  --scene-head-stroke: #6B5A48;
+  --scene-head-sw: 1.5;
+  --scene-body: #2E261F;
+  --scene-face: #F6F2EC;
+  --scene-page: #E6DFD4;
+  --scene-lamp: #4A3E33;
+  --scene-lamp-on: #6B5A48;
+  --scene-lamp-off: #3A3029;
+  --scene-bulb-on: #FFF1C8;
+  --scene-bulb-brk: #FF8A6B;
+  --scene-cone: rgba(255, 226, 160, 0.12);
+  --scene-cone-op: 1;
+  --scene-pool: rgba(255, 226, 160, 0.24);
+  --scene-warm: rgba(255, 138, 107, 0.1);
+  --scene-mug: #4A3E33;
+  --scene-steam: #A3998B;
+  --scene-line: none;
+  --scene-sw: 0;
+  --scene-plate-bg: rgba(20, 17, 14, 0.6);
+  --scene-free-fg: #A3998B;
+  --scene-dot-a: #000;
+  --scene-dot-b: #000;
+  --scene-dot-r: #000;
+  --scene-plate-border: rgba(255, 255, 255, 0.16);
+  --scene-pill-work-bg: rgba(246, 242, 236, 0.12);
+  --scene-pill-work-fg: #F6F2EC;
+  --scene-pill-break-bg: rgba(255, 138, 107, 0.16);
+  --scene-pill-break-fg: #FF8A6B;
+
+  --note-page-bg: rgba(20, 17, 14, 0.5);
+  --note-page-ink: #F6F2EC;
+  --note-page-pattern: none;
+  --note-page-border: 1px solid rgba(255, 255, 255, 0.14);
+  --note-page-shadow: 0 14px 40px rgba(0, 0, 0, 0.4);
+  --note-margin: transparent;
+  --note-postit-bg: #FFF1A8;
+  --note-postit-ink: #5C4E12;
+  --note-key-shadow: none;
+  --tint-salvia: #2B3328;
+  --tint-salvia-ink: #DCE8D2;
+  --tint-blu: #26303A;
+  --tint-blu-ink: #CFE0EE;
+  --tint-senape: #3D3220;
+  --tint-senape-ink: #F0D9A0;
+  --tint-malva: #382C36;
+  --tint-malva-ink: #EBD7E8;
+}
+
+/* ---------- Pixy sul desktop ---------- */
+
+:root[data-theme="vetro"][data-mode="notte"],
+:root[data-theme="vetro"][data-mode="notte"] [data-pigment] {
+  --desk-body: rgba(28, 24, 20, 0.46);
+  --desk-body-line: rgba(255, 255, 255, 0.3);
+  --desk-body-rim: rgba(255, 255, 255, 0.18);
+  --desk-display: rgba(255, 255, 255, 0.06);
+  --desk-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 45%);
+}
+
+/* Anteprima nella scheda Aspetto, nelle due varianti: su :root perché si vede qualunque sia il tema attivo.
+   bg = foglio, a = card grande, b = card piccole. */
+:root {
+  --preview-vetro-bg: linear-gradient(135deg, #8FBAFF, #FFB8D2 60%, #FFD99A);
+  --preview-vetro-a: #2F6BFF;
+  --preview-vetro-b: rgba(255, 255, 255, 0.5);
+  --preview-vetro-border: 0;
+  --preview-vetro-radius: 5px;
+  --preview-vetro-notte-bg: linear-gradient(135deg, #2A3550, #4A2A3A 60%, #4A3A22);
+  --preview-vetro-notte-a: #F6F2EC;
+  --preview-vetro-notte-b: rgba(255, 255, 255, 0.14);
+  --preview-vetro-notte-border: 0;
+  --preview-vetro-notte-radius: 5px;
+}

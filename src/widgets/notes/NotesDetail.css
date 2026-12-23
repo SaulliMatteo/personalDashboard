@@ -1,5 +1,5 @@
 /* Pagina Notes: guscio, barra laterale, raccolta, pannello cartella.
-   Usa solo i token di styles/tokens.css, così il tema chiaro funziona da solo. */
+   Usa solo i token di src/themes/, così il tema chiaro funziona da solo. */
 
 .nq {
   flex: 1;

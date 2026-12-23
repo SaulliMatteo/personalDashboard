@@ -16,7 +16,7 @@ Controlla nei file che ti vengono indicati:
   ritardo…), cosa manca o è in più.
 - **Token**: ogni colore viene da una variabile del tema; niente esadecimali, `rgb()` o nomi di colore nei componenti
   e nei CSS dei widget (eccezione: colori scelti dall'utente). Ogni token nuovo è definito in **entrambi**
-  `src/styles/tokens.css` e `src/styles/tokens-varianti.css`, per giorno e notte.
+  `src/themes/base.css` e `src/themes/<id>/tokens.css`, per giorno e notte.
 - **Temi**: Notte, Opaco, Quaderno e Fosforo hanno la loro versione come nel mockup; Vetro e Ombra per ora usano quella
   di Notte con i loro token (eccezione temporanea scritta in CLAUDE.md), ma non devono rompersi.
 - **Telefono**: layout compatto (`useCompact`), tocchi da almeno 44 px, niente contenuti tagliati o che escono.

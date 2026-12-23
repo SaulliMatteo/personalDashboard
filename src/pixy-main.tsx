@@ -10,8 +10,7 @@ import "@fontsource-variable/jetbrains-mono";
 import "@fontsource-variable/outfit";
 import "@fontsource-variable/plus-jakarta-sans";
 
-import "./styles/tokens.css";
-import "./styles/tokens-varianti.css";
+import "./themes/tokens.css";
 
 import DeskPixyWindow from "./widgets/companion/desk/DeskPixyWindow";
 

@@ -1,5 +1,5 @@
 /* File transfer 1×1, Quaderno: "Foglio". Il foglio è ruotato come nel mockup approvato
-   (eccezione voluta alla regola del post-it, vedi tokens.css). */
+   (eccezione voluta alla regola del post-it, vedi src/themes/quaderno/tokens.css). */
 
 .ftc-q-sheet {
   position: absolute;

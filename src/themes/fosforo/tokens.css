@@ -1,0 +1,643 @@
+/* ==========================================================================
+   FOSFORO, variante notte (quella nativa): scuro, moduli hardware con display a punti.
+   I due blocchi principali, nativa e opposta, definiscono gli stessi token: uno nuovo va in entrambi.
+   ========================================================================== */
+:root[data-theme="fosforo"] {
+  color-scheme: dark;
+
+  --font-family: "JetBrains Mono Variable", ui-monospace, monospace;
+  --font-display: "Doto Variable", monospace;
+  --display-weight: 900;
+  --display-tracking: 0;
+  --font-title: "JetBrains Mono Variable", ui-monospace, monospace;
+  --title-weight: 400;
+  --heading-weight: 400;
+  --body-size: 13px;
+  --line-height: 1.55;
+
+  --bg: #110709;
+  --main-bg: transparent;
+  --bg-sidebar: transparent;
+  --sidebar-border: 0;
+  --sidebar-width: 208px;
+  /* Unica decorazione di sfondo: cerchio pieno in basso a destra + cerchio sottile in alto. */
+  --deco-fill: radial-gradient(circle at 30% 30%, #4A131B 0%, #2A0A10 45%, #170609 70%);
+  --deco-ring: 1px solid rgba(255, 214, 206, 0.08);
+
+  --bg-card: #1A0D0F;
+  --card-bg: rgba(26, 13, 15, 0.9);
+  --card-border: 1px solid rgba(255, 214, 206, 0.12);
+  --card-shadow: none;
+  --card-transform: none;
+  --radius-card: 14px;
+  --widget-padding: 14px;
+  --grid-gap: 12px;
+  /* Spazio interno dell'area principale e distanza intestazione-griglia. */
+  --main-padding: 24px 32px 28px 16px;
+  --main-gap: 18px;
+
+  --panel-bg: transparent;
+  --panel-border: 1px solid rgba(255, 214, 206, 0.12);
+  --radius-panel: 8px;
+  --display-bg: #0B0405;
+  --display-texture: radial-gradient(rgba(255, 230, 220, 0.07) 1px, transparent 1.3px) 0 0 / 7px 7px;
+  --display-border: 1px solid rgba(255, 214, 206, 0.08);
+  --radius-display: 10px;
+
+  --border-subtle: rgba(255, 214, 206, 0.12);
+  --divider: rgba(255, 214, 206, 0.08);
+  --row-active-bg: rgba(255, 214, 206, 0.05);
+  --row-active-border: rgba(255, 214, 206, 0.16);
+  --track: #3A2326;
+  --tick-off: #3A2326;
+  --tick-off-long: #3A2326;
+  --bar-off: #3A2326;
+  --dot-off: #3A2326;
+  --dot-on: #F4E9E4;
+
+  --text-primary: #F2E6E1;
+  --text-secondary: #B39C97;
+  --text-muted: #B39C97;
+  --text-soft: #F4E9E4;
+
+  --accent: #F4E9E4;
+  --accent-strong: var(--accent);
+  --on-accent: #110709;
+  --success: #F4E9E4;
+  --success-text: #F4E9E4;
+  --warn: #F4E9E4;
+  --led: #FF4A3D;
+  --danger: #FF4A3D;
+  --on-danger: #110709;
+
+  --surface-1: rgba(255, 214, 206, 0.04);
+  --surface-2: rgba(255, 214, 206, 0.07);
+  --surface-3: rgba(255, 214, 206, 0.12);
+
+  --radius-item: 999px;
+  --btn-primary-bg: transparent;
+  --btn-primary-fg: #F4E9E4;
+  --btn-primary-border: 1px solid rgba(255, 214, 206, 0.28);
+  --btn-ghost-border: 1px solid rgba(255, 214, 206, 0.16);
+  --btn-ghost-fg: #B39C97;
+  --chip-bg: #F4E9E4;
+  --chip-fg: #110709;
+  --slot-border: 1px dashed rgba(255, 214, 206, 0.22);
+  --slot-bg: transparent;
+  --slot-fg: #B39C97;
+  --slot-gap: 6px;
+  --slot-font-size: 12px;
+  --slot-weight: 400;
+  --slot-svg-display: block;
+  --slot-svg-stroke: 1.5;
+  --slot-text-display: none;
+  --slot-plus-font: inherit;
+  --slot-plus-size: 30px;
+
+  --nav-active-bg: #F4E9E4;
+  --nav-active-fg: #110709;
+  --nav-fg: #B39C97;
+
+  --bubble-bg: #110709;
+  --bubble-fg: #F2E6E1;
+  --bubble-border: 1px solid rgba(255, 214, 206, 0.2);
+  --bubble-radius: 13px;
+  --face-on: #F4E9E4;
+  --face-halo: transparent;
+  --lens-ring: 1px solid rgba(255, 214, 206, 0.14);
+
+  --thumb-bg: #0B0405;
+  --thumb-play-bg: transparent;
+  --thumb-play-fg: #F4E9E4;
+  --thumb-play-border: 1px solid rgba(255, 214, 206, 0.4);
+  --thumb-badge-bg: #110709;
+  --thumb-track: #3A2326;
+
+  --highlight: rgba(255, 214, 206, 0.12);
+  --overlay: rgba(8, 3, 4, 0.75);
+  --modal-bg: #1A0D0F;
+  --modal-border: 1px solid rgba(255, 214, 206, 0.12);
+  --shadow-pop: 0 18px 48px rgba(0, 0, 0, 0.55);
+  --focus-ring: 1px solid #F4E9E4;
+
+  /* Gruppi (widget e classifica, docs/mockup/gruppi/widget.html). */
+  --group-work: var(--danger);
+  --group-break: var(--text-secondary);
+  --group-off: var(--dot-off);
+  --group-bar-track: var(--track);
+  --group-soon-border: 1px dashed rgba(255, 214, 206, 0.2);
+  --group-me-bg: var(--surface-2);
+  --group-rank-1: var(--danger);
+  --group-rank-2: var(--text-soft);
+  --group-rank-3: var(--text-soft);
+  --group-rank-n: var(--text-muted);
+  --group-seg-bg: var(--nav-active-bg);
+  --group-seg-fg: var(--nav-active-fg);
+  --group-seg-idle: var(--text-secondary);
+
+  /* Campi di testo e titolo delle finestre (docs/mockup/gruppi/finestre.html). */
+  --field-bg: #0B0405;
+  --field-border: 1px solid rgba(255, 214, 206, 0.12);
+  --field-focus: 1px solid rgba(255, 214, 206, 0.5);
+  --field-error: 1px solid #FF4A3D;
+  --modal-title-weight: 400;
+
+  /* Avviso e azione distruttiva dei Gruppi (stati.html, impostazioni-stanza.html). */
+  --group-warn-fg: #F4E9E4;
+  --group-warn-bg: rgba(255, 74, 61, 0.10);
+  --group-warn-border: 1px solid rgba(255, 74, 61, 0.4);
+  --group-danger-card: rgba(26, 13, 15, 0.9);
+  --group-danger-border: 1px solid rgba(255, 74, 61, 0.4);
+  --group-danger-soft: rgba(255, 74, 61, 0.12);
+  /* Pagina Gruppi (impostazioni-stanza.html): riga "Abbandona" e linea sotto le schede. */
+  --group-danger-line: 1px solid rgba(255, 74, 61, 0.3);
+  --group-danger-row: transparent;
+  --group-tabs-line: 1px solid rgba(255, 214, 206, 0.12);
+  /* materie del gruppo nel report (palette che si ripete) e "Altre materie" */
+  --group-subject-0: #FF4A3D;
+  --group-subject-1: #F4E9E4;
+  --group-subject-2: #B39C97;
+  --group-subject-3: #7A5753;
+  --group-subject-other: #3A2326;
+
+  /* Stanza comune: la sala (docs/mockup/gruppi/stanza-comune.html). */
+  --scene-bg: radial-gradient(rgba(255,230,220,0.07) 1px, transparent 1.3px) 0 0 / 7px 7px, #0B0405;
+  --scene-wall: transparent;
+  --scene-floor: transparent;
+  --scene-floor-line: rgba(255,214,206,0.2);
+  --scene-win: url(#room-fz-b);
+  --scene-win-frame: none;
+  --scene-win-sw: 0;
+  --scene-mullion: 0;
+  --scene-moon: url(#room-fz-a);
+  --scene-star: #F4E9E4;
+  --scene-shelf: transparent;
+  --scene-board: url(#room-fz-b);
+  --scene-b1: url(#room-fz-a);
+  --scene-b2: url(#room-fz-b);
+  --scene-b3: url(#room-fz-b);
+  --scene-chair: url(#room-fz-b);
+  --scene-top: url(#room-fz-a);
+  --scene-top-hi: url(#room-fz-a);
+  --scene-front: url(#room-fz-b);
+  --scene-head: #0B0405;
+  --scene-head-stroke: rgba(255,214,206,0.35);
+  --scene-head-sw: 1;
+  --scene-body: url(#room-fz-b);
+  --scene-face: #F4E9E4;
+  --scene-page: url(#room-fz-a);
+  --scene-lamp: rgba(255,214,206,0.4);
+  --scene-lamp-on: url(#room-fz-a);
+  --scene-lamp-off: url(#room-fz-b);
+  --scene-bulb-on: #FF4A3D;
+  --scene-bulb-brk: #B39C97;
+  --scene-cone: url(#room-fz-r);
+  --scene-cone-op: 0.55;
+  --scene-pool: url(#room-fz-r);
+  --scene-warm: rgba(255,214,206,0.06);
+  --scene-mug: url(#room-fz-a);
+  --scene-steam: #B39C97;
+  --scene-line: none;
+  --scene-sw: 0;
+  --scene-plate-bg: #0B0405;
+  --scene-free-fg: #8E7A76;
+  --scene-dot-a: rgba(244,233,228,0.75);
+  --scene-dot-b: rgba(255,214,206,0.26);
+  --scene-dot-r: #FF4A3D;
+  --scene-plate-border: rgba(255,214,206,0.2);
+  --scene-pill-work-bg: rgba(255,74,61,0.12);
+  --scene-pill-work-fg: #FF6B60;
+  --scene-pill-break-bg: rgba(255,214,206,0.07);
+  --scene-pill-break-fg: #B39C97;
+
+  /* Notes (notes-redesign.html): la pagina, il margine del quaderno, il post-it e i tasti. */
+  --note-page-bg: #0B0405;
+  --note-page-ink: #F2E6E1;
+  --note-page-pattern: radial-gradient(rgba(255, 230, 220, 0.07) 1px, transparent 1.3px) 0 0 / 7px 7px;
+  --note-page-border: 1px solid rgba(255, 214, 206, 0.1);
+  --note-page-shadow: none;
+  --note-margin: transparent;
+  --note-postit-bg: #FFF1A8;
+  --note-postit-ink: #5C4E12;
+  --note-key-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.28);
+  /* Tinte pigmentate per blocchi, scelte delle colonne e chip (anche fuori da Opaco). */
+  --tint-salvia: #2A3324;
+  --tint-salvia-ink: #CFE0C2;
+  --tint-blu: #22303D;
+  --tint-blu-ink: #CFE0EE;
+  --tint-senape: #3D2F12;
+  --tint-senape-ink: #F0D9A0;
+  --tint-malva: #36263A;
+  --tint-malva-ink: #EBD7E8;
+}
+
+/* ---------- Calendario ---------- */
+
+:root[data-theme="fosforo"] {
+  --cal-line: var(--border-subtle);
+  --cal-head-bg: var(--surface-3);
+  --cal-cell-bg: var(--card-bg);
+  --cal-cell-out-bg: var(--field-bg);
+  --cal-cell-today-bg: var(--surface-2);
+  --cal-hour-line: var(--divider);
+  --cal-today-col: var(--surface-1);
+  --cal-note-border: color-mix(in srgb, var(--text-primary) 40%, transparent);
+  --cal-event-bg: transparent;
+  --cal-event-border: 1px solid var(--border-subtle);
+  --cal-chip-radius: 4px;
+  --cal-block-radius: 6px;
+  --cal-filter-on-bg: var(--chip-bg);
+  --cal-filter-on-fg: var(--chip-fg);
+  --cal-seg-bg: transparent;
+  --cal-seg-on-bg: var(--nav-active-bg);
+  --cal-seg-on-fg: var(--on-accent);
+  --cal-seg-radius: 999px;
+  --cal-seg-item-radius: 999px;
+}
+
+/* ---------- Pianificatore a ritroso ---------- */
+
+:root[data-theme="fosforo"] {
+  --plan-late: #FF8A5C;
+  --plan-late-fg: #FF8A5C;
+  --plan-warn-fg: #FFB79A;
+  --plan-late-soft: rgba(255, 138, 92, 0.12);
+  --plan-late-border: 1px solid rgba(255, 138, 92, 0.5);
+  --plan-track: radial-gradient(rgba(255, 214, 206, 0.08) 1px, transparent 1.4px) 0 0 / 5px 5px, #0C0506;
+  --plan-busy: repeating-linear-gradient(135deg, rgba(255, 214, 206, 0.1) 0 2px, transparent 2px 6px);
+  --plan-cap-line: rgba(255, 214, 206, 0.45);
+  --plan-exam-bg: rgba(255, 138, 92, 0.12);
+  --plan-bar-radius: 6px;
+  --plan-inner-radius: 8px;
+  --plan-past-radius: 3px;
+  --plan-chip-bg: transparent;
+  --plan-chip-fg: var(--accent);
+  --plan-progress-track: rgba(255, 214, 206, 0.16);
+  --plan-on-bg: var(--accent);
+  --plan-on-fg: var(--on-accent);
+  --plan-hi-border: 1px solid rgba(255, 138, 92, 0.5);
+  --plan-hi-panel-bg: radial-gradient(rgba(255, 214, 206, 0.08) 1px, transparent 1.4px) 0 0 / 5px 5px, #0C0506;
+  --plan-hi-panel-border: 1px solid rgba(255, 214, 206, 0.1);
+  --plan-hi-line: rgba(255, 214, 206, 0.1);
+  --plan-hi-btn-bg: var(--accent);
+  --plan-hi-btn-fg: var(--on-accent);
+  --plan-hi-ghost-border: 1px solid rgba(255, 214, 206, 0.22);
+}
+
+/* ---------- Clessidra delle scadenze ---------- */
+
+/* Fosforo: sabbia a puntini (la disegna la card), celle col fondo a LED. */
+:root[data-theme="fosforo"],
+:root[data-theme="fosforo"] [data-pigment] {
+  --hg-cell-bg: var(--plan-track);
+  --hg-pop-radius: 8px;
+  --hg-btn-radius: 999px;
+  --hg-cap: rgba(255, 214, 206, 0.25);
+  --hg-pad-s: 12px;
+  --hg-mid-k: 0.93;
+}
+
+/* ---------- Pixy guardiano della concentrazione ---------- */
+
+/* Fosforo: fondo a LED nei pozzetti, pulsanti a pillola, testi in maiuscolo (nel CSS del Guardiano). */
+:root[data-theme="fosforo"],
+:root[data-theme="fosforo"] [data-pigment] {
+  --guard-line: rgba(255, 214, 206, 0.22);
+  --guard-well: #0C0506;
+  --guard-btn-radius: 999px;
+  --guard-title-size: 12px;
+  --guard-seg-bg: #0C0506;
+  --guard-row-bg: #0C0506;
+  --guard-row-radius: 8px;
+}
+
+/* ---------- Pixy sul desktop ---------- */
+
+/* Fosforo: display a LED, pulsanti a pillola, testi in maiuscolo. */
+:root[data-theme="fosforo"],
+:root[data-theme="fosforo"] [data-pigment] {
+  --desk-body: #1A0D0F;
+  --desk-body-line: rgba(255, 214, 206, 0.3);
+  --desk-body-radius: 10px;
+  --desk-display: #0C0506;
+  --desk-display-radius: 5px;
+  --desk-line: rgba(255, 214, 206, 0.12);
+  --desk-primary-bg: #F4E9E4;
+  --desk-primary-fg: #110709;
+  --desk-btn-radius: 999px;
+  --desk-ghost-border: 1px solid rgba(255, 214, 206, 0.22);
+  --desk-transform-text: uppercase;
+  --desk-bubble-bg: #1A0D0F;
+  --desk-bubble-radius: 8px;
+  --desk-bubble-size: 12px;
+  --desk-out-border: 2px dashed rgba(255, 214, 206, 0.22);
+  --desk-send-bg: rgba(26, 13, 15, 0.96);
+  --desk-body-rim: rgba(255, 214, 206, 0.22);
+}
+
+/* ==========================================================================
+   FOSFORO, variante giorno: modulo crema, display LCD a puntini scuri.
+   Cambiano solo i colori.
+   ========================================================================== */
+:root[data-theme="fosforo"][data-mode="giorno"] {
+  color-scheme: light;
+
+  --font-family: "JetBrains Mono Variable", ui-monospace, monospace;
+  --font-display: "Doto Variable", monospace;
+  --display-weight: 900;
+  --display-tracking: 0;
+  --font-title: "JetBrains Mono Variable", ui-monospace, monospace;
+  --title-weight: 400;
+  --heading-weight: 400;
+  --body-size: 13px;
+  --line-height: 1.55;
+
+  --bg: #EFE9E5;
+  --main-bg: transparent;
+  --bg-sidebar: transparent;
+  --sidebar-border: 0;
+  --sidebar-width: 208px;
+  /* Unica decorazione di sfondo: cerchio pieno in basso a destra + cerchio sottile in alto. */
+  --deco-fill: radial-gradient(circle at 30% 30%, #E6C3C1 0%, #EDD5D2 45%, #F0E3DF 70%);
+  --deco-ring: 1px solid rgba(70, 24, 28, 0.08);
+
+  --bg-card: #FDFAF8;
+  --card-bg: rgba(253, 250, 248, 0.92);
+  --card-border: 1px solid rgba(70, 24, 28, 0.12);
+  --card-shadow: none;
+  --card-transform: none;
+  --radius-card: 14px;
+  --widget-padding: 14px;
+  --grid-gap: 12px;
+  /* Spazio interno dell'area principale e distanza intestazione-griglia. */
+  --main-padding: 24px 32px 28px 16px;
+  --main-gap: 18px;
+
+  --panel-bg: transparent;
+  --panel-border: 1px solid rgba(70, 24, 28, 0.12);
+  --radius-panel: 8px;
+  --display-bg: #E5DDD7;
+  --display-texture: radial-gradient(rgba(60, 20, 24, 0.09) 1px, transparent 1.3px) 0 0 / 7px 7px;
+  --display-border: 1px solid rgba(70, 24, 28, 0.08);
+  --radius-display: 10px;
+
+  --border-subtle: rgba(70, 24, 28, 0.12);
+  --divider: rgba(70, 24, 28, 0.08);
+  --row-active-bg: rgba(70, 24, 28, 0.05);
+  --row-active-border: rgba(70, 24, 28, 0.16);
+  --track: #D6C9C4;
+  --tick-off: #D6C9C4;
+  --tick-off-long: #D6C9C4;
+  --bar-off: #D6C9C4;
+  --dot-off: #D6C9C4;
+  --dot-on: #2A1215;
+
+  --text-primary: #2A1517;
+  --text-secondary: #77605D;
+  --text-muted: #77605D;
+  --text-soft: #2A1215;
+
+  --accent: #2A1215;
+  --accent-strong: var(--accent);
+  --on-accent: #EFE9E5;
+  --success: #2A1215;
+  --success-text: #2A1215;
+  --warn: #2A1215;
+  --led: #E0352B;
+  --danger: #E0352B;
+  --on-danger: #EFE9E5;
+
+  --surface-1: rgba(70, 24, 28, 0.04);
+  --surface-2: rgba(70, 24, 28, 0.07);
+  --surface-3: rgba(70, 24, 28, 0.12);
+
+  --radius-item: 999px;
+  --btn-primary-bg: transparent;
+  --btn-primary-fg: #2A1215;
+  --btn-primary-border: 1px solid rgba(70, 24, 28, 0.28);
+  --btn-ghost-border: 1px solid rgba(70, 24, 28, 0.16);
+  --btn-ghost-fg: #77605D;
+  --chip-bg: #2A1215;
+  --chip-fg: #EFE9E5;
+  --slot-border: 1px dashed rgba(70, 24, 28, 0.22);
+  --slot-bg: transparent;
+  --slot-fg: #77605D;
+  --slot-gap: 6px;
+  --slot-font-size: 12px;
+  --slot-weight: 400;
+  --slot-svg-display: block;
+  --slot-svg-stroke: 1.5;
+  --slot-text-display: none;
+  --slot-plus-font: inherit;
+  --slot-plus-size: 30px;
+
+  --nav-active-bg: #2A1215;
+  --nav-active-fg: #EFE9E5;
+  --nav-fg: #77605D;
+
+  --bubble-bg: #EFE9E5;
+  --bubble-fg: #2A1517;
+  --bubble-border: 1px solid rgba(70, 24, 28, 0.2);
+  --bubble-radius: 13px;
+  --face-on: #2A1215;
+  --face-halo: transparent;
+  --lens-ring: 1px solid rgba(70, 24, 28, 0.14);
+
+  --thumb-bg: #E5DDD7;
+  --thumb-play-bg: transparent;
+  --thumb-play-fg: #2A1215;
+  --thumb-play-border: 1px solid rgba(70, 24, 28, 0.4);
+  --thumb-badge-bg: #EFE9E5;
+  --thumb-track: #D6C9C4;
+
+  --highlight: rgba(70, 24, 28, 0.12);
+  --overlay: rgba(42, 18, 21, 0.35);
+  --modal-bg: #FDFAF8;
+  --modal-border: 1px solid rgba(70, 24, 28, 0.12);
+  --shadow-pop: 0 18px 48px rgba(70, 24, 28, 0.18);
+  --focus-ring: 1px solid #2A1215;
+
+  /* Gruppi (widget e classifica, docs/mockup/gruppi/widget.html). */
+  --group-work: var(--danger);
+  --group-break: var(--text-secondary);
+  --group-off: var(--dot-off);
+  --group-bar-track: var(--track);
+  --group-soon-border: 1px dashed rgba(70, 24, 28, 0.25);
+  --group-me-bg: var(--surface-2);
+  --group-rank-1: var(--danger);
+  --group-rank-2: var(--text-soft);
+  --group-rank-3: var(--text-soft);
+  --group-rank-n: var(--text-muted);
+  --group-seg-bg: var(--nav-active-bg);
+  --group-seg-fg: var(--nav-active-fg);
+  --group-seg-idle: var(--text-secondary);
+
+  /* Campi di testo e titolo delle finestre (docs/mockup/gruppi/finestre.html). */
+  --field-bg: #FDFAF8;
+  --field-border: 1px solid rgba(70, 24, 28, 0.16);
+  --field-focus: 1px solid #2A1215;
+  --field-error: 1px solid #E0352B;
+  --modal-title-weight: 400;
+
+  /* Avviso e azione distruttiva dei Gruppi (stati.html, impostazioni-stanza.html). */
+  --group-warn-fg: #2A1215;
+  --group-warn-bg: rgba(224, 53, 43, 0.08);
+  --group-warn-border: 1px solid rgba(224, 53, 43, 0.4);
+  --group-danger-card: rgba(253, 250, 248, 0.92);
+  --group-danger-border: 1px solid rgba(224, 53, 43, 0.4);
+  --group-danger-soft: rgba(224, 53, 43, 0.10);
+  /* Pagina Gruppi (impostazioni-stanza.html): riga "Abbandona" e linea sotto le schede. */
+  --group-danger-line: 1px solid rgba(224, 53, 43, 0.3);
+  --group-danger-row: transparent;
+  --group-tabs-line: 1px solid rgba(70, 24, 28, 0.12);
+  /* materie del gruppo nel report (palette che si ripete) e "Altre materie" */
+  --group-subject-0: #E0352B;
+  --group-subject-1: #2A1215;
+  --group-subject-2: #77605D;
+  --group-subject-3: #B8A6A1;
+  --group-subject-other: #D6C9C4;
+
+  /* Stanza comune: la sala (docs/mockup/gruppi/stanza-comune.html). */
+  --scene-bg: radial-gradient(rgba(70,24,28,0.07) 1px, transparent 1.3px) 0 0 / 7px 7px, #E5DDD7;
+  --scene-wall: transparent;
+  --scene-floor: transparent;
+  --scene-floor-line: rgba(70,24,28,0.2);
+  --scene-win: url(#room-fz-b);
+  --scene-win-frame: none;
+  --scene-win-sw: 0;
+  --scene-mullion: 0;
+  --scene-moon: url(#room-fz-a);
+  --scene-star: #2A1215;
+  --scene-shelf: transparent;
+  --scene-board: url(#room-fz-b);
+  --scene-b1: url(#room-fz-a);
+  --scene-b2: url(#room-fz-b);
+  --scene-b3: url(#room-fz-b);
+  --scene-chair: url(#room-fz-b);
+  --scene-top: url(#room-fz-a);
+  --scene-top-hi: url(#room-fz-a);
+  --scene-front: url(#room-fz-b);
+  --scene-head: #E5DDD7;
+  --scene-head-stroke: rgba(70,24,28,0.35);
+  --scene-head-sw: 1;
+  --scene-body: url(#room-fz-b);
+  --scene-face: #2A1215;
+  --scene-page: url(#room-fz-a);
+  --scene-lamp: rgba(70,24,28,0.4);
+  --scene-lamp-on: url(#room-fz-a);
+  --scene-lamp-off: url(#room-fz-b);
+  --scene-bulb-on: #E0352B;
+  --scene-bulb-brk: #77605D;
+  --scene-cone: url(#room-fz-r);
+  --scene-cone-op: 0.55;
+  --scene-pool: url(#room-fz-r);
+  --scene-warm: rgba(70,24,28,0.05);
+  --scene-mug: url(#room-fz-a);
+  --scene-steam: #77605D;
+  --scene-line: none;
+  --scene-sw: 0;
+  --scene-plate-bg: #FDFAF8;
+  --scene-free-fg: #77605D;
+  --scene-dot-a: rgba(42,18,21,0.8);
+  --scene-dot-b: rgba(70,24,28,0.28);
+  --scene-dot-r: #E0352B;
+  --scene-plate-border: rgba(70,24,28,0.2);
+  --scene-pill-work-bg: rgba(224,53,43,0.10);
+  --scene-pill-work-fg: #B8241B;
+  --scene-pill-break-bg: rgba(70,24,28,0.07);
+  --scene-pill-break-fg: #77605D;
+
+  /* Notes (notes-redesign.html): la pagina, il margine del quaderno, il post-it e i tasti. */
+  --note-page-bg: #E5DDD7;
+  --note-page-ink: #2A1517;
+  --note-page-pattern: radial-gradient(rgba(70, 24, 28, 0.08) 1px, transparent 1.3px) 0 0 / 7px 7px;
+  --note-page-border: 1px solid rgba(70, 24, 28, 0.1);
+  --note-page-shadow: none;
+  --note-margin: transparent;
+  --note-postit-bg: #FFF1A8;
+  --note-postit-ink: #5C4E12;
+  --note-key-shadow: inset 0 -3px 0 rgba(70, 24, 28, 0.12);
+  /* Tinte pigmentate per blocchi, scelte delle colonne e chip (anche fuori da Opaco). */
+  --tint-salvia: #A9B59C;
+  --tint-salvia-ink: #1F2B1C;
+  --tint-blu: #9DB0C0;
+  --tint-blu-ink: #1B2A36;
+  --tint-senape: #D2B26A;
+  --tint-senape-ink: #3A2C0A;
+  --tint-malva: #B8A1B4;
+  --tint-malva-ink: #33213A;
+}
+
+/* ---------- Pianificatore a ritroso ---------- */
+
+:root[data-theme="fosforo"][data-mode="giorno"] {
+  --plan-late: #D0542A;
+  --plan-late-fg: #B8441C;
+  --plan-warn-fg: #8A2E12;
+  --plan-late-soft: rgba(208, 84, 42, 0.1);
+  --plan-late-border: 1px solid rgba(208, 84, 42, 0.45);
+  --plan-track: radial-gradient(rgba(42, 18, 21, 0.08) 1px, transparent 1.4px) 0 0 / 5px 5px, #F6EEEA;
+  --plan-busy: repeating-linear-gradient(135deg, rgba(42, 18, 21, 0.1) 0 2px, transparent 2px 6px);
+  --plan-cap-line: rgba(42, 18, 21, 0.45);
+  --plan-exam-bg: rgba(208, 84, 42, 0.12);
+  --plan-bar-radius: 6px;
+  --plan-progress-track: rgba(42, 18, 21, 0.14);
+  --plan-hi-border: 1px solid rgba(208, 84, 42, 0.45);
+  --plan-hi-panel-bg: radial-gradient(rgba(42, 18, 21, 0.08) 1px, transparent 1.4px) 0 0 / 5px 5px, #F6EEEA;
+  --plan-hi-panel-border: 1px solid rgba(42, 18, 21, 0.1);
+  --plan-hi-line: rgba(42, 18, 21, 0.1);
+  --plan-hi-ghost-border: 1px solid rgba(42, 18, 21, 0.22);
+}
+
+/* ---------- Clessidra delle scadenze ---------- */
+
+/* Fosforo giorno: tappi d'inchiostro sulla carta. */
+:root[data-theme="fosforo"][data-mode="giorno"],
+:root[data-theme="fosforo"][data-mode="giorno"] [data-pigment] {
+  --hg-cap: rgba(42, 18, 21, 0.25);
+}
+
+/* ---------- Pixy guardiano della concentrazione ---------- */
+
+/* Fosforo giorno: pozzetti e linee d'inchiostro sulla carta. */
+:root[data-theme="fosforo"][data-mode="giorno"],
+:root[data-theme="fosforo"][data-mode="giorno"] [data-pigment] {
+  --guard-line: rgba(42, 18, 21, 0.22);
+  --guard-well: #F6EEEA;
+  --guard-seg-bg: #F6EEEA;
+  --guard-row-bg: #F6EEEA;
+}
+
+/* ---------- Pixy sul desktop ---------- */
+
+:root[data-theme="fosforo"][data-mode="giorno"],
+:root[data-theme="fosforo"][data-mode="giorno"] [data-pigment] {
+  --desk-body: #FDFAF8;
+  --desk-body-line: rgba(70, 24, 28, 0.25);
+  --desk-body-rim: rgba(42, 18, 21, 0.18);
+  --desk-display: #E5DDD7;
+  --desk-line: rgba(70, 24, 28, 0.12);
+  --desk-primary-bg: #2A1215;
+  --desk-primary-fg: #EFE9E5;
+  --desk-ghost-border: 1px solid rgba(42, 18, 21, 0.22);
+  --desk-bubble-bg: #FDFAF8;
+  --desk-out-border: 2px dashed rgba(42, 18, 21, 0.22);
+  --desk-send-bg: #FDFAF8;
+  --desk-body-shadow: 0 6px 16px rgba(42, 18, 21, 0.18);
+  --desk-bubble-shadow: 0 6px 18px rgba(42, 18, 21, 0.14);
+}
+
+/* Anteprima nella scheda Aspetto, nelle due varianti: su :root perché si vede qualunque sia il tema attivo.
+   bg = foglio, a = card grande, b = card piccole. */
+:root {
+  --preview-fosforo-bg: #1A090C;
+  --preview-fosforo-a: #0B0405;
+  --preview-fosforo-b: #24100F;
+  --preview-fosforo-border: 1px solid rgba(255, 214, 206, 0.2);
+  --preview-fosforo-radius: 4px;
+  --preview-fosforo-giorno-bg: #EFE9E5;
+  --preview-fosforo-giorno-a: #E5DDD7;
+  --preview-fosforo-giorno-b: #FDFAF8;
+  --preview-fosforo-giorno-border: 1px solid rgba(70, 24, 28, 0.2);
+  --preview-fosforo-giorno-radius: 4px;
+}

@@ -6,7 +6,7 @@ import { useWallpaper } from "../core/theme/wallpaper";
 const W = 1360;
 const H = 800;
 
-/** Legge un token del tema (`--room-*`, definiti solo nei blocchi di Vetro in tokens.css e tokens-varianti.css). */
+/** Legge un token del tema (`--room-*`, definiti solo in src/themes/vetro/tokens.css). */
 function token(style: CSSStyleDeclaration, name: string): string {
   return style.getPropertyValue(`--room-${name}`).trim() || "transparent";
 }

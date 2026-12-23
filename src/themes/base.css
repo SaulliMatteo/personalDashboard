@@ -1,0 +1,319 @@
+/* ==========================================================================
+   TOKEN COMUNI a tutti i temi, e valori di partenza dei pezzi che un tema può ritoccare.
+   I colori di ogni tema stanno in src/themes/<id>/tokens.css; l'ordine dei file è in src/themes/tokens.css.
+   - il tema si sceglie con <html data-theme="<id>">, la variante con <html data-mode="giorno|notte">
+   - --accent viene sovrascritto da <html style> solo se l'utente ha scelto un accent
+   - in Opaco ogni widget ha un pigmento: [data-pigment="<nome>"] sulla sua cella (o sulla sua pagina di
+     dettaglio) ridefinisce i token lì dentro
+   ========================================================================== */
+:root {
+  --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+  --border-accent: color-mix(in srgb, var(--accent) 35%, transparent);
+
+  /* Fase di pausa del pomodoro: colore distinto e voluto (riposo vs concentrazione). */
+  --study-break: #f5a35c; /* sovrascritto da settings.studyBreakColor */
+  --study-break-soft: color-mix(in srgb, var(--study-break) 14%, transparent);
+
+  /* Traccia di sfondo di anelli e barre (nome storico). */
+  --ring-track: var(--track);
+
+  /* Sopra miniature e video veri (immagini): uguali in tutti i temi. */
+  --media-bg: #000000;
+  --media-scrim: rgba(0, 0, 0, 0.6);
+  --media-fg: #FFFFFF;
+  --media-track: rgba(255, 255, 255, 0.28);
+
+  /* Codice QR: deve restare scuro su chiaro per essere letto dalla fotocamera. */
+  --qr-bg: #FFFFFF;
+  --qr-fg: #1B2433;
+
+  --danger-soft: color-mix(in srgb, var(--danger) 16%, transparent);
+  --danger-strong: color-mix(in srgb, var(--danger) 28%, transparent);
+  --success-soft: color-mix(in srgb, var(--success) 15%, transparent);
+
+  --ease-out-back: cubic-bezier(0.22, 1, 0.36, 1);
+
+
+  /* Token usati solo da Vetro (Temi Vetro e Ombra.html): negli altri temi
+     restano spenti, così ogni tema li ha definiti. */
+  --accent-2: var(--accent);
+  --font-flavor: var(--font-title);
+  /* Vetro: la foto sfocata dietro, il grande pannello di vetro e il vetro delle card. */
+  --photo-filter: none;
+  --pane-bg: transparent;
+  --pane-border: 1px solid transparent;
+  --pane-shadow: none;
+  --card-inset: inset 0 0 0 transparent;
+  --sheen: transparent;
+  --blur: 0px;
+  /* riflessi del vetro: filo lucido, filo tenue, perla sulla punta del quadrante */
+  --glass-shine: transparent;
+  --glass-line: transparent;
+  --glass-knob: var(--text-primary);
+  /* pulsante principale "di vetro": riflesso in alto e alone del suo colore */
+  --btn-glass-shadow: none;
+  /* lucido fisso delle card (spento) */
+  --card-gloss: linear-gradient(transparent, transparent);
+  /* Calendario (widgets/calendar, mockup docs/design/calendario/): valori derivati, ritoccati nel tokens.css dei temi. */
+  --cal-line: var(--divider);
+  --cal-head-bg: var(--surface-3);
+  --cal-cell-bg: color-mix(in srgb, var(--surface-2) 70%, var(--bg));
+  --cal-cell-out-bg: color-mix(in srgb, var(--surface-2) 25%, var(--bg));
+  --cal-cell-today-bg: var(--surface-2);
+  --cal-hour-line: color-mix(in srgb, var(--divider) 70%, transparent);
+  --cal-today-col: color-mix(in srgb, var(--accent) 5%, transparent);
+  --cal-note-border: var(--tick-off-long);
+  --cal-now: var(--text-primary);
+  --cal-event-bg: var(--surface-3);
+  --cal-event-border: 0;
+  --cal-chip-radius: 6px;
+  --cal-filter-off-bg: transparent;
+  --cal-filter-on-bg: var(--row-active-bg);
+  --cal-filter-on-fg: var(--text-primary);
+  --cal-seg-bg: var(--surface-1);
+  --cal-seg-border: 0;
+  --cal-seg-on-bg: var(--accent-soft);
+  --cal-seg-on-fg: var(--accent);
+  --cal-seg-radius: var(--radius-item);
+  --cal-seg-item-radius: 6px;
+  /* Quanto colore della materia nel testo sui fondi colorati (il resto è --text-primary). */
+  --cal-tint: 70%;
+  /* Blocchi delle viste a ore. */
+  --cal-block-border: 1px solid var(--row-active-border);
+  --cal-block-radius: 10px;
+  /* Linee dentro le card del Calendario (agenda del 2×1 e 2×2): più visibili di --divider sul fondo della card. */
+  --cal-card-line: var(--divider);
+
+  /* Pianificatore a ritroso del Calendario (widgets/calendar/plan): valori di partenza derivati dal tema (Notte e
+     Vetro); Notte, Opaco, Quaderno e Fosforo hanno i valori dei mockup nel loro tokens.css. */
+  --plan-late: var(--warn);
+  --plan-fill: var(--accent);
+  --plan-track: var(--panel-bg);
+  --plan-busy: repeating-linear-gradient(135deg, color-mix(in srgb, var(--text-primary) 9%, transparent) 0 6px, transparent 6px 12px);
+  --plan-cap-line: color-mix(in srgb, var(--text-secondary) 60%, transparent);
+  --plan-late-fg: var(--plan-late);
+  --plan-warn-fg: color-mix(in srgb, var(--plan-late) 75%, var(--text-primary));
+  --plan-late-soft: color-mix(in srgb, var(--plan-late) 12%, transparent);
+  --plan-late-border: 1px solid color-mix(in srgb, var(--plan-late) 45%, transparent);
+  --plan-exam-bg: color-mix(in srgb, var(--plan-late) 16%, transparent);
+  --plan-exam-fg: var(--plan-late);
+  --plan-progress-track: color-mix(in srgb, var(--accent) 16%, transparent);
+  --plan-bar-radius: 8px;
+  --plan-inner-radius: 12px;
+  --plan-past-radius: 6px;
+  --plan-seg-bg: var(--cal-seg-bg);
+  --plan-seg-item-radius: var(--cal-seg-item-radius);
+  --plan-chip-bg: var(--chip-bg);
+  --plan-chip-fg: var(--chip-fg);
+  --plan-on-bg: var(--btn-primary-bg);
+  --plan-on-fg: var(--btn-primary-fg);
+  /* il riquadro "Sei indietro" */
+  --plan-hi-bg: var(--card-bg);
+  --plan-hi-border: 1px solid color-mix(in srgb, var(--plan-late) 40%, transparent);
+  --plan-hi-fg: var(--text-primary);
+  --plan-hi-sec: var(--text-secondary);
+  --plan-hi-panel-bg: var(--panel-bg);
+  --plan-hi-panel-border: var(--panel-border);
+  --plan-hi-line: var(--divider);
+  --plan-hi-fill: var(--plan-fill);
+  --plan-hi-add: var(--plan-late);
+  --plan-hi-btn-bg: var(--btn-primary-bg);
+  --plan-hi-btn-fg: var(--btn-primary-fg);
+  --plan-hi-ghost-border: var(--btn-ghost-border);
+}
+
+/* Nelle varianti chiare il testo colorato tende all'inchiostro, altrimenti i pastelli non si leggono. */
+:root[data-mode="giorno"] {
+  --cal-tint: 45%;
+}
+
+/* Varianti notte (tutti i temi): le linee dentro le card del Calendario tirano verso il colore del testo, così
+   contrastano col fondo scuro. Anche sui blocchi col pigmento (Opaco), che ridefiniscono --text-primary. */
+:root[data-mode="notte"],
+:root[data-mode="notte"] [data-pigment] {
+  --cal-card-line: color-mix(in srgb, var(--text-primary) 26%, transparent);
+}
+
+/* ==========================================================================
+   NOTES: palette di pagine, testo ed evidenziatore, di giorno e di notte. Dipendono solo dalla variante, non dal
+   tema: una pagina crema resta leggibile in ogni tema. .nq-export-light forza i valori del giorno
+   nell'esportazione con "sfondo chiaro".
+   ========================================================================== */
+:root[data-mode="giorno"],
+.nq-export-light {
+  --nq-page-crema-bg: #FBF3DC;
+  --nq-page-crema-ink: #3A3220;
+  --nq-page-salvia-bg: #E4EBDC;
+  --nq-page-salvia-ink: #24301F;
+  --nq-page-cielo-bg: #DFE9F6;
+  --nq-page-cielo-ink: #1B2A3A;
+  --nq-page-rosa-bg: #F7E4E8;
+  --nq-page-rosa-ink: #3A2026;
+  --nq-page-grafite-bg: #2B2E33;
+  --nq-page-grafite-ink: #ECEDEF;
+
+  --nq-ink-rosso: #C0392B;
+  --nq-ink-arancio: #B35C0A;
+  --nq-ink-verde: #2E7D4F;
+  --nq-ink-blu: #2456B8;
+  --nq-ink-viola: #7B3FB0;
+  --nq-ink-grigio: #5F6670;
+
+  /* Evidenziatore: colore pieno, mescolato al fondo della pagina in proporzione --nq-mark-strength. */
+  --nq-mark-giallo: #FFD600;
+  --nq-mark-verde: #3FBF6F;
+  --nq-mark-azzurro: #4D9CFF;
+  --nq-mark-rosa: #FF6FA5;
+  --nq-mark-arancio: #FF9A2E;
+  --nq-mark-viola: #A77BFF;
+  --nq-mark-strength: 48%;
+}
+
+:root[data-mode="notte"] {
+  --nq-page-crema-bg: #2B261A;
+  --nq-page-crema-ink: #F1E6C8;
+  --nq-page-salvia-bg: #1F2A1D;
+  --nq-page-salvia-ink: #DCE8D2;
+  --nq-page-cielo-bg: #18222F;
+  --nq-page-cielo-ink: #D8E5F4;
+  --nq-page-rosa-bg: #2C1D22;
+  --nq-page-rosa-ink: #F3DCE2;
+  --nq-page-grafite-bg: #3A3D44;
+  --nq-page-grafite-ink: #EEF0F3;
+
+  --nq-ink-rosso: #FF8A80;
+  --nq-ink-arancio: #FFB366;
+  --nq-ink-verde: #7DD3A0;
+  --nq-ink-blu: #8EB4FF;
+  --nq-ink-viola: #C9A2FF;
+  --nq-ink-grigio: #A9AFBA;
+
+  /* Evidenziatore: colore pieno, mescolato al fondo della pagina in proporzione --nq-mark-strength. */
+  --nq-mark-giallo: #FFD600;
+  --nq-mark-verde: #3FBF6F;
+  --nq-mark-azzurro: #4D9CFF;
+  --nq-mark-rosa: #FF6FA5;
+  --nq-mark-arancio: #FF9A2E;
+  --nq-mark-viola: #A77BFF;
+  --nq-mark-strength: 34%;
+}
+
+/* ==========================================================================
+   CLESSIDRA DELLE SCADENZE (widgets/hourglass, mockup "Clessidra" e docs/mockup/widget/clessidra-extra.html).
+   Vetro prende questi valori di partenza (la versione di Notte coi suoi token). Quasi tutto segue i token del
+   Pianificatore (--plan-*), così le varianti giorno/notte vengono da sole.
+   Dichiarati anche su [data-pigment]: in Opaco il pigmento ridefinisce --accent e il testo dentro la cella, e una
+   var() si risolve dove la proprietà è dichiarata.
+   ========================================================================== */
+:root,
+[data-pigment] {
+  --hg-sand: var(--accent);
+  --hg-glass: var(--plan-cap-line);
+  --hg-cap: color-mix(in srgb, var(--hg-glass) 55%, transparent);
+  --hg-track: var(--plan-progress-track);
+  --hg-prep: var(--accent);
+  --hg-late-fg: var(--plan-late-fg);
+  --hg-cell-bg: var(--panel-bg);
+  --hg-cell-radius: var(--plan-inner-radius);
+  /* ultime 24 ore */
+  --hg-warn-bg: var(--plan-late-soft);
+  --hg-warn-border: var(--plan-late-border);
+  --hg-warn-fg: var(--plan-warn-fg);
+  --hg-warn-sand: var(--plan-late);
+  /* pulsante pieno (stato vuoto) e interruttore acceso nelle categorie del Calendario */
+  --hg-on-bg: var(--plan-on-bg);
+  --hg-on-fg: var(--plan-on-fg);
+  --hg-btn-radius: var(--radius-item);
+  /* menu "Scadenza mostrata" della 1×2 */
+  --hg-pop-bg: var(--modal-bg);
+  --hg-pop-border: var(--modal-border);
+  --hg-pop-radius: 14px;
+  --hg-pop-hover: var(--surface-1);
+  /* margine della 1×1 e della 1×2; cifre grandi = misura di Notte × fattore del tema */
+  --hg-pad-s: 14px;
+  --hg-big-k: 1;
+  --hg-mid-k: 1;
+  --hg-num-k: 1;
+  /* il filo di sabbia: un ciclo del tratteggio */
+  --hg-stream-duration: 0.6s;
+  --hg-stream-duration-fast: 0.35s;
+}
+
+/* ==========================================================================
+   PIXY GUARDIANO DELLA CONCENTRAZIONE (widgets/study/guard, mockup docs/mockup/widget/guardiano-extra.html).
+   Due superfici: quelle dello Studio (barra delle tre scelte, resoconto del pomodoro, riga del report: in Opaco col
+   pigmento salvia della pagina) e quelle neutre delle impostazioni e del dialog delle app consentite. Vetro prende
+   questi valori di partenza. Quasi tutto segue i token di base, che hanno già la loro variante. Dichiarati anche su
+   [data-pigment], come la Clessidra.
+   ========================================================================== */
+:root,
+[data-pigment] {
+  --guard-bg: var(--card-bg);
+  --guard-border: var(--card-border);
+  --guard-shadow: var(--card-shadow);
+  --guard-radius: var(--radius-card);
+  --guard-fg: var(--text-primary);
+  --guard-sec: var(--text-secondary);
+  --guard-well: var(--panel-bg);
+  --guard-focus: var(--accent);
+  --guard-distr: var(--plan-late);
+  --guard-distr-fg: var(--plan-warn-fg);
+  --guard-on-bg: var(--accent);
+  --guard-on-fg: var(--on-accent);
+  --guard-ghost-bg: transparent;
+  --guard-ghost-border: 1px solid var(--guard-line);
+  --guard-btn-radius: var(--radius-item);
+  --guard-title-size: 13px;
+  --guard-transform: none;
+  --guard-chip-on-bg: var(--accent);
+  --guard-chip-on-fg: var(--on-accent);
+  --guard-chip-off-border: 1px solid var(--guard-line);
+  --guard-chip-off-fg: var(--text-secondary);
+  --guard-seg-bg: var(--panel-bg);
+  --guard-row-bg: var(--panel-bg);
+  --guard-row-radius: 10px;
+  --guard-dialog-bg: var(--modal-bg);
+  --guard-dialog-border: 1px solid var(--guard-line);
+  --guard-dialog-shadow: var(--shadow-pop);
+  --guard-scrim: var(--overlay);
+  --guard-line: var(--border-subtle);
+}
+
+/* ==========================================================================
+   PIXY SUL DESKTOP (widgets/companion/desk, mockup docs/mockup/widget/pixy-desktop-extra.html).
+   Il quadratino (mockup pixy-desktop-vivo.html: guscio, bordo chiaro intorno, schermo, filo) e il fumetto della
+   finestra "pixy"; il pulsantino della card e il riquadro "è uscito". Vetro ha il suo vetro lucido. Opaco usa il
+   pigmento di Pixy (blu polvere): la finestra "pixy" mette data-pigment sul suo contenitore.
+   ========================================================================== */
+:root,
+[data-pigment] {
+  --desk-body: var(--modal-bg);
+  --desk-body-line: var(--border-subtle);
+  /* raggi in pixel per il corpo Medio (84 px): desk.css li scala con la grandezza (--dk-k) */
+  --desk-body-radius: 15px;
+  --desk-body-transform: none;
+  --desk-display: var(--panel-bg);
+  --desk-display-radius: 9.5px;
+  --desk-fg: var(--text-primary);
+  --desk-sec: var(--text-secondary);
+  --desk-line: var(--border-subtle);
+  --desk-primary-bg: var(--accent);
+  --desk-primary-fg: var(--on-accent);
+  --desk-btn-radius: var(--radius-item);
+  --desk-ghost-border: 1px solid var(--desk-line);
+  --desk-transform-text: none;
+  --desk-bubble-bg: var(--bubble-bg);
+  --desk-bubble-fg: var(--bubble-fg);
+  --desk-bubble-radius: var(--bubble-radius);
+  --desk-bubble-size: 13px;
+  --desk-out-border: 2px dashed var(--desk-line);
+  --desk-send-bg: var(--panel-bg);
+  --desk-body-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+  --desk-bubble-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  /* bordo sottile intorno al guscio, per staccarlo da sfondi del suo stesso colore */
+  --desk-body-rim: rgba(255, 255, 255, 0.18);
+  /* riflesso sul guscio (solo Vetro) */
+  --desk-sheen: none;
+  /* il filo: lo stesso inchiostro della faccia */
+  --desk-thread: var(--face-on);
+}

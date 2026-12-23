@@ -1,6 +1,6 @@
 # Dashboard e widget
 
-Regole per un widget nuovo (4 temi, 1×1, token): `docs/TEMI.md`. Ricette (aggiungere un widget, un mini, una
+Regole per un widget nuovo (5 temi, 1×1, token): `docs/TEMI.md`. Ricette (aggiungere un widget, un mini, una
 notifica): `docs/ARCHITETTURA.md`, dove c'è anche la mappa di Studio, YouTube, Quaderno e Companion. Qui: la griglia
 della dashboard e i widget che hanno regole proprie.
 
@@ -225,7 +225,7 @@ calendar/
 
 Dal pannello di un evento con una materia: "Pianifica la preparazione" (o "Apri il piano"). Mockup "Pianificatore" e
 "Ritardo", per ora solo Notte, Opaco, Quaderno e Fosforo (Vetro: versione di Notte coi suoi token
-`--plan-*`, in fondo a `tokens.css` e `tokens-varianti.css`). Non cambia mai niente da solo: ogni modifica è un
+`--plan-*`, in `src/themes/`). Non cambia mai niente da solo: ogni modifica è un
 pulsante.
 
 - **Unità**: minuti di calendario. Quanto q = lavoro + pausa breve della materia (25+5 = 30), col cronometro 30;
@@ -257,7 +257,7 @@ Quanto manca alle scadenze del Calendario: la sabbia è il tempo, la barra sotto
 Mockup: tavola "Clessidra" di `docs/mockup/widget/mockup-clessidra-pianificatore-pixy.html` e
 `docs/mockup/widget/clessidra-extra.html` (scelta della scadenza, ultime 24 ore in 1×2/2×2, stati vuoti, interruttore
 nella categoria, telefono). Per ora solo Notte, Opaco, Quaderno e Fosforo; Vetro usa la card di Notte coi
-suoi token `--hg-*` (in fondo a `tokens.css` e `tokens-varianti.css`). Pigmento Opaco: `senape`.
+suoi token `--hg-*` (in `src/themes/`). Pigmento Opaco: `senape`.
 
 ```
 hourglass/
@@ -296,7 +296,7 @@ distrazioni. Mockup: tavola "Pixy guardiano" di `docs/mockup/widget/mockup-cless
 `docs/mockup/widget/guardiano-extra.html` (tre scelte nella dashboard, resoconto, riga "Concentrazione" del report,
 impostazioni, dialog delle app consentite, telefono). Per ora solo Notte, Opaco (pigmento salvia della pagina dello
 Studio; impostazioni e dialog neutri), Quaderno (post-it, che resta chiaro anche di notte) e Fosforo; Vetro
-prende i valori di partenza dei token `--guard-*` (in fondo a `tokens.css` e `tokens-varianti.css`).
+prende i valori di partenza dei token `--guard-*` (in `src/themes/base.css`).
 
 ```
 study/
@@ -343,9 +343,9 @@ Windows e macOS; su Linux e sul telefono l'opzione non c'è (sul telefono la pag
 "Pixy sul desktop" e "impostazioni e menu" di `docs/mockup/widget/mockup-clessidra-pianificatore-pixy.html` e
 `docs/mockup/widget/pixy-desktop-extra.html` (pulsante nella card 2×2 e nella pagina, card "è uscito"; le scelte
 stanno nella scheda "Sul desktop" della pagina) e `docs/mockup/widget/pixy-desktop-vivo.html` (seconda versione,
-approvata: **solo il quadratino**, niente braccia né gambe, e come si muove). Tutti e 6 i temi: Notte, Opaco
-(pigmento blu polvere di Pixy), Quaderno (post-it), Fosforo, Vetro (vetro lucido col riflesso, `--desk-sheen`). Token `--desk-*` in fondo a `tokens.css` e
-`tokens-varianti.css`.
+approvata: **solo il quadratino**, niente braccia né gambe, e come si muove). Tutti e 5 i temi: Notte, Opaco
+(pigmento blu polvere di Pixy), Quaderno (post-it), Fosforo, Vetro (vetro lucido col riflesso, `--desk-sheen`). Token `--desk-*` in
+`src/themes/`.
 
 ```
 companion/desk/

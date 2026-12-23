@@ -130,7 +130,7 @@ function buildStage(page: NotePage, number: number, meta: ExportMeta, light: boo
   stage.style.cssText = "position:fixed;left:-20000px;top:0;pointer-events:none;";
   if (light) {
     for (const [key, value] of Object.entries(LIGHT_VARS)) stage.style.setProperty(key, value);
-    // Le pagine della palette (crema, salvia…) prendono i colori del giorno (tokens.css).
+    // Le pagine della palette (crema, salvia…) prendono i colori del giorno (src/themes/base.css).
     stage.classList.add("nq-export-light");
   }
 

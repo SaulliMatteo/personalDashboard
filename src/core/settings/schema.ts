@@ -14,7 +14,7 @@
  * (Impostazioni > Widget; ogni widget dichiara il suo gruppo con `settingsGroup`).
  *
  * Raggi, spaziature, font e larghezza della sidebar li decide il tema
- * (styles/tokens.css): non sono più impostazioni.
+ * (src/themes/<id>/tokens.css): non sono più impostazioni.
  */
 
 import { THEMES, THEME_IDS, isThemeId, type ThemeId, type ThemeMode } from "../theme/themes";

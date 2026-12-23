@@ -9,7 +9,7 @@ import { COMPANION_CARDS } from "./card/cards";
 function CompanionWidget({ w, h }: WidgetProps) {
   const Card = useThemeVariant(COMPANION_CARDS);
   return (
-    // card-postit: in Quaderno la card è un post-it (vedi tokens.css).
+    // card-postit: in Quaderno la card è un post-it (vedi src/themes/quaderno/tokens.css).
     <WidgetFrame className="card-postit">
       {createElement(Card, { size: sizeKey(w, h) })}
     </WidgetFrame>

@@ -1,0 +1,8 @@
+/* I token di tutti i temi. L'ordine conta: a parità di specificità vince l'ultimo. Prima i comuni, poi Notte (che fa
+   anche da ripiego su :root), poi gli altri. Dopo una modifica: node scripts/theme/tokens.mjs --ref dev */
+@import "./base.css";
+@import "./notte/tokens.css";
+@import "./opaco/tokens.css";
+@import "./quaderno/tokens.css";
+@import "./fosforo/tokens.css";
+@import "./vetro/tokens.css";

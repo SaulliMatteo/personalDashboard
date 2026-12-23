@@ -1,0 +1,771 @@
+/* ==========================================================================
+   OPACO, variante giorno (quella nativa): chiaro, blocchi di colore pigmentato, niente bordi né ombre.
+   I due blocchi principali, nativa e opposta, definiscono gli stessi token: uno nuovo va in entrambi.
+   ========================================================================== */
+:root[data-theme="opaco"] {
+  color-scheme: light;
+
+  --font-family: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  --display-weight: 800;
+  --display-tracking: -0.05em;
+  --font-title: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  --title-weight: 600;
+  --heading-weight: 800;
+  --body-size: 14px;
+  --line-height: 1.45;
+
+  --bg: #D8D5CD;
+  --main-bg: #D8D5CD;
+  --bg-sidebar: #D8D5CD;
+  --sidebar-border: 0;
+  --sidebar-width: 208px;
+
+  --bg-card: #EFECE5;
+  --card-bg: #EFECE5;
+  --card-border: 0;
+  --card-shadow: none;
+  --card-transform: none;
+  --radius-card: 28px;
+  --widget-padding: 22px;
+  --grid-gap: 12px;
+  /* Spazio interno dell'area principale e distanza intestazione-griglia. */
+  --main-padding: 26px 30px 28px 8px;
+  --main-gap: 18px;
+
+  --panel-bg: #E2DED5;
+  --panel-border: 0;
+  --radius-panel: 18px;
+  --display-bg: #E2DED5;
+  --display-texture: none;
+  --display-border: 0;
+  --radius-display: 20px;
+
+  --border-subtle: #C9C5BB;
+  --divider: #C9C5BB;
+  --row-active-bg: #22251F;
+  --row-active-border: transparent;
+  --track: #C9C5BB;
+  --tick-off: #C9C5BB;
+  --tick-off-long: #9E9A90;
+  --bar-off: #C9C5BB;
+  --dot-off: #C9C5BB;
+  --dot-on: #22251F;
+
+  --text-primary: #22251F;
+  --text-secondary: #4D5047;
+  --text-muted: #4D5047;
+  --text-soft: #22251F;
+
+  --accent: #22251F;
+  --accent-strong: var(--accent);
+  --on-accent: #ECE9E2;
+  --success: #3F6B3A;
+  --success-text: #2E5229;
+  --warn: #7A4E12;
+  --led: #22251F;
+  --danger: #8A2A1E;
+  --on-danger: #ECE9E2;
+
+  --surface-1: rgba(34, 37, 31, 0.05);
+  --surface-2: #E2DED5;
+  --surface-3: #C9C5BB;
+
+  --radius-item: 999px;
+  --btn-primary-bg: var(--accent);
+  --btn-primary-fg: var(--on-accent);
+  --btn-ghost-border: 0;
+  --btn-ghost-fg: #22251F;
+  --btn-ghost-bg: #C9C5BB;
+  --chip-bg: #C9C5BB;
+  --chip-fg: #22251F;
+  --slot-border: 2px dashed #9E9A90;
+  --slot-bg: transparent;
+  --slot-fg: #4D5047;
+  --slot-gap: 2px;
+  --slot-font-size: 14px;
+  --slot-weight: 500;
+  --slot-svg-display: none;
+  --slot-svg-stroke: 1.6;
+  --slot-text-display: block;
+  --slot-plus-font: inherit;
+  --slot-plus-size: 30px;
+
+  --nav-active-bg: #22251F;
+  --nav-active-fg: #ECE9E2;
+  --nav-fg: #4D5047;
+
+  --bubble-bg: #ECE9E2;
+  --bubble-fg: #22251F;
+  --bubble-radius: 18px 18px 18px 6px;
+  --face-on: #22251F;
+  --face-halo: transparent;
+
+  --thumb-bg: #C9C5BB;
+  --thumb-play-bg: #22251F;
+  --thumb-play-fg: #ECE9E2;
+  --thumb-badge-bg: #22251F;
+  --thumb-track: #C9C5BB;
+
+  --highlight: #C9C5BB;
+  --overlay: rgba(34, 37, 31, 0.45);
+  --modal-bg: #EFECE5;
+  --modal-border: 0;
+  --shadow-pop: 0 18px 48px rgba(34, 37, 31, 0.18);
+  --focus-ring: 2px solid var(--text-primary);
+
+  /* Gruppi (widget e classifica, docs/mockup/gruppi/widget.html). */
+  --group-work: var(--accent);
+  --group-off: var(--dot-off);
+  --group-bar-track: var(--track);
+  --group-soon-border: 2px dashed #C9C5BB;
+  --group-me-bg: var(--dot-off);
+  --group-rank-1: var(--text-primary);
+  --group-rank-2: var(--text-primary);
+  --group-rank-3: var(--text-primary);
+  --group-rank-n: var(--text-muted);
+  --group-seg-bg: var(--row-active-bg);
+  --group-seg-fg: var(--on-accent);
+  --group-seg-idle: var(--text-secondary);
+  --group-break: #7A6230;
+
+  /* Campi di testo e titolo delle finestre (docs/mockup/gruppi/finestre.html). */
+  --field-bg: #E2DED5;
+  --field-border: 0;
+  --field-focus: 2px solid #22251F;
+  --field-error: 2px solid #8A2A1E;
+  --modal-title-weight: 800;
+
+  /* Avviso e azione distruttiva dei Gruppi (stati.html, impostazioni-stanza.html). */
+  --group-warn-fg: #3A2C0A;
+  --group-warn-bg: #D2B26A;
+  --group-warn-border: 0;
+  --group-danger-card: #E6C9BF;
+  --group-danger-border: 0;
+  --group-danger-soft: rgba(138, 42, 30, 0.12);
+  /* Pagina Gruppi (impostazioni-stanza.html): riga "Abbandona" e linea sotto le schede. */
+  --group-danger-line: 0;
+  --group-danger-row: #E6C9BF;
+  --group-tabs-line: 2px solid #E2DED5;
+  /* materie del gruppo nel report (palette che si ripete) e "Altre materie" */
+  --group-subject-0: #4E6273;
+  --group-subject-1: #5E6E55;
+  --group-subject-2: #B89A55;
+  --group-subject-3: #8F7690;
+  --group-subject-other: #C9C5BB;
+
+  /* Notes (notes-redesign.html): la pagina, il margine del quaderno, il post-it e i tasti. */
+  --note-page-bg: #EFECE5;
+  --note-page-ink: #22251F;
+  --note-page-pattern: none;
+  --note-page-border: 0;
+  --note-page-shadow: none;
+  --note-margin: transparent;
+  --note-postit-bg: #FFF1A8;
+  --note-postit-ink: #5C4E12;
+  --note-key-shadow: none;
+  /* Tinte pigmentate per blocchi, scelte delle colonne e chip (anche fuori da Opaco). */
+  --tint-salvia: #A9B59C;
+  --tint-salvia-ink: #1F2B1C;
+  --tint-blu: #9DB0C0;
+  --tint-blu-ink: #1B2A36;
+  --tint-senape: #D2B26A;
+  --tint-senape-ink: #3A2C0A;
+  --tint-malva: #B8A1B4;
+  --tint-malva-ink: #33213A;
+}
+
+/* Pigmenti: fondo / inchiostro / tono scuro / tono medio / chiaro (testo su inchiostro). */
+:root[data-theme="opaco"] [data-pigment="salvia"] {
+  --pg-bg: #A9B59C; --pg-ink: #1F2B1C; --pg-dark: #8E9C80; --pg-mid: #95A387; --pg-light: #DCE4D3; --pg-half: #5E6E55;
+}
+
+:root[data-theme="opaco"] [data-pigment="blu"] {
+  --pg-bg: #9DB0C0; --pg-ink: #1B2A36; --pg-dark: #8296A8; --pg-mid: #8EA2B3; --pg-light: #ECE9E2; --pg-half: #4E6273;
+}
+
+:root[data-theme="opaco"] [data-pigment="senape"] {
+  --pg-bg: #D2B26A; --pg-ink: #3A2C0A; --pg-dark: #B89A55; --pg-mid: #C4A45E; --pg-light: #EFDFB8; --pg-half: #7A6230;
+}
+
+:root[data-theme="opaco"] [data-pigment="malva"] {
+  --pg-bg: #B8A1B4; --pg-ink: #33213A; --pg-dark: #8F7690; --pg-mid: #9C849A; --pg-light: #F1E6EF; --pg-half: #634D67;
+}
+
+:root[data-theme="opaco"] [data-pigment="carta"] {
+  --pg-bg: #EFECE5; --pg-ink: #22251F; --pg-dark: #C9C5BB; --pg-mid: #E2DED5; --pg-light: #ECE9E2; --pg-half: #4D5047;
+}
+
+/* Dentro un blocco pigmentato tutto il testo usa l'inchiostro del pigmento. */
+:root[data-theme="opaco"] [data-pigment] {
+  --card-bg: var(--pg-bg);
+  --bg-card: var(--pg-bg);
+  --text-primary: var(--pg-ink);
+  --text-secondary: var(--pg-ink);
+  --text-muted: var(--pg-ink);
+  --text-soft: var(--pg-ink);
+  --accent: var(--pg-ink);
+  --accent-strong: var(--pg-ink);
+  --accent-soft: color-mix(in srgb, var(--pg-ink) 12%, transparent);
+  --border-accent: color-mix(in srgb, var(--pg-ink) 35%, transparent);
+  --on-accent: var(--pg-light);
+  --panel-bg: var(--pg-mid);
+  --display-bg: var(--pg-dark);
+  --surface-1: color-mix(in srgb, var(--pg-ink) 6%, transparent);
+  --surface-2: var(--pg-mid);
+  --surface-3: var(--pg-dark);
+  --border-subtle: var(--pg-dark);
+  --divider: var(--pg-dark);
+  --row-active-bg: var(--pg-ink);
+  --track: var(--pg-dark);
+  --ring-track: var(--pg-dark);
+  --tick-off: var(--pg-dark);
+  --tick-off-long: var(--pg-half);
+  --bar-off: var(--pg-dark);
+  --dot-off: var(--pg-dark);
+  --dot-on: var(--pg-ink);
+  --btn-ghost-bg: var(--pg-mid);
+  --btn-ghost-fg: var(--pg-ink);
+  --chip-bg: var(--pg-mid);
+  --chip-fg: var(--pg-ink);
+  --face-on: var(--pg-ink);
+  --thumb-bg: var(--pg-dark);
+  --thumb-play-bg: var(--pg-ink);
+  --thumb-play-fg: var(--pg-light);
+  --thumb-track: var(--pg-mid);
+  --highlight: var(--pg-mid);
+  --led: var(--pg-ink);
+  --success: var(--pg-ink);
+  --success-text: var(--pg-ink);
+  --focus-ring: 2px solid var(--pg-ink);
+
+  /* Gruppi (widget e classifica, docs/mockup/gruppi/widget.html). */
+  --group-work: var(--pg-ink);
+  --group-off: var(--pg-dark);
+  --group-bar-track: var(--pg-dark);
+  --group-me-bg: var(--pg-dark);
+  --group-rank-1: var(--pg-ink);
+  --group-rank-2: var(--pg-ink);
+  --group-rank-3: var(--pg-ink);
+  --group-rank-n: var(--text-muted);
+  --group-seg-bg: var(--pg-ink);
+  --group-seg-fg: var(--pg-light);
+  --group-seg-idle: var(--pg-ink);
+
+  /* Stanza comune: la sala (docs/mockup/gruppi/stanza-comune.html). */
+  --scene-bg: var(--pg-bg);
+  --scene-wall: var(--pg-bg);
+  --scene-floor: var(--pg-dark);
+  --scene-floor-line: var(--pg-dark);
+  --scene-win: var(--pg-light);
+  --scene-win-frame: var(--pg-bg);
+  --scene-win-sw: 6;
+  --scene-mullion: 6;
+  --scene-moon: #D2B26A;
+  --scene-star: var(--pg-light);
+  --scene-shelf: var(--pg-half);
+  --scene-board: var(--pg-ink);
+  --scene-b1: #D2B26A;
+  --scene-b2: #B8A1B4;
+  --scene-b3: #A9B59C;
+  --scene-chair: var(--pg-half);
+  --scene-top: var(--pg-ink);
+  --scene-top-hi: var(--pg-ink);
+  --scene-front: var(--pg-mid);
+  --scene-head: var(--pg-light);
+  --scene-head-stroke: var(--pg-light);
+  --scene-head-sw: 0;
+  --scene-body: var(--pg-half);
+  --scene-face: var(--pg-ink);
+  --scene-page: var(--pg-light);
+  --scene-lamp: var(--pg-ink);
+  --scene-lamp-on: var(--pg-ink);
+  --scene-lamp-off: var(--pg-half);
+  --scene-bulb-on: var(--pg-light);
+  --scene-bulb-brk: #D2B26A;
+  --scene-cone: color-mix(in srgb, var(--pg-light) 35%, transparent);
+  --scene-cone-op: 1;
+  --scene-pool: color-mix(in srgb, var(--pg-light) 75%, transparent);
+  --scene-warm: rgba(210,178,106,0.45);
+  --scene-mug: #D2B26A;
+  --scene-steam: var(--pg-ink);
+  --scene-line: none;
+  --scene-sw: 0;
+  --scene-plate-bg: var(--pg-light);
+  --scene-free-fg: var(--pg-ink);
+  --scene-dot-a: #000;
+  --scene-dot-b: #000;
+  --scene-dot-r: #000;
+  --scene-plate-border: var(--pg-light);
+  --scene-pill-work-bg: color-mix(in srgb, var(--pg-ink) 10%, transparent);
+  --scene-pill-work-fg: var(--pg-ink);
+  --scene-pill-break-bg: rgba(122,78,18,0.14);
+  --scene-pill-break-fg: #7A4E12;
+}
+
+/* Nel pigmento "carta" il testo secondario resta grigio pietra. */
+:root[data-theme="opaco"] [data-pigment="carta"] {
+  --text-secondary: #4D5047;
+  --text-muted: #4D5047;
+}
+
+/* ---------- Calendario ---------- */
+
+:root[data-theme="opaco"] {
+  --cal-line: var(--divider);
+  --cal-head-bg: var(--surface-3);
+  --cal-cell-bg: var(--card-bg);
+  --cal-cell-out-bg: var(--bg);
+  --cal-cell-today-bg: var(--surface-2);
+  --cal-hour-line: color-mix(in srgb, var(--divider) 60%, transparent);
+  --cal-today-col: color-mix(in srgb, var(--text-primary) 5%, transparent);
+  --cal-note-border: var(--text-secondary);
+  --cal-event-bg: var(--surface-2);
+  --cal-chip-radius: 999px;
+  --cal-block-radius: 16px;
+  --cal-filter-off-bg: var(--surface-2);
+  --cal-filter-on-bg: var(--text-primary);
+  --cal-filter-on-fg: var(--on-accent);
+  --cal-seg-bg: var(--surface-2);
+  --cal-seg-on-bg: var(--text-primary);
+  --cal-seg-on-fg: var(--on-accent);
+  --cal-seg-radius: 999px;
+  --cal-seg-item-radius: 999px;
+}
+
+/* Pagina e card del Calendario in Opaco: il pigmento (malva) colora tutto, come nella proposta del mockup. */
+:root[data-theme="opaco"] [data-pigment] {
+  --cal-line: var(--pg-dark);
+  --cal-head-bg: var(--pg-dark);
+  --cal-cell-bg: var(--pg-bg);
+  --cal-cell-out-bg: color-mix(in srgb, var(--pg-mid) 70%, var(--pg-dark));
+  --cal-cell-today-bg: var(--pg-light);
+  --cal-hour-line: color-mix(in srgb, var(--pg-dark) 60%, transparent);
+  --cal-today-col: color-mix(in srgb, var(--pg-light) 35%, transparent);
+  --cal-note-border: var(--pg-ink);
+  --cal-now: var(--pg-ink);
+  --cal-event-bg: var(--pg-light);
+  --cal-filter-off-bg: var(--pg-mid);
+  --cal-filter-on-bg: var(--pg-ink);
+  --cal-filter-on-fg: var(--pg-light);
+  --cal-seg-bg: var(--pg-light);
+  --cal-seg-on-bg: var(--pg-ink);
+  --cal-seg-on-fg: var(--pg-light);
+}
+
+/* ---------- Pianificatore a ritroso ---------- */
+
+/* Opaco: il blocco scuro della proposta e dell'avviso (inchiostro della carta) e il ritardo color senape. */
+:root[data-theme="opaco"] {
+  --plan-late: #D2B26A;
+  --plan-dark: #22251F;
+  --plan-dark-fg: #ECE9E2;
+  --plan-dark-sec: #C9C5BB;
+  --plan-dark-panel: #34352F;
+  --plan-dark-line: #4D5047;
+}
+
+/* Dentro la pagina (pigmentata) tutto segue il pigmento, come il resto del Calendario. */
+:root[data-theme="opaco"] [data-pigment] {
+  --plan-fill: var(--pg-ink);
+  --plan-track: var(--pg-mid);
+  --plan-busy: repeating-linear-gradient(135deg, var(--pg-dark) 0 6px, var(--pg-mid) 6px 12px);
+  --plan-cap-line: var(--pg-ink);
+  --plan-late-fg: var(--pg-ink);
+  --plan-warn-fg: var(--plan-dark-fg);
+  --plan-late-soft: var(--plan-dark);
+  --plan-late-border: 0;
+  --plan-exam-bg: var(--plan-dark);
+  --plan-exam-fg: var(--plan-dark-fg);
+  --plan-progress-track: var(--pg-dark);
+  --plan-bar-radius: 14px;
+  --plan-inner-radius: 18px;
+  --plan-past-radius: 10px;
+  --plan-seg-bg: var(--pg-mid);
+  --plan-chip-bg: var(--plan-dark);
+  --plan-chip-fg: var(--plan-dark-fg);
+  --plan-on-bg: var(--plan-dark);
+  --plan-on-fg: var(--plan-dark-fg);
+  --plan-hi-bg: var(--plan-dark);
+  --plan-hi-border: 0;
+  --plan-hi-fg: var(--plan-dark-fg);
+  --plan-hi-sec: var(--plan-dark-sec);
+  --plan-hi-panel-bg: var(--plan-dark-panel);
+  --plan-hi-panel-border: 0;
+  --plan-hi-line: var(--plan-dark-line);
+  --plan-hi-fill: var(--plan-dark-fg);
+  --plan-hi-btn-bg: var(--plan-dark-fg);
+  --plan-hi-btn-fg: var(--plan-dark);
+  --plan-hi-ghost-border: 2px solid var(--plan-dark-line);
+}
+
+/* ---------- Clessidra delle scadenze ---------- */
+
+/* Opaco: tutto nell'inchiostro del pigmento (senape); le ultime 24 ore nel blocco scuro, con la sabbia senape. */
+:root[data-theme="opaco"] [data-pigment] {
+  --hg-sand: var(--pg-ink);
+  --hg-glass: var(--pg-ink);
+  --hg-cap: var(--pg-ink);
+  --hg-track: var(--pg-dark);
+  --hg-prep: var(--pg-ink);
+  --hg-late-fg: var(--pg-ink);
+  --hg-cell-bg: var(--pg-mid);
+  --hg-cell-radius: 18px;
+  --hg-warn-bg: var(--plan-dark);
+  --hg-warn-border: 0;
+  --hg-warn-fg: var(--plan-dark-fg);
+  --hg-warn-sand: var(--pg-bg);
+  --hg-on-bg: var(--plan-dark);
+  --hg-on-fg: var(--plan-dark-fg);
+  --hg-pop-bg: var(--pg-mid);
+  --hg-pop-border: 0;
+  --hg-pop-radius: 20px;
+  --hg-pop-hover: var(--pg-dark);
+  --hg-btn-radius: 999px;
+  --hg-big-k: 1.12;
+  --hg-mid-k: 1.07;
+  --hg-num-k: 1.1;
+}
+
+/* ---------- Pixy guardiano della concentrazione ---------- */
+
+/* Opaco: impostazioni sulla carta neutra, chip accese d'inchiostro. */
+:root[data-theme="opaco"] {
+  --guard-line: var(--border-subtle);
+  --guard-title-size: 14px;
+  --guard-ghost-border: 1.5px solid var(--guard-line);
+  --guard-chip-off-border: 1.5px solid var(--guard-line);
+  --guard-row-radius: 16px;
+  --guard-dialog-border: 0;
+}
+
+/* Opaco nella pagina dello Studio: tutto nel pigmento salvia; il tratto di distrazione è la carta chiara. */
+:root[data-theme="opaco"] [data-pigment] {
+  --guard-well: var(--pg-mid);
+  --guard-distr: var(--pg-light);
+  --guard-distr-fg: var(--pg-ink);
+  --guard-on-bg: var(--plan-dark);
+  --guard-on-fg: var(--plan-dark-fg);
+  --guard-ghost-bg: transparent;
+  --guard-ghost-border: 1.5px solid currentColor;
+  --guard-line: var(--pg-dark);
+}
+
+/* ---------- Pixy sul desktop ---------- */
+
+/* Opaco: tutto nel pigmento di Pixy; pulsanti e scelte accese d'inchiostro scuro. */
+:root[data-theme="opaco"],
+:root[data-theme="opaco"] [data-pigment] {
+  --desk-body: var(--pg-bg);
+  --desk-body-line: color-mix(in srgb, var(--pg-bg) 82%, var(--pg-ink));
+  --desk-body-radius: 18.5px;
+  --desk-display: var(--pg-mid);
+  --desk-display-radius: 12px;
+  --desk-fg: var(--pg-ink);
+  --desk-sec: var(--pg-ink);
+  --desk-line: var(--pg-mid);
+  --desk-primary-bg: var(--plan-dark);
+  --desk-primary-fg: var(--plan-dark-fg);
+  --desk-btn-radius: 999px;
+  --desk-ghost-border: 1.5px solid var(--pg-ink);
+  --desk-bubble-bg: var(--pg-light);
+  --desk-bubble-fg: var(--plan-dark);
+  --desk-bubble-size: 13.5px;
+  --desk-out-border: 2px dashed var(--pg-ink);
+  --desk-send-bg: var(--pg-bg);
+  --desk-body-rim: color-mix(in srgb, var(--pg-ink) 25%, transparent);
+  /* la corda: l'inchiostro del pigmento (--face-on di Opaco esiste solo dentro [data-pigment]) */
+  --desk-thread: var(--pg-ink);
+}
+
+/* ==========================================================================
+   OPACO, variante notte: pigmenti profondi su carbone, inchiostro chiaro.
+   Cambiano solo i colori.
+   ========================================================================== */
+:root[data-theme="opaco"][data-mode="notte"] {
+  color-scheme: dark;
+
+  --font-family: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  --display-weight: 800;
+  --display-tracking: -0.05em;
+  --font-title: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  --title-weight: 600;
+  --heading-weight: 800;
+  --body-size: 14px;
+  --line-height: 1.45;
+
+  --bg: #1B1C18;
+  --main-bg: #1B1C18;
+  --bg-sidebar: #1B1C18;
+  --sidebar-border: 0;
+  --sidebar-width: 208px;
+
+  --bg-card: #2A2B26;
+  --card-bg: #2A2B26;
+  --card-border: 0;
+  --card-shadow: none;
+  --card-transform: none;
+  --radius-card: 28px;
+  --widget-padding: 22px;
+  --grid-gap: 12px;
+  /* Spazio interno dell'area principale e distanza intestazione-griglia. */
+  --main-padding: 26px 30px 28px 8px;
+  --main-gap: 18px;
+
+  --panel-bg: #34352F;
+  --panel-border: 0;
+  --radius-panel: 18px;
+  --display-bg: #34352F;
+  --display-texture: none;
+  --display-border: 0;
+  --radius-display: 20px;
+
+  --border-subtle: #34352F;
+  --divider: #34352F;
+  --row-active-bg: #ECE9E2;
+  --row-active-border: transparent;
+  --track: #34352F;
+  --tick-off: #34352F;
+  --tick-off-long: #55564E;
+  --bar-off: #34352F;
+  --dot-off: #34352F;
+  --dot-on: #ECE9E2;
+
+  --text-primary: #ECE9E2;
+  --text-secondary: #A9A79E;
+  --text-muted: #A9A79E;
+  --text-soft: #ECE9E2;
+
+  --accent: #ECE9E2;
+  --accent-strong: var(--accent);
+  --on-accent: #1E1F1B;
+  --success: #8FC385;
+  --success-text: #A9D39F;
+  --warn: #E0B070;
+  --led: #ECE9E2;
+  --danger: #E38B7C;
+  --on-danger: #1E1F1B;
+
+  --surface-1: rgba(236, 233, 226, 0.05);
+  --surface-2: #34352F;
+  --surface-3: #34352F;
+
+  --radius-item: 999px;
+  --btn-primary-bg: var(--accent);
+  --btn-primary-fg: var(--on-accent);
+  --btn-ghost-border: 0;
+  --btn-ghost-fg: #ECE9E2;
+  --btn-ghost-bg: #34352F;
+  --chip-bg: #34352F;
+  --chip-fg: #ECE9E2;
+  --slot-border: 2px dashed #55564E;
+  --slot-bg: transparent;
+  --slot-fg: #A9A79E;
+  --slot-gap: 2px;
+  --slot-font-size: 14px;
+  --slot-weight: 500;
+  --slot-svg-display: none;
+  --slot-svg-stroke: 1.6;
+  --slot-text-display: block;
+  --slot-plus-font: inherit;
+  --slot-plus-size: 30px;
+
+  --nav-active-bg: #ECE9E2;
+  --nav-active-fg: #1E1F1B;
+  --nav-fg: #A9A79E;
+
+  --bubble-bg: #1E1F1B;
+  --bubble-fg: #ECE9E2;
+  --bubble-radius: 18px 18px 18px 6px;
+  --face-on: #ECE9E2;
+  --face-halo: transparent;
+
+  --thumb-bg: #34352F;
+  --thumb-play-bg: #ECE9E2;
+  --thumb-play-fg: #1E1F1B;
+  --thumb-badge-bg: #ECE9E2;
+  --thumb-track: #34352F;
+
+  --highlight: #34352F;
+  --overlay: rgba(0, 0, 0, 0.6);
+  --modal-bg: #2A2B26;
+  --modal-border: 0;
+  --shadow-pop: 0 18px 48px rgba(0, 0, 0, 0.5);
+  --focus-ring: 2px solid var(--text-primary);
+
+  /* Gruppi (widget e classifica, docs/mockup/gruppi/widget.html). */
+  --group-work: var(--accent);
+  --group-off: var(--dot-off);
+  --group-bar-track: var(--track);
+  --group-soon-border: 2px dashed #3F403A;
+  --group-me-bg: var(--dot-off);
+  --group-rank-1: var(--text-primary);
+  --group-rank-2: var(--text-primary);
+  --group-rank-3: var(--text-primary);
+  --group-rank-n: var(--text-muted);
+  --group-seg-bg: var(--row-active-bg);
+  --group-seg-fg: var(--on-accent);
+  --group-seg-idle: var(--text-secondary);
+  --group-break: var(--warn);
+
+  /* Campi di testo e titolo delle finestre (docs/mockup/gruppi/finestre.html). */
+  --field-bg: #34352F;
+  --field-border: 0;
+  --field-focus: 2px solid #ECE9E2;
+  --field-error: 2px solid #E38B7C;
+  --modal-title-weight: 800;
+
+  /* Avviso e azione distruttiva dei Gruppi (stati.html, impostazioni-stanza.html). */
+  --group-warn-fg: #F3E3BA;
+  --group-warn-bg: #6B5523;
+  --group-warn-border: 0;
+  --group-danger-card: #4A2E28;
+  --group-danger-border: 0;
+  --group-danger-soft: rgba(227, 139, 124, 0.14);
+  /* Pagina Gruppi (impostazioni-stanza.html): riga "Abbandona" e linea sotto le schede. */
+  --group-danger-line: 0;
+  --group-danger-row: #4A2E28;
+  --group-tabs-line: 2px solid #34352F;
+  /* materie del gruppo nel report (palette che si ripete) e "Altre materie" */
+  --group-subject-0: #9DB0C0;
+  --group-subject-1: #A9B59C;
+  --group-subject-2: #D2B26A;
+  --group-subject-3: #B8A1B4;
+  --group-subject-other: #4A4B44;
+
+  /* Notes (notes-redesign.html): la pagina, il margine del quaderno, il post-it e i tasti. */
+  --note-page-bg: #2A2B26;
+  --note-page-ink: #ECE9E2;
+  --note-page-pattern: none;
+  --note-page-border: 0;
+  --note-page-shadow: none;
+  --note-margin: transparent;
+  --note-postit-bg: #FFF1A8;
+  --note-postit-ink: #5C4E12;
+  --note-key-shadow: none;
+  /* Tinte pigmentate per blocchi, scelte delle colonne e chip (anche fuori da Opaco). */
+  --tint-salvia: #3C4935;
+  --tint-salvia-ink: #DCE6D0;
+  --tint-blu: #34475A;
+  --tint-blu-ink: #E1EAF2;
+  --tint-senape: #6B5523;
+  --tint-senape-ink: #F3E3BA;
+  --tint-malva: #4E3C52;
+  --tint-malva-ink: #F1E3EE;
+}
+
+/* Pigmenti in versione notte: fondo / inchiostro / tono scuro / tono medio / chiaro (testo su inchiostro) / metà. */
+:root[data-theme="opaco"][data-mode="notte"] [data-pigment="salvia"] {
+  --pg-bg: #3C4935; --pg-ink: #DCE6D0; --pg-dark: #56654D; --pg-mid: #4D5C45; --pg-light: #1F2B1C; --pg-half: #8FA083;
+}
+
+:root[data-theme="opaco"][data-mode="notte"] [data-pigment="blu"] {
+  --pg-bg: #34475A; --pg-ink: #E1EAF2; --pg-dark: #4A5F73; --pg-mid: #40546A; --pg-light: #1B2A36; --pg-half: #9DB0C0;
+}
+
+:root[data-theme="opaco"][data-mode="notte"] [data-pigment="senape"] {
+  --pg-bg: #6B5523; --pg-ink: #F3E3BA; --pg-dark: #836A30; --pg-mid: #775F28; --pg-light: #3A2C0A; --pg-half: #D2B26A;
+}
+
+:root[data-theme="opaco"][data-mode="notte"] [data-pigment="malva"] {
+  --pg-bg: #4E3C52; --pg-ink: #F1E3EE; --pg-dark: #3D2D41; --pg-mid: #6A566D; --pg-light: #33213A; --pg-half: #B8A1B4;
+}
+
+:root[data-theme="opaco"][data-mode="notte"] [data-pigment="carta"] {
+  --pg-bg: #2A2B26; --pg-ink: #ECE9E2; --pg-dark: #3F403A; --pg-mid: #34352F; --pg-light: #1E1F1B; --pg-half: #A9A79E;
+}
+
+:root[data-theme="opaco"][data-mode="notte"] [data-pigment="carta"] {
+  --text-secondary: #A9A79E;
+  --text-muted: #A9A79E;
+}
+
+/* Opaco notte, dentro un blocco pigmentato: la sala della Stanza comune. */
+:root[data-theme="opaco"][data-mode="notte"] [data-pigment] {
+  /* Stanza comune: la sala (docs/mockup/gruppi/stanza-comune.html). */
+  --scene-bg: var(--pg-bg);
+  --scene-wall: var(--pg-bg);
+  --scene-floor: color-mix(in srgb, var(--pg-bg) 80%, #000);
+  --scene-floor-line: color-mix(in srgb, var(--pg-bg) 80%, #000);
+  --scene-win: var(--pg-light);
+  --scene-win-frame: var(--pg-bg);
+  --scene-win-sw: 6;
+  --scene-mullion: 6;
+  --scene-moon: #F3E3BA;
+  --scene-star: var(--pg-half);
+  --scene-shelf: var(--pg-light);
+  --scene-board: var(--pg-dark);
+  --scene-b1: #836A30;
+  --scene-b2: #6A566D;
+  --scene-b3: #56654D;
+  --scene-chair: var(--pg-dark);
+  --scene-top: var(--pg-half);
+  --scene-top-hi: var(--pg-half);
+  --scene-front: var(--pg-mid);
+  --scene-head: var(--pg-light);
+  --scene-head-stroke: var(--pg-light);
+  --scene-head-sw: 0;
+  --scene-body: var(--pg-dark);
+  --scene-face: var(--pg-ink);
+  --scene-page: var(--pg-ink);
+  --scene-lamp: var(--pg-half);
+  --scene-lamp-on: var(--pg-half);
+  --scene-lamp-off: var(--pg-dark);
+  --scene-bulb-on: #F3E3BA;
+  --scene-bulb-brk: #E0B070;
+  --scene-cone: rgba(243,227,186,0.16);
+  --scene-cone-op: 1;
+  --scene-pool: rgba(243,227,186,0.5);
+  --scene-warm: rgba(224,176,112,0.22);
+  --scene-mug: #836A30;
+  --scene-steam: var(--pg-half);
+  --scene-line: none;
+  --scene-sw: 0;
+  --scene-plate-bg: var(--pg-light);
+  --scene-free-fg: color-mix(in srgb, var(--pg-ink) 85%, var(--pg-bg));
+  --scene-dot-a: #000;
+  --scene-dot-b: #000;
+  --scene-dot-r: #000;
+  --scene-plate-border: var(--pg-light);
+  --scene-pill-work-bg: color-mix(in srgb, var(--pg-ink) 12%, transparent);
+  --scene-pill-work-fg: var(--pg-ink);
+  --scene-pill-break-bg: rgba(224,176,112,0.16);
+  --scene-pill-break-fg: #E0B070;
+}
+
+/* ---------- Pianificatore a ritroso ---------- */
+
+/* Opaco notte: il blocco della proposta diventa chiaro su una pagina scura. */
+:root[data-theme="opaco"][data-mode="notte"] {
+  --plan-late: #D2B26A;
+  --plan-dark: #ECE9E2;
+  --plan-dark-fg: #22251F;
+  --plan-dark-sec: #4D5047;
+  --plan-dark-panel: #E2DED5;
+  --plan-dark-line: #C9C5BB;
+}
+
+/* ---------- Clessidra delle scadenze ---------- */
+
+/* Opaco notte: il blocco delle 24 ore è chiaro (--plan-dark), la sabbia resta senape scura. */
+:root[data-theme="opaco"][data-mode="notte"] [data-pigment] {
+  --hg-warn-sand: var(--pg-bg);
+  --hg-track: var(--pg-mid);
+  --hg-cell-bg: var(--pg-dark);
+}
+
+/* Anteprima nella scheda Aspetto, nelle due varianti: su :root perché si vede qualunque sia il tema attivo.
+   bg = foglio, a = card grande, b = card piccole. */
+:root {
+  --preview-opaco-bg: #D8D5CD;
+  --preview-opaco-a: #A9B59C;
+  --preview-opaco-b: #9DB0C0;
+  --preview-opaco-border: 0;
+  --preview-opaco-radius: 8px;
+  --preview-opaco-notte-bg: #1B1C18;
+  --preview-opaco-notte-a: #3C4935;
+  --preview-opaco-notte-b: #34475A;
+  --preview-opaco-notte-border: 0;
+  --preview-opaco-notte-radius: 8px;
+}

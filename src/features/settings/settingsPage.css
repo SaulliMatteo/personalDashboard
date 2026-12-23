@@ -193,7 +193,7 @@
 }
 
 /* Le anteprime mostrano la variante attiva: quelle non native leggono i token
-   --preview-<tema>-<variante>-* (styles/tokens-varianti.css). */
+   --preview-<tema>-<variante>-* (src/themes/<id>/tokens.css). */
 :root[data-mode="giorno"] .sp-theme--notte {
   --pv-bg: var(--preview-notte-giorno-bg);
   --pv-a: var(--preview-notte-giorno-a);

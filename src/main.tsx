@@ -15,9 +15,7 @@ import "@fontsource-variable/plus-jakarta-sans";
 import "@fontsource-variable/literata";
 
 import "./styles/tailwind.css";
-import "./styles/tokens.css";
-// Dopo tokens.css: le varianti giorno/notte ridefiniscono i token dei temi (selettori con data-mode).
-import "./styles/tokens-varianti.css";
+import "./themes/tokens.css";
 import "./styles/base.css";
 
 import App from "./app/App";

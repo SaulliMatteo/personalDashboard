@@ -90,7 +90,7 @@ src/
 │                            traduzione degli id, giro pull+push, scheduler), syncRepository.ts (UNICO SQL del
 │                            sync), SyncContext.tsx/useSync.ts, syncEvents.ts (onSyncApplied), syncTasks.ts
 │                            (compiti dopo il giro, es. i file delle Note). Vedi docs/SYNC.md
-│   ├─ theme/                themes.ts (i 4 temi × giorno/notte, pigmenti Opaco, ACCENT_PRESETS), variants.ts (useThemeVariant),
+│   ├─ theme/                themes.ts (riesporta src/themes/, resolveMode, ACCENT_PRESETS), variants.ts (useThemeVariant),
 │                            useTheme.ts (tema con la variante risolta), useSystemDark.ts (prefers-color-scheme)
 │   ├─ widgets/              tipi (WidgetDefinition), taglie, WidgetFrame (cornice comune)
 │   ├─ activity/             bacheca delle attività: i widget pubblicano (studio, video, file)
@@ -144,8 +144,9 @@ src/
 ├─ ui/                       componenti riusabili senza logica di dominio
 │                            (BackButton, ConfirmButton, NumberField, BorderGlow, ProgressBar per tema,
 │                            InfoTip: la "i" delle spiegazioni)
-└─ styles/                   tokens.css (colori/raggi/font, varianti native), tokens-varianti.css
-│                            (le altre varianti giorno/notte), base.css, tailwind.css
+├─ themes/                   un tema per cartella (theme.ts = definizione, tokens.css = colori/raggi/font delle due varianti),
+│                            registry.ts (elenco), base.css (token comuni), tokens.css (importa tutto): docs/TEMI.md
+└─ styles/                   base.css, tailwind.css
 ```
 
 ### Il widget Studio (`widgets/study/`)
@@ -267,7 +268,8 @@ features  →  core, widgets/registry, ui
 widgets/<nome>  →  core, ui          (mai features, mai un altro widget)
 widgets/registry  →  social          (solo per registrare il widget Gruppi)
 social  →  core, ui                  (mai un widget: li legge dall'activityBus e dal DB in sola lettura)
-core  →  ui (solo WidgetFrame→BorderGlow) e widgets/registry (solo per il layout di default)
+core  →  ui (solo WidgetFrame→BorderGlow), widgets/registry (solo per il layout di default) e themes (solo dati: registry, types, pigments)
+themes  →  niente                    (definizioni e token; mai un widget: le card per tema restano nei widget)
 ui  →  niente
 ```
 
@@ -327,7 +329,7 @@ La scheda Widget è il catalogo: le impostazioni di un widget si aprono dentro l
 1. Nel widget: `mini/<Nome>Mini.tsx` + `<Nome>Mini.css` accanto, stessa forma degli altri mini (elemento visivo a
    sinistra, due righe di testo: 13px testo primario + 12px secondario; numeri con `--font-display`).
 2. Nella sua `WidgetDefinition`: `mini: <Nome>Mini`. Compare da solo tra le scelte di Impostazioni > Dashboard.
-3. Deve funzionare nei 4 temi e stare in ~56px di altezza. Doppio click sullo spazio = dettaglio (se c'è).
+3. Deve funzionare nei 5 temi e stare in ~56px di altezza. Doppio click sullo spazio = dettaglio (se c'è).
 Gli spazi sono `headerSlot1`/`headerSlot2` nello schema (`"auto"` = come il mockup del tema, `HEADER_SLOT_AUTO`
 nello stesso file). I due spazi non possono mostrare lo stesso mini, e non vanno mai a capo: un mini si
 restringe (`min-width: 0`, testi con l'ellissi) invece di allargarsi.
