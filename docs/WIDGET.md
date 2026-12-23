@@ -446,7 +446,8 @@ companion/desk/
 - **La faccia** nel quadratino ha 4 punti di margine (`FACE_MARGIN` in `DeskPixyWindow.tsx`: cuffie, cappelli e
   simboli che salgono escono dalla faccia di 3-4 punti) e in Fosforo e Vetro i punti scendono sotto i 3 px
   (`minPointSize={1}`), se no nel Piccolo la faccia è più larga dello schermo e gli occhi si tagliano.
-- **Fumetti**: "Importanti" = priorità ≥ 1 del cervello (tutti tranne le chiacchiere spontanee).
+- **Fumetti**: "Importanti" = priorità ≥ 1 del cervello (tutti tranne le chiacchiere spontanee). Mentre Pixy è fuori i fumetti
+  compaiono solo sul desktop, mai nella card (`useCompanionCard` in `card/CompanionCards.tsx`, uguale in tutti i temi).
 - **Si nasconde**: "Nascondi per un'ora" (`deskPixyHiddenUntil`), videochiamata = app di categoria "call" in primo
   piano (serve «Osserva l'app in primo piano»; la condivisione dello schermo in sé non si vede), schermo intero,
   dashboard aperta (spento di default).

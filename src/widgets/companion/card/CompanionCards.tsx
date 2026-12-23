@@ -22,7 +22,8 @@ function useCompanionCard() {
   return {
     name: settings.companionName || "Pixy",
     status: out ? "sul desktop" : snapshot.status,
-    bubble: snapshot.bubble,
+    // fuori, il fumetto lo mostra solo il Pixy sul desktop (DeskPixyWindow)
+    bubble: out ? null : snapshot.bubble,
     out,
   };
 }
