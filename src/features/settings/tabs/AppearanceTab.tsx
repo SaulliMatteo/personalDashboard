@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import SettingsSection from "../../../core/settings/components/SettingsSection";
 import { useThemeVariant, type ThemeVariants } from "../../../core/theme/variants";
 import { chooseWallpaper, resetWallpaper, useWallpaper } from "../../../core/theme/wallpaper";
 import { useSettings } from "../../../core/settings/useSettings";
 import { ACCENT_KEYS } from "../../../core/settings/schema";
-import { ACCENT_PRESETS, THEME_IDS, THEMES } from "../../../core/theme/themes";
+import { ACCENT_PRESETS, THEME_IDS, THEMES, type ThemeId, type ThemeMode } from "../../../core/theme/themes";
 import { useTheme } from "../../../core/theme/useTheme";
 import { GRID_COLS } from "../../../core/layout/gridConfig";
 import { useCompact } from "../../../core/layout/useCompact";
@@ -16,6 +16,14 @@ const MODE_OPTIONS = [
   { value: "notte", label: "Notte" },
   { value: "auto", label: "Automatico" },
 ] as const;
+
+const PREVIEW_PARTS = ["bg", "a", "b", "border", "radius"] as const;
+
+/** I colori dell'anteprima di un tema nella variante attiva: i suoi token `--preview-<id>[-<variante non nativa>]-*`. */
+function previewStyle(id: ThemeId, mode: ThemeMode): CSSProperties {
+  const name = mode === THEMES[id].nativeMode ? id : `${id}-${mode}`;
+  return Object.fromEntries(PREVIEW_PARTS.map((part) => [`--pv-${part}`, `var(--preview-${name}-${part})`]));
+}
 
 /** Le impostazioni degli effetti del tema in fondo alla scheda: il glow (Notte) o il vetro (Vetro). */
 const THEME_EFFECTS: ThemeVariants<"glow" | "glass"> = {
@@ -107,10 +115,10 @@ function AppearanceTab() {
               type="button"
               role="radio"
               aria-checked={selected}
-              className={`sp-theme sp-theme--${id}${selected ? " is-selected" : ""}`}
+              className={`sp-theme${selected ? " is-selected" : ""}`}
               onClick={() => updateSetting("theme", id)}
             >
-              <span className="sp-theme-preview" aria-hidden="true">
+              <span className="sp-theme-preview" style={previewStyle(id, theme.mode)} aria-hidden="true">
                 <span className="sp-theme-side" />
                 <span />
                 <span />

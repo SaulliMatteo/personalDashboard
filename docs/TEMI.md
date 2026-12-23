@@ -70,9 +70,16 @@ nella Stanza comune (`AppShell scroll={false}`): lì la pagina sta nella finestr
   guarda mai `themeMode` direttamente. L'accent personalizzato è uno per variante (`ACCENT_KEYS` in `schema.ts`).
   Lo script in `index.html` applica tema e variante dalla cache (`pd-theme`, `pd-mode`, `pd-theme-mode`) prima del
   bundle, ricalcolando `auto` dal sistema; la splash ha i colori di tutte le 10 combinazioni. Un tema nuovo ha la
-  sua cartella `src/themes/<id>/`, una riga in `registry.ts` e un `@import` in `src/themes/tokens.css`; per ora va
-  aggiunto anche lì (elenco dei temi ammessi, variante nativa, colori della splash) e in `settingsPage.css`
-  (anteprime `.sp-theme--<id>`): sono elenchi scritti a mano che il compilatore non controlla.
+  sua cartella `src/themes/<id>/`, una riga in `registry.ts` e un `@import` in `src/themes/tokens.css`; da lì la build
+  scrive in `index.html` temi ammessi, variante nativa e colori della splash (`scripts/theme/htmlPlugin.ts`, segnaposto
+  `__TEMI__` e `__SPLASH_DEI_TEMI__`), e Aspetto legge per l'anteprima
+  `--preview-<id>-{bg,a,b,border,radius}` (variante nativa) e `--preview-<id>-<altra variante>-…`, scritti in un blocco
+  `:root` del suo `tokens.css`.
+- Tema in costruzione: con `base: "notte"` in `theme.ts` un tema può mancare nelle mappe `ThemeVariants` e prende la
+  voce della base (che deve essere un tema completo, altrimenti la build si ferma). È temporaneo: a lavoro finito si
+  toglie `base` e il compilatore pretende ogni voce. Il CSS non si eredita: i selettori `[data-theme="notte"]` non
+  valgono per un tema basato su Notte, che parte dall'aspetto comune dei componenti (come Vetro) coi suoi token.
+  `npm run theme:report -- <id>` elenca pezzi suoi, ereditati, regole CSS della base e token presi dal ripiego.
 - I canvas che leggono i token (faccia del Companion, inchiostro delle Note) li rileggono quando cambiano
   `theme.id`/`theme.mode`. Nelle Note il colore `THEME_INK` (`#f2f2f4`) si disegna con `--text-primary`.
 - Quando un pezzo cambia **forma** per tema (non solo colore) si usa `useThemeVariant(map)` di

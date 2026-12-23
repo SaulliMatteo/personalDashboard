@@ -30,5 +30,11 @@ export interface ThemeDef<Id extends string = string> {
   description: string;
   /** La variante con cui il tema è nato (il primo blocco del suo tokens.css). */
   nativeMode: ThemeMode;
+  /**
+   * Il tema da cui prendere i pezzi non ancora disegnati (le voci mancanti nelle mappe `ThemeVariants`). Serve solo
+   * mentre un tema è in costruzione: finito il lavoro si toglie, e il compilatore pretende ogni voce.
+   * Riguarda le mappe, non il CSS: i selettori `[data-theme="<base>"]` non valgono per questo tema.
+   */
+  base?: string;
   modes: Record<ThemeMode, ThemeModeDef>;
 }

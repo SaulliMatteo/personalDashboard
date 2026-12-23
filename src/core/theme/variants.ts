@@ -1,12 +1,17 @@
-import type { ThemeId } from "./themes";
+import { THEMES, type CompleteThemeId, type DerivedThemeId, type ThemeId } from "./themes";
 import { useTheme } from "./useTheme";
 
-/** Una versione per ogni tema: la mappa obbliga a non dimenticarne nessuno. */
-export type ThemeVariants<T> = Record<ThemeId, T>;
+/**
+ * Una versione per ogni tema: la mappa obbliga a non dimenticarne nessuno. Solo un tema in costruzione, che dichiara
+ * una `base` (`src/themes/types.ts`), può mancare: prende la voce della base. Cosa eredita: `npm run theme:report`.
+ */
+export type ThemeVariants<T> = Record<CompleteThemeId, T> & Partial<Record<DerivedThemeId, T>>;
 
 /** Come `useThemeVariant`, ma fuori da React (canvas, notifiche): il tema si passa a mano. */
 export function resolveVariant<T>(variants: ThemeVariants<T>, id: ThemeId): T {
-  return variants[id];
+  // `in` e non `??`: null e false sono scelte valide di un tema, non voci mancanti.
+  const key = id in variants ? id : THEMES[id].base;
+  return (variants as Record<string, T>)[key ?? id];
 }
 
 /**
