@@ -15,6 +15,8 @@ import { prepareMarkers } from "./bookmarks";
  */
 
 export const BLOCK_SELECTOR = '[data-block="image"], [data-block="file"], [data-block="collection-view"], [data-block="code"]';
+/** Blocchi che mostrano un allegato della nota (immagine o scheda file). */
+export const ATTACHMENT_BLOCK_SELECTOR = '[data-block="image"][data-attachment], [data-block="file"][data-attachment]';
 export type BlockKind = "image" | "file" | "view" | "code";
 
 function kindOf(el: HTMLElement): BlockKind {
@@ -55,6 +57,7 @@ export function serializeEditor(root: HTMLElement): string {
     el.removeAttribute("tabindex");
     el.removeAttribute("data-selected");
     el.removeAttribute("data-moving");
+    el.removeAttribute("data-att-flash"); // "Mostra nella nota" dal pop-up degli allegati
     el.removeAttribute("style"); // posizione delle immagini libere: si ricalcola dagli attributi
     el.removeAttribute("data-focus"); // blocco di codice appena creato: il cursore ci va dentro
     el.querySelectorAll("figcaption").forEach((c) => c.removeAttribute("contenteditable"));

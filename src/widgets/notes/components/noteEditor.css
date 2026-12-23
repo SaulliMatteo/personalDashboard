@@ -371,43 +371,6 @@
   cursor: pointer;
 }
 
-/* ---------- Allegati ---------- */
-
-.nq-attachments {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: -4px 22px 12px;
-}
-
-.nq-attach {
-  display: inline-flex;
-  align-items: center;
-  border-radius: var(--radius-item);
-  background: var(--surface-2);
-  font-size: max(12px, var(--fs-min));
-}
-
-.nq-attach button {
-  all: unset;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 9px;
-  color: var(--text-secondary);
-  cursor: pointer;
-}
-
-.nq-attach button:hover,
-.nq-attach button:focus-visible {
-  color: var(--text-primary);
-}
-
-.nq-attach em {
-  font-style: normal;
-  color: var(--text-muted);
-}
-
 /* ---------- Area della pagina ---------- */
 
 /* Contiene la pagina e la barra "Cerca nella nota" che le sta sopra. */
@@ -2477,6 +2440,28 @@
   }
 }
 
+/* Blocco raggiunto con "Mostra nella nota" dal pop-up degli allegati. */
+.nq-doc [data-block][data-att-flash] {
+  animation: nq-att-flash 1.6s ease-out;
+}
+
+@keyframes nq-att-flash {
+  0%,
+  35% {
+    box-shadow: 0 0 0 0.4em color-mix(in srgb, var(--accent) 40%, transparent);
+  }
+  100% {
+    box-shadow: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nq-doc [data-block][data-att-flash] {
+    animation: none;
+    outline: 2px solid var(--accent);
+  }
+}
+
 /* ==========================================================================
    Telefono (docs/mockup/mobile/quaderno.html): la nota copre la pagina, in alto ← titolo ☆ ⋯, la pagina larga
    quanto lo schermo e una sola riga di strumenti in basso, che sta sopra la tastiera (--keyboard).
@@ -2808,32 +2793,6 @@
   font-size: 14px;
 }
 
-.nq-ph-attachments {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.nq-ph-attachments .nq-attach {
-  display: flex;
-  min-width: 0;
-}
-
-.nq-ph-attachments .nq-attach button {
-  min-height: 44px;
-  padding: 0 12px;
-}
-
-.nq-ph-attachments .nq-attach button:first-child {
-  flex: 1;
-  min-width: 0;
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  line-height: 44px;
-}
-
 .nq-ph-thumbs {
   display: flex;
   gap: 8px;
@@ -3093,7 +3052,8 @@
 :root[data-theme="vetro"] .nq-tb:hover:not(:disabled),
 :root[data-theme="vetro"] .nq-tsel,
 :root[data-theme="vetro"] .nq-tsize,
-:root[data-theme="vetro"] .nq-attach,
+:root[data-theme="vetro"] .nq-agal-item,
+:root[data-theme="vetro"] .nq-agal-kinds,
 :root[data-theme="vetro"] .nq-link-pop {
   background: var(--surface-2);
   box-shadow: var(--card-inset);

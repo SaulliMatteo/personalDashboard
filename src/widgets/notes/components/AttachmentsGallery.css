@@ -1,0 +1,195 @@
+/* Griglia degli allegati (AttachmentsGallery.tsx): pop-up della barra in basso e foglio del telefono. */
+
+.nq-att-pop {
+  width: min(440px, 90vw);
+  max-height: min(70vh, 540px);
+  padding: 10px;
+}
+
+.nq-agal {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.nq-agal-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.nq-agal-kinds {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-item);
+  background: var(--surface-2);
+}
+
+.nq-agal-kinds button {
+  all: unset;
+  padding: 4px 10px;
+  border-radius: var(--radius-item);
+  font-size: max(12px, var(--fs-min));
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.nq-agal-kinds button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.nq-agal-kinds button:focus-visible,
+.nq-agal-main:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.nq-agal-search {
+  flex: 1;
+  min-width: 140px;
+  padding: 5px 9px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-item);
+  background: var(--surface-2);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: max(12px, var(--fs-min));
+}
+
+.nq-agal-empty {
+  margin: 8px 2px;
+  font-size: max(12px, var(--fs-min));
+  color: var(--text-muted);
+}
+
+.nq-agal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nq-agal-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: var(--radius-item);
+  background: var(--surface-2);
+}
+
+.nq-agal-main {
+  all: unset;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  border-radius: var(--radius-item);
+  font-size: max(11px, var(--fs-min));
+  color: var(--text-secondary);
+  cursor: pointer;
+  touch-action: none;
+}
+
+.nq-agal-main:hover {
+  color: var(--text-primary);
+}
+
+.nq-agal-img {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: calc(var(--radius-item) * 0.7);
+  background: var(--surface-3);
+  color: var(--text-muted);
+  font-size: 24px;
+}
+
+.nq-agal-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nq-agal-name {
+  margin-top: 4px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.nq-agal-main em {
+  font-style: normal;
+  color: var(--text-muted);
+}
+
+.nq-agal-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 2px 6px;
+  border-radius: var(--radius-item);
+  background: var(--modal-bg);
+  color: var(--text-primary);
+  font-size: max(10px, var(--fs-min));
+}
+
+/* Azioni secondarie: al passaggio del mouse o col focus; sempre visibili sugli schermi a tocco. */
+.nq-agal-actions {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-item);
+  background: var(--modal-bg);
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+
+.nq-agal-item:hover .nq-agal-actions,
+.nq-agal-item:focus-within .nq-agal-actions {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .nq-agal-actions {
+    position: static;
+    justify-content: flex-end;
+    opacity: 1;
+    background: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nq-agal-actions {
+    transition: none;
+  }
+}
+
+/* Fantasma del trascinamento nella pagina (NoteEditor). */
+.nq-agal-ghost {
+  position: fixed;
+  z-index: 60;
+  max-width: 220px;
+  padding: 5px 10px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  border-radius: var(--radius-item);
+  background: var(--modal-bg);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-pop);
+  font-size: max(12px, var(--fs-min));
+  pointer-events: none;
+  transform: translate(12px, 12px);
+}

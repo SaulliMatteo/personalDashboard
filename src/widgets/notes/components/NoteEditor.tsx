@@ -27,7 +27,6 @@ import {
   MdLooksOne,
   MdLooksTwo,
   MdMoreHoriz,
-  MdOutlineAddPhotoAlternate,
   MdOutlineAttachFile,
   MdOutlineBookmarkAdd,
   MdOutlinePictureAsPdf,
@@ -168,7 +167,19 @@ import AnchorCitations, { type CitingNote } from "./AnchorCitations";
 import { ToolbarSettingsDialog } from "./ToolbarSettings";
 import { TOOLBAR_GROUPS, parseHidden } from "../lib/toolbarConfig";
 import { useSettings } from "../../../core/settings/useSettings";
-import { createCodeBlock, createFileBlock, createImageBlock, createRowRef, createViewBlock, insertBlocks, caretAt, serializeEditor } from "../lib/blocks";
+import {
+  ATTACHMENT_BLOCK_SELECTOR,
+  createCodeBlock,
+  createFileBlock,
+  createImageBlock,
+  createRowRef,
+  createViewBlock,
+  insertBlocks,
+  caretAt,
+  serializeEditor,
+} from "../lib/blocks";
+import { attachmentPlaces, type AttachmentPlace } from "../lib/attachmentPlaces";
+import { AttachmentsGallery } from "./AttachmentsGallery";
 import { detectCode } from "../lib/codeDetect";
 import { normalizeLang, type CodeLang } from "../lib/codeLanguages";
 import { rowTitle } from "../lib/collections";
@@ -176,7 +187,7 @@ import { createCollection, createView, fieldsOf, restoreRow, rowInfo, setCell, t
 import type { CollectionLinks } from "../collections/CollectionView";
 import RowCard from "../collections/RowCard";
 import { attachmentUrl, imageSize, isImageName, IMAGE_EXTENSIONS } from "../lib/attachmentUrls";
-import { MAX_FILE_BYTES, classifyFile, formatBytes, pastedImageName, readPaths, textFileToHtml, type IncomingFile } from "../lib/insertFiles";
+import { MAX_FILE_BYTES, classifyFile, pastedImageName, readPaths, textFileToHtml, type IncomingFile } from "../lib/insertFiles";
 import type { EditorApi, ScreenPoint, StoredFile } from "../lib/editorApi";
 import DropOverlay, { type DropZone } from "./DropOverlay";
 import FindBar from "./FindBar";
@@ -365,7 +376,7 @@ function NoteEditor({
   // "format", "insert" e "note" sono i fogli del telefono (Aa, + e ⋯); gli altri sono i menu del desktop, che sul
   // telefono si aprono anch'essi come fogli
   const [menu, setMenu] = useState<
-    "export" | "split" | "color" | "mark" | "more" | "pages" | "views" | "format" | "insert" | "note" | "page" | null
+    "export" | "split" | "color" | "mark" | "more" | "pages" | "views" | "format" | "insert" | "note" | "page" | "attachments" | null
   >(null);
   /** Telefono (core/layout/useCompact.ts): barra in alto ridotta, una riga di strumenti in basso, fogli dal basso. */
   const phone = useCompact();
@@ -1751,6 +1762,48 @@ async function changePageColor(color: string | null) {
     if (ready) revealPdfBlockRef.current();
   }, [index, ready, revealPdfBlockRef]);
 
+  const attachBtnRef = useRef<HTMLButtonElement>(null);
+  /** Allegato da mostrare (e far lampeggiare) appena la sua pagina è aperta ("Mostra nella nota"). */
+  const pendingAttachment = useRef<{ name: string; nth: number } | null>(null);
+  /** "Mostra nella nota" a giro: per ogni allegato, il prossimo punto da visitare. */
+  const attachmentCycle = useRef(new Map<string, number>());
+  useEffect(() => {
+    attachmentCycle.current.clear();
+  }, [note.id]);
+
+  function goToAttachment(name: string, place: AttachmentPlace) {
+    pendingAttachment.current = { name, nth: place.nth };
+    if (place.page !== index) setIndex(place.page);
+    else revealAttachment();
+  }
+
+  function revealAttachment() {
+    const target = pendingAttachment.current;
+    if (!target) return;
+    pendingAttachment.current = null;
+    // Un fotogramma dopo: la pagina appena montata deve avere la sua altezza prima di scorrere.
+    window.requestAnimationFrame(() => {
+      const blocks = [...(editorRef.current?.querySelectorAll<HTMLElement>(ATTACHMENT_BLOCK_SELECTOR) ?? [])].filter(
+        (el) => el.dataset.attachment === target.name && !el.closest("[data-runtime]")
+      );
+      const el = blocks[target.nth];
+      if (!el) {
+        showToast("L'allegato non è più in quel punto");
+        return;
+      }
+      el.scrollIntoView({ block: "center", behavior: "smooth" });
+      el.removeAttribute("data-att-flash");
+      void el.offsetWidth; // fa ripartire l'animazione
+      el.setAttribute("data-att-flash", "");
+      window.setTimeout(() => el.removeAttribute("data-att-flash"), 1600);
+    });
+  }
+
+  const revealAttachmentRef = useLatestRef(revealAttachment);
+  useEffect(() => {
+    if (ready) revealAttachmentRef.current();
+  }, [index, ready, revealAttachmentRef]);
+
   // Collegamenti a blocchi PDF che non ci sono più: in grigio ("PDF rimosso").
   useEffect(() => {
     const root = editorRef.current;
@@ -2569,13 +2622,13 @@ async function changePageColor(color: string | null) {
   }
 
   /** "Inserisci nella pagina" da un allegato che c'è già: il blocco usa lo stesso file, senza copiarlo. */
-  async function insertAttachment(attachment: Attachment) {
+  async function insertAttachment(attachment: Attachment, point?: Range | null) {
     const el = editorRef.current;
     if (!el || !note.diskPath) {
       showToast("La copia su disco non è ancora pronta, riprova tra un attimo");
       return;
     }
-    const at = insertionPoint();
+    const at = point ?? insertionPoint();
     let block: HTMLElement;
     if (isImageName(attachment.name)) {
       const dims = await attachmentUrl(note.diskPath, attachment.name)
@@ -3101,27 +3154,42 @@ async function changePageColor(color: string | null) {
     </>
   );
 
-  const attachmentItems = attachments.map((a) => (
-    <span key={a.id} className="nq-attach">
-      <button type="button" onClick={() => void openAttachment(a)} title="Apri">
-        <MdOutlineAttachFile /> {a.name} <em>{formatBytes(a.size)}</em>
-      </button>
-      <button
-        type="button"
-        onClick={() => {
-          if (phone) setMenu(null);
-          void insertAttachment(a);
-        }}
-        aria-label={`Inserisci ${a.name} nella pagina`}
-        title="Inserisci nella pagina"
-      >
-        <MdOutlineAddPhotoAlternate />
-      </button>
-      <button type="button" onClick={() => void removeAttachment(a)} aria-label={`Rimuovi ${a.name}`}>
-        <MdClose />
-      </button>
-    </span>
-  ));
+  /** Griglia degli allegati: pop-up della barra in basso (desktop) o foglio "Opzioni della nota" (telefono). */
+  const attachmentsGallery = (
+    <AttachmentsGallery
+      attachments={attachments}
+      noteDir={note.diskPath}
+      placesOf={(name) => attachmentPlaces(pagesRef.current, name)}
+      nextShow={(name) => attachmentCycle.current.get(name) ?? 0}
+      onInsert={(a) => {
+        setMenu(null);
+        void insertAttachment(a);
+      }}
+      onShow={(a) => {
+        const places = attachmentPlaces(pagesRef.current, a.name);
+        if (places.length === 0) return;
+        const i = (attachmentCycle.current.get(a.name) ?? 0) % places.length;
+        attachmentCycle.current.set(a.name, (i + 1) % places.length);
+        setMenu(null);
+        goToAttachment(a.name, places[i]);
+      }}
+      onOpen={(a) => {
+        setMenu(null);
+        void openAttachment(a);
+      }}
+      onRemove={(a) => void removeAttachment(a)}
+    />
+  );
+
+  /** Apre o chiude il pop-up degli allegati; prima salva la pagina, così i punti contano le modifiche appena fatte. */
+  function toggleAttachments() {
+    if (menu === "attachments") {
+      setMenu(null);
+      return;
+    }
+    commitEditor();
+    setMenu("attachments");
+  }
 
   const linkInput = (
     <span className="nq-link-pop">
@@ -3623,7 +3691,7 @@ async function changePageColor(color: string | null) {
             {attachments.length > 0 && (
               <>
                 <h5>Allegati ({attachments.length})</h5>
-                <div className="nq-ph-attachments">{attachmentItems}</div>
+                {attachmentsGallery}
               </>
             )}
             <h5>Pagine</h5>
@@ -4014,12 +4082,6 @@ async function changePageColor(color: string | null) {
         </div>
       )}
 
-      {attachments.length > 0 && (
-        <div className="nq-attachments" aria-label="Allegati">
-          {attachmentItems}
-        </div>
-      )}
-
       {pageArea}
 
       <footer className="nq-pagebar">
@@ -4047,6 +4109,36 @@ async function changePageColor(color: string | null) {
             <MdChevronRight />
           </button>
         </span>
+        {attachments.length > 0 && (
+          <div className="nq-menu-anchor">
+            <button
+              ref={attachBtnRef}
+              type="button"
+              className={`nq-btn nq-btn--small${menu === "attachments" ? " is-on" : ""}`}
+              aria-expanded={menu === "attachments"}
+              aria-label={`Allegati (${attachments.length})`}
+              title="Allegati della nota"
+              onClick={toggleAttachments}
+            >
+              <MdOutlineAttachFile aria-hidden="true" /> {attachments.length}
+            </button>
+            {menu === "attachments" && (
+              <>
+                <div className="nq-menu-backdrop" onClick={() => setMenu(null)} />
+                <div
+                  className="nq-menu nq-menu--up nq-att-pop"
+                  role="dialog"
+                  aria-label="Allegati"
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape") attachBtnRef.current?.focus();
+                  }}
+                >
+                  {attachmentsGallery}
+                </div>
+              </>
+            )}
+          </div>
+        )}
         <div className="nq-menu-anchor">
           <button
             type="button"
