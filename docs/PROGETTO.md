@@ -36,6 +36,7 @@ node node_modules/.tmp/gruppi-chat.test.mjs
 | `social/`, `core/cloud/`, `supabase/` | `scripts/gruppi/<modulo>.test.mts` (chat, presence, room, leaderboard, friends, chatCards, sync, subjects, todo, pixy); pgTAP se tocchi il server |
 | `core/sync/` o una tabella sincronizzata | `scripts/sync/records.test.mts`, `schema.test.mts` (SQLite vero, migrazioni da zero), `round.test.mts` |
 | `widgets/notes/sync/filePlan.ts` | `scripts/sync/files.test.mts` |
+| `widgets/notes/lib/attachmentPlaces.ts` (pop-up degli allegati) | `scripts/notes/attachments.test.mts` (bundle con rolldown) |
 | `widgets/youtube/lib/recommender.ts` | `scripts/youtube/recommender.test.mts` |
 | `core/layout/mobileLayout.ts` | `scripts/layout/mobileLayout.test.mts` |
 | `widgets/study/timer/phases.ts` | `scripts/study/phases.test.mts` |
@@ -70,6 +71,9 @@ Le logiche "pure" (es. `widgets/companion/engine/`, `core/pixy/engine/`, `widget
 - Testi con "Ctrl": `modKeyLabel()` di `core/system/platform.ts`. Click sui link esterni: `core/system/externalLinks.ts`.
 - `tauri` e diversi plugin sono pinnati a versioni esatte (le successive vogliono `tauri ^2.12`): non aggiornarli
   senza leggere `docs/BACKEND.md`.
+- `npm run tauri dev` con l'app installata aperta (anche solo nella tray, es. partita con l'avvio col computer):
+  stesso identificativo, quindi single-instance porta in primo piano l'app installata e chiude quella di sviluppo.
+  Sembra che le modifiche "non ci siano". Prima si chiude l'app installata (processo `app.exe`).
 - I file sono UTF-8; PowerShell 5.1 con `Get-Content` mostra le accentate storte anche se sono corrette.
 - Negli script Node, `String.replace` con una stringa che contiene `$` interpreta `` $` `` e `$&`: per testo
   letterale si passa una funzione (`replace(x, () => testo)`). È così che `docs/ARCHITETTURA.md` si era rovinato.

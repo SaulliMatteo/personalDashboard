@@ -247,6 +247,14 @@ nell'impostazione per dispositivo `notesToolbarHidden` (id separati da virgole, 
 `components/ToolbarSettings.tsx`, aperto dal menu ⋯, dal tasto destro sulla barra e da Impostazioni → Widget → Notes
 (`settingsPanel`). La barra del telefono non cambia; i comandi nascosti restano con scorciatoie e menu "/".
 
+Allegati: niente striscia sopra la pagina. Nella barra in basso c'è il pulsante con la graffetta e il numero (assente
+con 0 allegati), che apre la griglia `components/AttachmentsGallery.tsx`; la stessa griglia sta nel foglio "Opzioni
+della nota" del telefono. Clic su un elemento = inserito nel cursore; sul desktop si trascina nel punto della pagina
+con i puntatori (non il drag-and-drop HTML, che la finestra usa per i file dall'esterno). "Mostra nella nota" e
+l'etichetta "Non nella nota" cercano i blocchi immagine e file nell'HTML salvato delle pagine (`lib/attachmentPlaces.ts`;
+prima di aprire il pop-up si salva la pagina) e vanno a giro tra i punti; il lampeggio `data-att-flash` lo toglie
+`serializeEditor`, quindi non finisce mai nella pagina salvata.
+
 Blocchi PDF (`components/pdf/`): pagina prima/dopo, "vai a pagina", miniature e vista "una pagina alla volta"
 (`PdfBlockInfo.slides`, salvata nel blocco). Il testo delle pagine si seleziona (lo strato di testo riattiva
 `user-select`, spento dall'app in `shell.css`); la barra della selezione copia, evidenzia e cita nella nota.
