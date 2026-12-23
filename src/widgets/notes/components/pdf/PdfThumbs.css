@@ -1,0 +1,98 @@
+/* Miniature delle pagine accanto al PDF (components/pdf/PdfThumbs.tsx). Le pagine hanno i colori del PDF;
+   la colonna segue il tema (solo token). */
+
+.nq-pdf-thumbs {
+  position: sticky;
+  /* sotto la barra del blocco, che resta in alto */
+  top: 56px;
+  flex: none;
+  align-self: flex-start;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 124px;
+  max-height: calc(100vh - 220px);
+  padding: 8px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  border: var(--card-border);
+  border-radius: var(--radius-item);
+  background: var(--card-bg);
+  box-shadow: var(--card-shadow);
+}
+
+.nq-pdf-thumb {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: calc(var(--radius-item) / 2);
+  cursor: pointer;
+}
+
+.nq-pdf-thumb:hover {
+  background: var(--surface-2);
+}
+
+.nq-pdf-thumb:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.nq-pdf-thumb-img {
+  display: block;
+  overflow: hidden;
+  background: var(--surface-1);
+  border: 1px solid var(--border-subtle);
+  border-radius: 3px;
+}
+
+.nq-pdf-thumb-img canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.nq-pdf-thumb.is-inverted .nq-pdf-thumb-img canvas {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+.nq-pdf-thumb small {
+  font-size: max(11px, var(--fs-min));
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.nq-pdf-thumb.is-current .nq-pdf-thumb-img {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.nq-pdf-thumb.is-current small {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* Forme per tema. */
+:root[data-theme="quaderno"] .nq-pdf-thumbs {
+  border-radius: 6px;
+}
+
+:root[data-theme="fosforo"] .nq-pdf-thumbs,
+:root[data-theme="fosforo"] .nq-pdf-thumb,
+:root[data-theme="fosforo"] .nq-pdf-thumb-img {
+  border-radius: 0;
+}
+
+:root[data-theme="vetro"] .nq-pdf-thumbs {
+  backdrop-filter: blur(var(--blur)) saturate(175%);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(175%);
+}
+
+:root[data-theme="ombra"][data-mode="notte"] .nq-pdf-thumbs {
+  border-radius: 3px;
+}

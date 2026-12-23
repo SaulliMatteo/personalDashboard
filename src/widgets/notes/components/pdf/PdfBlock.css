@@ -60,10 +60,56 @@
   color: var(--text-muted);
 }
 
+/* Pagina prima/dopo e contatore (un clic: "vai a pagina"). */
+.nq-pdf-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
 .nq-pdf-counter {
+  all: unset;
+  box-sizing: border-box;
+  min-width: 56px;
+  padding: 4px 8px;
+  border-radius: var(--radius-item);
+  text-align: center;
   font-size: max(12px, var(--fs-min));
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
+  cursor: text;
+}
+
+.nq-pdf-counter:hover {
+  background: var(--surface-2);
+}
+
+.nq-pdf-counter:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.nq-pdf-goto {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: max(12px, var(--fs-min));
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.nq-pdf-goto input {
+  box-sizing: border-box;
+  width: 52px;
+  height: 28px;
+  padding: 0 6px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-item);
+  background: var(--surface-1);
+  color: var(--text-primary);
+  font: inherit;
+  text-align: center;
+  outline: none;
 }
 
 .nq-pdf-tools {
@@ -171,6 +217,21 @@
 }
 
 /* ---------- Pagine ---------- */
+
+/* Miniature (a sinistra) e pagine. */
+.nq-pdf-body {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+}
+
+.nq-pdf-body > .nq-pdf-pages {
+  flex: 1;
+  min-width: 0;
+}
 
 .nq-pdf-pages {
   display: flex;

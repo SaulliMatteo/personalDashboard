@@ -2,7 +2,11 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { openPath, openUrl } from "@tauri-apps/plugin-opener";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import {
+  MdChevronLeft,
+  MdChevronRight,
   MdInvertColors,
+  MdOutlineSlideshow,
+  MdOutlineViewSidebar,
   MdOpenInNew,
   MdOutlineFitScreen,
   MdOutlineLock,
@@ -14,11 +18,21 @@ import { useLatestRef } from "../../../../core/hooks/useLatestRef";
 import { useThemeVariant } from "../../../../core/theme/variants";
 import type { InkStroke, NotePage } from "../../data/notesRepository";
 import { attachmentAbsolutePath } from "../../lib/vault";
-import { pagesLabel, pdfPageCount, pdfPageNumbers, type PdfBlockInfo } from "../../lib/pdf/pdfData";
+import {
+  clampPdfPage,
+  fitPdfScale,
+  pagesLabel,
+  parsePdfPageInput,
+  pdfPageCount,
+  pdfPageNumbers,
+  stepPdfPage,
+  type PdfBlockInfo,
+} from "../../lib/pdf/pdfData";
 import { PdfOpenError, acquireNotePdf, loadPdfJs, pageSizes, pdfErrorMessage, type PdfErrorKind, type PdfJs } from "../../lib/pdf/pdfDocument";
 import type { InkTool } from "../InkLayer";
 import PdfFind from "./PdfFind";
 import PdfPageView, { type PdfLinkTarget } from "./PdfPageView";
+import PdfThumbs from "./PdfThumbs";
 import { PDF_PAGE_COUNTER } from "./pdfVariants";
 import "./PdfBlock.css";
 
@@ -71,6 +85,13 @@ function PdfBlock(props: PdfBlockProps) {
   const [currentPage, setCurrentPage] = useState(info.from);
   const [textVersion, setTextVersion] = useState(0);
   const [pendingUrl, setPendingUrl] = useState<string | null>(null);
+  /** "Vai a pagina": il contatore diventa un campo dove scrivere il numero. */
+  const [pageDraft, setPageDraft] = useState<string | null>(null);
+  /** Colonna delle miniature (solo per questa apertura). */
+  const [thumbsOpen, setThumbsOpen] = useState(false);
+  /** Altezza visibile per una pagina intera (vista una pagina alla volta). */
+  const [availHeight, setAvailHeight] = useState(0);
+  const slides = Boolean(info.slides);
   const counter = useThemeVariant(PDF_PAGE_COUNTER);
   const onInfoRef = useLatestRef(props.onInfo);
   const infoRef = useLatestRef(info);
@@ -131,15 +152,33 @@ function PdfBlock(props: PdfBlockProps) {
     return () => observer.disconnect();
   }, [root]);
 
+  // Vista a slide: la pagina intera sta nello spazio visibile sotto la barra del blocco.
+  useLayoutEffect(() => {
+    if (!scrollEl) return;
+    const update = () => setAvailHeight(Math.max(160, scrollEl.clientHeight - 96));
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(scrollEl);
+    return () => observer.disconnect();
+  }, [scrollEl]);
+
   const pages = useMemo(() => pdfPageNumbers(info), [info]);
   const sizesReady = info.sizes.length === pages.length && pages.length > 0;
   const maxWidth = sizesReady ? Math.max(...info.sizes.map(([w]) => w)) : 0;
-  const scale = avail > 0 && maxWidth > 0 ? (avail / maxWidth) * (zoom / 100) : 0;
+  const pagesWidth = thumbsOpen ? Math.max(0, avail - 140) : avail;
+  const slideIndex = Math.max(0, pages.indexOf(currentPage));
+  const scale = !sizesReady
+    ? 0
+    : slides
+      ? fitPdfScale(info.sizes[slideIndex] ?? info.sizes[0], pagesWidth, availHeight) * (zoom / 100)
+      : pagesWidth > 0 && maxWidth > 0
+        ? (pagesWidth / maxWidth) * (zoom / 100)
+        : 0;
 
   // Pagina corrente (per il contatore) e punto di lettura, tenuto fermo quando cambia lo zoom.
   const anchor = useRef<{ page: number; ratio: number } | null>(null);
   useEffect(() => {
-    if (!scrollEl || !root) return;
+    if (!scrollEl || !root || slides) return;
     let frame = 0;
     const measure = () => {
       frame = 0;
@@ -164,18 +203,18 @@ function PdfBlock(props: PdfBlockProps) {
       scrollEl.removeEventListener("scroll", onScroll);
       if (frame) window.cancelAnimationFrame(frame);
     };
-  }, [scrollEl, root, sizesReady]);
+  }, [scrollEl, root, sizesReady, slides]);
 
   useLayoutEffect(() => {
     const a = anchor.current;
-    if (!a || !scrollEl || !root) return;
+    if (!a || !scrollEl || !root || slides) return;
     const el = root.querySelector<HTMLElement>(`[data-pdf-page="${a.page}"]`);
     if (!el) return;
     const box = scrollEl.getBoundingClientRect();
     const line = box.top + box.height * 0.3;
     const r = el.getBoundingClientRect();
     scrollEl.scrollBy({ top: r.top + a.ratio * r.height - line });
-  }, [scale, scrollEl, root]);
+  }, [scale, scrollEl, root, slides]);
 
   // Ctrl+rotella: zoom (senza far zoomare la finestra).
   const zoomRef = useLatestRef(zoom);
@@ -192,9 +231,55 @@ function PdfBlock(props: PdfBlockProps) {
     return () => root.removeEventListener("wheel", onWheel);
   }, [root, zoomRef, onZoomRef]);
 
-  const goToPage = useCallback((n: number) => {
-    root?.querySelector<HTMLElement>(`[data-pdf-page="${n}"]`)?.scrollIntoView({ block: "start", behavior: "smooth" });
-  }, [root]);
+  /** Va a una pagina del blocco: a slide la mostra, nello scorrimento ci scorre. */
+  const goToPage = useCallback(
+    (n: number) => {
+      const target = clampPdfPage(n, infoRef.current);
+      if (infoRef.current.slides) {
+        setCurrentPage(target);
+        // In cima al blocco, così la pagina si vede intera sotto la barra.
+        if (root && scrollEl && root.getBoundingClientRect().top < scrollEl.getBoundingClientRect().top) {
+          root.scrollIntoView({ block: "start" });
+        }
+        return;
+      }
+      setCurrentPage(target);
+      root?.querySelector<HTMLElement>(`[data-pdf-page="${target}"]`)?.scrollIntoView({ block: "start", behavior: "smooth" });
+    },
+    [root, scrollEl, infoRef]
+  );
+  const currentRef = useLatestRef(currentPage);
+
+  // Passando dalle slide allo scorrimento si resta sulla stessa pagina.
+  const wasSlides = useRef(slides);
+  useEffect(() => {
+    if (wasSlides.current && !slides && sizesReady) {
+      const n = currentRef.current;
+      window.requestAnimationFrame(() => root?.querySelector<HTMLElement>(`[data-pdf-page="${n}"]`)?.scrollIntoView({ block: "start" }));
+    }
+    wasSlides.current = slides;
+  }, [slides, sizesReady, root, currentRef]);
+
+  // Tastiera: ← → e PagSu/PagGiù (senza modificatori) saltano di una pagina, Home/Fine alla prima/ultima.
+  // Solo con il focus sulla pagina della nota o dentro il blocco, mai mentre si scrive in un campo.
+  const goRef = useLatestRef(goToPage);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.defaultPrevented) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      if (t && t !== document.body && root && !root.contains(t) && !scrollEl?.contains(t)) return;
+      const delta = e.key === "ArrowRight" || e.key === "PageDown" ? 1 : e.key === "ArrowLeft" || e.key === "PageUp" ? -1 : 0;
+      const cur = currentRef.current;
+      if (delta !== 0) goRef.current(stepPdfPage(cur, delta, infoRef.current));
+      else if (e.key === "Home") goRef.current(infoRef.current.from);
+      else if (e.key === "End") goRef.current(infoRef.current.to);
+      else return;
+      e.preventDefault();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [root, scrollEl, goRef, currentRef, infoRef]);
 
   /** Link del PDF: interno = si va alla pagina; esterno = si chiede prima di aprirlo nel browser. */
   async function followLink(target: PdfLinkTarget) {
@@ -237,11 +322,92 @@ function PdfBlock(props: PdfBlockProps) {
           <em>{pagesLabel(info)}</em>
         </span>
         {total > 0 && (
-          <span className="nq-pdf-counter" aria-label={`Pagina ${currentPage} di ${info.to}`}>
-            {counter(currentPage, info.to)}
+          <span className="nq-pdf-nav">
+            <button
+              type="button"
+              className="nq-icon-btn"
+              disabled={currentPage <= info.from}
+              onClick={() => goToPage(stepPdfPage(currentPage, -1, info))}
+              title="Pagina precedente (← o PagSu)"
+              aria-label="Pagina precedente"
+            >
+              <MdChevronLeft />
+            </button>
+            {pageDraft === null ? (
+              <button
+                type="button"
+                className="nq-pdf-counter"
+                onClick={() => setPageDraft(String(currentPage))}
+                title="Vai a una pagina"
+                aria-label={`Pagina ${currentPage} di ${info.to}: vai a una pagina`}
+              >
+                {counter(currentPage, info.to)}
+              </button>
+            ) : (
+              <form
+                className="nq-pdf-goto"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const n = parsePdfPageInput(pageDraft, info);
+                  if (n === null) {
+                    props.onNotice(`Scrivi un numero da ${info.from} a ${info.to}`);
+                    return;
+                  }
+                  setPageDraft(null);
+                  goToPage(n);
+                }}
+              >
+                <input
+                  autoFocus
+                  inputMode="numeric"
+                  value={pageDraft}
+                  aria-label={`Vai alla pagina (da ${info.from} a ${info.to})`}
+                  onChange={(e) => setPageDraft(e.target.value.replace(/\D/g, "").slice(0, 5))}
+                  onFocus={(e) => e.target.select()}
+                  onBlur={() => setPageDraft(null)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape") {
+                      e.stopPropagation();
+                      setPageDraft(null);
+                    }
+                  }}
+                />
+                <span>/ {info.to}</span>
+              </form>
+            )}
+            <button
+              type="button"
+              className="nq-icon-btn"
+              disabled={currentPage >= info.to}
+              onClick={() => goToPage(stepPdfPage(currentPage, 1, info))}
+              title="Pagina successiva (→ o PagGiù)"
+              aria-label="Pagina successiva"
+            >
+              <MdChevronRight />
+            </button>
           </span>
         )}
         <span className="nq-pdf-tools">
+          <button
+            type="button"
+            className={`nq-icon-btn${slides ? " is-on" : ""}`}
+            aria-pressed={slides}
+            onClick={() => props.onInfo({ ...info, slides: !slides })}
+            title={slides ? "Una pagina alla volta: accesa (clic per vedere tutto il PDF)" : "Una pagina alla volta, come slide"}
+            aria-label="Una pagina alla volta"
+          >
+            <MdOutlineSlideshow />
+          </button>
+          <button
+            type="button"
+            className={`nq-icon-btn${thumbsOpen ? " is-on" : ""}`}
+            aria-pressed={thumbsOpen}
+            onClick={() => setThumbsOpen((v) => !v)}
+            title="Miniature delle pagine"
+            aria-label="Miniature delle pagine"
+          >
+            <MdOutlineViewSidebar />
+          </button>
           {props.onBackToLink && (
             <button type="button" className="nq-icon-btn" onClick={props.onBackToLink} title="Torna al punto del testo" aria-label="Torna al punto del testo">
               <MdUndo />
@@ -353,8 +519,12 @@ function PdfBlock(props: PdfBlockProps) {
       {status.kind === "ready" && !sizesReady && <p className="nq-pdf-status">Leggo le pagine…</p>}
 
       {status.kind === "ready" && doc && lib && sizesReady && scale > 0 && (
+        <div className={`nq-pdf-body${slides ? " is-slides" : ""}`}>
+        {thumbsOpen && (
+          <PdfThumbs doc={doc} pages={pages} sizes={info.sizes} current={currentPage} invert={Boolean(info.invert)} onPick={goToPage} />
+        )}
         <div className="nq-pdf-pages">
-          {pages.map((n, i) => (
+          {pages.map((n, i) => (slides && n !== currentPage) ? null : (
             <PdfPageView
               key={n}
               lib={lib}
@@ -375,6 +545,7 @@ function PdfBlock(props: PdfBlockProps) {
               onLink={(target) => void followLink(target)}
             />
           ))}
+        </div>
         </div>
       )}
     </div>
