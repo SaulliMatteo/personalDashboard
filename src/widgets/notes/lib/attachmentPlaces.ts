@@ -15,14 +15,22 @@ export type AttachmentKind = "all" | "images" | "files";
 /** Oltre questo numero di allegati il pop-up mostra la ricerca per nome. */
 export const ATTACHMENT_SEARCH_MIN = 10;
 
-const ENTITIES: Record<string, string> = { amp: "&", quot: '"', "#39": "'", lt: "<", gt: ">" };
+const ENTITIES: Record<string, string> = { amp: "&", quot: '"', apos: "'", lt: "<", gt: ">", nbsp: "\u00A0" };
 
+/** Valore di un attributo come lo scrive il browser (Chromium usa &amp; &quot; &nbsp; e a volte &lt; &gt;). */
 function decodeAttr(value: string): string {
-  return value.replace(/&(amp|quot|#39|lt|gt);/g, (_, e: string) => ENTITIES[e]);
+  return value.replace(/&(#x[0-9a-f]+|#[0-9]+|[a-z]+);/gi, (whole, e: string) => {
+    if (e[0] === "#") {
+      const code = e[1] === "x" || e[1] === "X" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+      return Number.isFinite(code) && code <= 0x10ffff ? String.fromCodePoint(code) : whole;
+    }
+    return ENTITIES[e.toLowerCase()] ?? whole;
+  });
 }
 
-/** Tag di apertura che contiene un attributo data-block (immagine o scheda file). */
-const OPEN_TAG = /<[a-z]+\s[^>]*data-block="(?:image|file)"[^>]*>/gi;
+/** Tag di apertura (i valori tra virgolette possono contenere ">"), poi si guarda se è un blocco immagine o file. */
+const OPEN_TAG = /<[a-z][a-z0-9-]*(?:\s+[^\s=>"]+(?:="[^"]*")?)*\s*\/?>/gi;
+const BLOCK_ATTR = /\sdata-block="(?:image|file)"/;
 const ATTACHMENT_ATTR = /\sdata-attachment="([^"]*)"/;
 
 /** Tutti i punti in cui un allegato compare nelle pagine, in ordine di pagina e di documento. */
@@ -31,6 +39,7 @@ export function attachmentPlaces(pages: readonly { content: string }[], name: st
   pages.forEach((p, page) => {
     let nth = 0;
     for (const tag of p.content.match(OPEN_TAG) ?? []) {
+      if (!BLOCK_ATTR.test(tag)) continue;
       const m = ATTACHMENT_ATTR.exec(tag);
       if (m && decodeAttr(m[1]) === name) places.push({ page, nth: nth++ });
     }

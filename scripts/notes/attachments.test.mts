@@ -36,6 +36,16 @@ test("nomi con caratteri speciali", () => {
   assert.deepEqual(attachmentPlaces(pages, `Tom & Jerry "1" 'è' <x>.png`), [{ page: 0, nth: 0 }]);
 });
 
+test("spazio non separabile ed entità numeriche (come le scrive Chromium)", () => {
+  const pages = [{ content: img("foto&nbsp;mare &#8364; &#x41;.png") }];
+  assert.deepEqual(attachmentPlaces(pages, "foto\u00A0mare € A.png"), [{ page: 0, nth: 0 }]);
+});
+
+test("> non codificato dentro il nome (WebView più vecchie)", () => {
+  const pages = [{ content: `<figure data-attachment="a>b.png" data-block="image"></figure>` }];
+  assert.deepEqual(attachmentPlaces(pages, "a>b.png"), [{ page: 0, nth: 0 }]);
+});
+
 test("un nome non ne trova un altro che lo contiene", () => {
   assert.deepEqual(attachmentPlaces([{ content: img("xa.png") }], "a.png"), []);
 });

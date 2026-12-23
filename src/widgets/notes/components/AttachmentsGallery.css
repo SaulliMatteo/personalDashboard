@@ -1,6 +1,7 @@
 /* Griglia degli allegati (AttachmentsGallery.tsx): pop-up della barra in basso e foglio del telefono. */
 
-.nq-att-pop {
+/* .nq-menu.… perché .nq-menu (noteEditor.css) arriva dopo e avrebbe la meglio a pari specificità. */
+.nq-menu.nq-att-pop {
   width: min(440px, 90vw);
   max-height: min(70vh, 540px);
   padding: 10px;
@@ -166,6 +167,19 @@
     justify-content: flex-end;
     opacity: 1;
     background: transparent;
+  }
+}
+
+/* col dito l'area toccabile dei filtri arriva a 44px senza cambiare l'aspetto (--hit in styles/base.css) */
+@media (pointer: coarse) {
+  .nq-agal-kinds button {
+    position: relative;
+  }
+
+  .nq-agal-kinds button::after {
+    content: "";
+    position: absolute;
+    inset: var(--hit);
   }
 }
 

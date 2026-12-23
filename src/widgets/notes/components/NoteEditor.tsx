@@ -2666,6 +2666,8 @@ async function changePageColor(color: string | null) {
       if (note.diskPath) await removeAttachmentFile(note.diskPath, attachment.name);
       await deleteAttachment(attachment.id);
       setAttachments((list) => list.filter((a) => a.id !== attachment.id));
+      // Tolto l'ultimo allegato sparisce il pulsante: il pop-up non deve restare "aperto" senza vedersi.
+      if (attachments.every((a) => a.id === attachment.id)) setMenu((m) => (m === "attachments" ? null : m));
     });
   }
 
@@ -3194,7 +3196,14 @@ async function changePageColor(color: string | null) {
     const sy = e.clientY;
     let ghost: HTMLDivElement | null = null;
     const canDrop = () => mode === "text" && !page?.pdf;
+    // Il cursore di prima: se il trascinamento non inserisce niente, si rimette lì.
+    const before = insertionPoint();
     const onMove = (ev: PointerEvent) => {
+      // Rilascio perso (Alt+Tab, finestra di sistema): niente pointerup, quindi si annulla qui.
+      if (ghost && ev.buttons === 0) {
+        finish(null);
+        return;
+      }
       if (!ghost) {
         if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 5) return;
         ghost = document.createElement("div");
@@ -3219,13 +3228,21 @@ async function changePageColor(color: string | null) {
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onCancel);
       window.removeEventListener("keydown", onKey, true);
+      window.removeEventListener("blur", onCancel);
       if (!ghost) return;
       ghost.remove();
       ghost = null;
       const root = editorRef.current;
-      if (!ev || !root || !canDrop()) return;
-      const range = caretAt(root, ev.clientX, ev.clientY);
-      if (range) void insertAttachment(attachment, range);
+      const range = ev && root && canDrop() ? caretAt(root, ev.clientX, ev.clientY) : null;
+      if (range) {
+        void insertAttachment(attachment, range);
+        return;
+      }
+      if (before && root?.contains(before.startContainer)) {
+        const sel = window.getSelection();
+        sel?.removeAllRanges();
+        sel?.addRange(before);
+      }
     };
     const onUp = (ev: PointerEvent) => finish(ev);
     const onCancel = () => finish(null);
@@ -3239,6 +3256,7 @@ async function changePageColor(color: string | null) {
     window.addEventListener("pointerup", onUp);
     window.addEventListener("pointercancel", onCancel);
     window.addEventListener("keydown", onKey, true);
+    window.addEventListener("blur", onCancel);
   }
 
   /** Apre o chiude il pop-up degli allegati; prima salva la pagina, così i punti contano le modifiche appena fatte. */
