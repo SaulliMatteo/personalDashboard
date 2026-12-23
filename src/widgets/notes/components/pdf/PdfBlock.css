@@ -299,6 +299,9 @@
   forced-color-adjust: none;
   transform-origin: 0 0;
   caret-color: transparent;
+  /* L'app non fa selezionare il testo dell'interfaccia (shell.css): il testo del PDF sì. */
+  user-select: text;
+  -webkit-user-select: text;
 }
 
 .nq-pdf-page .textLayer :is(span, br) {

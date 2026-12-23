@@ -1018,6 +1018,32 @@ async function changePageColor(color: string | null) {
     patchPage(current.id, { pdfInk: next });
   }
 
+  /**
+   * "Nella nota" dal testo selezionato in un PDF: la citazione va in fondo alla pagina di testo più vicina prima del
+   * blocco (o dopo, se prima non ce ne sono), con il nome del PDF, la pagina e il collegamento al blocco.
+   */
+  function quoteFromPdf(text: string, pageNumber: number) {
+    const list = pagesRef.current;
+    const info = list[index]?.pdf;
+    if (!info) return;
+    let target = -1;
+    for (let i = index - 1; i >= 0 && target < 0; i--) if (!list[i].pdf) target = i;
+    for (let i = index + 1; i < list.length && target < 0; i++) if (!list[i].pdf) target = i;
+    if (target < 0) {
+      showToast("Aggiungi una pagina di testo alla nota per copiarci il testo");
+      return;
+    }
+    const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const link = createPdfLink({ id: info.id, name: info.name, pages: pdfPageCount(info), file: info.file });
+    const html =
+      `<p><i>«${esc(text)}»</i></p>` + `<p>— ${esc(info.name)}, pag. ${pageNumber} ${link.outerHTML}</p>`;
+    const p = list[target];
+    // Una pagina vuota (<p><br></p>) si sostituisce invece di lasciare la riga vuota sopra.
+    const base = p.content.trim() === "<p><br></p>" ? "" : p.content;
+    patchPage(p.id, { content: base + html });
+    showToast(`Copiato in fondo alla pagina ${target + 1} della nota`);
+  }
+
   /** Dati del blocco PDF (dimensioni lette, colori invertiti): si salvano subito, fuori dalla cronologia. */
   function handlePdfInfo(pageId: number, info: PdfBlockInfo) {
     const next = pagesRef.current.map((p) => (p.id === pageId ? { ...p, pdf: info } : p));
@@ -3191,6 +3217,7 @@ async function changePageColor(color: string | null) {
             onCloseFind={() => setFindOpen(false)}
             onNotice={showToast}
             onBackToLink={pdfBlockId && pages.some((p) => pdfLinkIds(p.content).includes(pdfBlockId)) ? () => goToBookmark(pdfBlockId, true) : undefined}
+            onQuote={pages.some((p) => !p.pdf) ? quoteFromPdf : undefined}
           />
         ) : (
         <PageSurface

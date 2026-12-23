@@ -33,6 +33,8 @@ import type { InkTool } from "../InkLayer";
 import PdfFind from "./PdfFind";
 import PdfPageView, { type PdfLinkTarget } from "./PdfPageView";
 import PdfThumbs from "./PdfThumbs";
+import PdfSelectionBar from "./PdfSelectionBar";
+import { cleanPdfText, highlightStrokes, type Box } from "../../lib/pdf/pdfHighlight";
 import { PDF_PAGE_COUNTER } from "./pdfVariants";
 import "./PdfBlock.css";
 
@@ -63,6 +65,8 @@ interface PdfBlockProps {
   onNotice: (message: string) => void;
   /** Fase 2: torna al collegamento nel testo. */
   onBackToLink?: () => void;
+  /** Testo selezionato da copiare nella nota come citazione (assente: la nota non ha pagine di testo). */
+  onQuote?: (text: string, pageNumber: number) => void;
 }
 
 type Status = { kind: "loading" } | { kind: "ready" } | { kind: "password"; wrong: boolean } | { kind: "error"; error: PdfErrorKind };
@@ -92,6 +96,8 @@ function PdfBlock(props: PdfBlockProps) {
   /** Altezza visibile per una pagina intera (vista una pagina alla volta). */
   const [availHeight, setAvailHeight] = useState(0);
   const slides = Boolean(info.slides);
+  /** Testo selezionato in una pagina: la barra con copia, evidenzia e "nella nota". */
+  const [selBar, setSelBar] = useState<{ x: number; y: number; text: string; page: number } | null>(null);
   const counter = useThemeVariant(PDF_PAGE_COUNTER);
   const onInfoRef = useLatestRef(props.onInfo);
   const infoRef = useLatestRef(info);
@@ -311,6 +317,96 @@ function PdfBlock(props: PdfBlockProps) {
     }
   }
 
+  // ---------------- Testo selezionato ----------------
+
+  /** La selezione dentro il testo delle pagine di questo blocco, o null. */
+  const readSelection = useCallback(() => {
+    const sel = window.getSelection();
+    if (!root || !sel || sel.rangeCount === 0 || sel.isCollapsed) return null;
+    const range = sel.getRangeAt(0);
+    const startEl = range.startContainer instanceof Element ? range.startContainer : range.startContainer.parentElement;
+    if (!startEl?.closest(".nq-pdf-text") || !root.contains(startEl)) return null;
+    const text = cleanPdfText(sel.toString());
+    if (!text) return null;
+    const pageEl = startEl.closest<HTMLElement>("[data-pdf-page]");
+    return { sel, range, text, page: Number(pageEl?.dataset.pdfPage ?? info.from) };
+  }, [root, info.from]);
+
+  // La barra compare a fine selezione (mouse o tastiera) e sparisce quando la selezione finisce o si scorre.
+  useEffect(() => {
+    if (!root) return;
+    const show = () => {
+      const found = props.mode === "text" ? readSelection() : null;
+      if (!found) {
+        setSelBar(null);
+        return;
+      }
+      const rects = Array.from(found.range.getClientRects()).filter((r) => r.width > 0 && r.height > 0);
+      const last = rects[rects.length - 1] ?? found.range.getBoundingClientRect();
+      const first = rects[0] ?? last;
+      setSelBar({ x: first.left, y: first.top, text: found.text, page: found.page });
+    };
+    const onUp = () => window.setTimeout(show, 0);
+    const onSelChange = () => {
+      const sel = window.getSelection();
+      if (!sel || sel.isCollapsed) setSelBar(null);
+    };
+    const onScroll = () => setSelBar(null);
+    root.addEventListener("mouseup", onUp);
+    root.addEventListener("keyup", onUp);
+    document.addEventListener("selectionchange", onSelChange);
+    scrollEl?.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      root.removeEventListener("mouseup", onUp);
+      root.removeEventListener("keyup", onUp);
+      document.removeEventListener("selectionchange", onSelChange);
+      scrollEl?.removeEventListener("scroll", onScroll);
+    };
+  }, [root, scrollEl, readSelection, props.mode]);
+
+  /** Copia negli appunti la selezione (come Ctrl+C), con il testo ripulito se il comando non va. */
+  function copySelection() {
+    const found = readSelection();
+    if (!found) return;
+    if (!document.execCommand("copy")) {
+      void navigator.clipboard.writeText(found.text).catch(() => props.onNotice("Copia non riuscita: usa Ctrl+C"));
+    }
+    props.onNotice("Testo copiato");
+  }
+
+  /** Evidenzia la selezione: tratti dell'evidenziatore sulle sue righe, pagina per pagina (lib/pdf/pdfHighlight.ts). */
+  function highlightSelection(color: string) {
+    const found = readSelection();
+    if (!found || !root) return;
+    const rects: Box[] = Array.from(found.range.getClientRects()).map((r) => ({ left: r.left, top: r.top, right: r.right, bottom: r.bottom }));
+    let added = 0;
+    for (const pageEl of Array.from(root.querySelectorAll<HTMLElement>("[data-pdf-page]"))) {
+      const pr = pageEl.getBoundingClientRect();
+      const mine = rects.filter((r) => {
+        const cx = (r.left + r.right) / 2;
+        const cy = (r.top + r.bottom) / 2;
+        return cx >= pr.left && cx <= pr.right && cy >= pr.top && cy <= pr.bottom;
+      });
+      if (mine.length === 0) continue;
+      const n = Number(pageEl.dataset.pdfPage);
+      const strokes = highlightStrokes(mine, { left: pr.left, top: pr.top, right: pr.right, bottom: pr.bottom }, color);
+      if (strokes.length === 0) continue;
+      props.onInk(n, [...(props.page.pdfInk[String(n)] ?? EMPTY), ...strokes]);
+      added += strokes.length;
+    }
+    found.sel.removeAllRanges();
+    setSelBar(null);
+    if (added === 0) props.onNotice("Niente da evidenziare qui");
+  }
+
+  function quoteSelection() {
+    const found = readSelection();
+    if (!found || !props.onQuote) return;
+    props.onQuote(found.text, found.page);
+    found.sel.removeAllRanges();
+    setSelBar(null);
+  }
+
   const total = pdfPageCount(info);
 
   return (
@@ -460,6 +556,16 @@ function PdfBlock(props: PdfBlockProps) {
             Annulla
           </button>
         </div>
+      )}
+
+      {selBar && (
+        <PdfSelectionBar
+          x={selBar.x}
+          y={selBar.y}
+          onCopy={copySelection}
+          onHighlight={highlightSelection}
+          onQuote={props.onQuote ? quoteSelection : undefined}
+        />
       )}
 
       {props.findOpen && doc && (

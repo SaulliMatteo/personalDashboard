@@ -247,6 +247,11 @@ nell'impostazione per dispositivo `notesToolbarHidden` (id separati da virgole, 
 `components/ToolbarSettings.tsx`, aperto dal menu ⋯, dal tasto destro sulla barra e da Impostazioni → Widget → Notes
 (`settingsPanel`). La barra del telefono non cambia; i comandi nascosti restano con scorciatoie e menu "/".
 
+Blocchi PDF (`components/pdf/`): pagina prima/dopo, "vai a pagina", miniature e vista "una pagina alla volta"
+(`PdfBlockInfo.slides`, salvata nel blocco). Il testo delle pagine si seleziona (lo strato di testo riattiva
+`user-select`, spento dall'app in `shell.css`); la barra della selezione copia, evidenzia e cita nella nota.
+L'evidenziazione diventa tratti dell'evidenziatore in `pdf_ink` (`lib/pdf/pdfHighlight.ts`): il PDF resta intatto.
+
 ### Il widget Companion (`widgets/companion/`)
 
 ```
