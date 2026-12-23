@@ -330,8 +330,16 @@
   top: 0;
 }
 
+/* Selezione: il colore di selezione del sistema (Highlight), semitrasparente. Le pagine del PDF sono carta bianca in
+   ogni tema: l'accento (quasi nero in Vetro, chiarissimo in altri) lì non si vedeva. Il testo dello strato è
+   trasparente, quindi sotto si legge quello disegnato nel canvas. */
 .nq-pdf-page .textLayer ::selection {
-  background: color-mix(in srgb, var(--accent) 35%, transparent);
+  background: color-mix(in srgb, Highlight 50%, transparent);
+}
+
+/* Colori invertiti (pagina scura): un po' più pieno. */
+.nq-pdf-page.is-inverted .textLayer ::selection {
+  background: color-mix(in srgb, Highlight 65%, transparent);
 }
 
 .nq-pdf-page .textLayer br::selection {
