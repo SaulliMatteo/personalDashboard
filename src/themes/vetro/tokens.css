@@ -37,7 +37,7 @@
   --glass-knob: #FFFFFF;
   --btn-glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 6px 16px rgba(0, 0, 0, 0.18);
   --accent-2: #E8735A;
-  /* La stanza disegnata dietro il vetro (app/GlassWall.tsx), di giorno. */
+  /* La stanza disegnata dietro il vetro (GlassWall.tsx), di giorno. */
   --room-wall-top: #E3D6C5;
   --room-wall-bottom: #CDBBA5;
   --room-window: #FBF6EE;

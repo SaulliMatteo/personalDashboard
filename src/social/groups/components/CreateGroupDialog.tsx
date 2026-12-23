@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { emitActionFailed } from "../../../core/activity/activityBus";
 import { GROUP_DESCRIPTION_MAX, GROUP_NAME_MAX } from "../../../core/cloud/groupsApi";
 import { useGroups } from "../useGroups";
 import GroupsDialog from "./GroupsDialog";
@@ -25,6 +26,7 @@ function CreateGroupDialog({ onClose }: { onClose: () => void }) {
       await createGroup(cleanName, description.trim());
       onClose();
     } catch (err) {
+      emitActionFailed();
       setError(messageOf(err));
       setSaving(false);
     }

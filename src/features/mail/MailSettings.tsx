@@ -1,4 +1,5 @@
 import { useId, useRef, useState, type CSSProperties } from "react";
+import { reportActionError, emitActionFailed } from "../../core/activity/activityBus";
 import { MAIL_ERROR_TEXT } from "../../core/mail/mailApi";
 import { addMailRule, removeAccount, removeMailRule, setMailCategory, useMail } from "../../core/mail/mailStore";
 import type { MailAccount } from "../../core/mail/mailRepository";
@@ -33,7 +34,7 @@ function AddRule({ category }: { category: MailCategory }) {
       cancelled.current = false;
       return;
     }
-    if (value.trim()) void addMailRule({ category, kind, value }).catch((e) => console.error("Regola non salvata:", e));
+    if (value.trim()) void addMailRule({ category, kind, value }).catch((e) => reportActionError("Regola non salvata:", e));
     setValue("");
     setOpen(false);
   }
@@ -83,6 +84,7 @@ function MailSettings() {
     try {
       await removeAccount(id);
     } catch (e) {
+      emitActionFailed();
       setError(e instanceof Error ? e.message : "Casella non tolta: riprova.");
     }
   }
@@ -197,7 +199,7 @@ function MailSettings() {
                     <button
                       type="button"
                       aria-label={`Togli ${r.value}`}
-                      onClick={() => void removeMailRule(r.id).catch((e) => console.error("Regola non tolta:", e))}
+                      onClick={() => void removeMailRule(r.id).catch((e) => reportActionError("Regola non tolta:", e))}
                     >
                       ×
                     </button>

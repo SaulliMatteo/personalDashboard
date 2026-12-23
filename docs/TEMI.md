@@ -47,21 +47,34 @@ nella Stanza comune (`AppShell scroll={false}`): lì la pagina sta nella finestr
   `schema.ts`). Con lui sono spariti `perMode` e i nomi delle varianti per tema: ogni tema ha solo Giorno e Notte.
 - Token che usa solo Vetro (default spenti in `src/themes/base.css`): `--accent-2`, `--font-flavor`,
   `--photo-filter`, `--pane-*`, `--card-inset`, `--sheen`, `--blur`, `--card-gloss`.
-- Vetro: dietro l'app c'è `.app-wall` (in `AppShell`), con la foto sfocata da `--photo-filter`; la sidebar è
+- Vetro: dietro l'app c'è `.app-wall` (sfondo del tema, vedi Effetti), con la foto sfocata da `--photo-filter`; la sidebar è
   un'isola di vetro e `.main` un grande pannello (`shell.css`), le card hanno `backdrop-filter` (`BorderGlow.css`).
   `--modal-bg` resta pieno, perché lo usano anche le `<option>` dei menu nativi. In Vetro `--btn-primary-bg` è un
   gradiente: va usato solo come `background`, mai in `color-mix` o come colore.
-- Vetro, sfondo: senza immagine `app/GlassWall.tsx` disegna su canvas una stanza con i token `--room-*` (ridisegnata
+- Vetro, sfondo: senza immagine `src/themes/vetro/GlassWall.tsx` disegna su canvas una stanza con i token `--room-*` (ridisegnata
   al cambio di variante); con un'immagine scelta in Aspetto (`core/theme/wallpaper.ts`) mostra quella. L'immagine
   sta nella tabella locale `device_wallpaper` (migrazione 28, non sincronizzata, già ridimensionata a 1600 px JPEG
   come data URL): Esporta/Importa i dati copia tutto il database, quindi la porta con sé.
 - Vetro, effetti (impostazioni per dispositivo del gruppo `glass`, attributi su `<html>` da `applySettings.ts`):
-  `glassSheen` → `data-glass-sheen` (riflesso che segue il puntatore), `glassAnimatedWall` → `data-glass-wall`
-  (lenta deriva dello sfondo), `glassStrongBlur` → `data-glass` `strong|light` (con `light` il blur resta solo su
+  `glassSheen` → `data-glass-sheen` (riflesso che segue il puntatore), `glassAnimatedWall` (lenta deriva
+  dello sfondo, la muove `ThemeEffects`), `glassStrongBlur` → `data-glass` `strong|light` (con `light` il blur resta solo su
   `.main` e le card sono più opache). Tutto il movimento si spegne con `data-animations="off"` e con
   `prefers-reduced-motion`.
-- Effetti del puntatore: un solo listener, `app/usePointerFx.ts`, scrive `--lx/--ly` su ogni card (il riflesso di
-  Vetro). Si sceglie per tema con `POINTER_SHEEN` in `AppShell`; sul telefono è spento.
+- **Effetti**: un tema li dichiara tutti in `src/themes/<id>/effects.ts` (tipi in `effectTypes.ts`, registro
+  `src/themes/effects.ts`): `background` (dietro l'app), `overlay` (sopra, non prende i clic), `pointer` (segue il
+  puntatore), `transition` (cambio di pagina), `reactions` (animazioni legate a un momento). Li monta e li ferma solo
+  `app/ThemeEffects.tsx`: con animazioni spente o `prefers-reduced-motion` resta il solo sfondo, fermo; a finestra
+  nascosta o ridotta a icona (`useWindowVisible`) lo sfondo va in pausa e il resto si smonta; sul telefono conta
+  `onPhone` e il puntatore non c'è mai. Un pezzo non guarda mai da sé queste cose. Un tema senza effetti (`{}`) non
+  monta niente. Una transizione parte a pagina già cambiata: un'animazione non ritarda mai un'azione.
+  Quando finisce da sé toglie i suoi nodi e chiama `done`. Le regole sono in `app/effectRules.ts` (pure, provate).
+- **Momenti** (`core/theme/moments.ts`, elenco chiuso): tocco, cambio pagina, timer avviato, timer in pausa, attività
+  completata, fine ciclo, notifica, errore. Un widget dice cosa è successo con `emitActivityEvent`, mai quale effetto.
+  Nel `catch` di un'azione **dell'utente** si usa `reportActionError` (o `emitActionFailed` se l'errore è già a
+  schermo) di `core/activity/activityBus.ts`; mai per lavori in background (sync, giri a tempo, caricamenti).
+- Sfondo animato di un tema nuovo: `movesWith: "themeAnimatedBackground"` (per dispositivo, compare in Aspetto solo coi
+  temi che lo usano). Vetro tiene la sua `glassAnimatedWall`.
+- Effetti del puntatore: un solo listener, `src/themes/vetro/pointerSheen.ts`, scrive `--lx/--ly` su ogni card.
 - Pixy di Vetro: stile `glass` di `core/pixy/render/styles.ts` (matrice LED con i punti spenti visibili) in un
   riquadro lucido (`.cv-box`). Il quadrante dello Studio è `GlassDial` (`Dials.tsx`). In Vetro orologio,
   data, meteo, File Transfer, Monitor, Tempo al PC, Lavagna e YouTube usano le card di Notte: coi token bastano.

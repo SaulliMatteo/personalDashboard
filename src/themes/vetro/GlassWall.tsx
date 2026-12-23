@@ -1,12 +1,14 @@
 import { useEffect, useRef } from "react";
-import { useTheme } from "../core/theme/useTheme";
-import { useWallpaper } from "../core/theme/wallpaper";
+import { useTheme } from "../../core/theme/useTheme";
+import { useWallpaper } from "../../core/theme/wallpaper";
+import type { BackgroundMotion } from "../effectTypes";
+import "./glassWall.css";
 
 /** La stanza si disegna una volta, a questa misura, e il CSS la allarga a tutta la finestra: è sfocata, non serve di più. */
 const W = 1360;
 const H = 800;
 
-/** Legge un token del tema (`--room-*`, definiti solo in src/themes/vetro/tokens.css). */
+/** Legge un token del tema (`--room-*`, definiti solo nel tokens.css di Vetro). */
 function token(style: CSSStyleDeclaration, name: string): string {
   return style.getPropertyValue(`--room-${name}`).trim() || "transparent";
 }
@@ -98,10 +100,10 @@ function drawRoom(canvas: HTMLCanvasElement) {
 }
 
 /**
- * Sfondo del tema Vetro, dentro `.app-wall` (AppShell): l'immagine scelta in Impostazioni > Aspetto oppure la stanza
- * disegnata. La sfocatura e il movimento lento li dà il CSS (shell.css).
+ * Sfondo del tema Vetro, dentro `.app-wall` (app/ThemeEffects.tsx): l'immagine scelta in Impostazioni > Aspetto oppure la stanza
+ * disegnata. La sfocatura e il movimento lento li dà il CSS (glassWall.css).
  */
-function GlassWall() {
+function GlassWall({ motion }: { motion: BackgroundMotion }) {
   const wallpaper = useWallpaper();
   const { mode } = useTheme();
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -114,8 +116,8 @@ function GlassWall() {
     return () => cancelAnimationFrame(id);
   }, [wallpaper, mode]);
 
-  if (wallpaper) return <div className="app-wall-photo" style={{ backgroundImage: `url("${wallpaper}")` }} />;
-  return <canvas ref={canvasRef} className="app-wall-photo" width={W} height={H} />;
+  if (wallpaper) return <div className="glass-wall" data-motion={motion} style={{ backgroundImage: `url("${wallpaper}")` }} />;
+  return <canvas ref={canvasRef} className="glass-wall" data-motion={motion} width={W} height={H} />;
 }
 
 export default GlassWall;

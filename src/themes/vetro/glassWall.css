@@ -1,0 +1,27 @@
+/* La foto (stanza disegnata o immagine scelta), più grande della finestra perché la sfocatura non mostri i bordi. */
+.glass-wall {
+  position: absolute;
+  inset: -40px;
+  width: calc(100% + 80px);
+  height: calc(100% + 80px);
+  object-fit: cover;
+  background-size: cover;
+  background-position: center;
+  filter: var(--photo-filter);
+}
+
+/* "Sfondo animato": la stanza si sposta piano avanti e indietro. */
+.glass-wall[data-motion="moving"],
+.glass-wall[data-motion="paused"] {
+  animation: glass-drift 40s ease-in-out infinite alternate;
+}
+
+.glass-wall[data-motion="paused"] {
+  animation-play-state: paused;
+}
+
+@keyframes glass-drift {
+  to {
+    transform: translate(1.5%, 1.2%) scale(1.04);
+  }
+}

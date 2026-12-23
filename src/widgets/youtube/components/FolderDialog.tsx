@@ -1,4 +1,5 @@
 import { useMemo, useState, type FormEvent } from "react";
+import { emitActionFailed } from "../../../core/activity/activityBus";
 import ConfirmButton from "../../../ui/ConfirmButton";
 import { addFolder, deleteFolder, isUniqueViolation, moveFolder, renameFolder, setFolderColor, type VideoFolder } from "../data/youtubeRepository";
 import { folderOptions } from "../lib/folderOptions";
@@ -45,6 +46,7 @@ function FolderDialog({ folder, folders, defaultParentId = null, onClose, onDone
       onDone({});
       onClose();
     } catch (err) {
+      emitActionFailed();
       setError(isUniqueViolation(err) ? `Esiste già una cartella "${trimmed}" in quel livello.` : err instanceof Error ? err.message : String(err));
       setBusy(false);
     }
@@ -107,6 +109,7 @@ function FolderDialog({ folder, folders, defaultParentId = null, onClose, onDone
                   onDone({ deleted: true });
                   onClose();
                 } catch (err) {
+                  emitActionFailed();
                   setError(String(err));
                 }
               }}

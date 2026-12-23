@@ -1,0 +1,18 @@
+/* Gli strati degli effetti dei temi (ThemeEffects.tsx). Esistono solo se il tema dichiara il pezzo. */
+
+/* Lo sfondo dietro barra laterale e pagina. Come si muove lo dice data-motion: moving, paused, still. */
+.app-wall {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Sopra l'app, finestre di dialogo comprese; non prende mai i clic. */
+.app-fx {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  overflow: hidden;
+  pointer-events: none;
+}

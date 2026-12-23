@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { MdClose, MdKeyboardDoubleArrowRight } from "react-icons/md";
 import ConfirmButton from "../../../ui/ConfirmButton";
 import Popover from "../../../ui/Popover";
+import { emitActivityEvent, pointOf, reportActionError } from "../../../core/activity/activityBus";
 import { useLatestRef } from "../../../core/hooks/useLatestRef";
 import type { SubjectRef } from "../../../core/study/studyReadRepository";
 import KindMark from "../components/KindMark";
@@ -58,7 +59,7 @@ interface EventPanelProps {
   onOpenTimer: (subjectId: number | null) => void;
 }
 
-const fail = (error: unknown) => console.error("Calendario: modifica non riuscita", error);
+const fail = (error: unknown) => reportActionError("Calendario: modifica non riuscita", error);
 
 function EventPanel({ target, now, subjects, subjectMap, categories, onClose, onOpenTarget, onDelete, onPlanSession, onOpenPlan, onOpenNote, onOpenTimer }: EventPanelProps) {
   const [event, setEvent] = useState<CalendarEvent | null>(null);
@@ -84,7 +85,7 @@ function EventPanel({ target, now, subjects, subjectMap, categories, onClose, on
         // le note cancellate o nel cestino non si mostrano
         setNotes(links.flatMap((link) => (refs.has(link.noteId) ? [{ link, ref: refs.get(link.noteId) as NoteRef }] : [])));
       })
-      .catch(fail);
+      .catch((error) => console.error("Calendario: elemento non letto", error));
     return () => {
       cancelled = true;
     };
@@ -94,6 +95,9 @@ function EventPanel({ target, now, subjects, subjectMap, categories, onClose, on
   useEffect(() => {
     panelRef.current?.focus();
   }, [target.eventId]);
+
+  /** Spunta del promemoria in corso: un secondo clic subito dopo si ignora. */
+  const togglingRef = useRef(false);
 
   const content = event ? renderContent(event) : null;
 
@@ -245,7 +249,19 @@ function EventPanel({ target, now, subjects, subjectMap, categories, onClose, on
               type="button"
               className={`cal-panel-check${reminderDone ? " cal-panel-check--on" : ""}`}
               aria-pressed={reminderDone}
-              onClick={() => void toggleReminderDone(occurrence).catch(fail)}
+              onClick={(ev) => {
+                if (togglingRef.current) return;
+                togglingRef.current = true;
+                const at = pointOf(ev.currentTarget);
+                toggleReminderDone(occurrence)
+                  .then(() => {
+                    if (!reminderDone) emitActivityEvent({ type: "taskDone", at });
+                  })
+                  .catch(fail)
+                  .finally(() => {
+                    togglingRef.current = false;
+                  });
+              }}
             >
               <KindMark kind="reminder" filled={reminderDone} />
               {reminderDone ? "Fatto" : "Da fare"}

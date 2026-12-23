@@ -1,6 +1,7 @@
 import { createElement, useEffect, useMemo, useState, type CSSProperties } from "react";
 import { MdArrowBack, MdAttachFile, MdOpenInNew } from "react-icons/md";
 import { openUrl } from "@tauri-apps/plugin-opener";
+import { reportActionError } from "../../core/activity/activityBus";
 import { cleanMailHtml, gmailWebUrl, hasContent, textToNodes } from "../../core/mail/mailHtml";
 import { getMailBody } from "../../core/mail/mailStore";
 import type { MailAccount, MailBody, MailSummary } from "../../core/mail/mailRepository";
@@ -54,7 +55,7 @@ function MailReader({ message, account, onBack }: MailReaderProps) {
         </button>
         <span className="ntf-title" />
         {webUrl && (
-          <button type="button" className="ntf-link" onClick={() => void openUrl(webUrl).catch((e) => console.error("Link non aperto:", e))}>
+          <button type="button" className="ntf-link" onClick={() => void openUrl(webUrl).catch((e) => reportActionError("Link non aperto:", e))}>
             Apri in Gmail <MdOpenInNew aria-hidden="true" />
           </button>
         )}

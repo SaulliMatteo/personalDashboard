@@ -21,7 +21,7 @@ import {
 } from "../data/studyRepository";
 import { useSettings } from "../../../core/settings/useSettings";
 import { useLatestRef } from "../../../core/hooks/useLatestRef";
-import { emitActivityEvent, publishActivity } from "../../../core/activity/activityBus";
+import { emitActivityEvent, publishActivity, reportActionError } from "../../../core/activity/activityBus";
 import { readSystemSnapshot, systemSignalsAvailable } from "../../../core/system/systemApi";
 import { onAppReturn, reportsAppReturn } from "../../../core/system/androidAway";
 import { onSyncApplied } from "../../../core/sync/syncEvents";
@@ -596,6 +596,7 @@ export function TimerProvider({ children }: { children: ReactNode }) {
     const newState: TimerState = { ...s, remainingSeconds: computeDisplaySeconds(s), runningSince: null };
     setState(newState);
     void saveTimerState(newState);
+    emitActivityEvent({ type: "timerPaused" });
   }
 
   function resume() {
@@ -604,6 +605,7 @@ export function TimerProvider({ children }: { children: ReactNode }) {
     const newState: TimerState = { ...s, runningSince: Date.now() };
     setState(newState);
     void saveTimerState(newState);
+    emitActivityEvent({ type: "timerResumed" });
   }
 
   // Chiude la fase "work" registrando lo studio fatto fino a `endAt` (stop automatico: l'inizio dell'assenza; mai prima
@@ -849,7 +851,7 @@ export function TimerProvider({ children }: { children: ReactNode }) {
       try {
         await updateSubjectDb(subject.id, { allowedApps: text });
       } catch (error) {
-        console.error("Studio: app consentita non salvata", error);
+        reportActionError("Studio: app consentita non salvata", error);
         return;
       }
     }
@@ -911,7 +913,7 @@ export function TimerProvider({ children }: { children: ReactNode }) {
       setSubjects(await listSubjects());
       return "ok";
     } catch (error) {
-      console.error("Errore nell'aggiunta della materia:", error);
+      reportActionError("Errore nell'aggiunta della materia:", error);
       return "error";
     }
   }
@@ -932,7 +934,7 @@ export function TimerProvider({ children }: { children: ReactNode }) {
       setSubjects(await listSubjects());
       return "ok";
     } catch (error) {
-      console.error("Errore nella rinomina della materia:", error);
+      reportActionError("Errore nella rinomina della materia:", error);
       return "error";
     }
   }

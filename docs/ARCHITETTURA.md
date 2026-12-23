@@ -73,6 +73,7 @@ src/
 │   ├─ DatabaseGate.tsx      non monta nulla finché le migrazioni DB non sono finite
 │   ├─ BootGate.tsx          tiene la splash finché il layout non è pronto (failsafe 10 s)
 │   ├─ splash.ts             controllo della schermata di avvio definita in index.html
+│   ├─ ThemeEffects.tsx      ospite degli effetti dei temi; useMoments.ts = i momenti dell'app (docs/TEMI.md)
 │   └─ AppShell.tsx / shell.css   sidebar + area contenuto (.main è l'UNICO che scrolla)
 ├─ core/                     infrastruttura, NON conosce nessun widget specifico
 │   ├─ db/                   client SQLite, migrazioni versionate, store chiave/valore "meta"
@@ -91,7 +92,7 @@ src/
 │                            sync), SyncContext.tsx/useSync.ts, syncEvents.ts (onSyncApplied), syncTasks.ts
 │                            (compiti dopo il giro, es. i file delle Note). Vedi docs/SYNC.md
 │   ├─ theme/                themes.ts (riesporta src/themes/, resolveMode, ACCENT_PRESETS), variants.ts (useThemeVariant),
-│                            useTheme.ts (tema con la variante risolta), useSystemDark.ts (prefers-color-scheme)
+│                            moments.ts (momenti dell'app per effetti e suoni), useTheme.ts (tema con la variante risolta), useSystemDark.ts (prefers-color-scheme)
 │   ├─ widgets/              tipi (WidgetDefinition), taglie, WidgetFrame (cornice comune)
 │   ├─ activity/             bacheca delle attività: i widget pubblicano (studio, video, file)
 │   │                        e chi vuole ascolta, senza importarsi a vicenda
@@ -115,7 +116,7 @@ src/
 │   │                        installazione/errore) a livello di modulo. In rete solo col pulsante o col controllo
 │   │                        giornaliero `autoCheckUpdates` (docs/SICUREZZA.md); la UI è features/settings/tabs/UpdateSection.tsx. Nessun widget lo importa
 │   ├─ report/               periods.ts: periodi (settimana/mese/anno) e barre per i grafici di report
-│   └─ hooks/                hook generici (useLatestRef, useNow, useDocumentVisible)
+│   └─ hooks/                hook generici (useLatestRef, useNow, useDocumentVisible, useWindowVisible, useReducedMotion)
 ├─ features/                 schermate dell'app (dashboard + intestazione, sidebar, mail/ = In arrivo: pulsante e
 │                            pannello nell'intestazione, lettura, Impostazioni > In arrivo, dialog del Gmail,
 │                            settings/SettingsPage.tsx: pagina Impostazioni con le schede in tabs/;
@@ -263,13 +264,14 @@ Per un nuovo stile grafico basta un renderer che disegni gli stessi parametri.
 ## Regole di dipendenza (non violarle)
 
 ```
-app  →  features, widgets, social, core
-features  →  core, widgets/registry, ui
+app  →  features, widgets, social, core, themes/effects
+features  →  core, widgets/registry, ui, themes/effects (solo Aspetto, per le impostazioni del tema)
 widgets/<nome>  →  core, ui          (mai features, mai un altro widget)
 widgets/registry  →  social          (solo per registrare il widget Gruppi)
 social  →  core, ui                  (mai un widget: li legge dall'activityBus e dal DB in sola lettura)
 core  →  ui (solo WidgetFrame→BorderGlow), widgets/registry (solo per il layout di default) e themes (solo dati: registry, types, pigments)
 themes  →  niente                    (definizioni e token; mai un widget: le card per tema restano nei widget)
+themes/effects.ts, <id>/effects.ts e i loro pezzi  →  core  (perciò core non li importa mai: sarebbe un ciclo)
 ui  →  niente
 ```
 

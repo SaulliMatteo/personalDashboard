@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { emitActionFailed } from "../../../core/activity/activityBus";
 import type { JoinGroupResult } from "../../../core/cloud/groupsApi";
 import { formatInviteCode, isInviteCodeComplete } from "../../../core/cloud/inviteCode";
 import { useGroups } from "../useGroups";
@@ -37,6 +38,7 @@ function JoinGroupDialog({ onClose }: { onClose: () => void }) {
       }
       setError(RESULT_MESSAGES[result]);
     } catch (err) {
+      emitActionFailed();
       setError(messageOf(err));
     }
     setSaving(false);

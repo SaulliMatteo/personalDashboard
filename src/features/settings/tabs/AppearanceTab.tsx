@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from "react";
+import { reportActionError } from "../../../core/activity/activityBus";
 import SettingsSection from "../../../core/settings/components/SettingsSection";
 import { useThemeVariant, type ThemeVariants } from "../../../core/theme/variants";
 import { chooseWallpaper, resetWallpaper, useWallpaper } from "../../../core/theme/wallpaper";
@@ -8,6 +9,7 @@ import { ACCENT_PRESETS, THEME_IDS, THEMES, type ThemeId, type ThemeMode } from 
 import { useTheme } from "../../../core/theme/useTheme";
 import { GRID_COLS } from "../../../core/layout/gridConfig";
 import { useCompact } from "../../../core/layout/useCompact";
+import { THEME_EFFECTS } from "../../../themes/effects";
 import InfoTip from "../../../ui/InfoTip";
 
 /** Opzioni del controllo "Variante"; con "auto" le anteprime mostrano la variante risolta. */
@@ -26,7 +28,7 @@ function previewStyle(id: ThemeId, mode: ThemeMode): CSSProperties {
 }
 
 /** Le impostazioni degli effetti del tema in fondo alla scheda: il glow (Notte) o il vetro (Vetro). */
-const THEME_EFFECTS: ThemeVariants<"glow" | "glass"> = {
+const EFFECT_SETTINGS: ThemeVariants<"glow" | "glass"> = {
   notte: "glow",
   opaco: "glow",
   quaderno: "glow",
@@ -46,7 +48,7 @@ function GlassSettings() {
     try {
       await action();
     } catch (e) {
-      console.error("Sfondo di Vetro non cambiato:", e);
+      reportActionError("Sfondo di Vetro non cambiato:", e);
       setError("Non riesco a leggere questa immagine: prova con un JPEG o un PNG.");
     } finally {
       setBusy(false);
@@ -91,7 +93,10 @@ function AppearanceTab() {
   const accentKeys = ACCENT_KEYS[theme.mode];
   const effectiveAccent = theme.accent.toLowerCase();
   const isPreset = ACCENT_PRESETS.some((p) => p.color.toLowerCase() === effectiveAccent);
-  const effects = useThemeVariant(THEME_EFFECTS);
+  const effects = useThemeVariant(EFFECT_SETTINGS);
+  // Solo se il tema usa questa impostazione e qui lo sfondo può muoversi davvero.
+  const { background } = useThemeVariant(THEME_EFFECTS);
+  const animatedBackground = background?.movesWith === "themeAnimatedBackground" && (!compact || background.onPhone === "moving");
 
   function pickAccent(color: string) {
     updateSetting(accentKeys.color, color);
@@ -211,6 +216,8 @@ function AppearanceTab() {
       )}
 
       <SettingsSection group="appearance" omit={["theme", "themeMode", "accentOverrideGiorno", "accentColorGiorno", "accentOverrideNotte", "accentColorNotte"]} />
+
+      {animatedBackground && <SettingsSection group="themeEffects" />}
 
       {effects === "glass" ? (
         <GlassSettings />

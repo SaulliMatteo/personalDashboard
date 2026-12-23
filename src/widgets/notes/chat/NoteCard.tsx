@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { MdOutlineStickyNote2 } from "react-icons/md";
+import { emitActionFailed } from "../../../core/activity/activityBus";
 import type { ChatCardProps } from "../../../core/widgets/chatActions";
 import { useNav } from "../../../core/nav/useNav";
 import { ChatCard, ChatCardButton, ChatCardError } from "../../../ui/ChatCard";
@@ -70,6 +71,7 @@ function NoteCard({ payload, mine, messageId, senderId, recipientId, closePanel 
       }
       open(saved.noteId);
     } catch (err) {
+      emitActionFailed();
       setError(`Nota non salvata: ${err instanceof Error ? err.message : String(err)}`);
       setProgress(null);
       setBusy(false);

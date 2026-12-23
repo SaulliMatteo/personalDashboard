@@ -1,5 +1,6 @@
 import { useRef, useState, type RefObject } from "react";
 import { MdOpenInNew } from "react-icons/md";
+import { reportActionError } from "../../../core/activity/activityBus";
 import Popover from "../../../ui/Popover";
 import { createProperty, deleteProperty, updateProperty } from "../data/calendarRepository";
 import { notifyCalendarChanged } from "../data/calendarChanges";
@@ -89,7 +90,7 @@ function PropertyValue({ property, value, onChange }: { property: CalendarProper
               aria-label={`Apri ${href}`}
               title="Apri il link"
               className="cal-panel-open"
-              onClick={() => void openExternalLink(href).catch((error) => console.error("Calendario: link non aperto", error))}
+              onClick={() => void openExternalLink(href).catch((error) => reportActionError("Calendario: link non aperto", error))}
             >
               <MdOpenInNew aria-hidden="true" />
             </button>

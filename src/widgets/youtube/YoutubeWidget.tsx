@@ -1,4 +1,5 @@
 import { useSyncExternalStore, type MouseEvent } from "react";
+import { reportActionError } from "../../core/activity/activityBus";
 import { useNav } from "../../core/nav/useNav";
 import { useSingleClick } from "../../core/hooks/useSingleClick";
 import { useThemeVariant } from "../../core/theme/variants";
@@ -195,7 +196,7 @@ function YoutubeWidget({ w, h }: WidgetProps) {
                   className="ytw-action"
                   onClick={(e) => {
                     stop(e);
-                    void snoozeSuggested(hero.id).catch((error) => console.error("Rinvio non salvato:", error));
+                    void snoozeSuggested(hero.id).catch((error) => reportActionError("Rinvio non salvato:", error));
                   }}
                   title="Nascondi questo video dai consigli per qualche giorno"
                 >

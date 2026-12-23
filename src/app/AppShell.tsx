@@ -1,9 +1,6 @@
-import { createElement, useEffect, useMemo, useState, type ComponentType, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type MouseEvent, type ReactNode } from "react";
 import Sidebar from "../features/sidebar/Sidebar";
-import { useSettings } from "../core/settings/useSettings";
-import { useThemeVariant, type ThemeVariants } from "../core/theme/variants";
-import GlassWall from "./GlassWall";
-import { usePointerFx } from "./usePointerFx";
+import { ThemeBackdrop, ThemeLayers } from "./ThemeEffects";
 import RoomNavItem from "../social/room/RoomNavItem";
 import CompactBar from "../ui/CompactBar";
 import { useCompact } from "../core/layout/useCompact";
@@ -19,24 +16,6 @@ export interface CompactBarSpec {
   /** "menu": ☰ apre il menu; "back": ← torna alla dashboard. */
   lead: "menu" | "back";
 }
-
-/** Cosa c'è dentro `.app-wall`: in Vetro la foto sfocata (la stanza o l'immagine scelta). */
-const WALLS: ThemeVariants<ComponentType | null> = {
-  notte: null,
-  opaco: null,
-  quaderno: null,
-  fosforo: null,
-  vetro: GlassWall,
-};
-
-/** Il riflesso del vetro che segue il puntatore (usePointerFx): solo Vetro, si spegne con `glassSheen`. */
-const POINTER_SHEEN: ThemeVariants<boolean> = {
-  notte: false,
-  opaco: false,
-  quaderno: false,
-  fosforo: false,
-  vetro: true,
-};
 
 /** La voce "Widget" (il catalogo) del menu del telefono: sul desktop il catalogo si apre dalla griglia. */
 function CatalogNavItem() {
@@ -78,12 +57,6 @@ function AppShell({ children, scroll = true, compactBar }: { children: ReactNode
 
   useBackHandler(drawer.open, () => setDrawerOpen(false));
 
-  const { settings } = useSettings();
-  const Wall = useThemeVariant(WALLS);
-  const sheen = useThemeVariant(POINTER_SHEEN);
-  // Sul telefono non c'è un puntatore da seguire; il riflesso del vetro si può spegnere.
-  usePointerFx(sheen && !compact && settings.animationsEnabled && settings.glassSheen);
-
   const deco = (
     <>
       {/* Decorazione di sfondo del tema (Fosforo: due cerchi). */}
@@ -91,10 +64,7 @@ function AppShell({ children, scroll = true, compactBar }: { children: ReactNode
         <span className="app-deco-fill" />
         <span className="app-deco-ring" />
       </div>
-      {/* Lo sfondo dietro il vetro (Vetro: la stanza sfocata o l'immagine scelta). */}
-      <div className="app-wall" aria-hidden="true">
-        {Wall && createElement(Wall)}
-      </div>
+      <ThemeBackdrop />
     </>
   );
   const mainClass = scroll ? "main" : "main main--fixed";
@@ -105,6 +75,7 @@ function AppShell({ children, scroll = true, compactBar }: { children: ReactNode
         {deco}
         <Sidebar extraNav={<RoomNavItem />} />
         <main className={mainClass}>{children}</main>
+        <ThemeLayers />
       </div>
     );
   }
@@ -142,6 +113,7 @@ function AppShell({ children, scroll = true, compactBar }: { children: ReactNode
             }
           />
         </div>
+        <ThemeLayers />
       </div>
     </DrawerContext.Provider>
   );

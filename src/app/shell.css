@@ -110,49 +110,6 @@
   position: relative;
 }
 
-/* ---------- Sfondo dietro il vetro (Vetro) ---------- */
-.app-wall {
-  display: none;
-}
-
-:root[data-theme="vetro"] .app-wall {
-  display: block;
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-/* La foto (stanza disegnata o immagine scelta, app/GlassWall.tsx), più grande della finestra perché la sfocatura
-   non mostri i bordi. */
-.app-wall-photo {
-  position: absolute;
-  inset: -40px;
-  width: calc(100% + 80px);
-  height: calc(100% + 80px);
-  object-fit: cover;
-  background-size: cover;
-  background-position: center;
-  filter: var(--photo-filter);
-}
-
-/* "Sfondo animato": la stanza si sposta piano avanti e indietro. */
-:root[data-theme="vetro"][data-glass-wall="moving"][data-animations="on"] .app-wall-photo {
-  animation: glass-drift 40s ease-in-out infinite alternate;
-}
-
-@keyframes glass-drift {
-  to {
-    transform: translate(1.5%, 1.2%) scale(1.04);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .app-wall-photo {
-    animation: none !important;
-  }
-}
-
 /* "Sfocatura leggera" (Sfocatura forte spenta): niente vetro sulle card e meno blur sulla sidebar, così le
    WebView lente (WebKitGTK, Android vecchi) reggono. Le card diventano quasi piene per restare leggibili. */
 :root[data-theme="vetro"][data-glass="light"] {

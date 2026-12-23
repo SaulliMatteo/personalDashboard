@@ -87,6 +87,10 @@ export const DEFAULT_SETTINGS = {
   glowConeSpread: 25,
   glowFillOpacity: 0.5,
 
+  // ---- Effetti dei temi (Vetro ha i suoi, qui sotto) ----
+  /** Lo sfondo disegnato dal tema si muove; spento resta fermo. Compare solo coi temi che lo usano (themes/effects.ts). */
+  themeAnimatedBackground: true,
+
   // ---- Effetti del vetro (solo tema Vetro) ----
   /** Il riflesso dentro le card che segue il mouse. */
   glassSheen: true,
@@ -268,7 +272,7 @@ export const DEFAULT_SETTINGS = {
 
 export type AppSettings = typeof DEFAULT_SETTINGS;
 export type SettingKey = keyof AppSettings;
-export type SettingsGroup = "general" | "appearance" | "glow" | "glass" | "dashboard" | "study" | "youtube" | "companion" | "weather" | "sysmon" | "screentime" | "groups";
+export type SettingsGroup = "general" | "appearance" | "glow" | "glass" | "themeEffects" | "dashboard" | "study" | "youtube" | "companion" | "weather" | "sysmon" | "screentime" | "groups";
 
 interface BaseDef {
   key: SettingKey;
@@ -354,6 +358,7 @@ export const SETTING_DEFS: SettingDef[] = [
   { key: "glowRadius", group: "glow", section: "Intensità e forma", type: "number", control: "slider", min: 0, max: 60, step: 1, unit: "px", dependsOn: "glowEnabled", label: "Raggio" },
   { key: "glowEdgeSensitivity", group: "glow", section: "Intensità e forma", type: "number", control: "slider", min: 5, max: 45, step: 1, dependsOn: "glowEnabled", label: "Sensibilità al bordo", description: "Alta: si accende solo col mouse vicino al bordo. Bassa: anche da lontano." },
   { key: "glowConeSpread", group: "glow", section: "Intensità e forma", type: "number", control: "slider", min: 10, max: 45, step: 1, dependsOn: "glowEnabled", label: "Ampiezza del cono" },
+  { key: "themeAnimatedBackground", group: "themeEffects", section: "Effetti del tema", type: "boolean", label: "Sfondo animato", description: "Spento, lo sfondo resta fermo." },
   { key: "glassSheen", group: "glass", section: "Effetti del vetro", type: "boolean", label: "Riflesso che segue il mouse" },
   { key: "glassAnimatedWall", group: "glass", section: "Effetti del vetro", type: "boolean", label: "Sfondo animato", description: "La stanza dietro il vetro si muove piano." },
   {
@@ -609,6 +614,7 @@ export const PER_DEVICE_SETTINGS: ReadonlySet<SettingKey> = new Set<SettingKey>(
   "glowEdgeSensitivity",
   "glowConeSpread",
   "glowFillOpacity",
+  "themeAnimatedBackground",
   "glassSheen",
   "glassAnimatedWall",
   "glassStrongBlur",

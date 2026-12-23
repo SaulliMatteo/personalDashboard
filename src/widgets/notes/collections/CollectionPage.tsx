@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { MdDeleteOutline, MdMoreHoriz, MdOutlineDescription, MdOutlineGridView, MdOutlineTableChart, MdOutlineViewKanban } from "react-icons/md";
+import { reportActionError } from "../../../core/activity/activityBus";
 import { groupableFields, viewRows, type CellValue, type Field, type FieldType, type Row, type ValueContext, type ViewLayout } from "../lib/collections";
 import {
   addField,
@@ -106,7 +107,7 @@ function CollectionPage({ collectionId, notes, onOpenNote, onNotice, onTrashed }
     try {
       await action();
     } catch (error) {
-      console.error(failure, error);
+      reportActionError(failure, error);
       onNotice(failure);
     }
   }

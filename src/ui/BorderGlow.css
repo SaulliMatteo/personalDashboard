@@ -19,7 +19,7 @@
   overflow: visible;
 }
 /* Vetro: la card è vetro smerigliato sopra il pannello di vetro, con un lucido fisso (--card-gloss) e il riflesso
-   che segue il puntatore (--lx/--ly da app/usePointerFx.ts). Niente pseudo-elementi: ::before e ::after sono del glow. */
+   che segue il puntatore (--lx/--ly da themes/vetro/pointerSheen.ts). Niente pseudo-elementi: ::before e ::after sono del glow. */
 :root[data-theme="vetro"] .border-glow-card {
   background: var(--card-gloss), var(--card-bg);
   backdrop-filter: blur(var(--blur)) saturate(175%);

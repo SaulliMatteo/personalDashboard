@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from "react";
+import { emitActionFailed } from "../../../core/activity/activityBus";
 import type { SettingDef } from "../../../core/settings/schema";
 import SettingsField from "../../../core/settings/components/SettingsField";
 import { APP_TRAY_AVAILABLE, getLaunchAtStartup, setLaunchAtStartup } from "../../../core/system/appWindowApi";
@@ -44,6 +45,7 @@ function WindowSection() {
       setStartup(await setLaunchAtStartup(enabled));
     } catch (e) {
       // Il backend spiega il motivo con una stringa (es. in sviluppo: solo nell'app installata).
+      emitActionFailed();
       setError(typeof e === "string" ? e : "Non sono riuscito a cambiare l'avvio col computer.");
     }
   }

@@ -46,6 +46,7 @@ node node_modules/.tmp/gruppi-chat.test.mjs
 | Pianificatore (`widgets/calendar/lib/planner.ts`, `core/calendar/planStatus.ts`, `data/planRepository.ts`) | `scripts/calendar/planner.test.mts` (fuso Europe/Rome, cambio d'ora) e `scripts/sync/round.test.mts` (due dispositivi) |
 | Clessidra (`core/calendar/deadlines.ts`, `deadlineReadRepository.ts`, `widgets/hourglass/`) | `scripts/calendar/deadlines.test.mts` (fuso Europe/Rome, mezzanotte, cambio d'ora); flag della categoria in `scripts/sync/schema.test.mts` e `records.test.mts` |
 | Token dei temi (`src/themes/`) | `node scripts/theme/tokens.mjs --ref dev` (docs/TEMI.md) e `scripts/theme/registry.test.mts` (bundle con rolldown); `npm run theme:report` per i pezzi ereditati |
+| Effetti dei temi e momenti (`src/themes/effects.ts`, `app/ThemeEffects.tsx`, `core/theme/moments.ts`) | `scripts/theme/effects.test.mts` (bundle con rolldown); dal vivo: Vetro con sfondo animato acceso e spento, riflesso, finestra nascosta con la X e riaperta |
 | `core/notify/inbox.ts` | `scripts/notify/inbox.test.mts` |
 | In arrivo (`core/mail/`, `features/mail/`, `src-tauri/src/mail/`) | `scripts/mail/rules.test.mts` e `scripts/mail/mailHtml.test.mts` (bundle con rolldown), `cd src-tauri && cargo test --lib mail`; dal vivo: aggiungere un Gmail con la password per le app, primo giro, aprire un'email con immagini e link, email importante nuova dopo 5 minuti (notifica) |
 | Monitor di sistema | `scripts/sysmon/metrics.test.mts` e `cd src-tauri && cargo test --lib system_monitor` |

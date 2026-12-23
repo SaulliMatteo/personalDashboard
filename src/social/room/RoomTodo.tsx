@@ -1,15 +1,16 @@
 import { useState, type FormEvent } from "react";
+import { emitActivityEvent, pointOf, reportActionError, type ActivityPoint } from "../../core/activity/activityBus";
 import { useSettings } from "../../core/settings/useSettings";
 import { ChevronIcon, EyeIcon, LockIcon, SmallCloseIcon, SmallPlusIcon } from "../groups/components/icons";
 import { TODO_TEXT_MAX, type TodoItem } from "../modules/todo/payload";
 import { useTodo } from "../modules/todo/useTodo";
 import "./RoomTodo.css";
 
-function TodoRow({ item, onToggle, onRemove }: { item: TodoItem; onToggle: () => void; onRemove: () => void }) {
+function TodoRow({ item, onToggle, onRemove }: { item: TodoItem; onToggle: (at: ActivityPoint) => void; onRemove: () => void }) {
   return (
     <div className={`rtd-item${item.done ? " is-done" : ""}`}>
       <label className="rtd-check">
-        <input type="checkbox" checked={item.done} onChange={onToggle} />
+        <input type="checkbox" checked={item.done} onChange={(e) => onToggle(pointOf(e.currentTarget))} />
         <span className="rtd-text">{item.text}</span>
       </label>
       <button type="button" className="rtd-remove" aria-label={`Elimina: ${item.text}`} onClick={onRemove}>
@@ -31,7 +32,7 @@ function RoomTodo({ onOpenSharing }: { onOpenSharing: () => void }) {
   const [doneOpen, setDoneOpen] = useState(false);
   const open = items.filter((i) => !i.done);
   const done = items.filter((i) => i.done);
-  const report = (e: unknown) => console.error("Foglietto Da fare non aggiornato:", e);
+  const report = (e: unknown) => reportActionError("Foglietto Da fare non aggiornato:", e);
 
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -45,7 +46,13 @@ function RoomTodo({ onOpenSharing }: { onOpenSharing: () => void }) {
     <TodoRow
       key={item.id}
       item={item}
-      onToggle={() => toggle(item.id, !item.done).catch(report)}
+      onToggle={(at) =>
+        toggle(item.id, !item.done)
+          .then(() => {
+            if (!item.done) emitActivityEvent({ type: "taskDone", at });
+          })
+          .catch(report)
+      }
       onRemove={() => remove(item.id).catch(report)}
     />
   );

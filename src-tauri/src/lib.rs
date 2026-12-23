@@ -13,7 +13,7 @@ mod secure_store;
 mod system_monitor;
 mod updater;
 
-use tauri::Manager;
+use tauri::{Emitter, Manager};
 
 /// Porta da cui l'app installata su macOS serve il frontend (vedi `main_window_url`).
 /// Non cambiarla: è l'origine della pagina, cambiarla azzera il `localStorage`.
@@ -219,6 +219,8 @@ pub fn run() {
                 if app_tray::should_hide(app) {
                     api.prevent_close();
                     let _ = window.hide();
+                    // le animazioni dello sfondo si fermano (useWindowVisible.ts)
+                    let _ = window.emit_to(window.label(), "window:hidden", ());
                     app_tray::hidden(app);
                     return;
                 }

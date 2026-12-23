@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { emitActionFailed } from "../../core/activity/activityBus";
 import { ChatEmptyIcon, FireIcon, JoinIcon, LiveIcon, NoSignalIcon, SendIcon, StarIcon, ThumbUpIcon, TrashIcon } from "../groups/components/icons";
 import { continuesPrevious, type ChatMessage } from "../modules/chat/chatStore";
 import { MESSAGE_MAX, REACTION_KINDS, type ReactionKind } from "../modules/chat/payload";
@@ -60,6 +61,7 @@ function RoomChat({ groupId, meId, names }: RoomChatProps) {
     setSending(true);
     const result = await send(groupId, draft);
     setSending(false);
+    if (result && SEND_ERRORS[result]) emitActionFailed();
     setError(result ? SEND_ERRORS[result] : null);
     if (!result) setDraft("");
   }

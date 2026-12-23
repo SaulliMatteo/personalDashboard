@@ -1,4 +1,5 @@
 import { MdDeleteOutline, MdOutlineFolderOpen, MdOutlineShare } from "react-icons/md";
+import { reportActionError } from "../../../core/activity/activityBus";
 import { fileErrorMessage, fileSideAction, openFile, runFileSideAction } from "../data/filesApi";
 import { extensionOf } from "../lib/attachmentUrls";
 import { formatBytes } from "../lib/insertFiles";
@@ -28,7 +29,7 @@ function FileCard({ block, noteDir, selected, onSelect, onDelete, onError }: Fil
     try {
       await action(await attachmentAbsolutePath(noteDir, name));
     } catch (error) {
-      console.error(`${failure}:`, error);
+      reportActionError(`${failure}:`, error);
       onError(fileErrorMessage(error, failure));
     }
   }

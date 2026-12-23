@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { MdOndemandVideo } from "react-icons/md";
+import { emitActionFailed } from "../../../core/activity/activityBus";
 import type { ChatCardProps } from "../../../core/widgets/chatActions";
 import { useNav } from "../../../core/nav/useNav";
 import { ChatCard, ChatCardButton, ChatCardError, ChatCardText } from "../../../ui/ChatCard";
@@ -57,6 +58,7 @@ function VideoCard({ payload, closePanel }: ChatCardProps<VideoCardPayload>) {
         return;
       }
     } catch (err) {
+      emitActionFailed();
       setError(`Video non salvato: ${err instanceof Error ? err.message : String(err)}`);
     }
     setBusy(false);

@@ -86,8 +86,28 @@ export interface ActivityStatus {
   studyGuard: "glare" | "alarm" | null;
 }
 
+/** Dove è successo, in pixel della finestra: il centro di ciò che è stato toccato (`pointOf`). */
+export interface ActivityPoint {
+  x: number;
+  y: number;
+}
+
+export function pointOf(element: Element): ActivityPoint {
+  const r = element.getBoundingClientRect();
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+}
+
 export type ActivityEvent =
   | { type: "studyStarted" }
+  /** Il timer (studio o pausa del pomodoro) messo in pausa e fatto ripartire. */
+  | { type: "timerPaused" }
+  | { type: "timerResumed" }
+  /** Una cosa spuntata come fatta (promemoria del Calendario, Da fare della Stanza comune). */
+  | { type: "taskDone"; at?: ActivityPoint }
+  /** Una notifica è partita (`kind` di core/notify/notifier.ts). */
+  | { type: "notificationSent"; kind: string }
+  /** È fallito qualcosa che l'utente ha appena chiesto (mai lavori in background): lo manda `reportActionError`. */
+  | { type: "actionFailed" }
   | { type: "studyStopped"; seconds: number }
   | { type: "pomodoroDone" }
   | { type: "breakOver" }
@@ -165,6 +185,17 @@ export function emitActivityEvent(event: ActivityEvent): void {
       console.error("Errore in un ascoltatore di attività:", error);
     }
   }
+}
+
+/** Per i `catch` di un'azione dell'utente che mostrano già l'errore. */
+export function emitActionFailed(): void {
+  emitActivityEvent({ type: "actionFailed" });
+}
+
+/** Come `emitActionFailed`, e scrive l'errore in console. */
+export function reportActionError(what: string, error: unknown): void {
+  console.error(what, error);
+  emitActionFailed();
 }
 
 export function subscribeActivityEvents(listener: (event: ActivityEvent) => void): () => void {

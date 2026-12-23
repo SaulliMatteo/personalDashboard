@@ -3,6 +3,7 @@ import { open as openDialog } from "@tauri-apps/plugin-dialog";
 import { readFile } from "@tauri-apps/plugin-fs";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { MdClose, MdOpenInNew, MdOutlineAttachFile } from "react-icons/md";
+import { reportActionError } from "../../../core/activity/activityBus";
 import { type CellValue, type Field, type FileValue } from "../lib/collections";
 import { fileErrorMessage, openFile, pickedFileName } from "../data/filesApi";
 import { collectionFilePath, saveCollectionFile } from "../lib/vault";
@@ -142,7 +143,7 @@ function FileEditor({ field, value, onChange, onNotice }: { field: Field; value:
       const name = await saveCollectionFile(field.collectionId, await pickedFileName(picked), bytes);
       onChange({ name, size: bytes.length });
     } catch (error) {
-      console.error("File non aggiunto:", error);
+      reportActionError("File non aggiunto:", error);
       onNotice("Impossibile aggiungere il file");
     } finally {
       setBusy(false);

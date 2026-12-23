@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { MdCheck, MdContentCopy, MdDeleteOutline, MdFormatListNumbered } from "react-icons/md";
+import { reportActionError } from "../../../core/activity/activityBus";
 import { codeTextOf, setCodeText } from "../lib/blocks";
 import { indentEdit, newlineEdit, type TextEdit } from "../lib/codeEdit";
 import { highlightCode, type CodeToken } from "../lib/codeHighlight";
@@ -172,7 +173,7 @@ function CodeBlock({ block, onCommit, onRemove, onExit }: CodeBlockProps) {
     navigator.clipboard
       .writeText(text)
       .then(() => setCopied(true))
-      .catch((error) => console.error("Copia del codice non riuscita:", error));
+      .catch((error) => reportActionError("Copia del codice non riuscita:", error));
   }
 
   const label = langLabel(lang);

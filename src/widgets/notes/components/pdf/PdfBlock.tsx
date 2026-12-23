@@ -10,6 +10,7 @@ import {
   MdOutlineReportProblem,
   MdUndo,
 } from "react-icons/md";
+import { reportActionError } from "../../../../core/activity/activityBus";
 import { useLatestRef } from "../../../../core/hooks/useLatestRef";
 import { useThemeVariant } from "../../../../core/theme/variants";
 import type { InkStroke, NotePage } from "../../data/notesRepository";
@@ -221,7 +222,7 @@ function PdfBlock(props: PdfBlockProps) {
     try {
       await openPath(await attachmentAbsolutePath(noteDir, info.file));
     } catch (error) {
-      console.error("PDF non aperto:", error);
+      reportActionError("PDF non aperto:", error);
       props.onNotice("Impossibile aprire il file");
     }
   }

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MdAdd, MdChevronLeft, MdChevronRight, MdExpandMore } from "react-icons/md";
+import { reportActionError } from "../../core/activity/activityBus";
 import { useNav } from "../../core/nav/useNav";
 import { peekWidgetIntent, requestWidgetIntent, takeWidgetIntent } from "../../core/nav/intents";
 import { useLatestRef } from "../../core/hooks/useLatestRef";
@@ -149,7 +150,7 @@ function CalendarDetail() {
 
   /** Per una serie chiede "solo questa / tutte", altrimenti esegue subito. */
   function withScope(occurrence: Occurrence, action: "change" | "delete", run: (scope: SeriesScope) => Promise<void>) {
-    const fail = (error: unknown) => console.error("Calendario: modifica non riuscita", error);
+    const fail = (error: unknown) => reportActionError("Calendario: modifica non riuscita", error);
     if (occurrence.recurring) setScope({ action, run: (s) => run(s).catch(fail) });
     else run("all").catch(fail);
   }
@@ -168,14 +169,14 @@ function CalendarDetail() {
   }
 
   function save(draft: QuickDraft) {
-    create(draft).catch((error) => console.error("Calendario: elemento non creato", error));
+    create(draft).catch((error) => reportActionError("Calendario: elemento non creato", error));
   }
 
   /** "Personalizza": crea l'elemento e lo apre nel pannello. */
   function customize(draft: QuickDraft) {
     create(draft)
       .then((id) => setPanel({ eventId: id, occStart: null }))
-      .catch((error) => console.error("Calendario: elemento non creato", error));
+      .catch((error) => reportActionError("Calendario: elemento non creato", error));
   }
 
   function removeFromPanel(occ: Occurrence) {
@@ -425,7 +426,7 @@ function CalendarDetail() {
                 exclude={data.notes.filter((n) => n.day === dayKey(cursor)).map((n) => n.noteId)}
                 onPick={(note) =>
                   void linkNote(note.id, { day: dayKey(cursor), eventId: null }).catch((error) =>
-                    console.error("Calendario: nota non collegata", error)
+                    reportActionError("Calendario: nota non collegata", error)
                   )
                 }
               />

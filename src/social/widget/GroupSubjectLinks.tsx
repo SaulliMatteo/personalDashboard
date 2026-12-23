@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { emitActionFailed } from "../../core/activity/activityBus";
 import { createGroupSubject, GROUP_SUBJECT_NAME_MAX, type GroupSubject } from "../../core/cloud/groupSubjectsApi";
 import type { CloudGroup } from "../../core/cloud/groupsApi";
 import { useCloud } from "../../core/cloud/useCloud";
@@ -109,6 +110,7 @@ function GroupSubjectLinks({
       requestSync(0);
       onChanged();
     } catch (e) {
+      emitActionFailed();
       setError(messageOf(e));
     } finally {
       setBusy(false);
@@ -126,6 +128,7 @@ function GroupSubjectLinks({
       // creata apposta: la scelta è esplicita, si abbina subito
       await confirm(creating.localId, id);
     } catch (e) {
+      emitActionFailed();
       setError(messageOf(e));
       setBusy(false);
     }

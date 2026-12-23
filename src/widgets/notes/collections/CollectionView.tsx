@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { MdClose, MdLink, MdOpenInNew, MdOutlineGridView, MdOutlineTableChart, MdOutlineViewKanban } from "react-icons/md";
+import { reportActionError } from "../../../core/activity/activityBus";
 import { OP_LABELS, groupableFields, viewRows, type CellValue, type Field, type FieldType, type Row, type ValueContext, type ViewLayout } from "../lib/collections";
 import {
   addField,
@@ -74,7 +75,7 @@ function CollectionView({ viewId, notes, onOpenNote, onOpenCollection, onNotice,
     try {
       await action();
     } catch (error) {
-      console.error(failure, error);
+      reportActionError(failure, error);
       onNotice(failure);
     }
   }

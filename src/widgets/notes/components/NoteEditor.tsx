@@ -57,6 +57,7 @@ import {
   MdStar,
   MdUndo,
 } from "react-icons/md";
+import { reportActionError } from "../../../core/activity/activityBus";
 import { useLatestRef } from "../../../core/hooks/useLatestRef";
 import { useCompact } from "../../../core/layout/useCompact";
 import { useBackHandler } from "../../../core/nav/backHandlers";
@@ -629,7 +630,7 @@ function NoteEditor({
     try {
       await action();
     } catch (error) {
-      console.error(`${failure}:`, error);
+      reportActionError(`${failure}:`, error);
       showToast(failure);
     }
   }
@@ -981,7 +982,11 @@ async function changePageColor(color: string | null) {
     const next = pagesRef.current.map((p) => (p.id === pageId ? { ...p, pdf: info } : p));
     pagesRef.current = next;
     setPages(next);
-    void attempt("Impossibile salvare i dati del PDF", () => setPagePdf(pageId, info));
+    // non `attempt`: succede anche da solo, all'apertura del PDF
+    setPagePdf(pageId, info).catch((error) => {
+      console.error("Impossibile salvare i dati del PDF:", error);
+      showToast("Impossibile salvare i dati del PDF");
+    });
   }
 
   function handleInk(strokes: InkStroke[]) {
@@ -1441,7 +1446,7 @@ async function changePageColor(color: string | null) {
       }
       commitEditor();
     } catch (error) {
-      console.error("Incolla dal menu non riuscito:", error);
+      reportActionError("Incolla dal menu non riuscito:", error);
       showToast(`Qui l'incolla dal menu non è permesso: usa ${modKeyLabel()}+V`);
     }
   }
@@ -1509,7 +1514,7 @@ async function changePageColor(color: string | null) {
       if (inspection.locked) showToast(`«${file.name}» è protetto: la password si chiede quando lo apri`);
       onChanged();
     } catch (error) {
-      console.error("PDF non inserito:", error);
+      reportActionError("PDF non inserito:", error);
       showToast("Impossibile inserire il PDF (dettagli nella console)");
     } finally {
       setBusy(false);
@@ -1525,7 +1530,7 @@ async function changePageColor(color: string | null) {
       const [file] = await readPaths([picked]);
       if (file && !(await startPdfInsert(file, at, true))) await insertIncoming([file], at, false);
     } catch (error) {
-      console.error("PDF non inserito:", error);
+      reportActionError("PDF non inserito:", error);
       showToast("Impossibile leggere il PDF (controlla i permessi di lettura)");
     }
   }
@@ -1829,7 +1834,7 @@ async function changePageColor(color: string | null) {
       insertBlocks(el, at && el.contains(at.startContainer) ? at : null, [createViewBlock(viewId)]);
       commitEditor();
     } catch (error) {
-      console.error("Vista non inserita:", error);
+      reportActionError("Vista non inserita:", error);
       showToast("Impossibile inserire la vista della raccolta");
     }
   }
@@ -2096,7 +2101,7 @@ async function changePageColor(color: string | null) {
         }
       }
     } catch (error) {
-      console.error("Esportazione non riuscita:", error);
+      reportActionError("Esportazione non riuscita:", error);
       showToast(error instanceof ExportTooTallError ? "Troppe pagine per una sola immagine: esporta in PDF" : "Esportazione non riuscita");
     } finally {
       setBusy(false);
@@ -2173,7 +2178,7 @@ async function changePageColor(color: string | null) {
       setBusy(true);
       await insertIncoming(await readPaths(Array.isArray(picked) ? picked : [picked]), at);
     } catch (error) {
-      console.error("Inserimento non riuscito:", error);
+      reportActionError("Inserimento non riuscito:", error);
       showToast("Impossibile inserire il file (controlla i permessi di lettura)");
     } finally {
       setBusy(false);
@@ -2197,7 +2202,7 @@ async function changePageColor(color: string | null) {
           );
           await insertIncoming(incoming, at);
         } catch (error) {
-          console.error("Incolla non riuscito:", error);
+          reportActionError("Incolla non riuscito:", error);
           showToast("Impossibile incollare il file");
         }
       })();
@@ -2302,7 +2307,7 @@ async function changePageColor(color: string | null) {
     try {
       await insertIncoming(await readPaths(paths), at);
     } catch (error) {
-      console.error("Inserimento dei file trascinati non riuscito:", error);
+      reportActionError("Inserimento dei file trascinati non riuscito:", error);
       showToast("Impossibile inserire il file (controlla i permessi di lettura)");
     } finally {
       setBusy(false);
@@ -2316,7 +2321,7 @@ async function changePageColor(color: string | null) {
       if (!picked) return;
       onAttachPaths(note.id, Array.isArray(picked) ? picked : [picked]);
     } catch (error) {
-      console.error("Selezione file non riuscita:", error);
+      reportActionError("Selezione file non riuscita:", error);
       showToast("Impossibile aprire la scelta dei file");
     }
   }
@@ -2356,7 +2361,7 @@ async function changePageColor(color: string | null) {
     try {
       await openFile(await attachmentAbsolutePath(note.diskPath, attachment.name));
     } catch (error) {
-      console.error("Impossibile aprire l'allegato:", error);
+      reportActionError("Impossibile aprire l'allegato:", error);
       showToast(fileErrorMessage(error, "Impossibile aprire il file"));
     }
   }

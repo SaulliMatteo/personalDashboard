@@ -12,6 +12,7 @@ import {
   MdSend,
   MdWifiOff,
 } from "react-icons/md";
+import { emitActionFailed } from "../../core/activity/activityBus";
 import type { DirectMessage, FriendProfile } from "../../core/cloud/friendsApi";
 import type { PlacedChatAction } from "../../core/widgets/chatActions";
 import { useCloud } from "../../core/cloud/useCloud";
@@ -313,6 +314,7 @@ function Chat({ me, friend, full, onClose }: { me: string; friend: FriendProfile
       await sendText(friend.userId, text);
       setText("");
     } catch (err) {
+      emitActionFailed();
       setError(messageOf(err));
     }
     setSending(false);
@@ -347,6 +349,7 @@ function Chat({ me, friend, full, onClose }: { me: string; friend: FriendProfile
     try {
       await deleteMessage(m.id);
     } catch (err) {
+      emitActionFailed();
       setError(messageOf(err));
     }
   }
@@ -546,7 +549,10 @@ function Chat({ me, friend, full, onClose }: { me: string; friend: FriendProfile
               className="grp-btn grp-btn--danger"
               onClick={() => {
                 setConfirmRemove(false);
-                removeFriend(friend.userId).catch((err: unknown) => setError(messageOf(err)));
+                removeFriend(friend.userId).catch((err: unknown) => {
+                  emitActionFailed();
+                  setError(messageOf(err));
+                });
               }}
             >
               Togli

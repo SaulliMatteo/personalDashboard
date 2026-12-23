@@ -1,4 +1,5 @@
 import { isPermissionGranted, requestPermission, sendNotification, cancel, createChannel, Importance, Visibility, Schedule } from "@tauri-apps/plugin-notification";
+import { emitActivityEvent } from "../activity/activityBus";
 import { getMeta, setMeta } from "../db/meta";
 import type { AppCategory } from "../system/appCategory";
 import { isAndroid } from "../system/platform";
@@ -231,6 +232,7 @@ export async function ensureNotificationPermission(): Promise<boolean> {
 /* ---------- Invio subito ---------- */
 
 export async function sendAppNotification(n: AppNotification) {
+  emitActivityEvent({ type: "notificationSent", kind: n.kind });
   if (n.inbox !== false) void postInAppNotification({ kind: n.kind, title: n.title, body: n.body, open: n.open });
   const decorated = await decorate(n, true);
   if (decorated.imageDataUrl && (await showNotificationWithImage(decorated.title, decorated.lines, decorated.imageDataUrl))) return;
@@ -262,6 +264,7 @@ export async function sendActionNotification(n: AppNotification, buttons: Notifi
   if (!isAndroid()) {
     const decorated = await decorate(n, true);
     if (await showNotificationWithActions(decorated.title, decorated.lines, decorated.imageDataUrl ?? "", buttons, tag)) {
+      emitActivityEvent({ type: "notificationSent", kind: n.kind });
       if (n.inbox !== false) void postInAppNotification({ kind: n.kind, title: n.title, body: n.body, open: n.open });
       return true;
     }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { MdClose, MdExpandMore } from "react-icons/md";
+import { reportActionError } from "../../../core/activity/activityBus";
 import { useBackHandler } from "../../../core/nav/backHandlers";
 import { useSettings } from "../../../core/settings/useSettings";
 import { getGuardedSessionsBetween } from "../data/studyRepository";
@@ -55,7 +56,7 @@ function AllowedAppsDialog({ onClose }: { onClose: () => void }) {
     await remove(row);
     await add(scope, row.app);
   }
-  const run = (p: Promise<void>) => p.catch((error) => console.error("Studio: app consentite non salvate", error));
+  const run = (p: Promise<void>) => p.catch((error) => reportActionError("Studio: app consentite non salvate", error));
 
   return createPortal(
     <div className="guard-scrim" onClick={onClose}>

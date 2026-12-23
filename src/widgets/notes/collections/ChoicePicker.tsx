@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { MdAdd, MdCheck } from "react-icons/md";
+import { reportActionError } from "../../../core/activity/activityBus";
 import { choiceOf, type CellValue, type Field } from "../lib/collections";
 import { addChoice } from "../lib/collectionsStore";
 import ChoiceChip from "./ChoiceChip";
@@ -54,7 +55,7 @@ function ChoicePicker({ field, value, onChange, onNotice }: ChoicePickerProps) {
         close();
       }
     } catch (error) {
-      console.error("Scelta non creata:", error);
+      reportActionError("Scelta non creata:", error);
       onNotice("Impossibile creare la scelta");
     }
   }

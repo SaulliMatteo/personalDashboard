@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
+import { emitActionFailed } from "../../core/activity/activityBus";
 import { MailError } from "../../core/mail/mailApi";
 import { addGmail, updateGmailPassword } from "../../core/mail/mailStore";
 import type { MailAccount } from "../../core/mail/mailRepository";
@@ -60,6 +61,7 @@ function GmailDialog({ account, usedColors, onClose }: GmailDialogProps) {
       else await addGmail({ address, password, name, color });
       onClose();
     } catch (e) {
+      emitActionFailed();
       setError(e instanceof MailError || e instanceof Error ? e.message : "Non è andata: riprova.");
       busyRef.current = false;
       setBusy(false);

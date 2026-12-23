@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { emitActionFailed } from "../../core/activity/activityBus";
 import { GROUP_DESCRIPTION_MAX, GROUP_NAME_MAX, type CloudGroup, type CloudGroupMember } from "../../core/cloud/groupsApi";
 import { formatInviteCode } from "../../core/cloud/inviteCode";
 import ConfirmButton from "../../ui/ConfirmButton";
@@ -56,7 +57,10 @@ function InviteCode({ group, isOwner }: { group: CloudGroup; isOwner: boolean })
     navigator.clipboard
       .writeText(code)
       .then(() => setCopied(true))
-      .catch(() => setError("Non riesco a copiarlo: mostralo e copialo a mano."));
+      .catch(() => {
+        emitActionFailed();
+        setError("Non riesco a copiarlo: mostralo e copialo a mano.");
+      });
   };
 
   const regenerate = async () => {
@@ -64,6 +68,7 @@ function InviteCode({ group, isOwner }: { group: CloudGroup; isOwner: boolean })
     try {
       await regenerateInviteCode(group.id);
     } catch (err) {
+      emitActionFailed();
       setError(messageOf(err));
     }
   };
@@ -139,6 +144,7 @@ function GroupFields({ group, isOwner }: { group: CloudGroup; isOwner: boolean }
     try {
       await updateGroup(group.id, cleanName, cleanDescription);
     } catch (err) {
+      emitActionFailed();
       setError(messageOf(err));
     }
   };
@@ -230,6 +236,7 @@ function Members({ group, members, meId, isOwner }: { group: CloudGroup; members
     try {
       await removeMember(group.id, userId);
     } catch (err) {
+      emitActionFailed();
       setError(messageOf(err));
     }
   };
@@ -269,6 +276,7 @@ function Leave({ group, members, meId, isOwner }: { group: CloudGroup; members: 
     try {
       await leaveGroup(group.id);
     } catch (err) {
+      emitActionFailed();
       setError(messageOf(err));
     }
   };

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import "./PlanLateBox.css";
+import { reportActionError } from "../../../core/activity/activityBus";
 import { requestWidgetIntent } from "../../../core/nav/intents";
 import { useNav } from "../../../core/nav/useNav";
 import { dismissLateness, loadPlanLateness, type PlanLateness } from "../../../core/calendar/planReadRepository";
@@ -51,7 +52,7 @@ function PlanLateBox() {
   const dismiss = (p: PlanLateness) =>
     dismissLateness(p.planId, p.deficitMinutes)
       .then(() => setVersion((v) => v + 1))
-      .catch((error) => console.error("Studio: scelta non salvata", error));
+      .catch((error) => reportActionError("Studio: scelta non salvata", error));
 
   return <PlanLateRows late={late} onOpen={openPlan} onDismiss={dismiss} />;
 }

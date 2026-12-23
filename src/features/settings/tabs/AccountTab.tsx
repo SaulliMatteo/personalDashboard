@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { emitActionFailed } from "../../../core/activity/activityBus";
 import { useCloud } from "../../../core/cloud/useCloud";
 import { normalizeUsername, usernameProblem, USERNAME_RULES } from "../../../core/cloud/username";
 import ConfirmButton from "../../../ui/ConfirmButton";
@@ -31,6 +32,7 @@ function UsernameForm({ current }: { current: string | null }) {
     try {
       await setUsername(name);
     } catch (err) {
+      emitActionFailed();
       setError(messageOf(err));
     } finally {
       setSaving(false);
@@ -123,6 +125,7 @@ function AccountActions({ canDelete }: { canDelete: boolean }) {
     try {
       await action();
     } catch (e) {
+      emitActionFailed();
       setError(messageOf(e));
     }
   }

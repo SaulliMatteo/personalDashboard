@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { emitActionFailed } from "../../core/activity/activityBus";
 import { useLatestRef } from "../../core/hooks/useLatestRef";
 import { checkTarget, loadSendAddress, pickFiles, saveSendAddress, sendFile, type PickedFile } from "./data/fileSendApi";
 import { FT_PORT, type FileEntry } from "./data/fileTransferApi";
@@ -84,6 +85,7 @@ export function FileSendProvider({ children }: { children: ReactNode }) {
       try {
         await saveSendAddress(target);
       } catch (e) {
+        emitActionFailed();
         setError(String(e));
       }
     },
@@ -108,6 +110,7 @@ export function FileSendProvider({ children }: { children: ReactNode }) {
           setTransfers((list) => list.map((t) => (t.id === id ? { ...t, status: "done", sent: t.total, message: saved } : t)));
           setReachable(true);
         } catch (e) {
+          emitActionFailed();
           patch(id, { status: "error", message: String(e) });
           // il PC si è spento o ha cambiato rete? lo stato in alto si aggiorna subito
           await runCheck(addressRef.current);
@@ -128,6 +131,7 @@ export function FileSendProvider({ children }: { children: ReactNode }) {
     try {
       picked = await pickFiles();
     } catch (e) {
+      emitActionFailed();
       setError(String(e));
       return;
     }

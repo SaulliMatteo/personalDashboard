@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { emitActionFailed } from "../../core/activity/activityBus";
 import {
   deleteGroupSubject,
   GROUP_SUBJECT_NAME_MAX,
@@ -25,6 +26,7 @@ function SubjectRow({ subject, others, onChanged }: { subject: GroupSubject; oth
       onChanged();
       return true;
     } catch (e) {
+      emitActionFailed();
       setError(messageOf(e));
       return false;
     }

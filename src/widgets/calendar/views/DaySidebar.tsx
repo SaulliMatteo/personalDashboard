@@ -1,4 +1,5 @@
 import { useMemo, type CSSProperties } from "react";
+import { reportActionError } from "../../../core/activity/activityBus";
 import KindMark from "../components/KindMark";
 import type { CalendarData } from "../hooks/useCalendarData";
 import { addDays, clock, dayKey, durationText, isSameDay, startOfDay } from "../lib/dates";
@@ -151,7 +152,7 @@ function DaySidebar({ day, data, onOpen, onOpenNote, onOpenTimer }: DaySidebarPr
                 className="cal-mini-remove cal-side-note-remove"
                 aria-label={`Scollega la nota ${title}`}
                 title={n.eventId !== null ? "Scollega la nota dall'elemento" : "Scollega la nota dal giorno"}
-                onClick={() => void unlinkNote(n.id).catch((error) => console.error("Calendario: nota non scollegata", error))}
+                onClick={() => void unlinkNote(n.id).catch((error) => reportActionError("Calendario: nota non scollegata", error))}
               >
                 <MdClose aria-hidden="true" />
               </button>
@@ -163,7 +164,7 @@ function DaySidebar({ day, data, onOpen, onOpenNote, onOpenTimer }: DaySidebarPr
           className="cal-side-link"
           exclude={notes.map((n) => n.noteId)}
           onPick={(note) =>
-            void linkNote(note.id, { day: dayKey(day), eventId: null }).catch((error) => console.error("Calendario: nota non collegata", error))
+            void linkNote(note.id, { day: dayKey(day), eventId: null }).catch((error) => reportActionError("Calendario: nota non collegata", error))
           }
         />
       </section>

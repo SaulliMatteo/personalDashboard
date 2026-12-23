@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { emitActionFailed } from "../../../core/activity/activityBus";
 import { useCloud } from "../../../core/cloud/useCloud";
 import { normalizeUsername, usernameProblem } from "../../../core/cloud/username";
 import GroupsDialog from "./GroupsDialog";
@@ -29,6 +30,7 @@ function UsernameDialog({ onClose }: { onClose: () => void }) {
       await setUsername(name);
       onClose();
     } catch (err) {
+      emitActionFailed();
       setError(messageOf(err));
       setSaving(false);
     }

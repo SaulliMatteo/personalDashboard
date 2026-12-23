@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { emitActionFailed } from "../../../core/activity/activityBus";
 import { moveVideo, type SavedVideo, type VideoFolder } from "../data/youtubeRepository";
 import { folderOptions } from "../lib/folderOptions";
 import Dialog from "./Dialog";
@@ -21,6 +22,7 @@ function MoveDialog({ video, folders, onClose, onDone }: MoveDialogProps) {
       onDone();
       onClose();
     } catch (err) {
+      emitActionFailed();
       setError(String(err));
     }
   }

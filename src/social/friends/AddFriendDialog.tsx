@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { MdContentCopy, MdLink } from "react-icons/md";
+import { emitActionFailed } from "../../core/activity/activityBus";
 import { formatInviteCode, isInviteCodeComplete } from "../../core/cloud/inviteCode";
 import GroupsDialog from "../groups/components/GroupsDialog";
 import { AlertIcon } from "../groups/components/icons";
@@ -41,7 +42,10 @@ function AddFriendDialog({ initialCode, onClose }: { initialCode: string; onClos
     navigator.clipboard
       .writeText(what === "code" ? formatInviteCode(myCode) : friendLink(myCode))
       .then(() => setCopied(what))
-      .catch(() => setError("Non riesco a copiarlo: copialo a mano."));
+      .catch(() => {
+        emitActionFailed();
+        setError("Non riesco a copiarlo: copialo a mano.");
+      });
   };
 
   const run = async (task: () => Promise<void>) => {
@@ -49,6 +53,7 @@ function AddFriendDialog({ initialCode, onClose }: { initialCode: string; onClos
     try {
       await task();
     } catch (e) {
+      emitActionFailed();
       setError(messageOf(e));
     }
   };

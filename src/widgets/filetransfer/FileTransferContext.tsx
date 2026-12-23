@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { emitActivityEvent } from "../../core/activity/activityBus";
+import { emitActionFailed, emitActivityEvent } from "../../core/activity/activityBus";
 import {
   FT_PORT,
   getServerInfo,
@@ -90,6 +90,7 @@ export function FileTransferProvider({ children }: { children: ReactNode }) {
       setRunning(true);
       await refreshFiles();
     } catch (e) {
+      emitActionFailed();
       setError(String(e));
     } finally {
       setBusy(false);
@@ -104,6 +105,7 @@ export function FileTransferProvider({ children }: { children: ReactNode }) {
       setRunning(false);
       setAddress(null);
     } catch (e) {
+      emitActionFailed();
       setError(String(e));
     } finally {
       setBusy(false);
@@ -114,6 +116,7 @@ export function FileTransferProvider({ children }: { children: ReactNode }) {
     try {
       await openReceivedFolder();
     } catch (e) {
+      emitActionFailed();
       setError(String(e));
     }
   }, []);

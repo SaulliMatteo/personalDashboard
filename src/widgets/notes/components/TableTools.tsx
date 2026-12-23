@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from "react";
+import { reportActionError } from "../../../core/activity/activityBus";
 import { useLatestRef } from "../../../core/hooks/useLatestRef";
 import {
   MdAdd,
@@ -438,7 +439,7 @@ function TableTools({ paper, editorRef, onChange, onNotice }: TableToolsProps) {
       onChange();
       onNotice(`Creata la raccolta «${name}»: la trovi anche nella barra laterale`);
     } catch (error) {
-      console.error("Raccolta non creata dalla tabella:", error);
+      reportActionError("Raccolta non creata dalla tabella:", error);
       onNotice("Impossibile trasformare la tabella in raccolta");
     }
   }

@@ -1,5 +1,6 @@
 import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import "./PlanPage.css";
+import { reportActionError } from "../../../core/activity/activityBus";
 import { useSettings } from "../../../core/settings/useSettings";
 import { settingTimeMinutes } from "../../../core/settings/schema";
 import { useCompact } from "../../../core/layout/useCompact";
@@ -130,7 +131,7 @@ async function deletePlanNow(planId: number): Promise<void> {
     await (await PlanRepository.open()).deletePlan(planId, Date.now());
     notifyCalendarChanged();
   } catch (error) {
-    console.error("Calendario: piano non eliminato", error);
+    reportActionError("Calendario: piano non eliminato", error);
   }
 }
 
@@ -269,7 +270,7 @@ export function PlanEditor({ data, now, categories, onCancel, onSaved, onClose }
       onSaved();
     } catch (error) {
       if (error instanceof DayChangedError) setDayChanged(true);
-      else console.error("Calendario: piano non salvato", error);
+      else reportActionError("Calendario: piano non salvato", error);
     } finally {
       setSaving(false);
     }
@@ -543,7 +544,7 @@ export function PlanStatus({ data, now, onEdit, onClose, onChanged }: StatusProp
       onChanged();
     } catch (error) {
       if (error instanceof DayChangedError) setDayChanged(true);
-      else console.error("Calendario: piano non aggiornato", error);
+      else reportActionError("Calendario: piano non aggiornato", error);
     } finally {
       setBusy(false);
     }

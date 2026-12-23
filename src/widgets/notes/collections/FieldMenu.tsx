@@ -1,5 +1,6 @@
 import { useState, type RefObject } from "react";
 import { MdAdd, MdChevronLeft, MdChevronRight, MdClose, MdDeleteOutline } from "react-icons/md";
+import { reportActionError } from "../../../core/activity/activityBus";
 import { CHOICE_COLORS, FIELD_TYPES, type Choice, type Field, type FieldType, type ValueContext } from "../lib/collections";
 import { changeFieldType, deleteField, moveField, newChoiceId, nextChoiceColor, renameField, setFieldChoices } from "../lib/collectionsStore";
 import ChoiceChip from "./ChoiceChip";
@@ -28,7 +29,7 @@ function FieldMenu({ field, anchor, isFirst, isLast, canDelete, ctx, onClose, on
     try {
       await action();
     } catch (error) {
-      console.error(failure, error);
+      reportActionError(failure, error);
       onNotice(error instanceof Error && error.message.startsWith("Una raccolta") ? error.message : failure);
     }
   }

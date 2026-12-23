@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { MdCheckCircle, MdErrorOutline } from "react-icons/md";
+import { emitActionFailed } from "../../../core/activity/activityBus";
 import { addFolder, addVideo, findVideoByYoutubeId, isUniqueViolation, listFolders, type SavedVideo, type VideoFolder } from "../data/youtubeRepository";
 import { folderOptions } from "../lib/folderOptions";
 import { folderPath } from "../lib/library";
@@ -104,6 +105,7 @@ function AddVideoDialog({ folders, defaultFolderId, onClose, onAdded }: AddVideo
       onAdded(preview.youtubeId);
       onClose();
     } catch (err) {
+      emitActionFailed();
       setError(err instanceof Error ? err.message : String(err));
       setBusy(false);
     }

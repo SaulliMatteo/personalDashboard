@@ -15,6 +15,7 @@ import {
   MdOutlineTableChart,
   MdRestoreFromTrash,
 } from "react-icons/md";
+import { reportActionError } from "../../core/activity/activityBus";
 import { useLatestRef } from "../../core/hooks/useLatestRef";
 import FolderPanel from "./components/FolderPanel";
 import BookmarkPanel from "./components/BookmarkPanel";
@@ -386,7 +387,7 @@ function NotesDetail() {
       await reload();
       setOpenId(id);
     } catch (error) {
-      console.error("Errore nella creazione della nota:", error);
+      reportActionError("Errore nella creazione della nota:", error);
       showNotice("Impossibile creare la nota (dettagli nella console).");
     }
   }
@@ -477,7 +478,7 @@ function NotesDetail() {
       const id = await createCollection();
       goTo({ kind: "collection", id });
     } catch (error) {
-      console.error("Errore nella creazione della raccolta:", error);
+      reportActionError("Errore nella creazione della raccolta:", error);
       showNotice("Impossibile creare la raccolta (dettagli nella console).");
     }
   }
@@ -512,7 +513,7 @@ function NotesDetail() {
       if (parentId !== null) setExpanded((prev) => new Set(prev).add(parentId));
       selectFolder(id);
     } catch (error) {
-      console.error("Errore nella creazione della cartella:", error);
+      reportActionError("Errore nella creazione della cartella:", error);
       showNotice("Impossibile creare la cartella (dettagli nella console).");
     }
   }
@@ -621,7 +622,7 @@ function NotesDetail() {
       if (target !== null) setExpanded((prev) => new Set(prev).add(target));
       await reload();
     } catch (error) {
-      console.error("Errore nello spostamento:", error);
+      reportActionError("Errore nello spostamento:", error);
       showNotice("Impossibile spostare l'elemento (dettagli nella console).");
     }
   }
@@ -772,7 +773,7 @@ function NotesDetail() {
     try {
       await action();
     } catch (error) {
-      console.error(failure, error);
+      reportActionError(failure, error);
       showNotice(failure);
     }
   }
@@ -793,7 +794,7 @@ function NotesDetail() {
     try {
       await action();
     } catch (error) {
-      console.error(`${failure}:`, error);
+      reportActionError(`${failure}:`, error);
       showNotice(`${failure} (dettagli nella console).`);
     }
   }
@@ -830,7 +831,7 @@ function NotesDetail() {
         await reload();
       }
     } catch (error) {
-      console.error("Impossibile cambiare l'impostazione:", error);
+      reportActionError("Impossibile cambiare l'impostazione:", error);
       showNotice("Impossibile cambiare l'impostazione della copia su disco (dettagli nella console).");
     }
   }
@@ -841,7 +842,7 @@ function NotesDetail() {
       const message = await task();
       if (message) showNotice(message);
     } catch (error) {
-      console.error("Operazione sulla cartella non riuscita:", error);
+      reportActionError("Operazione sulla cartella non riuscita:", error);
       showNotice("Operazione non riuscita: controlla i permessi dei plugin (dettagli nella console).");
     } finally {
       setVaultBusy(false);
@@ -888,7 +889,7 @@ function NotesDetail() {
       const stored = await storeFiles(noteId, await readPaths(paths));
       if (stored.length > 0) showNotice(stored.length === 1 ? "File allegato." : `${stored.length} file allegati.`);
     } catch (error) {
-      console.error("Allegato non riuscito:", error);
+      reportActionError("Allegato non riuscito:", error);
       showNotice("Impossibile allegare il file: controlla i permessi di lettura (dettagli nella console).");
     }
   }
@@ -998,7 +999,7 @@ function NotesDetail() {
       showNotice(paths.length === 1 ? "Nota creata dal file." : `${paths.length} note create dai file.`);
       if (paths.length === 1 && last !== null) setOpenId(last);
     } catch (error) {
-      console.error("Creazione della nota dal file non riuscita:", error);
+      reportActionError("Creazione della nota dal file non riuscita:", error);
       showNotice("Impossibile creare la nota dal file (controlla i permessi di lettura).");
     }
   }
