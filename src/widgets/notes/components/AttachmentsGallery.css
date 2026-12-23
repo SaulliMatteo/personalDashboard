@@ -95,7 +95,6 @@
   font-size: max(11px, var(--fs-min));
   color: var(--text-secondary);
   cursor: pointer;
-  touch-action: none;
 }
 
 .nq-agal-main:hover {

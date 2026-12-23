@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import {
   MdAdd,
   MdArrowBack,
@@ -3178,8 +3178,68 @@ async function changePageColor(color: string | null) {
         void openAttachment(a);
       }}
       onRemove={(a) => void removeAttachment(a)}
+      onDragStart={phone ? undefined : startAttachmentDrag}
     />
   );
+
+  /**
+   * Trascinamento di un allegato dal pop-up nella pagina, con i puntatori: il drag-and-drop HTML non va bene perché
+   * la finestra intercetta i file trascinati dall'esterno (DropOverlay). Sotto i 5 px resta un clic (inserisci nel
+   * cursore); oltre, il pop-up si chiude, un fantasma segue il puntatore e il cursore della pagina mostra il punto.
+   * Si inserisce solo rilasciando sul testo di una pagina normale; altrove, con Esc o pointercancel, niente.
+   */
+  function startAttachmentDrag(attachment: Attachment, e: ReactPointerEvent<HTMLElement>) {
+    if (e.button !== 0) return;
+    const sx = e.clientX;
+    const sy = e.clientY;
+    let ghost: HTMLDivElement | null = null;
+    const canDrop = () => mode === "text" && !page?.pdf;
+    const onMove = (ev: PointerEvent) => {
+      if (!ghost) {
+        if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 5) return;
+        ghost = document.createElement("div");
+        ghost.className = "nq-agal-ghost";
+        ghost.textContent = attachment.name;
+        document.body.append(ghost);
+        setMenu(null);
+        if (canDrop()) editorRef.current?.focus({ preventScroll: true });
+      }
+      ghost.style.left = `${ev.clientX}px`;
+      ghost.style.top = `${ev.clientY}px`;
+      const root = editorRef.current;
+      const range = root && canDrop() ? caretAt(root, ev.clientX, ev.clientY) : null;
+      if (range) {
+        const sel = window.getSelection();
+        sel?.removeAllRanges();
+        sel?.addRange(range);
+      }
+    };
+    const finish = (ev: PointerEvent | null) => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onCancel);
+      window.removeEventListener("keydown", onKey, true);
+      if (!ghost) return;
+      ghost.remove();
+      ghost = null;
+      const root = editorRef.current;
+      if (!ev || !root || !canDrop()) return;
+      const range = caretAt(root, ev.clientX, ev.clientY);
+      if (range) void insertAttachment(attachment, range);
+    };
+    const onUp = (ev: PointerEvent) => finish(ev);
+    const onCancel = () => finish(null);
+    const onKey = (ev: globalThis.KeyboardEvent) => {
+      if (ev.key === "Escape" && ghost) {
+        ev.stopPropagation();
+        finish(null);
+      }
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onCancel);
+    window.addEventListener("keydown", onKey, true);
+  }
 
   /** Apre o chiude il pop-up degli allegati; prima salva la pagina, così i punti contano le modifiche appena fatte. */
   function toggleAttachments() {
