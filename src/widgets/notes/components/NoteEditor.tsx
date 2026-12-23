@@ -1791,7 +1791,12 @@ async function changePageColor(color: string | null) {
         showToast("L'allegato non è più in quel punto");
         return;
       }
-      el.scrollIntoView({ block: "center", behavior: "smooth" });
+      // Scorre solo la pagina: scrollIntoView sposterebbe anche i contenitori dell'app.
+      if (scrollEl) {
+        const box = scrollEl.getBoundingClientRect();
+        const r = el.getBoundingClientRect();
+        scrollEl.scrollTo({ top: scrollEl.scrollTop + r.top - box.top - (box.height - r.height) / 2, behavior: "smooth" });
+      }
       el.removeAttribute("data-att-flash");
       void el.offsetWidth; // fa ripartire l'animazione
       el.setAttribute("data-att-flash", "");

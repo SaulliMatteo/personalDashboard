@@ -76,12 +76,14 @@
   list-style: none;
 }
 
+/* Angoli: nei temi a pillola --radius-item è enorme, qui le caselle restano rettangoli arrotondati. */
 .nq-agal-item {
+  --nq-agal-r: min(var(--radius-item), 12px);
   position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
-  border-radius: var(--radius-item);
+  border-radius: var(--nq-agal-r);
   background: var(--surface-2);
 }
 
@@ -92,7 +94,7 @@
   flex-direction: column;
   gap: 2px;
   padding: 6px;
-  border-radius: var(--radius-item);
+  border-radius: var(--nq-agal-r);
   font-size: max(11px, var(--fs-min));
   color: var(--text-secondary);
   cursor: pointer;
@@ -107,7 +109,7 @@
   place-items: center;
   aspect-ratio: 4 / 3;
   overflow: hidden;
-  border-radius: calc(var(--radius-item) * 0.7);
+  border-radius: calc(var(--nq-agal-r) * 0.7);
   background: var(--surface-3);
   color: var(--text-muted);
   font-size: 24px;
@@ -136,8 +138,8 @@
   top: 10px;
   left: 10px;
   padding: 2px 6px;
-  border-radius: var(--radius-item);
-  background: var(--modal-bg);
+  border-radius: var(--nq-agal-r);
+  background: var(--bg);
   color: var(--text-primary);
   font-size: max(10px, var(--fs-min));
 }
@@ -150,10 +152,19 @@
   display: flex;
   gap: 2px;
   padding: 2px;
-  border-radius: var(--radius-item);
-  background: var(--modal-bg);
+  border-radius: var(--nq-agal-r);
+  /* fondo pieno: sopra la miniatura un fondo trasparente (--modal-bg di giorno) si leggerebbe male */
+  background: var(--bg);
+  box-shadow: var(--shadow-pop);
   opacity: 0;
   transition: opacity 0.12s;
+  /* Solo i pulsanti prendono il clic: il resto della miniatura resta "inserisci". */
+  pointer-events: none;
+}
+
+.nq-agal-item:hover .nq-agal-actions button,
+.nq-agal-item:focus-within .nq-agal-actions button {
+  pointer-events: auto;
 }
 
 .nq-agal-item:hover .nq-agal-actions,
@@ -167,6 +178,10 @@
     justify-content: flex-end;
     opacity: 1;
     background: transparent;
+  }
+
+  .nq-agal-actions button {
+    pointer-events: auto;
   }
 }
 
