@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import "./catalogGrid.css";
 import { WIDGET_REGISTRY } from "../../../widgets/registry";
 import type { WidgetDefinition, WidgetSize } from "../../../core/widgets/types";
+import WidgetView from "../../../core/widgets/WidgetView";
 import { useCompact } from "../../../core/layout/useCompact";
 import { widgetPigment } from "../../../widgets/registry";
 import { useCatalogLayout } from "./useCatalogLayout";
@@ -15,11 +16,10 @@ import WidgetSettingsButton from "./WidgetSettingsButton";
  */
 /** Anteprima della card 1×1 nel catalogo del telefono: il widget vero, rimpicciolito e non cliccabile. */
 function CatalogPreview({ widget }: { widget: WidgetDefinition }) {
-  const WidgetComponent = widget.component;
   return (
     <div className="widget-catalog-preview" data-pigment={widgetPigment(widget.id)} aria-hidden="true" inert>
       <div className="widget-catalog-preview-zoom">
-        <WidgetComponent w={1} h={1} />
+        <WidgetView widget={widget} w={1} h={1} />
       </div>
     </div>
   );

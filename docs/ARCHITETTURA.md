@@ -94,7 +94,8 @@ src/
 │   ├─ theme/                themes.ts (riesporta src/themes/, resolveMode, ACCENT_PRESETS), variants.ts (useThemeVariant),
 │                            moments.ts (momenti dell'app per effetti e suoni), useTheme.ts (tema con la variante risolta), useSystemDark.ts (prefers-color-scheme)
 │   ├─ sound/                engine.ts = UNICO AudioContext; themeSounds.ts (suoni e ambiente del tema), crowd.ts (regole, puro)
-│   ├─ widgets/              tipi (WidgetDefinition), taglie, WidgetFrame (cornice comune)
+│   ├─ widgets/              tipi (WidgetDefinition), taglie, WidgetFrame (cornice comune, con l'eventuale fregio del tema),
+│   │                        WidgetView (disegna un widget e ne dà l'id alla cornice: griglia, telefono e catalogo passano da qui)
 │   ├─ activity/             bacheca delle attività: i widget pubblicano (studio, video, file)
 │   │                        e chi vuole ascolta, senza importarsi a vicenda
 │   │                        (lo Studio pubblica anche studyTodaySeconds/Spans per intestazione e sidebar)
@@ -270,8 +271,8 @@ features  →  core, widgets/registry, ui, themes/effects (solo Aspetto, per le 
 widgets/<nome>  →  core, ui          (mai features, mai un altro widget)
 widgets/registry  →  social          (solo per registrare il widget Gruppi)
 social  →  core, ui                  (mai un widget: li legge dall'activityBus e dal DB in sola lettura)
-core  →  ui (solo WidgetFrame→BorderGlow), widgets/registry (solo per il layout di default) e themes (solo dati: registry, types, pigments)
-themes  →  niente                    (definizioni e token; mai un widget: le card per tema restano nei widget)
+core  →  ui (solo WidgetFrame→BorderGlow), widgets/registry (solo per il layout di default) e themes (solo dati: registry, types, pigments, e frames per la cornice)
+themes  →  niente                    (definizioni, token e fregi delle card; mai un widget: le card per tema restano nei widget)
 themes/effects.ts, <id>/effects.ts e i loro pezzi  →  core  (perciò core non li importa mai: sarebbe un ciclo)
 ui  →  niente
 ```

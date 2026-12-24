@@ -16,8 +16,9 @@ export type BackgroundMotion = "moving" | "paused" | "still";
 /** Lo sfondo dietro l'app: si vede sempre, il movimento lo decide l'ospite. */
 export interface ThemeBackground {
   Component: ComponentType<{ motion: BackgroundMotion }>;
-  /** L'impostazione (sì/no) che lo tiene animato: `themeAnimatedBackground`, salvo quella di Vetro che c'era già. */
-  movesWith: SettingKey;
+  /** L'impostazione (sì/no) che lo tiene animato: `themeAnimatedBackground`, salvo quella di Vetro che c'era già.
+   *  Assente = uno sfondo che non si muove mai. */
+  movesWith?: SettingKey;
   onPhone: "moving" | "still" | "none";
 }
 

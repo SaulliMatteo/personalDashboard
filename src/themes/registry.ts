@@ -1,4 +1,5 @@
 import { fosforo } from "./fosforo/theme.ts";
+import { ipogeo } from "./ipogeo/theme.ts";
 import { notte } from "./notte/theme.ts";
 import { opaco } from "./opaco/theme.ts";
 import { quaderno } from "./quaderno/theme.ts";
@@ -11,7 +12,7 @@ import { vetro } from "./vetro/theme.ts";
  * da `core/theme/themes.ts`, non da qui. I token di ogni tema sono in `<id>/tokens.css`, elencati in `tokens.css`.
  * In questa cartella gli import hanno l'estensione .ts: la leggono anche vite.config.ts e gli script con `node`.
  */
-const REGISTRY = [notte, opaco, quaderno, fosforo, vetro] as const;
+const REGISTRY = [notte, opaco, quaderno, fosforo, vetro, ipogeo] as const;
 
 type Theme = (typeof REGISTRY)[number];
 /** I temi in costruzione, che dichiarano una `base`. */

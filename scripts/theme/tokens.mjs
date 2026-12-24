@@ -7,7 +7,7 @@
  *   node scripts/theme/tokens.mjs --ref dev --css a.css b.css  file CSS qualsiasi (es. dist/assets/*.css) contro un commit
  *
  * I CSS sono quelli importati da src/pixy-main.tsx (solo token, niente componenti), seguendo gli @import.
- * Esce con 1 se qualcosa è diverso. I temi che nel commit non c'erano si saltano (e si dice).
+ * Esce con 1 se qualcosa è diverso. I temi e i token che nel commit non c'erano si saltano (e si dice).
  * Il browser si può indicare con la variabile BROWSER_PATH.
  */
 import { execFile, execFileSync } from "node:child_process";
@@ -131,8 +131,9 @@ const after = cssFiles ? cssFiles.map((f) => readFileSync(f, "utf8")).join("\n")
 const a = inspect(before);
 const b = inspect(after);
 const themes = [...a.themes].filter((t) => b.themes.has(t));
-// Nel CSS compilato ci sono anche i componenti, con variabili e selettori loro: lì contano solo i token del commit.
-const names = [...new Set([...a.names, ...(cssFiles ? [] : b.names)])].sort();
+// Solo i token del commit: uno nuovo non può cambiare gli altri (e nel CSS compilato ci sono anche quelli dei componenti).
+const names = [...a.names].sort();
+const newNames = cssFiles ? [] : [...b.names].filter((n) => !a.names.has(n)).sort();
 const gone = [...a.themes].filter((t) => !b.themes.has(t));
 const added = [...b.themes].filter((t) => !a.themes.has(t));
 
@@ -154,6 +155,7 @@ try {
   const missed = [...new Set([...x.missed, ...(cssFiles ? [] : y.missed)])].filter((s) => !added.some((t) => s.includes(t)));
   console.log(`Temi: ${themes.join(", ")} × ${MODES.join("/")}; ${names.length} token in ${Object.keys(x.out).length} posti (${filled} valori).`);
   if (added.length) console.log(`Temi nuovi, non confrontati: ${added.join(", ")}`);
+  if (newNames.length) console.log(`Token nuovi, non confrontati: ${newNames.join(", ")}`);
   if (gone.length) console.log(`TEMI SPARITI: ${gone.join(", ")}`);
   if (missed.length) console.log(`SELETTORI NON PROVATI:\n  ${missed.join("\n  ")}`);
   if (diffs.length) console.log(`${diffs.length} DIFFERENZE (le prime 40):\n${diffs.slice(0, 40).join("\n")}`);

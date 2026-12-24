@@ -65,3 +65,8 @@
     inset: var(--hit);
   }
 }
+
+/* Ipogeo: gemello della campanella. */
+:root[data-theme="ipogeo"] .fbtn:not(.fbtn--compact) {
+  border-radius: var(--cut-item);
+}

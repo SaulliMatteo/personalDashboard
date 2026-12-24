@@ -80,3 +80,12 @@
     inset: var(--hit);
   }
 }
+
+/* Ipogeo: angoli alternati, come card e pulsanti. */
+:root[data-theme="ipogeo"] .nbell:not(.nbell--compact) {
+  border-radius: var(--cut-item);
+}
+
+:root[data-theme="ipogeo"] .dh-sep {
+  display: none;
+}

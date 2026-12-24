@@ -11,6 +11,7 @@ import { useLatestRef } from "../../core/hooks/useLatestRef";
 import { createDragCompactor, finalizeLayout, sameLayout } from "../../core/layout/compactor";
 import { saveLayout, type LayoutItem } from "../../core/layout/layoutRepository";
 import { GRID_COLS } from "../../core/layout/gridConfig";
+import WidgetView from "../../core/widgets/WidgetView";
 import { getWidget, widgetPigment } from "../../widgets/registry";
 import { useGhostPreview, useForceEndDragOnBlur } from "./useGhostPreview";
 import DashboardHeader from "./DashboardHeader";
@@ -173,7 +174,7 @@ function Dashboard({ headerActions }: DashboardProps) {
 
   useEffect(() => () => window.clearTimeout(pushTimerRef.current), []);
 
-  const GhostComponent = dragTarget && settings.showDragGhost ? getWidget(dragTarget.i)?.component : undefined;
+  const ghostWidget = dragTarget && settings.showDragGhost ? getWidget(dragTarget.i) : undefined;
 
   // Slot "Aggiungi widget": prima cella libera, nascosto durante un drag.
   const freeCell = ready && !dragTarget ? findFreeSlot({ w: 1, h: 1 }) : null;
@@ -252,7 +253,6 @@ function Dashboard({ headerActions }: DashboardProps) {
             {layout.map((item) => {
               const widget = getWidget(item.i);
               if (!widget) return null;
-              const WidgetComponent = widget.component;
               return (
                 <div
                   key={item.i}
@@ -267,7 +267,7 @@ function Dashboard({ headerActions }: DashboardProps) {
                     if (settings.openDetailOnClick && widget.detailComponent) openWidgetDetail(item.i);
                   }}
                 >
-                  <WidgetComponent w={item.w} h={item.h} />
+                  <WidgetView widget={widget} w={item.w} h={item.h} />
                 </div>
               );
             })}
@@ -282,7 +282,7 @@ function Dashboard({ headerActions }: DashboardProps) {
         )}
 
         {/* Overlay "ghost": solo durante un drag attivo. */}
-        {dragTarget && ghostPos && GhostComponent && (
+        {dragTarget && ghostPos && ghostWidget && (
           <div
             className="widget-ghost"
             data-pigment={widgetPigment(dragTarget.i)}
@@ -294,7 +294,7 @@ function Dashboard({ headerActions }: DashboardProps) {
               transform: `translate3d(${ghostPos.left}px, ${ghostPos.top}px, 0)`,
             }}
           >
-            <GhostComponent w={dragTarget.w} h={dragTarget.h} />
+            <WidgetView widget={ghostWidget} w={dragTarget.w} h={dragTarget.h} />
           </div>
         )}
       </div>

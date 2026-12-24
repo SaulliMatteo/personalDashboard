@@ -80,6 +80,16 @@
   font-size: clamp(18px, 6vw, 26px);
 }
 
+/* Ipogeo: il gotico è già stretto, le lettere non si avvicinano */
+:root[data-theme="ipogeo"] .cbar-title h1 {
+  letter-spacing: 0;
+  font-size: clamp(20px, 6.4vw, 30px);
+}
+
+:root[data-theme="ipogeo"] .cbar-btn {
+  border-radius: var(--cut-item);
+}
+
 /* in orizzontale l'altezza è poca: barra più bassa (viste.html, vista 10) */
 @media (orientation: landscape) {
   .cbar {

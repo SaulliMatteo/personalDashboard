@@ -97,6 +97,19 @@
   letter-spacing: -0.01em;
 }
 
+/* ---------- Ipogeo: saluto grande in gotico, sopra la città (Tema Ipogeo.html, `.top`) ---------- */
+.dh--ipogeo {
+  align-items: center;
+  gap: 24px;
+}
+
+.dh--ipogeo h1 {
+  font-family: var(--font-title);
+  font-size: 46px;
+  font-weight: var(--heading-weight);
+  line-height: 1.05;
+}
+
 /* ---------- Intestazione stretta: prima rimpicciolisce il saluto, poi spariscono i mini ----------
    Così non si va mai a capo e il nome non viene mai tagliato. */
 @container (max-width: 860px) {
@@ -109,6 +122,10 @@
   }
 
   .dh--quaderno h1 {
+    font-size: 34px;
+  }
+
+  .dh--ipogeo h1 {
     font-size: 34px;
   }
 }

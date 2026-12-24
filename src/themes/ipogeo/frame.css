@@ -1,0 +1,47 @@
+/* La card di Ipogeo: una camera scavata, con gli angoli alternati, un doppio filo e lo stemma sul bordo. */
+:root[data-theme="ipogeo"] .border-glow-card {
+  border-radius: var(--cut-card);
+}
+
+:root[data-theme="ipogeo"] .border-glow-card:has(> .ipo-thread[data-flip]) {
+  border-radius: var(--cut-card-flip);
+}
+
+/* il filo interno sta sopra il contenuto (che riempie la card fino al bordo) ma non prende i clic */
+.ipo-thread {
+  position: absolute;
+  inset: 5px;
+  z-index: 2;
+  border: 1px solid var(--frame-thread);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.ipo-crest {
+  position: absolute;
+  z-index: 3;
+  top: -17px;
+  left: 50%;
+  width: 64px;
+  height: 34px;
+  margin-left: -32px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.ipo-crest :is(path, circle) {
+  fill: none;
+  stroke: var(--row-active-border);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ipo-crest .bg {
+  fill: var(--bg-card);
+}
+
+.ipo-crest .on {
+  fill: var(--accent);
+  stroke: none;
+}

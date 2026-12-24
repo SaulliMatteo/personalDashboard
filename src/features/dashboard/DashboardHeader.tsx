@@ -14,6 +14,7 @@ const HEADER_CLASS: ThemeVariants<string> = {
   quaderno: "dh--quaderno",
   fosforo: "dh--fosforo",
   vetro: "dh--vetro",
+  ipogeo: "dh--ipogeo",
 };
 
 /**

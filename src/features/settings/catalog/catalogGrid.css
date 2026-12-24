@@ -214,6 +214,12 @@
   zoom: 0.558;
 }
 
+/* Ipogeo: posto per lo stemma, che sporge sopra la card */
+:root[data-theme="ipogeo"] .widget-catalog-preview-zoom {
+  box-sizing: border-box;
+  padding-top: 18px;
+}
+
 .widget-catalog-preview-zoom > * {
   width: 100%;
   height: 100%;

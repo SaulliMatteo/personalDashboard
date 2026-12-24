@@ -26,7 +26,7 @@ function useConditions(): EffectConditions {
 
 function Background({ piece }: { piece: ThemeBackground }) {
   const { settings } = useSettings();
-  const motion = backgroundMotion(piece.onPhone, settings[piece.movesWith] === true, useConditions());
+  const motion = backgroundMotion(piece.onPhone, piece.movesWith !== undefined && settings[piece.movesWith] === true, useConditions());
   if (motion === null) return null;
   return (
     <div className="app-wall" data-motion={motion} aria-hidden="true">

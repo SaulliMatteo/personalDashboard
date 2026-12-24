@@ -1,0 +1,611 @@
+/* ==========================================================================
+   IPOGEO, variante notte (quella nativa): una città sotterranea in rovina, carbone e cenere con la luce della brace.
+   Mockup: docs/mockup/temi/Tema Ipogeo.html. I due blocchi principali, nativa e opposta, definiscono gli stessi
+   token: uno nuovo va in entrambi.
+   Il contorno di notte è un filo più chiaro del mockup (#77717C invece di #6B6570) per stare sopra 3:1 anche sui
+   riquadri interni.
+   ========================================================================== */
+:root[data-theme="ipogeo"] {
+  color-scheme: dark;
+
+  --font-family: "Alegreya Sans", Candara, sans-serif;
+  --font-display: "Grenze Gotisch Variable", Georgia, serif;
+  --display-weight: 600;
+  --display-tracking: 0;
+  --font-title: "Grenze Gotisch Variable", Georgia, serif;
+  --font-flavor: "Grenze Gotisch Variable", Georgia, serif;
+  --title-weight: 500;
+  --heading-weight: 500;
+  --body-size: 16px;
+  --line-height: 1.45;
+
+  --bg: #1C1A21;
+  --main-bg: transparent;
+  --bg-sidebar: #100F13;
+  --sidebar-border: 1.5px solid #37333D;
+  --sidebar-width: 212px;
+
+  /* La luce di lanterna, finestre e occhi: non è l'accent, quindi non cambia se l'utente ne sceglie un altro.
+     Di giorno è un giallo che sulle card non stacca: va sempre con il contorno --cave-light-line. */
+  --cave-light: #E58A66;
+  --cave-light-line: #E58A66;
+  /* La città in rovina dietro l'app (city.ts), dal cielo al primo piano. */
+  --cave-sky-top: #56505C;
+  --cave-sky-bottom: #1C1A21;
+  --cave-far: #49444F;
+  --cave-mid: #2F2B35;
+  --cave-near: #0C0B0F;
+  --cave-vignette: #0C0B0F;
+  --cave-stroke: #0C0B0F;
+  --cave-rim: #8B8490;
+  --cave-window: #121015;
+  --cave-window-line: transparent;
+  --cave-mist: #77707D;
+
+  --bg-card: #131116;
+  --card-bg: rgba(18, 16, 21, 0.93);
+  --card-border: 1.5px solid #77717C;
+  --card-shadow: none;
+  --card-transform: none;
+  --radius-card: 14px;
+  /* Gli angoli alternati di card e pulsanti (frame.css): i raggi qui sopra restano un numero solo, servono ai calcoli. */
+  --cut-card: 3px 18px 3px 18px;
+  --cut-card-flip: 18px 3px 18px 3px;
+  --cut-item: 2px 12px 2px 12px;
+  /* il filo dentro la cornice */
+  --frame-thread: #37333D;
+  --widget-padding: 20px;
+  /* lo stemma sporge 17px sopra la card */
+  --grid-gap: 20px;
+  --main-padding: 26px 24px 24px;
+  --main-gap: 26px;
+
+  --panel-bg: #0C0B0F;
+  --panel-border: 1px solid #37333D;
+  --radius-panel: 10px;
+  --display-bg: #0C0B0F;
+  --display-texture: none;
+  --display-border: 1.5px solid #77717C;
+  --radius-display: 10px;
+
+  --border-subtle: #37333D;
+  --divider: #37333D;
+  --row-active-bg: #28252E;
+  --row-active-border: #77717C;
+  --track: #37333D;
+  --tick-off: #37333D;
+  --tick-off-long: #77717C;
+  --bar-off: #3A3540;
+  --dot-off: #37333D;
+  --dot-on: #E58A66;
+
+  --text-primary: #DDD7CA;
+  --text-secondary: #A49DA3;
+  --text-muted: #A49DA3;
+  --text-soft: #C6BFB9;
+
+  --accent: #E58A66;
+  --accent-strong: color-mix(in srgb, var(--accent) 72%, #FFFFFF);
+  --on-accent: #24100A;
+  --accent-2: #B3A9BD;
+  --success: #9FC4A6;
+  --success-text: #9FC4A6;
+  /* ritardo e urgenza: sempre insieme a un testo o a una forma */
+  --warn: #F3D98B;
+  --led: #9FC4A6;
+  --danger: #F28B8B;
+  --on-danger: #1A0D0D;
+
+  --surface-1: rgba(221, 215, 202, 0.05);
+  --surface-2: #28252E;
+  --surface-3: #3A3540;
+
+  --radius-item: 8px;
+  --btn-primary-bg: var(--accent);
+  --btn-primary-fg: var(--on-accent);
+  --btn-ghost-border: 1.5px solid #77717C;
+  --btn-ghost-fg: #DDD7CA;
+  --btn-ghost-bg: #131116;
+  --chip-bg: var(--accent-soft);
+  --chip-fg: var(--accent-strong);
+  --slot-border: 1.5px dashed #77717C;
+  --slot-bg: rgba(221, 215, 202, 0.06);
+  --slot-fg: #DDD7CA;
+  --slot-gap: 6px;
+  --slot-font-size: 15px;
+  --slot-weight: 400;
+  --slot-svg-display: block;
+  --slot-svg-stroke: 1.6;
+  --slot-text-display: none;
+  --slot-plus-font: inherit;
+  --slot-plus-size: 30px;
+
+  --nav-active-bg: #28252E;
+  --nav-active-fg: #DDD7CA;
+  --nav-fg: #A49DA3;
+
+  --bubble-bg: #28252E;
+  --bubble-fg: #DDD7CA;
+  --bubble-radius: 2px 12px 12px 12px;
+  --face-on: #DDD7CA;
+  --face-halo: color-mix(in srgb, var(--cave-light) 18%, transparent);
+
+  --thumb-bg: linear-gradient(135deg, #3A3540 0%, #0C0B0F 100%);
+  --thumb-play-bg: #131116;
+  --thumb-play-fg: #DDD7CA;
+  --thumb-badge-bg: rgba(8, 7, 10, 0.8);
+  --thumb-track: rgba(221, 215, 202, 0.25);
+
+  --highlight: var(--accent-soft);
+  --overlay: rgba(8, 7, 10, 0.72);
+  /* pieno: lo usano anche le <option> dei menu nativi */
+  --modal-bg: #17151B;
+  --modal-border: 1.5px solid #77717C;
+  --shadow-pop: 0 18px 48px rgba(0, 0, 0, 0.55);
+  --focus-ring: 2px solid var(--accent);
+
+  --group-work: var(--accent);
+  --group-break: var(--study-break);
+  --group-off: #77717C;
+  --group-bar-track: var(--track);
+  --group-soon-border: var(--slot-border);
+  --group-me-bg: var(--accent-soft);
+  --group-rank-1: var(--accent-strong);
+  --group-rank-2: #C6BFB9;
+  --group-rank-3: #B3A9BD;
+  --group-rank-n: #A49DA3;
+  --group-seg-bg: var(--nav-active-bg);
+  --group-seg-fg: var(--nav-active-fg);
+  --group-seg-idle: #A49DA3;
+
+  --field-bg: #0C0B0F;
+  --field-border: 1.5px solid #77717C;
+  --field-focus: 1.5px solid var(--accent);
+  --field-error: 1.5px solid #F28B8B;
+  --modal-title-weight: 500;
+
+  --group-warn-fg: var(--warn);
+  --group-warn-bg: rgba(243, 217, 139, 0.1);
+  --group-warn-border: 1.5px solid var(--warn);
+  --group-danger-card: var(--card-bg);
+  --group-danger-border: 1.5px solid #F28B8B;
+  --group-danger-soft: rgba(242, 139, 139, 0.14);
+  --group-danger-line: 1px solid rgba(242, 139, 139, 0.4);
+  --group-danger-row: transparent;
+  --group-tabs-line: 1px solid #37333D;
+  --group-subject-0: #D08A6E;
+  --group-subject-1: #9A93B8;
+  --group-subject-2: #C9B98A;
+  --group-subject-3: #7F9D95;
+  --group-subject-other: #3A3540;
+
+  /* Stanza comune */
+  --scene-bg: #0C0B0F;
+  --scene-wall: #0C0B0F;
+  --scene-floor: #28252E;
+  --scene-floor-line: #37333D;
+  --scene-win: #1C1A21;
+  --scene-win-frame: #77717C;
+  --scene-win-sw: 3;
+  --scene-mullion: 2;
+  --scene-moon: #E58A66;
+  --scene-star: #8B8490;
+  --scene-shelf: #3A3540;
+  --scene-board: #77717C;
+  --scene-b1: #2B2731;
+  --scene-b2: #413B47;
+  --scene-b3: #B3A9BD;
+  --scene-chair: #3A3540;
+  --scene-top: #413B47;
+  --scene-top-hi: #77717C;
+  --scene-front: #28252E;
+  --scene-head: #100E13;
+  --scene-head-stroke: #77717C;
+  --scene-head-sw: 1.6;
+  --scene-body: #2B2731;
+  --scene-face: #E58A66;
+  --scene-page: #DDD7CA;
+  --scene-lamp: #77717C;
+  --scene-lamp-on: #413B47;
+  --scene-lamp-off: #3A3540;
+  --scene-bulb-on: #E58A66;
+  --scene-bulb-brk: #B3A9BD;
+  --scene-cone: color-mix(in srgb, #E58A66 24%, transparent);
+  --scene-cone-op: 1;
+  --scene-pool: color-mix(in srgb, #E58A66 34%, transparent);
+  --scene-warm: color-mix(in srgb, #B3A9BD 14%, transparent);
+  --scene-mug: #413B47;
+  --scene-steam: #A49DA3;
+  --scene-line: #77717C;
+  --scene-sw: 1.4;
+  --scene-plate-bg: #131116;
+  --scene-free-fg: #A49DA3;
+  --scene-dot-a: #000;
+  --scene-dot-b: #000;
+  --scene-dot-r: #000;
+  --scene-plate-border: #77717C;
+  --scene-pill-work-bg: var(--accent-soft);
+  --scene-pill-work-fg: #DDD7CA;
+  --scene-pill-break-bg: color-mix(in srgb, #B3A9BD 18%, transparent);
+  --scene-pill-break-fg: #B3A9BD;
+
+  --note-page-bg: #131116;
+  --note-page-ink: #DDD7CA;
+  --note-page-pattern: none;
+  --note-page-border: 1.5px solid #77717C;
+  --note-page-shadow: none;
+  --note-margin: transparent;
+  --note-postit-bg: #D9CC9A;
+  --note-postit-ink: #2A2412;
+  --note-key-shadow: none;
+  --tint-salvia: #2B322D;
+  --tint-salvia-ink: #D5E0D2;
+  --tint-blu: #2C2B38;
+  --tint-blu-ink: #D6D3E6;
+  --tint-senape: #3A3323;
+  --tint-senape-ink: #EADDB4;
+  --tint-malva: #352C38;
+  --tint-malva-ink: #E6D8E8;
+
+  /* Calendario */
+  --cal-line: #37333D;
+  --cal-head-bg: #28252E;
+  --cal-cell-bg: #131116;
+  --cal-cell-out-bg: #0C0B0F;
+  --cal-cell-today-bg: #28252E;
+  --cal-hour-line: #37333D;
+  --cal-note-border: #77717C;
+  --cal-now: var(--accent);
+  --cal-chip-radius: 2px;
+  --cal-block-border: 1px solid #77717C;
+  --cal-block-radius: 2px;
+  --cal-seg-bg: #131116;
+  --cal-seg-border: 1.5px solid #77717C;
+  --cal-seg-on-bg: #28252E;
+  --cal-seg-on-fg: #DDD7CA;
+
+  /* Pianificatore, clessidra, guardiano e Pixy sul desktop: colori suoi, le forme arrivano con le loro fasi. */
+  --plan-late: var(--warn);
+  --plan-late-fg: var(--warn);
+  --plan-warn-fg: var(--warn);
+  --plan-cap-line: #A49DA3;
+  --plan-busy: repeating-linear-gradient(135deg, #37333D 0 3px, transparent 3px 8px);
+  --plan-hi-bg: var(--card-bg);
+  --plan-seg-item-radius: 6px;
+  --hg-cell-radius: 8px;
+  --hg-cap: #77717C;
+  --guard-line: #37333D;
+  --guard-chip-on-bg: color-mix(in srgb, var(--accent) 18%, transparent);
+  --guard-chip-on-fg: var(--accent-strong);
+  --guard-dialog-bg: #17151B;
+}
+
+/* ---------- Pixy sul desktop ---------- */
+
+:root[data-theme="ipogeo"],
+:root[data-theme="ipogeo"] [data-pigment] {
+  --desk-body: #2B2731;
+  --desk-body-line: #77717C;
+  --desk-body-rim: #8B8490;
+  --desk-display: #100E13;
+  --desk-line: #37333D;
+  --desk-ghost-border: 1.5px solid #77717C;
+  --desk-bubble-bg: #DDD7CA;
+  --desk-bubble-fg: #131116;
+  --desk-out-border: 2px dashed #77717C;
+  --desk-send-bg: #131116;
+}
+
+/* ==========================================================================
+   IPOGEO, variante giorno: verde rame chiaro, accent verde scuro, luce giallo pallido. Niente arancione.
+   Cambiano solo i colori.
+   Mockup: docs/mockup/temi/Tema Ipogeo.html. I due blocchi principali, nativa e opposta, definiscono gli stessi
+   token: uno nuovo va in entrambi.
+   Il contorno di notte è un filo più chiaro del mockup (#77717C invece di #6B6570) per stare sopra 3:1 anche sui
+   riquadri interni.
+   ========================================================================== */
+:root[data-theme="ipogeo"][data-mode="giorno"] {
+  color-scheme: light;
+
+  --font-family: "Alegreya Sans", Candara, sans-serif;
+  --font-display: "Grenze Gotisch Variable", Georgia, serif;
+  --display-weight: 600;
+  --display-tracking: 0;
+  --font-title: "Grenze Gotisch Variable", Georgia, serif;
+  --font-flavor: "Grenze Gotisch Variable", Georgia, serif;
+  --title-weight: 500;
+  --heading-weight: 500;
+  --body-size: 16px;
+  --line-height: 1.45;
+
+  --bg: #A9C7B2;
+  --main-bg: transparent;
+  --bg-sidebar: #D3E4D0;
+  --sidebar-border: 1.5px solid #8FB09C;
+  --sidebar-width: 212px;
+
+  /* La luce di lanterna, finestre e occhi: non è l'accent, quindi non cambia se l'utente ne sceglie un altro.
+     Di giorno è un giallo che sulle card non stacca: va sempre con il contorno --cave-light-line. */
+  --cave-light: #F4EA8C;
+  --cave-light-line: #34594C;
+  /* La città in rovina dietro l'app (city.ts), dal cielo al primo piano. */
+  --cave-sky-top: #EEF5DC;
+  --cave-sky-bottom: #A9C7B2;
+  --cave-far: #CDE0C6;
+  --cave-mid: #8FB5A0;
+  --cave-near: #1A3A31;
+  --cave-vignette: #6F9F8A;
+  --cave-stroke: #2C5145;
+  --cave-rim: #EAF4DE;
+  --cave-window: #24443A;
+  --cave-window-line: #34594C;
+  --cave-mist: #F2F7E6;
+
+  --bg-card: #EFF5E5;
+  --card-bg: rgba(240, 246, 230, 0.985);
+  --card-border: 1.5px solid #34594C;
+  --card-shadow: none;
+  --card-transform: none;
+  --radius-card: 14px;
+  /* Gli angoli alternati di card e pulsanti (frame.css): i raggi qui sopra restano un numero solo, servono ai calcoli. */
+  --cut-card: 3px 18px 3px 18px;
+  --cut-card-flip: 18px 3px 18px 3px;
+  --cut-item: 2px 12px 2px 12px;
+  /* il filo dentro la cornice */
+  --frame-thread: #8FB09C;
+  --widget-padding: 20px;
+  /* lo stemma sporge 17px sopra la card */
+  --grid-gap: 20px;
+  --main-padding: 26px 24px 24px;
+  --main-gap: 26px;
+
+  --panel-bg: #C4DAC4;
+  --panel-border: 1px solid #8FB09C;
+  --radius-panel: 10px;
+  --display-bg: #C4DAC4;
+  --display-texture: none;
+  --display-border: 1.5px solid #34594C;
+  --radius-display: 10px;
+
+  --border-subtle: #8FB09C;
+  --divider: #8FB09C;
+  --row-active-bg: #B9D3BC;
+  --row-active-border: #34594C;
+  --track: #8FB09C;
+  --tick-off: #8FB09C;
+  --tick-off-long: #34594C;
+  --bar-off: #A5C5B0;
+  --dot-off: #8FB09C;
+  --dot-on: #0C5244;
+
+  --text-primary: #0B211B;
+  --text-secondary: #28483D;
+  --text-muted: #2F5044;
+  --text-soft: #1A362D;
+
+  --accent: #0C5244;
+  --accent-strong: color-mix(in srgb, var(--accent) 80%, #000000);
+  --on-accent: #F3F9E6;
+  --accent-2: #4C4576;
+  --success: #17573A;
+  --success-text: #17573A;
+  /* ritardo e urgenza: sempre insieme a un testo o a una forma */
+  --warn: #74285A;
+  --led: #17573A;
+  --danger: #8F1F2C;
+  --on-danger: #FBF3F3;
+
+  --surface-1: rgba(11, 33, 27, 0.05);
+  --surface-2: #B9D3BC;
+  --surface-3: #A5C5B0;
+
+  --radius-item: 8px;
+  --btn-primary-bg: var(--accent);
+  --btn-primary-fg: var(--on-accent);
+  --btn-ghost-border: 1.5px solid #34594C;
+  --btn-ghost-fg: #0B211B;
+  --btn-ghost-bg: #EFF5E5;
+  --chip-bg: var(--accent-soft);
+  --chip-fg: var(--accent-strong);
+  --slot-border: 1.5px dashed #34594C;
+  --slot-bg: rgba(11, 33, 27, 0.06);
+  --slot-fg: #0B211B;
+  --slot-gap: 6px;
+  --slot-font-size: 15px;
+  --slot-weight: 400;
+  --slot-svg-display: block;
+  --slot-svg-stroke: 1.6;
+  --slot-text-display: none;
+  --slot-plus-font: inherit;
+  --slot-plus-size: 30px;
+
+  --nav-active-bg: #B9D3BC;
+  --nav-active-fg: #0B211B;
+  --nav-fg: #28483D;
+
+  --bubble-bg: #B9D3BC;
+  --bubble-fg: #0B211B;
+  --bubble-radius: 2px 12px 12px 12px;
+  --face-on: #0B211B;
+  --face-halo: color-mix(in srgb, var(--cave-light) 18%, transparent);
+
+  --thumb-bg: linear-gradient(135deg, #A5C5B0 0%, #C4DAC4 100%);
+  --thumb-play-bg: #EFF5E5;
+  --thumb-play-fg: #0B211B;
+  --thumb-badge-bg: rgba(8, 7, 10, 0.8);
+  --thumb-track: rgba(11, 33, 27, 0.25);
+
+  --highlight: var(--accent-soft);
+  --overlay: rgba(26, 58, 49, 0.55);
+  /* pieno: lo usano anche le <option> dei menu nativi */
+  --modal-bg: #EFF5E5;
+  --modal-border: 1.5px solid #34594C;
+  --shadow-pop: 0 18px 48px rgba(11, 33, 27, 0.3);
+  --focus-ring: 2px solid var(--accent);
+
+  --group-work: var(--accent);
+  --group-break: var(--study-break);
+  --group-off: #34594C;
+  --group-bar-track: var(--track);
+  --group-soon-border: var(--slot-border);
+  --group-me-bg: var(--accent-soft);
+  --group-rank-1: var(--accent-strong);
+  --group-rank-2: #1A362D;
+  --group-rank-3: #4C4576;
+  --group-rank-n: #2F5044;
+  --group-seg-bg: var(--nav-active-bg);
+  --group-seg-fg: var(--nav-active-fg);
+  --group-seg-idle: #28483D;
+
+  --field-bg: #C4DAC4;
+  --field-border: 1.5px solid #34594C;
+  --field-focus: 1.5px solid var(--accent);
+  --field-error: 1.5px solid #8F1F2C;
+  --modal-title-weight: 500;
+
+  --group-warn-fg: var(--warn);
+  --group-warn-bg: rgba(116, 40, 90, 0.1);
+  --group-warn-border: 1.5px solid var(--warn);
+  --group-danger-card: var(--card-bg);
+  --group-danger-border: 1.5px solid #8F1F2C;
+  --group-danger-soft: rgba(143, 31, 44, 0.14);
+  --group-danger-line: 1px solid rgba(143, 31, 44, 0.4);
+  --group-danger-row: transparent;
+  --group-tabs-line: 1px solid #8FB09C;
+  --group-subject-0: #2F7565;
+  --group-subject-1: #6B639A;
+  --group-subject-2: #A08A3C;
+  --group-subject-3: #74A58F;
+  --group-subject-other: #A5C5B0;
+
+  /* Stanza comune */
+  --scene-bg: #C4DAC4;
+  --scene-wall: #C4DAC4;
+  --scene-floor: #B9D3BC;
+  --scene-floor-line: #8FB09C;
+  --scene-win: #A9C7B2;
+  --scene-win-frame: #34594C;
+  --scene-win-sw: 3;
+  --scene-mullion: 2;
+  --scene-moon: #F4EA8C;
+  --scene-star: #EAF4DE;
+  --scene-shelf: #A5C5B0;
+  --scene-board: #34594C;
+  --scene-b1: #3F6D5C;
+  --scene-b2: #86B09A;
+  --scene-b3: #4C4576;
+  --scene-chair: #A5C5B0;
+  --scene-top: #86B09A;
+  --scene-top-hi: #34594C;
+  --scene-front: #B9D3BC;
+  --scene-head: #0F2821;
+  --scene-head-stroke: #34594C;
+  --scene-head-sw: 1.6;
+  --scene-body: #3F6D5C;
+  --scene-face: #F4EA8C;
+  --scene-page: #EFF5E5;
+  --scene-lamp: #34594C;
+  --scene-lamp-on: #86B09A;
+  --scene-lamp-off: #A5C5B0;
+  --scene-bulb-on: #F4EA8C;
+  --scene-bulb-brk: #4C4576;
+  --scene-cone: color-mix(in srgb, #F4EA8C 24%, transparent);
+  --scene-cone-op: 1;
+  --scene-pool: color-mix(in srgb, #F4EA8C 34%, transparent);
+  --scene-warm: color-mix(in srgb, #4C4576 14%, transparent);
+  --scene-mug: #86B09A;
+  --scene-steam: #28483D;
+  --scene-line: #34594C;
+  --scene-sw: 1.4;
+  --scene-plate-bg: #EFF5E5;
+  --scene-free-fg: #28483D;
+  --scene-dot-a: #000;
+  --scene-dot-b: #000;
+  --scene-dot-r: #000;
+  --scene-plate-border: #34594C;
+  --scene-pill-work-bg: var(--accent-soft);
+  --scene-pill-work-fg: #0B211B;
+  --scene-pill-break-bg: color-mix(in srgb, #4C4576 18%, transparent);
+  --scene-pill-break-fg: #4C4576;
+
+  --note-page-bg: #EFF5E5;
+  --note-page-ink: #0B211B;
+  --note-page-pattern: none;
+  --note-page-border: 1.5px solid #34594C;
+  --note-page-shadow: none;
+  --note-margin: transparent;
+  --note-postit-bg: #F4EA8C;
+  --note-postit-ink: #1A2A12;
+  --note-key-shadow: none;
+  --tint-salvia: #C6DAC0;
+  --tint-salvia-ink: #1C2F1B;
+  --tint-blu: #C9CFE0;
+  --tint-blu-ink: #22253F;
+  --tint-senape: #E6DCA0;
+  --tint-senape-ink: #3A300A;
+  --tint-malva: #D9CBDC;
+  --tint-malva-ink: #33213A;
+
+  /* Calendario */
+  --cal-line: #8FB09C;
+  --cal-head-bg: #B9D3BC;
+  --cal-cell-bg: #EFF5E5;
+  --cal-cell-out-bg: #C4DAC4;
+  --cal-cell-today-bg: #B9D3BC;
+  --cal-hour-line: #8FB09C;
+  --cal-note-border: #34594C;
+  --cal-now: var(--accent);
+  --cal-chip-radius: 2px;
+  --cal-block-border: 1px solid #34594C;
+  --cal-block-radius: 2px;
+  --cal-seg-bg: #EFF5E5;
+  --cal-seg-border: 1.5px solid #34594C;
+  --cal-seg-on-bg: #B9D3BC;
+  --cal-seg-on-fg: #0B211B;
+
+  /* Pianificatore, clessidra, guardiano e Pixy sul desktop: colori suoi, le forme arrivano con le loro fasi. */
+  --plan-late: var(--warn);
+  --plan-late-fg: var(--warn);
+  --plan-warn-fg: var(--warn);
+  --plan-cap-line: #28483D;
+  --plan-busy: repeating-linear-gradient(135deg, #8FB09C 0 3px, transparent 3px 8px);
+  --plan-hi-bg: var(--card-bg);
+  --plan-seg-item-radius: 6px;
+  --hg-cell-radius: 8px;
+  --hg-cap: #34594C;
+  --guard-line: #8FB09C;
+  --guard-chip-on-bg: color-mix(in srgb, var(--accent) 18%, transparent);
+  --guard-chip-on-fg: var(--accent-strong);
+  --guard-dialog-bg: #EFF5E5;
+}
+
+/* ---------- Pixy sul desktop ---------- */
+
+:root[data-theme="ipogeo"][data-mode="giorno"],
+:root[data-theme="ipogeo"][data-mode="giorno"] [data-pigment] {
+  --desk-body: #3F6D5C;
+  --desk-body-line: #34594C;
+  --desk-body-rim: #EAF4DE;
+  --desk-display: #0F2821;
+  --desk-line: #8FB09C;
+  --desk-ghost-border: 1.5px solid #34594C;
+  --desk-bubble-bg: #0B211B;
+  --desk-bubble-fg: #EFF5E5;
+  --desk-out-border: 2px dashed #34594C;
+  --desk-send-bg: #EFF5E5;
+}
+
+/* Anteprima nella scheda Aspetto, nelle due varianti: su :root perché si vede qualunque sia il tema attivo.
+   bg = foglio, a = card grande, b = card piccole. */
+:root {
+  --preview-ipogeo-bg: linear-gradient(#56505C, #1C1A21 70%);
+  --preview-ipogeo-a: #E58A66;
+  --preview-ipogeo-b: #131116;
+  --preview-ipogeo-border: 1px solid #77717C;
+  --preview-ipogeo-radius: 2px 7px 2px 7px;
+  --preview-ipogeo-giorno-bg: linear-gradient(#EEF5DC, #A9C7B2 70%);
+  --preview-ipogeo-giorno-a: #0C5244;
+  --preview-ipogeo-giorno-b: #EFF5E5;
+  --preview-ipogeo-giorno-border: 1px solid #34594C;
+  --preview-ipogeo-giorno-radius: 2px 7px 2px 7px;
+}

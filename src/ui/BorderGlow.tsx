@@ -14,6 +14,8 @@ export interface BorderGlowProps {
   fillOpacity?: number;
   /** false = nessun glow né reazione al mouse. Pilotato da WidgetFrame in base alle impostazioni. */
   enabled?: boolean;
+  /** Fregio della cornice (fili, stemma), sopra lo sfondo e fuori dal contenuto: può sporgere dai bordi. */
+  ornament?: ReactNode;
 }
 
 function parseHSL(hslStr: string): { h: number; s: number; l: number } {
@@ -91,6 +93,7 @@ function BorderGlow({
   colors = ['currentColor'],
   fillOpacity = 0.5,
   enabled = true,
+  ornament,
 }: BorderGlowProps) {
   const cardRef = useRef<HTMLDivElement>(null);
 
@@ -182,6 +185,7 @@ function BorderGlow({
       } as CSSProperties}
     >
       <span className="edge-light" />
+      {ornament}
       <div className="border-glow-inner">
         {children}
       </div>

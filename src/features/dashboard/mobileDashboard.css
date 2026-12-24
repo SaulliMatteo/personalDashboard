@@ -19,6 +19,18 @@
   touch-action: pan-y;
 }
 
+/* Ipogeo: gli stemmi della prima riga sporgono sopra le card, le pagine accanto restano fuori vista. */
+:root[data-theme="ipogeo"] .md-viewport {
+  /* 1px in più ai lati: il filo delle card non viene tagliato quando la larghezza non è intera */
+  margin: 16px calc(var(--md-side) - 1px) 0;
+  padding: 0 1px;
+  overflow: clip visible;
+}
+
+:root[data-theme="ipogeo"] .md {
+  --md-gap: 16px;
+}
+
 .md-track {
   display: flex;
   /* fra una pagina e l'altra lo stesso spazio che fra le celle (anche nel translateX di MobileDashboard) */

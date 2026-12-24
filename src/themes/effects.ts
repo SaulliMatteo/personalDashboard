@@ -1,5 +1,6 @@
 import type { ThemeVariants } from "../core/theme/variants";
 import type { ThemeEffects } from "./effectTypes";
+import { ipogeoEffects } from "./ipogeo/effects";
 import { vetroEffects } from "./vetro/effects";
 
 const NONE: ThemeEffects = {};
@@ -14,4 +15,5 @@ export const THEME_EFFECTS: ThemeVariants<ThemeEffects> = {
   quaderno: NONE,
   fosforo: NONE,
   vetro: vetroEffects,
+  ipogeo: ipogeoEffects,
 };

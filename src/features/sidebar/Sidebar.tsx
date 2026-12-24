@@ -35,10 +35,17 @@ const LOGOS: ThemeVariants<React.JSX.Element | null> = {
       <path d="M9 13.5a3.3 3.3 0 0 0 2.4 3.6" stroke="var(--on-accent)" strokeWidth="1.6" fill="none" strokeLinecap="round" opacity=".8" />
     </svg>
   ),
+  // Ipogeo: la lanterna.
+  ipogeo: (
+    <svg width="24" height="26" viewBox="0 0 24 26" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 5.5a2 2 0 1 1 .01 0M7 9.5Q8 6 12 5.5Q16 6 17 9.5ZM7 9.5C2.5 13 2.5 19 6 22.5H18C21.5 19 21.5 13 17 9.5M8 22.5L7 25M16 22.5L17 25" />
+      <ellipse className="sidebar-logo-light" cx="12" cy="16" rx="2.6" ry="3.4" />
+    </svg>
+  ),
 };
 
-/** "Obiettivo di oggi" in fondo alla barra laterale: solo Notte e Vetro (mockup). */
-const SHOW_GOAL: ThemeVariants<boolean> = { notte: true, opaco: false, quaderno: false, fosforo: false, vetro: true };
+/** "Obiettivo di oggi" in fondo alla barra laterale: solo Notte, Vetro e Ipogeo (mockup). */
+const SHOW_GOAL: ThemeVariants<boolean> = { notte: true, opaco: false, quaderno: false, fosforo: false, vetro: true, ipogeo: true };
 
 /** "2h 05m". */
 function hoursMinutes(seconds: number): string {

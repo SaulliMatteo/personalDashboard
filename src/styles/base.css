@@ -103,6 +103,19 @@ button {
   letter-spacing: 0;
 }
 
+/* Ipogeo: titoli e intestazioni in gotico, sopra la città. */
+:root[data-theme="ipogeo"] .dashboard-header h1 {
+  font-family: var(--font-title);
+  font-size: 40px;
+  font-weight: var(--heading-weight);
+  letter-spacing: 0;
+  line-height: 1.05;
+}
+
+:root[data-theme="ipogeo"] .dashboard-header p {
+  font-size: 17px;
+}
+
 /* ---------- Cornice comune dei widget (dentro <WidgetFrame>) ---------- */
 
 .widget {

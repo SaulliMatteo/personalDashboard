@@ -72,6 +72,7 @@ nella Stanza comune (`AppShell scroll={false}`): lì la pagina sta nella finestr
   completata, fine ciclo, notifica, errore. Un widget dice cosa è successo con `emitActivityEvent`, mai quale effetto.
   Nel `catch` di un'azione **dell'utente** si usa `reportActionError` (o `emitActionFailed` se l'errore è già a
   schermo) di `core/activity/activityBus.ts`; mai per lavori in background (sync, giri a tempo, caricamenti).
+- `movesWith` è facoltativo: senza, lo sfondo non si muove mai.
 - Sfondo animato di un tema nuovo: `movesWith: "themeAnimatedBackground"` (per dispositivo, compare in Aspetto solo coi
   temi che lo usano). Vetro tiene la sua `glassAnimatedWall`.
 - **Suoni** (`core/sound/`): un tema dichiara in `effects.ts` anche `sounds` (un suono per momento) e `ambient` (continuo),
@@ -145,9 +146,14 @@ Quasi tutto sta in `src/themes/<id>/`. Prima il mockup approvato in `docs/mockup
 2. **Token**: `src/themes/<id>/tokens.css` con il blocco della variante nativa (`:root[data-theme="<id>"]`), quello completo
    dell'altra (`…[data-mode="…"]`) e i `--preview-<id>-*` per Aspetto; un `@import` in `src/themes/tokens.css`.
    Contrasto: 4,5:1 per i testi, 3:1 per bordi e simboli che portano informazione. I token nuovi hanno un default in
-   `base.css`.
+   `base.css` se li usa anche CSS che vale per altri temi. `--radius-card/panel/item` restano **un numero solo** (altrove
+   finiscono in `calc()` e `min()`): angoli diversi tra loro vanno in token a parte (Ipogeo: `--cut-card`, `--cut-card-flip`,
+   `--cut-item`).
 3. **Font**: pacchetto `@fontsource` importato in `src/main.tsx` e `src/pixy-main.tsx`, solo i pesi usati.
 4. **Da non fare a mano**: temi ammessi e splash in `index.html`, scelta e anteprima in Aspetto escono dal registro.
+   **Cornice delle card** (facoltativa): un componente in `src/themes/<id>/`, con la voce in `src/themes/frames.ts`. Lo monta
+   `WidgetFrame` e riceve l'id del widget (da `WidgetView`); può sporgere dal bordo e non prende i clic. `::before` e
+   `::after` di `BorderGlow` sono già del glow.
 5. **Effetti e suoni** (facoltativi): `src/themes/<id>/effects.ts` con i pezzi che servono e la voce in
    `src/themes/effects.ts` (`{}` se non ne ha: il tema resta fermo e muto). Se per un effetto devi guardare impostazioni,
    telefono o finestra nascosta dentro il tema, va corretta la struttura (`app/ThemeEffects.tsx`, `ThemeSounds.tsx`).
@@ -156,12 +162,21 @@ Quasi tutto sta in `src/themes/<id>/`. Prima il mockup approvato in `docs/mockup
    tema scritta apposta. Tutte le taglie, la 1×1, le pagine di dettaglio, il telefono, Pixy sul desktop (`--desk-*`).
 7. **Fine**: togli `base` da `theme.ts`; il compilatore pretende ogni voce rimasta. Aggiorna il numero dei temi in
    `CLAUDE.md` e qui.
-8. **Prove**: `tokens.mjs --ref dev` (gli altri temi identici), `registry`, `effects` e `sounds.test.mts` in
+8. **Prove**: `tokens.mjs --ref dev` (gli altri temi identici), `registry`, `effects`, `sounds` e `ipogeo.test.mts` in
    `scripts/theme/` (l'elenco dei temi senza suoni è in `sounds.test.mts`), build e lint; dal vivo ogni widget e pagina,
    giorno e notte, computer e telefono.
 
 Per togliere un tema: cartella, riga nel registro, `@import`, voci nelle mappe (le indica il compilatore) e il tema di
 ripiego in `LEGACY_THEMES` di `schema.ts`.
+
+## Ipogeo (in costruzione)
+
+Sesto tema, dal mockup `docs/mockup/temi/Tema Ipogeo.html`; finché ha `base: "notte"` prende da Notte ciò che manca.
+- Sfondo: `city.ts` (puro) scrive gli SVG della città, `Scene.tsx` li disegna su un canvas una volta per variante e misura
+  della finestra (circa 20 ms a 1920×1080), poi è un'immagine ferma. I colori sono i token `--cave-*`.
+- Card: angoli alternati, doppio filo e uno stemma diverso per ogni widget. Un widget nuovo va aggiunto a `BY_WIDGET` in
+  `Frame.tsx`, altrimenti ha la cornice ma non lo stemma.
+- `--cave-light` (la luce) di giorno quasi non si vede sulle card: sempre col contorno `--cave-light-line`.
 
 ## Prova dei token
 

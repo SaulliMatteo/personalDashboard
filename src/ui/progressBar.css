@@ -58,3 +58,30 @@
   max-width: 100%;
   background: repeating-linear-gradient(90deg, var(--dot-on) 0 var(--cell), transparent var(--cell) calc(var(--cell) + var(--cell-gap)));
 }
+
+/* Ipogeo: un filo di radice con un punto di luce in fondo (Tema Ipogeo.html, `.root`). Il punto sta dentro la barra. */
+:root[data-theme="ipogeo"] .pbar {
+  height: 10px;
+  border-radius: 0;
+  background: linear-gradient(var(--track), var(--track)) 0 50% / 100% 2px no-repeat;
+  overflow: visible;
+}
+
+:root[data-theme="ipogeo"] .pbar-fill {
+  position: relative;
+  width: calc(8px + var(--p) * (100% - 8px));
+  border-radius: 0;
+  background: linear-gradient(var(--accent), var(--accent)) 0 50% / 100% 2px no-repeat;
+}
+
+:root[data-theme="ipogeo"] .pbar-fill::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 8px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+}

@@ -211,6 +211,105 @@
   box-shadow: var(--card-inset);
 }
 
+/* ---------- Ipogeo: titolo in gotico, un seme accanto a ogni voce che si accende su quella attiva, obiettivo senza
+   riquadro sopra un filo (Tema Ipogeo.html, `.side`) ---------- */
+:root[data-theme="ipogeo"] .sidebar {
+  gap: 16px;
+  padding: 22px 14px;
+}
+
+:root[data-theme="ipogeo"] .sidebar-logo {
+  font-family: var(--font-title);
+  font-size: 30px;
+  font-weight: var(--title-weight);
+  line-height: 1.05;
+}
+
+.sidebar-logo-light {
+  fill: var(--cave-light);
+  stroke: var(--cave-light-line);
+  stroke-width: 1;
+}
+
+:root[data-theme="ipogeo"] .sidebar-nav {
+  gap: 4px;
+}
+
+:root[data-theme="ipogeo"] .nav-item {
+  height: 44px;
+  gap: 12px;
+  padding: 0 10px;
+  border-radius: var(--cut-item);
+  font-size: 17px;
+}
+
+:root[data-theme="ipogeo"] .nav-item.active {
+  font-weight: 700;
+}
+
+:root[data-theme="ipogeo"] .nav-item-dot,
+:root[data-theme="ipogeo"] .setting-button::before {
+  content: "";
+  display: block;
+  flex: none;
+  width: 9px;
+  height: 13px;
+  border: 1.5px solid var(--row-active-border);
+  border-radius: 50% 50% 45% 45%;
+}
+
+:root[data-theme="ipogeo"] .nav-item.active .nav-item-dot,
+:root[data-theme="ipogeo"] .setting-button.active::before {
+  border-color: var(--accent);
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent);
+}
+
+:root[data-theme="ipogeo"] .setting-button {
+  justify-content: flex-start;
+}
+
+:root[data-theme="ipogeo"] .setting-button svg {
+  margin-left: auto;
+}
+
+/* in colonna: etichetta, tempo, filo di radice e "di …" sotto il filo */
+:root[data-theme="ipogeo"] .sidebar-goal {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 12px;
+  border: 0;
+  border-top: 1px solid var(--divider);
+  border-radius: 0;
+  background: none;
+}
+
+:root[data-theme="ipogeo"] .sidebar-goal-values {
+  display: contents;
+}
+
+:root[data-theme="ipogeo"] .sidebar-goal-label {
+  font-size: 16px;
+}
+
+:root[data-theme="ipogeo"] .sidebar-goal-values .sidebar-goal-label {
+  order: 2;
+  font-size: 15px;
+}
+
+:root[data-theme="ipogeo"] .sidebar-goal-done {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.05;
+}
+
+:root[data-theme="ipogeo"] .sidebar-goal .pbar {
+  order: 1;
+  height: 10px;
+}
+
 :root[data-theme="opaco"] .setting-button,
 :root[data-theme="fosforo"] .setting-button {
   justify-content: flex-start;

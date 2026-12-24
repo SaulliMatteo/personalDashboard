@@ -62,3 +62,15 @@
   outline: var(--focus-ring);
   outline-offset: 2px;
 }
+
+/* Ipogeo: dietro l'intestazione c'è la città, quindi ogni mini sta su una sua lastra per restare leggibile. */
+:root[data-theme="ipogeo"] .dh-slots {
+  gap: 12px;
+}
+
+:root[data-theme="ipogeo"] .dh-slot {
+  padding: 6px 14px;
+  border: var(--card-border);
+  border-radius: var(--cut-item);
+  background: var(--card-bg);
+}

@@ -8,6 +8,7 @@ import { useBackHandler } from "../../core/nav/backHandlers";
 import { useDrawer } from "../../core/nav/useDrawer";
 import { useNav } from "../../core/nav/useNav";
 import { useSettings } from "../../core/settings/useSettings";
+import WidgetView from "../../core/widgets/WidgetView";
 import { getWidget, widgetPigment } from "../../widgets/registry";
 import CompactBar from "../../ui/CompactBar";
 import NotificationBell from "./NotificationBell";
@@ -60,7 +61,9 @@ function usePageMetrics(element: HTMLElement | null, landscape: boolean): Metric
     const measure = () => {
       const page = element.querySelector<HTMLElement>(".md-page");
       const gap = page ? parseFloat(getComputedStyle(page).columnGap) || 10 : 10;
-      const width = element.clientWidth;
+      // la larghezza utile: in Ipogeo il riquadro ha 1px di margine interno ai lati
+      const { paddingLeft, paddingRight } = getComputedStyle(element);
+      const width = element.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
       const height = element.clientHeight;
       setMetrics((prev) => (prev.width === width && prev.height === height && prev.gap === gap ? prev : { width, height, gap }));
     };
@@ -347,12 +350,12 @@ function MobileDashboard({ headerActions }: { headerActions?: ReactNode }) {
   }
 
   const renderWidget = (item: MobileItem, size: { width: number; height: number }) => {
-    const WidgetComponent = getWidget(item.i)?.component;
-    if (!WidgetComponent || size.width <= 0) return null;
+    const widget = getWidget(item.i);
+    if (!widget || size.width <= 0) return null;
     const style: CSSProperties = { zoom, width: size.width / zoom, height: size.height / zoom };
     return (
       <div className="md-zoom" style={style}>
-        <WidgetComponent w={item.w} h={item.h} />
+        <WidgetView widget={widget} w={item.w} h={item.h} />
       </div>
     );
   };
