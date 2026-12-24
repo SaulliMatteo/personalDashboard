@@ -40,7 +40,7 @@
   gap: 16px;
   padding: 12px 14px;
   border: var(--panel-border);
-  border-radius: var(--radius-panel);
+  border-radius: var(--shape-panel);
   background: var(--panel-bg);
   cursor: pointer;
 }
@@ -67,7 +67,7 @@
 .gs-info {
   padding: 12px 14px;
   border: var(--group-soon-border);
-  border-radius: var(--radius-panel);
+  border-radius: var(--shape-panel);
   font-size: 13px;
   color: var(--text-secondary);
 }

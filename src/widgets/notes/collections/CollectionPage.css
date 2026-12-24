@@ -7,7 +7,7 @@
   box-sizing: border-box;
   padding: 22px;
   border: var(--card-border);
-  border-radius: var(--radius-card);
+  border-radius: var(--shape-card);
   background: var(--card-bg);
   box-shadow: var(--card-shadow);
   color: var(--text-primary);
@@ -77,7 +77,7 @@
   gap: 6px;
   padding: 6px 12px;
   border: 0;
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: transparent;
   color: var(--text-secondary);
   font: inherit;
@@ -188,7 +188,7 @@
   margin-bottom: 6px;
   padding: 10px;
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-panel);
+  border-radius: var(--shape-panel);
   background: var(--panel-bg);
   color: inherit;
   font: inherit;

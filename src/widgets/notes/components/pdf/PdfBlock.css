@@ -26,7 +26,7 @@
   background: var(--bg-card);
   color: var(--text-primary);
   border: var(--card-border);
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   box-shadow: var(--card-shadow);
 }
 
@@ -87,7 +87,7 @@
   gap: 8px;
   width: 100%;
   padding: 8px 12px;
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: var(--surface-2);
   color: var(--text-primary);
   font-size: 13px;
@@ -118,7 +118,7 @@
   background: var(--bg-card);
   color: var(--text-primary);
   border: var(--card-border);
-  border-radius: var(--radius-panel);
+  border-radius: var(--shape-panel);
 }
 
 .nq-pdf-problem > svg {
@@ -146,7 +146,7 @@
   width: 220px;
   padding: 7px 10px;
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: var(--surface-1);
   color: var(--text-primary);
   font: inherit;

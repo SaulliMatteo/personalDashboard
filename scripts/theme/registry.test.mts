@@ -58,8 +58,8 @@ assert.equal(resolveVariant(flags, "finto" as "notte"), "sì");
 for (const own of [null, false, ""]) assert.equal(resolveVariant({ ...flags, finto: own } as typeof flags, "finto" as "notte"), own);
 delete themes.finto;
 
-// I due ingressi importano i token, e nell'app stanno tra Tailwind e base.css.
-const cssImports = (file: string) => [...readFileSync(file, "utf8").matchAll(/^import "(\.[^"]+\.css)";/gm)].map((m) => m[1]);
+// I due ingressi importano i token, e nell'app stanno tra Tailwind e base.css (i @font-face di un tema stanno coi font, prima).
+const cssImports = (file: string) => [...readFileSync(file, "utf8").matchAll(/^import "(\.[^"]+\.css)";/gm)].map((m) => m[1]).filter((f) => !f.endsWith("/fonts.css"));
 assert.deepEqual(cssImports("src/main.tsx"), ["./styles/tailwind.css", "./themes/tokens.css", "./styles/base.css"]);
 assert.deepEqual(cssImports("src/pixy-main.tsx"), ["./themes/tokens.css"]);
 

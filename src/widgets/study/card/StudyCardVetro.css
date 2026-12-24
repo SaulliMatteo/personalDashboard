@@ -217,7 +217,7 @@
   width: 100%;
   padding: 8px 10px;
   border: 1px solid var(--glass-line);
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: var(--surface-1);
   color: var(--text-primary);
   font: inherit;
@@ -290,7 +290,7 @@
   width: 100%;
   padding: 7px 10px;
   border: var(--slot-border);
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: transparent;
   color: var(--text-secondary);
   font: inherit;
@@ -369,7 +369,7 @@
   flex: 0 0 auto;
   padding: 12px 14px 10px;
   border: var(--panel-border);
-  border-radius: var(--radius-panel);
+  border-radius: var(--shape-panel);
   background: var(--panel-bg);
   box-shadow: var(--card-inset);
 }

@@ -61,3 +61,8 @@
   --wb-ink: var(--dot-on);
   --wb-ink-dash: 0 6.4;
 }
+
+:root[data-theme="ipogeo"] .wb-glyph {
+  --wb-ink-w: 2.4;
+  --wb-ink: var(--text-primary);
+}

@@ -203,3 +203,22 @@
 :root[data-theme="fosforo"] .wbw-W p {
   font-size: 12px;
 }
+
+/* Ipogeo: il tratto inciso direttamente sulla pietra, senza riquadro. */
+:root[data-theme="ipogeo"] .widget.wbw-W {
+  gap: 18px;
+  padding: 20px;
+}
+
+:root[data-theme="ipogeo"] .wbw-W-art {
+  border: 0;
+  background: none;
+}
+
+:root[data-theme="ipogeo"] .wbw-W-art .wb-glyph {
+  width: 92%;
+}
+
+:root[data-theme="ipogeo"] .wbw-cap {
+  font-size: 13px;
+}

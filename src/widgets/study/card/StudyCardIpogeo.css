@@ -1,0 +1,421 @@
+/* Studio, tema Ipogeo (docs/mockup/temi/Tema Ipogeo.html, widget "study"). La lanterna si misura sulla card. */
+
+.widget.si {
+  container-type: size;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px 20px 16px;
+}
+
+.si-time,
+.si-cell-time,
+.si-wide-time {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+/* ---------- 1×1 ---------- */
+.widget.si--S {
+  padding: 0;
+}
+
+.si-cell {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 16px 8px 8px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.si-cell .lantern {
+  width: min(58cqw, 45cqh);
+}
+
+.si-cell-time {
+  font-size: min(40px, 24cqh, calc((100cqw - 28px) / (var(--chars) * 0.5)));
+}
+
+/* ---------- 2×1 (telefono) ---------- */
+.widget.si--W {
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+}
+
+.si--W > .lantern {
+  width: min(24cqw, 60cqh);
+}
+
+.si-wide {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.si-wide-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.si-wide-time {
+  font-size: min(46px, 44cqh, calc(52cqw / (var(--chars) * 0.5)));
+}
+
+.si-wide-what {
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-secondary);
+}
+
+.si-wide-what b {
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+/* ---------- Lanterna + pulsanti ---------- */
+.si-timer {
+  flex: 0 0 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.widget.si--M {
+  align-items: center;
+  justify-content: center;
+}
+
+/* il disegno è alto 1,23 volte la larghezza; sotto restano pulsanti e margini */
+.si--M .si-lantern {
+  width: min(70cqw, 300px, calc((100cqh - 96px) / 1.23));
+}
+
+.si--L .si-lantern {
+  width: min(42cqw, 300px, calc((100cqh - 96px) / 1.23));
+}
+
+.si--XL .si-lantern {
+  width: min(40cqw, 280px, 38cqh);
+}
+
+.si-time {
+  font-size: min(24cqw, calc(66cqw / (var(--chars) * 0.5)));
+}
+
+.si-phase {
+  margin-top: 2cqw;
+  padding: 1px 10px;
+  border-radius: 2px;
+  background: var(--panel-bg);
+  font-size: max(11.5px, 6cqw);
+}
+
+.si-subject {
+  max-width: 68cqw;
+  margin-top: 1.5cqw;
+  padding: 0 8px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--panel-bg);
+  font-size: max(11.5px, 5.6cqw);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-secondary);
+}
+
+.si-count {
+  margin-top: 1cqw;
+  padding: 0 8px;
+  border-radius: 2px;
+  background: var(--panel-bg);
+  font-size: max(11px, 5cqw);
+  color: var(--text-secondary);
+}
+
+.si-controls {
+  display: flex;
+  gap: 10px;
+}
+
+.si .study-btn {
+  width: 54px;
+  height: 40px;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: var(--btn-ghost-border);
+  border-radius: var(--cut-item);
+  background: var(--btn-ghost-bg);
+  color: var(--btn-ghost-fg);
+  cursor: pointer;
+  transition: transform 120ms ease, border-color 120ms ease;
+}
+
+.si .study-btn:hover {
+  border-color: var(--text-primary);
+}
+
+.si .study-btn:active {
+  transform: scale(0.96);
+}
+
+.si .study-btn--primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.si .study-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.si--W .study-btn {
+  width: 56px;
+  height: 48px;
+}
+
+/* ---------- Lanterna a sinistra, materie a destra ---------- */
+.si-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.si-subjects {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.si-subjects-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 4px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.si-subjects-total {
+  white-space: nowrap;
+  color: var(--text-primary);
+}
+
+.si-empty {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.si-row {
+  flex: 0 0 auto;
+  width: 100%;
+  padding: 6px 0 5px;
+  border: 0;
+  border-bottom: 1px solid var(--divider);
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.si-row:last-of-type {
+  border-bottom: 0;
+}
+
+.si-row:disabled {
+  cursor: default;
+}
+
+.si-row:not(:disabled):hover .si-row-name {
+  color: var(--accent);
+}
+
+.si-row.is-active .si-row-name {
+  font-weight: 700;
+}
+
+.si-row-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14.5px;
+}
+
+/* un seme, non un pallino */
+.si-row-dot {
+  flex: none;
+  width: 9px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--subject-color);
+}
+
+.si-row-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.si-row-time {
+  flex: none;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.si-muted {
+  color: var(--text-muted);
+}
+
+.si-others {
+  flex: 0 0 auto;
+  align-self: flex-start;
+  margin-top: 6px;
+  padding: 4px 10px;
+  border: var(--btn-ghost-border);
+  border-radius: var(--cut-item);
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.si-others:hover {
+  color: var(--text-primary);
+}
+
+.si-next {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+/* ---------- 3×3 ---------- */
+.si-head {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.si-head h2 {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 24px;
+  font-weight: var(--heading-weight);
+  line-height: 1.1;
+}
+
+.si-mode {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.si-cycles {
+  margin-left: auto;
+  font-size: 13.5px;
+}
+
+.si-week {
+  flex: none;
+}
+
+.si-week-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.si-week-total {
+  color: var(--text-primary);
+}
+
+/* tubi pieni con la cupola: qui si confrontano le altezze */
+.si-week-bars {
+  height: clamp(64px, 19cqh, 110px);
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.si-week-day {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 13px;
+  line-height: 1.2;
+  color: var(--text-secondary);
+}
+
+.si-week-area {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 44px;
+  min-height: 0;
+  display: flex;
+  align-items: flex-end;
+}
+
+.si-week-bar {
+  width: 100%;
+  min-height: 4px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--row-active-border);
+  border-radius: 50% 50% 4px 4px / min(14px, 50%) min(14px, 50%) 4px 4px;
+  background: var(--bar-off);
+}
+
+.si-week-day.is-today {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.si-week-day.is-today .si-week-bar {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+/* Card bassa: la lanterna rimpicciolisce ma i testi no, la materia lascia il posto al conto dei cicli. */
+@container (max-height: 300px) {
+  .si--M .si-subject {
+    display: none;
+  }
+}

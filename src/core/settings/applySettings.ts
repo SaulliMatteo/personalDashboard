@@ -1,4 +1,4 @@
-import { accentFor, type AppSettings } from "./schema";
+import { DEFAULT_SETTINGS, accentFor, type AppSettings } from "./schema";
 import type { ThemeMode } from "../theme/themes";
 
 /**
@@ -34,7 +34,9 @@ export function applySettingsToDocument(settings: AppSettings, mode: ThemeMode) 
   const accent = accentFor(settings, mode);
   if (accent) style.setProperty("--accent", accent);
   else style.removeProperty("--accent");
-  style.setProperty("--study-break", settings.studyBreakColor);
+  // Anche la pausa: finché l'utente non sceglie un colore suo, vale quello del tema.
+  if (settings.studyBreakColor === DEFAULT_SETTINGS.studyBreakColor) style.removeProperty("--study-break");
+  else style.setProperty("--study-break", settings.studyBreakColor);
 
   try {
     localStorage.setItem(THEME_CACHE_KEY, settings.theme);

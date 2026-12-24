@@ -69,7 +69,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius-panel);
+  border-radius: var(--shape-panel);
   border: var(--panel-border);
   background: var(--panel-bg);
 }

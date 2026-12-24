@@ -54,7 +54,7 @@
   display: flex;
   height: 360px;
   overflow: hidden;
-  border-radius: var(--radius-card);
+  border-radius: var(--shape-card);
   border: var(--card-border);
   background: var(--card-bg);
   box-shadow: var(--card-shadow);
@@ -76,7 +76,7 @@
   height: 36px;
   padding: 0 12px;
   border: var(--btn-ghost-border);
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: var(--btn-ghost-bg, transparent);
 
   color: var(--btn-ghost-fg);
@@ -100,7 +100,7 @@
 /* ---- Card generiche ---- */
 .companion-card {
   padding: 16px 18px;
-  border-radius: var(--radius-card);
+  border-radius: var(--shape-card);
   border: var(--card-border);
   background: var(--card-bg);
   box-shadow: var(--card-shadow);
@@ -161,7 +161,7 @@
   padding: 12px 14px;
   border: 1px solid var(--border-subtle);
   /* schede su più righe: rettangoli smussati, non le pillole di --radius-item (Opaco e Fosforo) */
-  border-radius: var(--radius-panel);
+  border-radius: var(--shape-panel);
   background: var(--surface-1);
   text-align: left;
   cursor: pointer;
@@ -195,7 +195,7 @@
   flex-wrap: wrap;
   gap: 4px;
   padding: 4px;
-  border-radius: var(--radius-card);
+  border-radius: var(--shape-card);
   border: var(--card-border);
   background: var(--card-bg);
   box-shadow: var(--card-shadow);
@@ -207,7 +207,7 @@
   height: 34px;
   padding: 0 12px;
   border: 0;
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: transparent;
   color: var(--text-secondary);
   font-family: inherit;
@@ -346,7 +346,7 @@
   height: 30px;
   padding: 0 11px;
   border: var(--btn-ghost-border);
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: var(--btn-ghost-bg, transparent);
   color: var(--btn-ghost-fg);
   font-family: inherit;
@@ -404,7 +404,7 @@
   min-height: 34px;
   padding: 6px 10px 6px 7px;
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: var(--surface-1);
   color: var(--text-primary);
   font-family: inherit;
@@ -454,7 +454,7 @@
   align-items: center;
   gap: 8px;
   padding: 8px 8px 8px 10px;
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: var(--surface-1);
   transition: opacity 150ms ease;
 }
@@ -570,7 +570,7 @@
   max-width: 50%;
   padding: 4px 8px;
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: var(--surface-2);
   color: var(--text-primary);
   font: inherit;

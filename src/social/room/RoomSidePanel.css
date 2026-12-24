@@ -9,7 +9,7 @@
   flex-direction: column;
   overflow: hidden;
   border: var(--card-border);
-  border-radius: var(--radius-card);
+  border-radius: var(--shape-card);
   background: var(--card-bg);
   box-shadow: var(--card-shadow);
 }

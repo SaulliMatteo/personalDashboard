@@ -9,7 +9,7 @@
   --cone-spread: 25;
 
   position: relative;
-  border-radius: var(--radius-card);
+  border-radius: var(--shape-card);
   isolation: isolate;
   transform: var(--card-transform) translate3d(0, 0, 0.01px);
   display: grid;

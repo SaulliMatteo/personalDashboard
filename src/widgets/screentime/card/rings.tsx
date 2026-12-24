@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { RingClass, RingColor, RingPart } from "./ringParts";
 
 /**
@@ -145,6 +145,20 @@ export function RingFosforo(props: RingProps) {
     return <circle key={i} cx={50 + Math.cos(a) * 43} cy={50 + Math.sin(a) * 43} r="3.1" fill={fill} />;
   });
   return <Frame {...props} ring={dots} />;
+}
+
+/** Ipogeo: niente anello, il numero e sotto la giornata divisa in pezzi (Tema Ipogeo.html, `split`). */
+export function RingIpogeo({ parts, label, children }: RingProps) {
+  const empty = !parts.some((p) => p.value > 0);
+  return (
+    <div className="stw-ring stw-ring--split" role="img" aria-label={label}>
+      {children && <div className="stw-ring-val">{children}</div>}
+      <div className="stw-split" aria-hidden="true">
+        {empty && <span className="st-seg is-off" style={{ "--v": 1 } as CSSProperties} />}
+        {parts.map((p, i) => p.value > 0 && <span key={i} className={`st-seg is-${p.cls}`} style={{ "--v": p.value } as CSSProperties} />)}
+      </div>
+    </div>
+  );
 }
 
 /** Vetro: un tubo con i due fili chiari del vetro, dentro e fuori. */

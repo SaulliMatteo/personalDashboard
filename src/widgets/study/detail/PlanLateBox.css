@@ -43,7 +43,7 @@
   align-items: center;
   min-height: 36px;
   padding: 0 14px;
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   border: var(--plan-hi-ghost-border);
   color: var(--plan-hi-fg);
   font-size: 13px;

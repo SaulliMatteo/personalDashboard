@@ -40,7 +40,7 @@
   min-height: 34px;
   padding: 6px 14px;
   border: 0;
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: transparent;
   color: var(--text-secondary);
   font: inherit;
@@ -118,7 +118,7 @@
   display: grid;
   place-items: center;
   border: var(--btn-ghost-border);
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: var(--btn-ghost-bg, transparent);
   color: var(--text-primary);
   font: inherit;
@@ -135,7 +135,7 @@
   min-height: 38px;
   padding: 8px 16px;
   border: var(--btn-ghost-border);
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: var(--btn-ghost-bg);
   color: var(--btn-ghost-fg);
   font: inherit;
@@ -177,7 +177,7 @@
   gap: 12px;
   padding: 16px 18px;
   border: var(--card-border);
-  border-radius: var(--radius-card);
+  border-radius: var(--shape-card);
   background: var(--card-bg);
   box-shadow: var(--card-shadow);
 }
@@ -247,7 +247,7 @@
 /* Giorni che Android non aveva più: avviso sopra la settimana, tratteggio sopra la colonna. */
 .stp-gap {
   display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px;
-  border-radius: var(--radius-panel); border: 1.5px dashed var(--divider);
+  border-radius: var(--shape-panel); border: 1.5px dashed var(--divider);
   font-size: 13px; line-height: 1.5; color: var(--text-secondary);
 }
 .stp-gap svg { flex: none; margin-top: 2px; color: var(--text-muted); }
@@ -392,7 +392,7 @@
   overflow-y: auto;
   padding: 6px;
   border: var(--modal-border);
-  border-radius: var(--radius-panel);
+  border-radius: var(--shape-panel);
   background: var(--modal-bg);
   box-shadow: var(--shadow-pop);
 }
@@ -406,7 +406,7 @@
   gap: 8px;
   padding: 6px 10px;
   border: 0;
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: transparent;
   color: var(--text-primary);
   font: inherit;
@@ -608,7 +608,7 @@
   display: flex;
   flex-direction: column;
   border: var(--modal-border);
-  border-radius: var(--radius-card);
+  border-radius: var(--shape-card);
   background: var(--modal-bg);
   color: var(--text-primary);
   box-shadow: var(--shadow-pop);
@@ -653,7 +653,7 @@
   min-height: 38px;
   padding: 6px 10px;
   border: var(--btn-ghost-border);
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: var(--btn-ghost-bg, var(--surface-1));
   color: var(--text-primary);
   font: inherit;
@@ -715,7 +715,7 @@
   position: relative;
   min-height: 38px;
   padding: 8px 16px;
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   font: inherit;
   font-size: 13px;
   cursor: pointer;
@@ -863,7 +863,7 @@
 :root[data-theme="fosforo"] .stp-card .st-day,
 :root[data-theme="fosforo"] .stp-week-plot {
   padding: 8px;
-  border-radius: var(--radius-panel);
+  border-radius: var(--shape-panel);
   background: var(--display-texture), var(--display-bg);
 }
 
@@ -908,7 +908,7 @@
   align-items: start;
   width: 100%;
   padding: 12px 14px;
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   border: 1px solid var(--divider);
   background: color-mix(in srgb, var(--surface-1) 70%, transparent);
   font: inherit;
@@ -963,7 +963,7 @@
   align-items: center;
   gap: 10px;
   padding: 10px 12px;
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: color-mix(in srgb, var(--st-warn) 12%, transparent);
   font-size: 13.5px;
   line-height: 1.4;
@@ -1000,7 +1000,7 @@
   min-height: 38px;
   padding: 6px 10px;
   border: var(--btn-ghost-border);
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: var(--btn-ghost-bg, var(--surface-1));
   color: var(--text-primary);
   font: inherit;

@@ -2,6 +2,7 @@ import type { ComponentType } from "react";
 import type { ThemeVariants } from "../../../core/theme/variants";
 import { FtCellFosforo, FtCellNotte, FtCellOpaco } from "./FtCellSignal";
 import FtCellQuaderno from "./FtCellQuaderno";
+import FtCellIpogeo from "./FtCellIpogeo";
 
 /**
  * Cella 1×1 del File transfer (widget-1x1.html): Notte, Opaco e Fosforo condividono la
@@ -15,4 +16,5 @@ export const FT_CELLS: ThemeVariants<ComponentType> = {
   fosforo: FtCellFosforo,
   // Vetro usa quella di Notte: con i suoi token basta (docs/TEMI.md).
   vetro: FtCellNotte,
+  ipogeo: FtCellIpogeo,
 };

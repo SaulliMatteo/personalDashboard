@@ -100,6 +100,23 @@ export function NotesCardVetro({ size }: CardProps) {
   );
 }
 
+/** Ipogeo, 1×1: il numero in gotico e l'etichetta (Tema Ipogeo.html, "notes"); 3×1 e 2×2 a righe separate da un filo. */
+export function NotesCardIpogeo({ size }: CardProps) {
+  const data = useNotesCard();
+  return (
+    <Shell theme="ipogeo" size={size} data={data} label={size === "S" ? `Note: ${countText(data)}` : undefined}>
+      {size === "S" ? (
+        <div className="nc-s-mini">
+          <div className="nc-big">{countText(data)}</div>
+          <small>{data.countLabel}</small>
+        </div>
+      ) : (
+        <Body size={size} data={data} quickIcon limit={4} />
+      )}
+    </Shell>
+  );
+}
+
 /** Opaco, 1×1: il numero gigante sul pigmento "carta". */
 export function NotesCardOpaco({ size }: CardProps) {
   const data = useNotesCard();

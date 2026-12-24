@@ -244,6 +244,7 @@
   --card-border: 0;
   --card-shadow: var(--postit-shadow);
   --radius-card: 3px;
+  --shape-card: var(--radius-card);
   --card-transform: rotate(-1.2deg);
 }
 

@@ -16,7 +16,7 @@
   --font-flavor: "Grenze Gotisch Variable", Georgia, serif;
   --title-weight: 500;
   --heading-weight: 500;
-  --body-size: 16px;
+  --body-size: 14.5px;
   --line-height: 1.45;
 
   --bg: #1C1A21;
@@ -45,14 +45,17 @@
   --bg-card: #131116;
   --card-bg: rgba(18, 16, 21, 0.93);
   --card-border: 1.5px solid #77717C;
-  --card-shadow: none;
+  --card-shadow: inset 0 0 0 4px var(--bg-card), inset 0 0 0 5px var(--frame-thread);
   --card-transform: none;
   --radius-card: 14px;
   /* Gli angoli alternati di card e pulsanti (frame.css): i raggi qui sopra restano un numero solo, servono ai calcoli. */
   --cut-card: 3px 18px 3px 18px;
   --cut-card-flip: 18px 3px 18px 3px;
   --cut-item: 2px 12px 2px 12px;
-  /* il filo dentro la cornice */
+  --shape-card: var(--cut-card);
+  --shape-panel: var(--cut-item);
+  --shape-item: 2px 10px 2px 10px;
+  /* il filo dentro la cornice; nei riquadri delle pagine è un'ombra interna */
   --frame-thread: #37333D;
   --widget-padding: 20px;
   /* lo stemma sporge 17px sopra la card */
@@ -88,6 +91,8 @@
   --accent-strong: color-mix(in srgb, var(--accent) 72%, #FFFFFF);
   --on-accent: #24100A;
   --accent-2: #B3A9BD;
+  /* la pausa ha il lilla delle falene; se l'utente sceglie un colore suo vince quello */
+  --study-break: #B3A9BD;
   --success: #9FC4A6;
   --success-text: #9FC4A6;
   /* ritardo e urgenza: sempre insieme a un testo o a una forma */
@@ -109,10 +114,10 @@
   --chip-bg: var(--accent-soft);
   --chip-fg: var(--accent-strong);
   --slot-border: 1.5px dashed #77717C;
-  --slot-bg: rgba(221, 215, 202, 0.06);
+  --slot-bg: color-mix(in srgb, var(--bg-card) 78%, transparent);
   --slot-fg: #DDD7CA;
   --slot-gap: 6px;
-  --slot-font-size: 15px;
+  --slot-font-size: 13.5px;
   --slot-weight: 400;
   --slot-svg-display: block;
   --slot-svg-stroke: 1.6;
@@ -315,7 +320,7 @@
   --font-flavor: "Grenze Gotisch Variable", Georgia, serif;
   --title-weight: 500;
   --heading-weight: 500;
-  --body-size: 16px;
+  --body-size: 14.5px;
   --line-height: 1.45;
 
   --bg: #A9C7B2;
@@ -344,14 +349,17 @@
   --bg-card: #EFF5E5;
   --card-bg: rgba(240, 246, 230, 0.985);
   --card-border: 1.5px solid #34594C;
-  --card-shadow: none;
+  --card-shadow: inset 0 0 0 4px var(--bg-card), inset 0 0 0 5px var(--frame-thread);
   --card-transform: none;
   --radius-card: 14px;
   /* Gli angoli alternati di card e pulsanti (frame.css): i raggi qui sopra restano un numero solo, servono ai calcoli. */
   --cut-card: 3px 18px 3px 18px;
   --cut-card-flip: 18px 3px 18px 3px;
   --cut-item: 2px 12px 2px 12px;
-  /* il filo dentro la cornice */
+  --shape-card: var(--cut-card);
+  --shape-panel: var(--cut-item);
+  --shape-item: 2px 10px 2px 10px;
+  /* il filo dentro la cornice; nei riquadri delle pagine è un'ombra interna */
   --frame-thread: #8FB09C;
   --widget-padding: 20px;
   /* lo stemma sporge 17px sopra la card */
@@ -387,6 +395,8 @@
   --accent-strong: color-mix(in srgb, var(--accent) 80%, #000000);
   --on-accent: #F3F9E6;
   --accent-2: #4C4576;
+  /* la pausa ha il lilla delle falene; se l'utente sceglie un colore suo vince quello */
+  --study-break: #4C4576;
   --success: #17573A;
   --success-text: #17573A;
   /* ritardo e urgenza: sempre insieme a un testo o a una forma */
@@ -408,10 +418,10 @@
   --chip-bg: var(--accent-soft);
   --chip-fg: var(--accent-strong);
   --slot-border: 1.5px dashed #34594C;
-  --slot-bg: rgba(11, 33, 27, 0.06);
+  --slot-bg: color-mix(in srgb, var(--bg-card) 78%, transparent);
   --slot-fg: #0B211B;
   --slot-gap: 6px;
-  --slot-font-size: 15px;
+  --slot-font-size: 13.5px;
   --slot-weight: 400;
   --slot-svg-display: block;
   --slot-svg-stroke: 1.6;

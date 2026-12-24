@@ -33,6 +33,12 @@
   --st-neutral: color-mix(in srgb, var(--text-muted) 45%, transparent);
 }
 
+/* Ipogeo: luce (focus), lilla delle falene (svago), guscio (altro). */
+:root[data-theme="ipogeo"] {
+  --st-fun: var(--accent-2);
+  --st-neutral: var(--row-active-border);
+}
+
 /* Un pezzo colorato (barre, colonne, pallini). */
 .st-seg {
   display: block;
@@ -43,6 +49,7 @@
 .st-seg.is-focus { --c: var(--st-focus); }
 .st-seg.is-fun { --c: var(--st-fun); }
 .st-seg.is-neutral { --c: var(--st-neutral); }
+.st-seg.is-warn { --c: var(--st-warn); }
 :root[data-theme="quaderno"] .st-seg.is-neutral { background: repeating-linear-gradient(-45deg, var(--accent) 0 1.5px, transparent 1.5px 4px); }
 :root[data-theme="quaderno"] .st-seg.is-fun { background: repeating-linear-gradient(45deg, var(--st-fun) 0 2px, transparent 2px 3.5px); }
 :root[data-theme="fosforo"] .st-seg { background: radial-gradient(circle, var(--c) 2.2px, transparent 2.6px) 0 0 / 7px 7px repeat; }
@@ -297,7 +304,7 @@
 .stw-na p { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--text-secondary); }
 .stw-na svg { color: var(--text-muted); }
 .stw-grant {
-  align-self: flex-start; min-height: 32px; padding: 5px 12px; border: 0; border-radius: var(--radius-item);
+  align-self: flex-start; min-height: 32px; padding: 5px 12px; border: 0; border-radius: var(--shape-item);
   background: var(--btn-primary-bg); color: var(--btn-primary-fg); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
 }
 
@@ -382,6 +389,22 @@
 :root[data-theme="vetro"] .stw-moment { border-radius: 12px; padding: 2px; background: var(--st-track); }
 :root[data-theme="vetro"] .stw-moment > .st-seg { border-radius: 10px; }
 
+/* IPOGEO: la giornata è una striscia di pezzi staccati; le barre sono radici (themes/ipogeo/controls.css), i momenti
+   sono tubi pieni con la cupola, perché si confrontano le altezze. */
+:root[data-theme="ipogeo"] .stw { padding: 18px 18px 14px; }
+:root[data-theme="ipogeo"] .stw-split { gap: 3px; height: 9px; border-radius: 0; background: transparent; }
+:root[data-theme="ipogeo"] .stw-split > .st-seg { border-radius: 4px; }
+:root[data-theme="ipogeo"] .stw-split > .is-off { background: var(--st-track); }
+:root[data-theme="ipogeo"] .stw-legend i { width: 9px; height: 12px; }
+:root[data-theme="ipogeo"] .stw-moment,
+:root[data-theme="ipogeo"] .st-hour { border-radius: 0; background: linear-gradient(var(--st-track), var(--st-track)) 0 100% / 100% 1.5px no-repeat; }
+/* la cupola sta sul pezzo più in alto */
+:root[data-theme="ipogeo"] :is(.stw-moment, .st-hour) > .st-seg:last-child { border-radius: 50% 50% 0 0 / min(9px, 100%) min(9px, 100%) 0 0; }
+:root[data-theme="ipogeo"] .stw--S .stw-ring { width: min(156px, 100cqw - 12px); }
+:root[data-theme="ipogeo"] .stw--S .stw-ring-val .stw-clock { font-size: min(34cqw, 48px); }
+.stw-ring--split { aspect-ratio: auto; display: flex; flex-direction: column; gap: 6px; }
+.stw-ring--split .stw-ring-val { position: static; }
+
 /* ---------- "Prima lo studio": righe delle materie (pagina e schermata di blocco, docs/mockup/widget/prima-lo-studio.html) ---------- */
 /* --c = colore scelto dall'utente per la materia (impostato in linea); senza, il focus del tema. */
 .psl-goals { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 11px; }
@@ -400,3 +423,14 @@
 :root[data-theme="quaderno"] .psl-goals .stw-bar { border-color: var(--c); }
 :root[data-theme="quaderno"] .psl-goals .stw-bar > i { background: repeating-linear-gradient(-45deg, var(--c) 0 1.5px, transparent 1.5px 4px); }
 :root[data-theme="fosforo"] .psl-goals .stw-bar > i { background: radial-gradient(circle, var(--c) 2.2px, transparent 2.6px) 0 50% / 7px 7px repeat-x; }
+
+/* Ipogeo: nella 1×1 il titolo gotico va a capo invece di uscire dalla card. */
+:root[data-theme="ipogeo"] .stw--S .stw-title {
+  font-size: 17px;
+  white-space: normal;
+}
+
+/* Ipogeo: la radice (controls.css) tiene il colore della materia e quello del dispositivo. */
+:root[data-theme="ipogeo"] .psl-goals .stw-bar > i { --root: var(--c); }
+:root[data-theme="ipogeo"] .stw-dev .stw-bar > i { --root: var(--text-secondary); }
+:root[data-theme="ipogeo"] .stw-dev.is-here .stw-bar > i { --root: var(--st-focus); }

@@ -4,7 +4,7 @@
   max-width: 100%;
   overflow: hidden;
   border: var(--card-border);
-  border-radius: var(--radius-panel);
+  border-radius: var(--shape-panel);
   background: var(--card-bg);
   color: var(--text-primary);
   text-align: left;
@@ -78,7 +78,7 @@
   height: 32px;
   padding: 0 12px;
   border: var(--btn-ghost-border);
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: var(--btn-ghost-bg, var(--surface-2));
   color: var(--btn-ghost-fg, var(--text-primary));
   font: 600 max(12.5px, var(--fs-min)) var(--font-family);

@@ -17,7 +17,7 @@ function Bar({ value, hot = false, label }: { value: number | null; hot?: boolea
       aria-valuenow={label && value != null ? Math.round(v) : undefined}
       aria-hidden={label ? undefined : true}
     >
-      <i />
+      {value != null && <i />}
     </div>
   );
 }

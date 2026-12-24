@@ -1,0 +1,51 @@
+/* File transfer 1×1, tema Ipogeo. */
+
+.widget.ftc-i {
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 18px 12px 12px;
+  text-align: center;
+}
+
+.ftc-i .ftc-title {
+  max-width: 100%;
+  font-size: 13px;
+}
+
+.ftc-i .ftc-num {
+  font-size: min(36px, 22cqw, 30cqh);
+}
+
+.ftc-i:not(.is-online) .ftc-num {
+  color: var(--text-secondary);
+}
+
+.ftc-i-count {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+/* un seme, acceso quando il server è acceso */
+.ftc-i .ftc-dot {
+  width: 9px;
+  height: 12px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--row-active-border);
+  background: transparent;
+}
+
+.ftc-i.is-online .ftc-dot {
+  border-color: var(--accent);
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+}
+
+@container (max-height: 104px) {
+  .ftc-i .ftc-title {
+    display: none;
+  }
+}

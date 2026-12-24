@@ -26,7 +26,7 @@
   width: 100%;
   padding: 7px 10px;
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: var(--surface-1);
   color: var(--text-primary);
   font: inherit;
@@ -54,7 +54,7 @@
   height: 32px;
   padding: 0;
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   color: var(--text-secondary);
   font-size: 18px;
 }

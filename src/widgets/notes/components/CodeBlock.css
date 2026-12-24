@@ -24,7 +24,7 @@
   position: relative;
   margin: 0.4em 0 0.8em;
   border: 1px solid var(--code-border);
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: var(--code-bg);
   color: var(--code-ink);
   font-family: var(--code-font);
@@ -78,7 +78,7 @@
 .nq-code-lang {
   padding: 2px 4px;
   border: 0;
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: transparent;
   color: var(--code-muted);
   font: inherit;
@@ -108,7 +108,7 @@
   align-items: center;
   gap: 4px;
   padding: 3px 6px;
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   color: var(--code-muted);
   cursor: pointer;
 }

@@ -60,7 +60,7 @@
   padding: 0 12px;
 
   border: 0;
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: transparent;
   color: var(--nav-fg);
 
@@ -109,7 +109,7 @@
 
 .sidebar-goal {
   padding: 14px;
-  border-radius: var(--radius-panel);
+  border-radius: var(--shape-panel);
   border: var(--panel-border);
   background: var(--panel-bg);
 }
@@ -240,7 +240,7 @@
   gap: 12px;
   padding: 0 10px;
   border-radius: var(--cut-item);
-  font-size: 17px;
+  font-size: 15px;
 }
 
 :root[data-theme="ipogeo"] .nav-item.active {
@@ -290,12 +290,12 @@
 }
 
 :root[data-theme="ipogeo"] .sidebar-goal-label {
-  font-size: 16px;
+  font-size: 14px;
 }
 
 :root[data-theme="ipogeo"] .sidebar-goal-values .sidebar-goal-label {
   order: 2;
-  font-size: 15px;
+  font-size: 13px;
 }
 
 :root[data-theme="ipogeo"] .sidebar-goal-done {

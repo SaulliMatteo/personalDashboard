@@ -474,7 +474,7 @@
   flex-direction: column;
   gap: 12px;
   padding: 20px;
-  border-radius: var(--radius-card);
+  border-radius: var(--shape-card);
   background: var(--guard-dialog-bg);
   border: var(--guard-dialog-border);
   box-shadow: var(--guard-dialog-shadow);

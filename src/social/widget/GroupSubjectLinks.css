@@ -6,7 +6,7 @@
   gap: 10px;
   padding: 14px 16px;
   border: var(--group-soon-border);
-  border-radius: var(--radius-panel);
+  border-radius: var(--shape-panel);
 }
 
 .gsl-head {
@@ -26,7 +26,7 @@
   align-items: center;
   gap: 10px;
   padding: 10px 12px;
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: var(--accent-soft);
   font-size: 13px;
 }

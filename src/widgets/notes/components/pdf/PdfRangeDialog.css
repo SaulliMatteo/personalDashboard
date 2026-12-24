@@ -58,7 +58,7 @@
   width: 64px;
   padding: 4px 6px;
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: var(--surface-1);
   color: var(--text-primary);
   font: inherit;

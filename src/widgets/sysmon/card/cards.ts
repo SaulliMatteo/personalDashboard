@@ -1,7 +1,7 @@
 import type { ComponentType } from "react";
 import type { ThemeVariants } from "../../../core/theme/variants";
 import { ChartFosforo, ChartNotte, ChartOpaco, ChartQuaderno, type ChartProps } from "./charts";
-import { GaugeFosforo, GaugeNotte, GaugeOpaco, GaugeQuaderno, type GaugeProps } from "./gauges";
+import { GaugeFosforo, GaugeIpogeo, GaugeNotte, GaugeOpaco, GaugeQuaderno, type GaugeProps } from "./gauges";
 
 /**
  * Le parti del Monitor di sistema che cambiano forma col tema (docs/mockup/temi/sysmon.html). Barre, tessere e
@@ -14,6 +14,7 @@ export const SYSMON_GAUGES: ThemeVariants<ComponentType<GaugeProps>> = {
   fosforo: GaugeFosforo,
   // Vetro usa quelli di Notte: con i suoi token bastano (docs/TEMI.md).
   vetro: GaugeNotte,
+  ipogeo: GaugeIpogeo,
 };
 
 export const SYSMON_CHARTS: ThemeVariants<ComponentType<ChartProps>> = {
@@ -22,4 +23,6 @@ export const SYSMON_CHARTS: ThemeVariants<ComponentType<ChartProps>> = {
   quaderno: ChartQuaderno,
   fosforo: ChartFosforo,
   vetro: ChartNotte,
+  // Ipogeo: linea con velo, come nel mockup; i colori vengono dai token.
+  ipogeo: ChartNotte,
 };

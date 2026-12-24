@@ -136,6 +136,20 @@ export function GlassDial({ size, progress, children }: DialProps) {
   );
 }
 
+/** Ipogeo: un filo di radice in cerchio e sopra la parte accesa, spessa e tonda (Tema Ipogeo.html, `ring`). */
+export function RootDial({ size, progress, children }: DialProps) {
+  const p = Math.min(1, Math.max(0, progress)) * 100;
+  return (
+    <div className="dial root-dial" style={{ width: size, height: size }}>
+      <svg className="dial-svg" viewBox="0 0 120 120" aria-hidden="true">
+        <circle className="root-dial-track" cx="60" cy="60" r="54" />
+        {p > 0 && <circle className="root-dial-ink" cx="60" cy="60" r="54" pathLength={100} strokeDasharray={`${p} 100`} transform="rotate(-90 60 60)" />}
+      </svg>
+      <div className="dial-center">{children}</div>
+    </div>
+  );
+}
+
 /** Spessore dell'anello di Opaco: lo stesso della barra .so-bar del widget. */
 const RING_STROKE = 16;
 

@@ -67,7 +67,7 @@
   flex-direction: column;
   gap: 10px;
   padding: 12px;
-  border-radius: var(--radius-panel);
+  border-radius: var(--shape-panel);
   background: var(--surface-1);
 }
 
@@ -117,7 +117,7 @@
   width: 56px;
   background: var(--modal-bg);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   padding: 5px 6px;
   color: var(--text-primary);
   font-size: 13px;
@@ -128,7 +128,7 @@
   display: flex;
   gap: 4px;
   background: var(--surface-1);
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   padding: 3px;
 }
 
@@ -180,7 +180,7 @@
 
   background: var(--surface-1);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   padding: 5px 6px;
 
   color: var(--text-primary);
@@ -216,7 +216,7 @@
 
   background: var(--card-bg);
   border: var(--card-border);
-  border-radius: var(--radius-card);
+  border-radius: var(--shape-card);
   box-shadow: var(--shadow-pop);
 }
 
@@ -284,7 +284,7 @@
   min-width: 140px;
   background: var(--surface-1);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   padding: 7px 10px;
   color: var(--text-primary);
   font: inherit;
@@ -376,7 +376,7 @@
 :root[data-compact] .study-plan-day {
   width: auto;
   height: 44px;
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   border: 1.5px solid var(--border-subtle);
   font-size: 15px;
   font-weight: 700;

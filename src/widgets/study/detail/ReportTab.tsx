@@ -209,7 +209,7 @@ function ReportTab() {
                   {archived && <span className="study-archived-tag">archiviata</span>}
                 </span>
                 <span className="study-report-row-bar">
-                  <span style={{ width: `${Math.max(2, share * 100)}%`, background: color }} />
+                  <span style={{ width: `${Math.max(2, share * 100)}%`, "--root": color } as CSSProperties} />
                 </span>
                 <span className="study-report-row-time">{formatHoursMinutes(seconds)}</span>
                 <span className="study-report-row-share">{Math.round(share * 100)}%</span>

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import "./frame.css";
+import "./controls.css";
 
 /** Gli stemmi del mockup: `bg` è pieno del colore della card, `on` è la parte accesa. */
 const CRESTS = {

@@ -243,3 +243,28 @@
 .ftw--M .ftw-main {
   margin-top: 16px;
 }
+
+/* Ipogeo: numero nel colore del testo; lo stato acceso è un seme di luce. */
+:root[data-theme="ipogeo"] .widget.ftw {
+  --ft-num-size: 44px;
+  --ft-pad: 20px;
+}
+
+:root[data-theme="ipogeo"] .ftw-num {
+  color: var(--text-primary);
+}
+
+:root[data-theme="ipogeo"] .ftw-status .ftw-dot {
+  width: 9px;
+  height: 12px;
+}
+
+:root[data-theme="ipogeo"] .ftw.is-online .ftw-dot {
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+}
+
+:root[data-theme="ipogeo"] .ftw-toggle {
+  width: 54px;
+  height: 40px;
+}

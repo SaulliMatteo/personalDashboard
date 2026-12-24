@@ -36,7 +36,7 @@
   min-height: 38px;
   padding: 6px 10px;
   border: var(--btn-ghost-border);
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: var(--btn-ghost-bg, var(--surface-1));
   color: var(--text-primary);
   font: inherit;
@@ -51,7 +51,7 @@
   min-height: 38px;
   padding: 8px 14px;
   border: var(--btn-ghost-border);
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: var(--btn-ghost-bg);
   color: var(--btn-ghost-fg);
   font: inherit;
@@ -66,7 +66,7 @@
   min-width: 0;
   padding: 16px 18px;
   border: var(--card-border);
-  border-radius: var(--radius-card);
+  border-radius: var(--shape-card);
   background: var(--card-bg);
   box-shadow: var(--card-shadow);
 }
@@ -263,7 +263,7 @@
   min-height: 38px;
   padding: 6px 12px;
   border: var(--btn-ghost-border);
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: var(--btn-ghost-bg, var(--surface-1));
   color: var(--text-primary);
   font: inherit;
@@ -451,6 +451,6 @@
 
 :root[data-theme="fosforo"] .smp-chart-box {
   padding: 8px;
-  border-radius: var(--radius-panel);
+  border-radius: var(--shape-panel);
   background: var(--display-texture), var(--display-bg);
 }

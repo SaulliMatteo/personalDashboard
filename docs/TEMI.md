@@ -147,9 +147,10 @@ Quasi tutto sta in `src/themes/<id>/`. Prima il mockup approvato in `docs/mockup
    dell'altra (`…[data-mode="…"]`) e i `--preview-<id>-*` per Aspetto; un `@import` in `src/themes/tokens.css`.
    Contrasto: 4,5:1 per i testi, 3:1 per bordi e simboli che portano informazione. I token nuovi hanno un default in
    `base.css` se li usa anche CSS che vale per altri temi. `--radius-card/panel/item` restano **un numero solo** (altrove
-   finiscono in `calc()` e `min()`): angoli diversi tra loro vanno in token a parte (Ipogeo: `--cut-card`, `--cut-card-flip`,
-   `--cut-item`).
+   finiscono in `calc()` e `min()`). La forma degli angoli la dà `--shape-card/panel/item` (di base uguale al raggio): i
+   componenti scrivono `border-radius: var(--shape-…)`, e un tema può metterci quattro angoli diversi.
 3. **Font**: pacchetto `@fontsource` importato in `src/main.tsx` e `src/pixy-main.tsx`, solo i pesi usati.
+   Se il font è molto più piccolo degli altri, un `fonts.css` del tema con gli stessi file e `size-adjust` (Ipogeo).
 4. **Da non fare a mano**: temi ammessi e splash in `index.html`, scelta e anteprima in Aspetto escono dal registro.
    **Cornice delle card** (facoltativa): un componente in `src/themes/<id>/`, con la voce in `src/themes/frames.ts`. Lo monta
    `WidgetFrame` e riceve l'id del widget (da `WidgetView`); può sporgere dal bordo e non prende i clic. `::before` e
@@ -162,7 +163,7 @@ Quasi tutto sta in `src/themes/<id>/`. Prima il mockup approvato in `docs/mockup
    tema scritta apposta. Tutte le taglie, la 1×1, le pagine di dettaglio, il telefono, Pixy sul desktop (`--desk-*`).
 7. **Fine**: togli `base` da `theme.ts`; il compilatore pretende ogni voce rimasta. Aggiorna il numero dei temi in
    `CLAUDE.md` e qui.
-8. **Prove**: `tokens.mjs --ref dev` (gli altri temi identici), `registry`, `effects`, `sounds` e `ipogeo.test.mts` in
+8. **Prove**: `tokens.mjs --ref dev` (gli altri temi identici), `registry`, `effects`, `sounds`, `ipogeo` e `lantern.test.mts` in
    `scripts/theme/` (l'elenco dei temi senza suoni è in `sounds.test.mts`), build e lint; dal vivo ogni widget e pagina,
    giorno e notte, computer e telefono.
 
@@ -176,6 +177,12 @@ Sesto tema, dal mockup `docs/mockup/temi/Tema Ipogeo.html`; finché ha `base: "n
   della finestra (circa 20 ms a 1920×1080), poi è un'immagine ferma. I colori sono i token `--cave-*`.
 - Card: angoli alternati, doppio filo e uno stemma diverso per ogni widget. Un widget nuovo va aggiunto a `BY_WIDGET` in
   `Frame.tsx`, altrimenti ha la cornice ma non lo stemma.
+- `controls.css` (lo importa `Frame.tsx`) dà la forma a linguette, interruttori, pulsanti, titoli, etichette e barre di tutte
+  le pagine. Una linguetta o un'etichetta nuova va aggiunta ai suoi elenchi di classi. Un testo che sta direttamente sulla
+  città, fuori da un riquadro, prende lì un fondo pieno.
+- Lanterna dello Studio (`study/components/dial/`): il liquido è la fase, una lucciola per ciclo finito (al massimo 4, il
+  conto è scritto accanto), col cronometro si riempie in un'ora, in pausa è ferma. Conti in `lanternLevel.ts`.
+- Un avanzamento è una radice (linea con un punto in fondo), un confronto di altezze è un tubo pieno.
 - `--cave-light` (la luce) di giorno quasi non si vede sulle card: sempre col contorno `--cave-light-line`.
 
 ## Prova dei token

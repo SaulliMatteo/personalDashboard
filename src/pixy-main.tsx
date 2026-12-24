@@ -11,9 +11,7 @@ import "@fontsource-variable/outfit";
 import "@fontsource-variable/plus-jakarta-sans";
 // Ipogeo: Grenze Gotisch per titoli e numeri, Alegreya Sans (solo i pesi usati) per il testo.
 import "@fontsource-variable/grenze-gotisch";
-import "@fontsource/alegreya-sans/400.css";
-import "@fontsource/alegreya-sans/500.css";
-import "@fontsource/alegreya-sans/700.css";
+import "./themes/ipogeo/fonts.css";
 
 import "./themes/tokens.css";
 

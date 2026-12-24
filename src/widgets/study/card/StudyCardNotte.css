@@ -176,7 +176,7 @@
   flex: 0 0 auto;
   width: 100%;
   padding: 10px 12px;
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   border: 1px solid transparent;
   background: transparent;
   color: var(--text-primary);
@@ -257,7 +257,7 @@
   width: 100%;
   padding: 8px 12px;
   border: var(--slot-border);
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: transparent;
   color: var(--text-secondary);
   font-size: 12px;
@@ -338,7 +338,7 @@
 .sn-week {
   flex: 0 0 auto;
   padding: 12px 14px 10px;
-  border-radius: var(--radius-panel);
+  border-radius: var(--shape-panel);
   border: var(--panel-border);
   background: var(--panel-bg);
 }

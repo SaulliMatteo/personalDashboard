@@ -39,6 +39,7 @@ export const HEADER_SLOT_AUTO: ThemeVariants<string> = {
   quaderno: "none",
   fosforo: "clock",
   vetro: "study",
+  ipogeo: "study",
 };
 
 export const DEFAULT_SETTINGS = {

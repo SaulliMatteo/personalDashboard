@@ -113,7 +113,7 @@
   align-items: center;
   gap: 6px;
   padding: 7px 13px;
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: var(--surface-2);
   color: var(--text-primary);
   font-size: 13px;
@@ -166,7 +166,7 @@
   align-items: center;
   gap: 8px;
   padding: 9px 12px;
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: var(--surface-2);
   color: var(--text-secondary);
   font-size: 13px;
@@ -245,7 +245,7 @@
   justify-content: center;
   gap: 4px;
   padding: 10px 12px;
-  border-radius: var(--radius-panel);
+  border-radius: var(--shape-panel);
   background: var(--panel-bg);
   border: var(--panel-border);
   cursor: pointer;
@@ -578,14 +578,14 @@ div.nc-s-quaderno {
   max-height: 46px;
   padding: 0 11px;
   border: 1px solid var(--card-border);
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: var(--surface-2);
   box-shadow: var(--card-inset);
 }
 
 .nc--vetro .nc-strip-main {
   border: 1px solid var(--card-border);
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: var(--surface-2);
   box-shadow: var(--card-inset);
 }
@@ -607,7 +607,7 @@ div.nc-s-quaderno {
   min-width: 0;
   padding: 10px 12px;
   border: var(--panel-border);
-  border-radius: var(--radius-panel);
+  border-radius: var(--shape-panel);
   background: var(--panel-bg);
   font-size: 12px;
 }
@@ -664,6 +664,79 @@ div.nc-s-quaderno {
 /* Se la cella è bassa la riga sparisce: le note hanno la precedenza. */
 @container (max-height: 230px) {
   .nc-next {
+    display: none;
+  }
+}
+
+/* ---------- Ipogeo ---------- */
+
+.widget.nc--ipogeo {
+  padding: 20px 20px 16px;
+}
+
+.nc--ipogeo .nc-ttl svg {
+  color: var(--text-secondary);
+}
+
+.nc--ipogeo .nc-ttl-count {
+  font-family: var(--font-family);
+  font-size: 14px;
+}
+
+/* la cartella è un seme */
+.nc--ipogeo .nc-dot {
+  width: 9px;
+  height: 12px;
+}
+
+.nc--ipogeo .nc-row {
+  font-size: 14.5px;
+}
+
+.nc--ipogeo .nc-row time {
+  font-size: 12.5px;
+}
+
+.nc--ipogeo .nc-list .nc-row:last-child {
+  border-bottom: 0;
+}
+
+.nc--ipogeo .nc-quick {
+  border: 1.5px solid var(--row-active-border);
+  background: var(--panel-bg);
+}
+
+.nc--ipogeo .nc-btn {
+  border: var(--btn-ghost-border);
+  background: var(--btn-ghost-bg);
+}
+
+/* 3×1: colonne separate da un filo, niente riquadro */
+.nc--ipogeo .nc-strip-main {
+  padding: 0 14px 0 0;
+  border: 0;
+  border-right: 1px solid var(--divider);
+  border-radius: 0;
+  background: transparent;
+}
+
+.nc--ipogeo .nc-strip-main p {
+  font-size: 13.5px;
+}
+
+/* Ipogeo 2×2 bassa: una riga in meno invece di una riga tagliata a metà */
+@container (max-height: 290px) {
+  .nc--ipogeo .nc-list .nc-row:nth-child(n + 4) {
+    display: none;
+  }
+
+  .nc--ipogeo .nc-list .nc-row:nth-child(3) {
+    border-bottom: 0;
+  }
+}
+
+@container (max-height: 225px) {
+  .nc--ipogeo .nc-list .nc-row:nth-child(n + 3) {
     display: none;
   }
 }

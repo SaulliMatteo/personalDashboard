@@ -11,8 +11,15 @@
   --border-accent: color-mix(in srgb, var(--accent) 35%, transparent);
 
   /* Fase di pausa del pomodoro: colore distinto e voluto (riposo vs concentrazione). */
-  --study-break: #f5a35c; /* sovrascritto da settings.studyBreakColor */
+  --study-break: #f5a35c; /* il default di settings.studyBreakColor: se l'utente ne sceglie un altro vince il suo */
   --study-break-soft: color-mix(in srgb, var(--study-break) 14%, transparent);
+
+  /* La forma degli angoli di card, riquadri e controlli. Di solito è il raggio (un numero solo, che serve anche ai
+     calcoli); un tema può dare qui quattro angoli diversi. Chi ridefinisce --radius-* in un blocco annidato
+     ridefinisce lì anche la forma. */
+  --shape-card: var(--radius-card);
+  --shape-panel: var(--radius-panel);
+  --shape-item: var(--radius-item);
 
   /* Traccia di sfondo di anelli e barre (nome storico). */
   --ring-track: var(--track);

@@ -63,14 +63,14 @@
 /* Notte: pannello del tema. */
 :root[data-theme="notte"] .wb-board {
   border: var(--panel-border);
-  border-radius: var(--radius-panel);
+  border-radius: var(--shape-panel);
 }
 
 /* Opaco: passe-partout del pigmento, l'avviso sta sul passe-partout. */
 :root[data-theme="opaco"] .wb-frame {
   gap: 10px;
   padding: 10px;
-  border-radius: var(--radius-card);
+  border-radius: var(--shape-card);
   background: var(--pg-bg);
 }
 
@@ -89,7 +89,7 @@
 :root[data-theme="fosforo"] .wb-frame {
   padding: 0 6px 6px;
   border: var(--card-border);
-  border-radius: var(--radius-card);
+  border-radius: var(--shape-card);
   background: var(--card-bg);
 }
 
@@ -132,7 +132,7 @@
   margin: 0;
   padding: 10px 16px;
   transform: translateX(-50%);
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: var(--danger);
   color: var(--on-accent);
   font-size: 14px;
@@ -146,4 +146,10 @@
 :root[data-compact][data-theme] .wb-detail--full .wb-frame {
   padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
   background: var(--bg);
+}
+
+/* Ipogeo: la lavagna sta in una nicchia. */
+:root[data-theme="ipogeo"] .wb-board {
+  border: var(--card-border);
+  border-radius: var(--cut-card);
 }

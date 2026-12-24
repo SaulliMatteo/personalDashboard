@@ -12,7 +12,7 @@
   height: 100%;
   min-height: 72px;
   border: 1.5px dashed var(--border-subtle);
-  border-radius: var(--radius-panel);
+  border-radius: var(--shape-panel);
   background: transparent;
   color: var(--text-secondary);
   font: inherit;

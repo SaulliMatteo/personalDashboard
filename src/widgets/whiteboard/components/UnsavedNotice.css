@@ -22,7 +22,7 @@
 :root[data-theme="notte"] .wb-notice {
   padding: 10px 14px;
   border: 1px solid color-mix(in srgb, var(--warn) 32%, transparent);
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: color-mix(in srgb, var(--warn) 9%, transparent);
   color: var(--text-soft);
 }
@@ -102,4 +102,18 @@
     opacity: 0.25;
     box-shadow: none;
   }
+}
+
+/* Ipogeo: un riquadro pieno, così si legge sopra la città. */
+:root[data-theme="ipogeo"] .wb-notice {
+  padding: 10px 16px;
+  border: var(--card-border);
+  border-radius: var(--cut-item);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+}
+
+:root[data-theme="ipogeo"] .wb-notice-icon,
+:root[data-theme="ipogeo"] .wb-notice strong {
+  color: var(--text-primary);
 }

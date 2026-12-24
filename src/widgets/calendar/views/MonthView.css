@@ -9,7 +9,7 @@
   flex-direction: column;
   gap: 1px;
   border: 1px solid var(--cal-line);
-  border-radius: var(--radius-card);
+  border-radius: var(--shape-card);
   overflow: hidden;
   background: var(--cal-line);
 }
@@ -138,4 +138,9 @@
   text-transform: uppercase;
   font-size: 11px;
   letter-spacing: 0.04em;
+}
+
+/* Ipogeo: oggi è una camera col bordo acceso. */
+:root[data-theme="ipogeo"] .cal-month-cell--today {
+  box-shadow: inset 0 0 0 2px var(--accent);
 }

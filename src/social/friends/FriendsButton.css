@@ -10,7 +10,7 @@
   height: 40px;
   padding: 0;
   border: var(--btn-ghost-border);
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: var(--btn-ghost-bg, var(--surface-2));
   color: var(--btn-ghost-fg, var(--text-primary));
   font-size: 21px;

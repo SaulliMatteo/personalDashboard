@@ -39,7 +39,7 @@
   padding: 18px;
   background: var(--card-bg);
   border: var(--card-border);
-  border-radius: var(--radius-card);
+  border-radius: var(--shape-card);
   box-shadow: var(--card-shadow);
 }
 
@@ -76,7 +76,7 @@
   width: 100%;
   padding: 9px 12px;
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: var(--surface-1);
   color: var(--text-primary);
   font: inherit;
@@ -116,7 +116,7 @@ textarea.yt-input {
   justify-content: center;
   gap: 6px;
   padding: 9px 15px;
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: var(--surface-2);
   color: var(--text-secondary);
   font-size: max(12.5px, var(--fs-min));
@@ -187,7 +187,7 @@ textarea.yt-input {
   min-width: 30px;
   height: 30px;
   padding: 0 6px;
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   color: var(--text-muted);
   font-size: max(12px, var(--fs-min));
   font-weight: 600;
@@ -245,7 +245,7 @@ textarea.yt-input {
   justify-content: space-between;
   gap: 10px;
   padding: 9px 12px;
-  border-radius: var(--radius-panel);
+  border-radius: var(--shape-panel);
   background: var(--accent-soft);
   color: var(--text-secondary);
   font-size: max(12.5px, var(--fs-min));
@@ -277,7 +277,7 @@ textarea.yt-input {
   display: flex;
   gap: 4px;
   padding: 3px;
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: var(--surface-1);
 }
 
@@ -329,7 +329,7 @@ textarea.yt-input {
   width: 100%;
   padding: 9px 12px 9px 34px;
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: var(--surface-1);
   color: var(--text-primary);
   font: inherit;
@@ -351,7 +351,7 @@ textarea.yt-input {
   flex-direction: column;
   padding: 6px;
   border: var(--card-border);
-  border-radius: var(--radius-card);
+  border-radius: var(--shape-card);
   background: var(--card-bg);
   box-shadow: var(--shadow-pop);
 }
@@ -363,7 +363,7 @@ textarea.yt-input {
   flex-direction: column;
   gap: 2px;
   padding: 8px 10px;
-  border-radius: var(--radius-panel);
+  border-radius: var(--shape-panel);
   cursor: pointer;
 }
 
@@ -612,7 +612,7 @@ textarea.yt-input {
   gap: 6px;
   padding-right: 4px;
   border: 1px solid transparent;
-  border-radius: var(--radius-panel);
+  border-radius: var(--shape-panel);
   background: var(--surface-1);
   transition: background 150ms ease, border-color 150ms ease;
 }
@@ -710,7 +710,7 @@ textarea.yt-input {
   min-width: 0;
   border: var(--card-border);
   border-top: 3px solid var(--folder-color, var(--border-subtle));
-  border-radius: var(--radius-card);
+  border-radius: var(--shape-card);
   background: var(--card-bg);
   transition: border-color 150ms ease, background 150ms ease, transform 150ms var(--ease-out-back);
   box-shadow: var(--card-shadow);
@@ -730,7 +730,7 @@ textarea.yt-input {
   flex-direction: column;
   min-width: 0;
   border: var(--card-border);
-  border-radius: var(--radius-card);
+  border-radius: var(--shape-card);
   background: var(--card-bg);
   cursor: pointer;
   box-shadow: var(--card-shadow);
@@ -1016,7 +1016,7 @@ textarea.yt-input {
   width: 100%;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border-radius: var(--radius-card);
+  border-radius: var(--shape-card);
   background: var(--media-bg);
 }
 
@@ -1144,7 +1144,7 @@ textarea.yt-input {
   gap: 8px;
   padding: 12px;
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-panel);
+  border-radius: var(--shape-panel);
   background: var(--surface-1);
 }
 
@@ -1194,7 +1194,7 @@ textarea.yt-input {
   align-items: flex-start;
   gap: 10px;
   padding: 10px;
-  border-radius: var(--radius-panel);
+  border-radius: var(--shape-panel);
   background: var(--surface-1);
 }
 
@@ -1291,7 +1291,7 @@ textarea.yt-input {
   overflow-y: auto;
   padding: 22px 24px;
   border: var(--card-border);
-  border-radius: var(--radius-card);
+  border-radius: var(--shape-card);
   background: var(--card-bg);
   color: var(--text-primary);
   box-shadow: var(--shadow-pop);
@@ -1529,3 +1529,19 @@ textarea.yt-input {
   min-height: 44px;
 }
 
+/* Ipogeo: miniature in una nicchia, play senza cerchio. */
+:root[data-theme="ipogeo"] .yt-thumb {
+  border: var(--card-border);
+  border-radius: var(--cut-item);
+}
+
+:root[data-theme="ipogeo"] .yt-thumb-play {
+  background: transparent;
+  color: var(--cave-light);
+}
+
+/* di giorno la luce è un giallo chiaro: il contorno la stacca dalla miniatura */
+:root[data-theme="ipogeo"] .yt-thumb-play path:last-child {
+  stroke: var(--cave-light-line);
+  stroke-width: 1.2;
+}

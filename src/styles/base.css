@@ -113,7 +113,7 @@ button {
 }
 
 :root[data-theme="ipogeo"] .dashboard-header p {
-  font-size: 17px;
+  font-size: 15px;
 }
 
 /* ---------- Cornice comune dei widget (dentro <WidgetFrame>) ---------- */
@@ -125,7 +125,7 @@ button {
   padding: var(--widget-padding);
 
   /* Sfondo, bordo e ombra li disegna la cornice (.border-glow-card). */
-  border-radius: var(--radius-card);
+  border-radius: var(--shape-card);
 
   overflow: hidden;
 }

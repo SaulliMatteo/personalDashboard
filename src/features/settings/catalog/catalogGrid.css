@@ -16,7 +16,7 @@
 
   background: var(--card-bg);
   border: var(--card-border);
-  border-radius: var(--radius-card);
+  border-radius: var(--shape-card);
 
   transition: border-color 200ms ease, box-shadow 200ms ease;
 }
@@ -92,7 +92,7 @@
 
 .widget-catalog-size-btn {
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: transparent;
 
   padding: 5px 10px;
@@ -136,7 +136,7 @@
 
 .widget-catalog-btn {
   border: none;
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: var(--accent);
 
   padding: 7px 16px;

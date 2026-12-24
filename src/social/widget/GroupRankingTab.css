@@ -12,7 +12,7 @@
   gap: 2px;
   padding: 3px;
   border: var(--panel-border);
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: var(--panel-bg);
 }
 
@@ -20,7 +20,7 @@
   height: 30px;
   padding: 0 12px;
   border: 0;
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: transparent;
   color: var(--nav-fg);
   font: inherit;

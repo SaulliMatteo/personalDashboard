@@ -35,7 +35,7 @@
   min-width: 0;
   min-height: 0;
   cursor: pointer;
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
 }
 
 .hg-hit:focus-visible,

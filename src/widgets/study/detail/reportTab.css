@@ -3,7 +3,7 @@
 .study-report {
   background: var(--card-bg);
   border: var(--card-border);
-  border-radius: var(--radius-card);
+  border-radius: var(--shape-card);
   padding: 22px;
   box-shadow: var(--card-shadow);
 }
@@ -92,7 +92,7 @@
   display: flex;
   gap: 4px;
   background: var(--surface-1);
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   padding: 3px;
 }
 
@@ -232,6 +232,7 @@
 .study-report-row-bar > span {
   display: block;
   height: 100%;
+  background: var(--root); /* il colore della materia */
   border-radius: 3px;
 }
 
@@ -376,4 +377,26 @@
 /* Telefono: il selettore del periodo (Report e Prospettiva) alto 44 px, come le schede. */
 :root[data-compact] .study-period-toggle button {
   min-height: 44px;
+}
+
+/* Ipogeo: colonne a pezzi staccati, senza tubo intorno; oggi si riconosce dalla scritta. */
+:root[data-theme="ipogeo"] .study-bar-track {
+  border-radius: 0;
+  background: linear-gradient(var(--divider), var(--divider)) 0 100% / 100% 1.5px no-repeat;
+}
+
+:root[data-theme="ipogeo"] .study-bar-col.is-current .study-bar-track {
+  box-shadow: none;
+}
+
+:root[data-theme="ipogeo"] .study-bar-stack {
+  gap: 2px;
+}
+
+:root[data-theme="ipogeo"] .study-bar-seg {
+  border-radius: 2px;
+}
+
+:root[data-theme="ipogeo"] .study-bar-col.is-current .study-bar-label {
+  color: var(--text-primary);
 }

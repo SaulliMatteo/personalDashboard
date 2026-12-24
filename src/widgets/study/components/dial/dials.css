@@ -124,3 +124,16 @@
   stroke: var(--pg-ink);
   stroke-linecap: round;
 }
+
+/* ---------- Ipogeo ---------- */
+.root-dial-track {
+  fill: none;
+  stroke: var(--track);
+  stroke-width: 3;
+}
+.root-dial-ink {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 8;
+  stroke-linecap: round;
+}

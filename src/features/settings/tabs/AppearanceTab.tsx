@@ -35,6 +35,7 @@ const EFFECT_SETTINGS: ThemeVariants<"glow" | "glass"> = {
   quaderno: "glow",
   fosforo: "glow",
   vetro: "glass",
+  ipogeo: "glow",
 };
 
 /** Vetro: lo sfondo dietro il vetro (di questo dispositivo) e gli effetti, come nel mockup. */

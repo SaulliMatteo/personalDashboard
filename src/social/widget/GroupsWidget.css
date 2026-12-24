@@ -334,3 +334,15 @@
 :root[data-theme="fosforo"] .groupsw-period {
   background: var(--display-bg);
 }
+
+/* Ipogeo: la classifica è a radici (themes/ipogeo/controls.css), le righe sono separate da un filo. */
+:root[data-theme="ipogeo"] .widget.groupsw {
+  --groupsw-num-size: 18px;
+  --groupsw-num-weight: 600;
+  --groupsw-row-radius: 2px 10px 2px 10px;
+}
+
+:root[data-theme="ipogeo"] .groupsw-rank {
+  font-family: var(--font-display);
+  font-size: 20px;
+}

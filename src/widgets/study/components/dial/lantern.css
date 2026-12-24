@@ -1,0 +1,106 @@
+/* La lanterna di Ipogeo (Lantern.tsx). Colori dai token: la luce è --cave-light, sempre col suo contorno. */
+
+.lantern {
+  position: relative;
+  flex: none;
+  width: 100%;
+  container-type: inline-size;
+}
+
+.lantern svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.lantern-glass {
+  fill: var(--panel-bg);
+  stroke: var(--row-active-border);
+  stroke-width: 2.4;
+}
+
+.lantern-iron {
+  fill: var(--surface-2);
+  stroke: var(--row-active-border);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.lantern-iron.is-open {
+  fill: none;
+}
+
+.lantern-liquid {
+  transform: translateY(var(--fall));
+  transition: transform 1s linear;
+}
+
+/* di notte il liquido è luce che traspare; di giorno, sul vetro chiaro, è pieno */
+.lantern-lum {
+  fill: var(--cave-light);
+  opacity: 0.34;
+}
+
+:root[data-mode="giorno"] .lantern-lum {
+  opacity: 1;
+}
+
+.lantern-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.lantern-shine {
+  fill: none;
+  stroke: var(--text-primary);
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.35;
+}
+
+.lantern-body {
+  fill: var(--cave-light);
+}
+
+:root[data-mode="giorno"] .lantern-body {
+  stroke: var(--cave-light-line);
+  stroke-width: 1.2;
+}
+
+.lantern-wing {
+  fill: var(--text-primary);
+  opacity: 0.75;
+}
+
+.lantern-head {
+  fill: var(--row-active-border);
+}
+
+.lantern-halo-in {
+  stop-color: var(--cave-light);
+  stop-opacity: 0.6;
+}
+
+.lantern-halo-out {
+  stop-color: var(--cave-light);
+  stop-opacity: 0;
+}
+
+.lantern-read {
+  position: absolute;
+  top: 46%;
+  right: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lantern-liquid {
+    transition: none;
+  }
+}

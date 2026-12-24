@@ -16,7 +16,7 @@
   overflow: auto;
   padding: 22px;
   border: var(--modal-border);
-  border-radius: var(--radius-card);
+  border-radius: var(--shape-card);
   background: var(--modal-bg);
   box-shadow: var(--shadow-pop);
   color: var(--text-primary);
@@ -46,7 +46,7 @@
 .nq-kgroup {
   padding: 12px 14px;
   border: var(--card-border);
-  border-radius: var(--radius-card);
+  border-radius: var(--shape-card);
   background: var(--card-bg);
 }
 

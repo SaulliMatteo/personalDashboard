@@ -1,10 +1,11 @@
 /* La card di Ipogeo: una camera scavata, con gli angoli alternati, un doppio filo e lo stemma sul bordo. */
 :root[data-theme="ipogeo"] .border-glow-card {
-  border-radius: var(--cut-card);
+  /* il filo dei widget è .ipo-thread, sopra il contenuto: niente ombra interna */
+  box-shadow: none;
 }
 
 :root[data-theme="ipogeo"] .border-glow-card:has(> .ipo-thread[data-flip]) {
-  border-radius: var(--cut-card-flip);
+  --shape-card: var(--cut-card-flip);
 }
 
 /* il filo interno sta sopra il contenuto (che riempie la card fino al bordo) ma non prende i clic */

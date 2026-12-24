@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Bar from "../components/Bar";
 
 /**
  * Anello della taglia Piccola, una forma per tema (docs/mockup/temi/sysmon.html): Notte sottile e arrotondato,
@@ -104,4 +105,18 @@ function GaugeFosforo(props: GaugeProps) {
   return <Frame {...props} ring={dots} />;
 }
 
-export { GaugeFosforo, GaugeNotte, GaugeOpaco, GaugeQuaderno };
+/** Ipogeo: niente anello, il numero grande e sotto il filo di radice (Tema Ipogeo.html, "sysmon"). */
+function GaugeIpogeo({ value, hot, label, children }: GaugeProps) {
+  return (
+    <div
+      className="smw-gauge smw-gauge--root"
+      role="img"
+      aria-label={value == null ? `${label}: non disponibile` : `${label} ${Math.round(value)} per cento`}
+    >
+      <div className="smw-gauge-val">{children}</div>
+      <Bar value={value} hot={hot} />
+    </div>
+  );
+}
+
+export { GaugeFosforo, GaugeIpogeo, GaugeNotte, GaugeOpaco, GaugeQuaderno };

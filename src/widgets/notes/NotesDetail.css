@@ -83,7 +83,7 @@
   flex-shrink: 0;
   padding: 8px 14px;
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: var(--surface-1);
   color: var(--text-primary);
   font-size: 13px;
@@ -141,7 +141,7 @@
   flex-shrink: 0;
   width: 32px;
   height: 32px;
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   color: var(--text-secondary);
   font-size: 18px;
   cursor: pointer;
@@ -173,7 +173,7 @@
   padding: 10px 12px;
   background: var(--surface-1);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   color: var(--text-primary);
   font-size: 14px;
   outline: none;
@@ -230,7 +230,7 @@
   align-items: center;
   gap: 9px;
   padding: 7px 10px;
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   color: var(--text-primary);
   font-size: 13px;
   cursor: pointer;
@@ -307,7 +307,7 @@
   align-items: center;
   gap: 2px;
   padding-right: 6px;
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   transition: background 150ms ease;
 }
 
@@ -404,7 +404,7 @@
   gap: 8px;
   height: 28px;
   padding-right: 8px;
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   color: var(--text-muted);
   font-size: 13px;
   cursor: pointer;
@@ -429,7 +429,7 @@
   padding: 5px 8px;
   background: var(--surface-1);
   border: 1px solid var(--border-accent);
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   color: var(--text-primary);
   font-size: 13px;
   outline: none;
@@ -510,7 +510,7 @@
   gap: 8px;
   margin-bottom: 10px;
   padding: 8px 10px;
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: var(--surface-2);
   color: var(--text-secondary);
   font-size: 13px;
@@ -641,7 +641,7 @@
 .nq-tabs button {
   all: unset;
   padding: 7px 14px;
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   color: var(--text-muted);
   font-size: 13px;
   cursor: pointer;
@@ -683,7 +683,7 @@
   min-width: 0;
   overflow: hidden;
   border: var(--panel-border);
-  border-radius: var(--radius-panel);
+  border-radius: var(--shape-panel);
   background: var(--panel-bg);
   cursor: pointer;
   transition: border-color 200ms ease, transform 200ms ease;
@@ -953,7 +953,7 @@
   align-items: center;
   gap: 10px;
   padding: 8px 10px;
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: var(--surface-1);
   font-size: 13px;
   color: var(--text-secondary);
@@ -1066,7 +1066,7 @@
   margin: 8px 6px 4px;
   padding: 9px 10px;
   border: 1px dashed var(--border-subtle);
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   text-align: center;
   font-size: max(12px, var(--fs-min));
   color: var(--text-muted);
@@ -1322,7 +1322,7 @@ button.nq-crumb:hover {
   justify-content: center;
   gap: 6px;
   padding: 6px 8px;
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   font-size: 13px;
   font-weight: 600;
   color: var(--text-secondary);
@@ -1403,7 +1403,7 @@ button.nq-crumb:hover {
   margin: 0 0 18px;
   padding: 14px 16px;
   border: var(--panel-border);
-  border-radius: var(--radius-panel);
+  border-radius: var(--shape-panel);
   background: var(--panel-bg);
 }
 
@@ -1488,7 +1488,7 @@ button.nq-crumb:hover {
   max-height: 85vh;
   overflow-y: auto;
   border: var(--modal-border);
-  border-radius: var(--radius-card);
+  border-radius: var(--shape-card);
   background: var(--modal-bg);
   box-shadow: var(--shadow-pop);
   color: var(--text-primary);
@@ -1547,7 +1547,7 @@ button.nq-crumb:hover {
 .nq-select {
   padding: 5px 8px;
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: var(--bg-card);
   color: var(--text-primary);
   font-size: max(12.5px, var(--fs-min));
@@ -1681,4 +1681,9 @@ button.nq-crumb:hover {
     position: absolute;
     inset: var(--hit);
   }
+}
+
+/* Ipogeo: il guscio della pagina ha gli angoli alternati delle card. */
+:root[data-theme="ipogeo"] .nq {
+  border-radius: var(--cut-card);
 }

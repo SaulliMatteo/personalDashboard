@@ -54,7 +54,7 @@
   gap: 10px;
   padding: 12px;
   text-align: center;
-  border-radius: var(--radius-panel);
+  border-radius: var(--shape-panel);
   border: var(--desk-out-border);
   color: var(--desk-fg);
 }

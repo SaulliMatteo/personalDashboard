@@ -3,7 +3,7 @@
 .nq-doc [data-block="file"] {
   max-width: 440px;
   margin: 1.2em 0 0.6em;
-  border-radius: var(--radius-panel);
+  border-radius: var(--shape-panel);
   outline: none;
 }
 
@@ -19,7 +19,7 @@
   gap: 12px;
   padding: 10px 12px;
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-panel);
+  border-radius: var(--shape-panel);
   background: color-mix(in srgb, var(--note-page-bg) 60%, var(--bg-card));
   color: var(--note-page-ink);
   font-family: var(--font-family);

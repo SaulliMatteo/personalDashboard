@@ -57,3 +57,8 @@
 :root[data-theme="fosforo"] .widget.datew {
   --date-size: 66px;
 }
+
+/* Ipogeo: lo stemma scende sul bordo, la scritta sta più in basso. */
+:root[data-theme="ipogeo"] .datew-top {
+  top: 24px;
+}

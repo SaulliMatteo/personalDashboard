@@ -5,7 +5,7 @@
   display: flex;
   min-height: 100%;
   border: var(--modal-border);
-  border-radius: var(--radius-card);
+  border-radius: var(--shape-card);
   background: var(--modal-bg);
   color: var(--text-primary);
 }
@@ -40,7 +40,7 @@
   height: 40px;
   padding: 0 12px;
   border: 0;
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: transparent;
   color: var(--nav-fg);
   font: inherit;
@@ -208,14 +208,14 @@
   align-self: flex-start;
   gap: 4px;
   padding: 3px;
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: var(--surface-1);
 }
 
 .sp-segmented button {
   padding: 6px 16px;
   border: 0;
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: transparent;
   color: var(--text-muted);
   font: inherit;
@@ -317,7 +317,7 @@
   height: 36px;
   padding: 0 16px;
   border: 0;
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: var(--btn-primary-bg);
   color: var(--btn-primary-fg);
   font: inherit;

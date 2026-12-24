@@ -1,0 +1,207 @@
+/* I controlli di Ipogeo (Tema Ipogeo.html: `.tabs`, `.sw`, `.btn`): uguali in tutte le pagine, quindi in un posto solo.
+   Una pagina nuova con linguette o interruttori suoi si aggiunge a questi elenchi. */
+
+/* Linguette e scelte a segmenti: un riquadro pieno (si leggono anche sopra la città) e la scelta sottolineata di luce. */
+:root[data-theme="ipogeo"] :is(.study-tabs, .study-period-toggle, .study-mode-toggle, .yt-tabs, .cal-seg, .plan-seg, .sp-segmented, .stp-tabs, .stp-seg3, .guard-seg, .companion-tabs, .nq-tabs, .nq-bm-scope, .chc-tabs, .groupsw-period) {
+  gap: 0;
+  padding: 0;
+  border: var(--card-border);
+  border-radius: var(--cut-item);
+  background: var(--bg-card);
+  box-shadow: none;
+}
+
+:root[data-theme="ipogeo"] :is(.study-tabs, .study-period-toggle, .study-mode-toggle, .yt-tabs, .cal-seg, .plan-seg, .sp-segmented, .stp-tabs, .stp-seg3, .guard-seg, .companion-tabs, .nq-tabs, .nq-bm-scope, .chc-tabs, .groupsw-period) button {
+  border-radius: 0;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+/* gli angoli del riquadro li seguono le voci agli estremi: con overflow: hidden si taglierebbe l'area di tocco */
+:root[data-theme="ipogeo"] :is(.study-tabs, .study-period-toggle, .study-mode-toggle, .yt-tabs, .cal-seg, .plan-seg, .sp-segmented, .stp-tabs, .stp-seg3, .guard-seg, .companion-tabs, .nq-tabs, .nq-bm-scope, .chc-tabs, .groupsw-period) button:first-of-type {
+  border-start-start-radius: 2px;
+  border-end-start-radius: 8px;
+}
+
+:root[data-theme="ipogeo"] :is(.study-tabs, .study-period-toggle, .study-mode-toggle, .yt-tabs, .cal-seg, .plan-seg, .sp-segmented, .stp-tabs, .stp-seg3, .guard-seg, .companion-tabs, .nq-tabs, .nq-bm-scope, .chc-tabs, .groupsw-period) button:last-of-type {
+  border-start-end-radius: 8px;
+  border-end-end-radius: 2px;
+}
+
+:root[data-theme="ipogeo"] :is(.study-tabs, .study-period-toggle, .study-mode-toggle, .yt-tabs, .cal-seg, .plan-seg, .sp-segmented, .stp-tabs, .stp-seg3, .guard-seg, .companion-tabs, .nq-tabs, .nq-bm-scope, .chc-tabs, .groupsw-period) button:hover {
+  color: var(--text-primary);
+}
+
+:root[data-theme="ipogeo"] :is(.study-tabs, .study-period-toggle, .study-mode-toggle, .yt-tabs, .cal-seg, .plan-seg, .sp-segmented, .stp-tabs, .stp-seg3, .guard-seg, .companion-tabs, .nq-tabs, .nq-bm-scope, .chc-tabs, .groupsw-period) button:is(.active, .is-on, .is-active, [aria-selected="true"], [aria-pressed="true"]) {
+  background: transparent;
+  box-shadow: inset 0 -3px var(--accent);
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+:root[data-theme="ipogeo"] :is(.study-tabs, .study-period-toggle, .study-mode-toggle, .yt-tabs, .cal-seg, .plan-seg, .sp-segmented, .stp-tabs, .stp-seg3, .guard-seg, .companion-tabs, .nq-tabs, .nq-bm-scope, .chc-tabs, .groupsw-period) button:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -3px;
+}
+
+/* Interruttori: una fessura con dentro una goccia, che accesa fa luce. */
+:root[data-theme="ipogeo"] :is(.settings-switch, .companion-switch, .yt-switch-track, .std-switch) {
+  border: 1.5px solid var(--row-active-border);
+  border-radius: 14px 7px 14px 7px;
+  background: var(--panel-bg);
+}
+
+:root[data-theme="ipogeo"] :is(.settings-switch, .companion-switch, .std-switch)::after,
+:root[data-theme="ipogeo"] .yt-switch-knob {
+  width: 12px;
+  height: 15px;
+  background: var(--row-active-border);
+}
+
+:root[data-theme="ipogeo"] .companion-switch::after {
+  width: 10px;
+  height: 12px;
+}
+
+:root[data-theme="ipogeo"] .yt-switch.is-on .yt-switch-track,
+:root[data-theme="ipogeo"] .std-block.is-on .std-switch {
+  background: var(--panel-bg);
+}
+
+:root[data-theme="ipogeo"] :is(.settings-switch, .companion-switch):checked {
+  border-color: var(--row-active-border);
+  background: var(--panel-bg);
+}
+
+:root[data-theme="ipogeo"] :is(.settings-switch, .companion-switch):checked::after,
+:root[data-theme="ipogeo"] .yt-switch.is-on .yt-switch-knob,
+:root[data-theme="ipogeo"] .std-block.is-on .std-switch::after {
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+}
+
+/* I pulsanti tondi con un'icona diventano quadri con gli angoli tagliati. */
+:root[data-theme="ipogeo"] :is(.study-icon-btn, .study-nav-btn, .ftw-toggle) {
+  border: var(--btn-ghost-border);
+  border-radius: var(--cut-item);
+  background: var(--btn-ghost-bg);
+  color: var(--text-primary);
+}
+
+/* Titoli di pagine, riquadri, card e dialoghi in gotico e più grandi: è il segno del tema. Fuori i titoli dentro una
+   nota, che hanno il font scelto dall'utente, e i titoli dei video, che sono contenuto. */
+:root[data-theme="ipogeo"] :where(.main, [role="dialog"]) :where(h1, h2, h3):not(:where(.nq-doc *, .yt-hero-title, .yt-watch-title)) {
+  font-family: var(--font-title);
+  font-weight: var(--heading-weight);
+  letter-spacing: 0;
+}
+
+:root[data-theme="ipogeo"] :where(.main, [role="dialog"]) :where(h2):not(:where(.nq-doc *)) {
+  color: var(--text-primary);
+  font-size: 21px;
+  line-height: 1.15;
+}
+
+:root[data-theme="ipogeo"] :where(.main, [role="dialog"]) :where(h3):not(:where(.nq-doc *, .yt-hero-title, .yt-watch-title)) {
+  font-size: 19px;
+  line-height: 1.15;
+}
+
+:root[data-theme="ipogeo"] :is(.calc-month, .nc-ttl, .ftw-title) {
+  color: var(--text-primary);
+  font-family: var(--font-title);
+  font-size: 21px;
+  font-weight: var(--heading-weight);
+  letter-spacing: 0;
+  line-height: 1.1;
+}
+
+/* Le etichette a pillola prendono gli angoli tagliati del tema. */
+:root[data-theme="ipogeo"] :is(.cal-filter, .companion-cat, .companion-cat-count, .stp-chip, .plan-chip, .nq-vchip, .mail-tab, .guard-chip, .widget-catalog-status, .cal-tg-daynum--today, .cal-month-num--today, .cal-today) {
+  border-radius: 2px 8px 2px 8px;
+}
+
+/* Testi e campi che stanno direttamente sopra la città: un fondo pieno, come le linguette. */
+:root[data-theme="ipogeo"] :is(.cal-legend, .smp-interval, .stp-daynav > span, .companion-now, .dk-page-note) {
+  padding: 5px 12px;
+  border-radius: var(--shape-item);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+}
+
+:root[data-theme="ipogeo"] .yt-search-input {
+  border: var(--card-border);
+  background: var(--bg-card);
+}
+
+/* I colori di materie, cartelle e categorie sono semi. */
+:root[data-theme="ipogeo"] :is(.study-subject-dot, .psl-dot) {
+  width: 9px;
+  height: 12px;
+}
+
+/* Tempi e valori: l'app li scrive col font a spaziatura fissa, qui bastano le cifre incolonnate. */
+:root[data-theme="ipogeo"] :is(.stw-mono, .smw-mono, .smw-line-value, .psl-min) {
+  font-family: var(--font-family);
+}
+
+/* Le barre di tutte le pagine sono fili di radice con la luce in punta, come ui/progressBar.css. Il colore lo dà
+   `--root` (di base l'accent): il punto non esce dalla barra, così non viene tagliato. */
+:root[data-theme="ipogeo"] :is(.stw-bar, .stw-nbar, .stp-rank-bar, .smw-bar, .study-report-row-bar, .groupsw-bar) {
+  height: 10px;
+  overflow: visible;
+  border-radius: 0;
+  background: linear-gradient(var(--track), var(--track)) 0 50% / 100% 2px no-repeat;
+}
+
+:root[data-theme="ipogeo"] :is(.stw-bar > i, .stw-nbar > .st-seg, .stp-rank-bar > .st-seg:last-child, .smw-bar > i, .study-report-row-bar > span, .groupsw-bar > span) {
+  min-width: 8px;
+  height: 10px;
+  border-radius: 0;
+  background:
+    radial-gradient(closest-side, var(--root, var(--accent)) 92%, transparent) 100% 50% / 8px 10px no-repeat,
+    linear-gradient(var(--root, var(--accent)), var(--root, var(--accent))) 0 50% / calc(100% - 4px) 2px no-repeat;
+}
+
+:root[data-theme="ipogeo"] .smw-bar.is-hot > i {
+  --root: var(--smw-hot);
+}
+
+:root[data-theme="ipogeo"] .stw-bar.is-near > i {
+  --root: var(--st-warn);
+}
+
+:root[data-theme="ipogeo"] :is(.stw-nbar, .stp-rank-bar) > .st-seg {
+  --root: var(--c);
+}
+
+/* Telefono: le Impostazioni e la dashboard vuota non hanno un riquadro, e sopra la città si leggerebbero male. */
+:root[data-theme="ipogeo"][data-compact] .sp {
+  background: color-mix(in srgb, var(--bg-card) 90%, transparent);
+}
+
+:root[data-theme="ipogeo"][data-compact] .sp-nav {
+  padding-top: 8px;
+}
+
+:root[data-theme="ipogeo"][data-compact] .sp-nav-item {
+  border-radius: var(--shape-item);
+}
+
+:root[data-theme="ipogeo"] .md-empty p {
+  padding: 5px 12px;
+  border-radius: var(--shape-item);
+  background: var(--bg-card);
+}
+
+/* Le etichette dei gruppi negli elenchi restano piccole; il gotico tutto maiuscolo non si legge. */
+:root[data-theme="ipogeo"] :is(.ntf-day, .afd-cap, .nq-section-head) {
+  font-size: 16px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Telefono: l'area di tocco dei pulsanti del timer e del server arriva a 44 px. */
+:root[data-theme="ipogeo"][data-compact] :is(.si .study-btn, .ftw-toggle) {
+  min-height: 44px;
+}

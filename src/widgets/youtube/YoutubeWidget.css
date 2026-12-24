@@ -152,7 +152,7 @@
 }
 
 :root[data-theme="quaderno"] .ytw-cell {
-  border-radius: var(--radius-card);
+  border-radius: var(--shape-card);
 }
 
 :root[data-theme="quaderno"] .ytw-cell .ytw-play svg {
@@ -440,3 +440,20 @@
   background: transparent;
 }
 
+/* Ipogeo: la miniatura è una nicchia con gli angoli tagliati, il play un triangolo di luce senza cerchio. */
+:root[data-theme="ipogeo"] .widget.ytw {
+  --yt-thumb-radius: var(--cut-item);
+}
+
+:root[data-theme="ipogeo"] .ytw-play {
+  background: transparent;
+  color: var(--cave-light);
+}
+
+:root[data-theme="ipogeo"] .ytw-play svg {
+  width: 32px;
+  height: 32px;
+  stroke: var(--cave-stroke);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}

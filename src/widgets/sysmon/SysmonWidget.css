@@ -141,7 +141,7 @@
   padding: 9px 11px;
   overflow: hidden;
   border: var(--panel-border);
-  border-radius: var(--radius-panel);
+  border-radius: var(--shape-panel);
   background: var(--panel-bg);
 }
 
@@ -698,4 +698,42 @@
 
 :root[data-theme="fosforo"] :is(.smw-unit, .smw-mono) {
   font-family: var(--font-family);
+}
+
+/* IPOGEO: numeri grandi in gotico, barre a radice (themes/ipogeo/controls.css), tessere scavate. */
+:root[data-theme="ipogeo"] .smw {
+  padding: 18px 18px 14px;
+}
+
+:root[data-theme="ipogeo"] .smw-unit {
+  font-size: 0.6em;
+}
+
+:root[data-theme="ipogeo"] .smw--S .smw-gauge-val .smw-num {
+  font-size: 34px;
+}
+
+/* 1×1 molto stretta: il testo di Ipogeo è più largo, il posto lo cedono i margini */
+:root[data-theme="ipogeo"] .smw--S.smw--lines {
+  padding: 18px 10px 10px;
+}
+
+:root[data-theme="ipogeo"] .smw--S.smw--lines .smw-tile {
+  padding-inline: 8px;
+}
+
+:root[data-theme="ipogeo"] .smw--S.smw--lines .smw-tile-top {
+  gap: 4px;
+}
+
+.smw-gauge--root {
+  aspect-ratio: auto;
+}
+
+.smw-gauge--root .smw-gauge-val {
+  position: static;
+}
+
+.smw-gauge--root .smw-bar {
+  margin-top: 4px;
 }

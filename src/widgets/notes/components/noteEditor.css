@@ -318,7 +318,7 @@
 .nq-attach {
   display: inline-flex;
   align-items: center;
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: var(--surface-2);
   font-size: max(12px, var(--fs-min));
 }
@@ -383,7 +383,7 @@
   background: var(--note-page-pattern), var(--note-page-bg);
   color: var(--note-page-ink);
   border: var(--note-page-border);
-  border-radius: var(--radius-panel);
+  border-radius: var(--shape-panel);
   box-shadow: var(--note-page-shadow);
   transition: background-color 200ms ease;
 }
@@ -1081,7 +1081,7 @@
 .nq-toast-btn {
   all: unset;
   padding: 3px 10px;
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: color-mix(in oklab, var(--on-accent) 20%, transparent);
   color: var(--on-accent);
   font-weight: 700;
@@ -1126,7 +1126,7 @@
   z-index: 45;
   transform: translateX(-50%);
   padding: 9px 16px;
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: var(--accent);
   color: var(--on-accent);
   font-size: 13px;
@@ -1795,7 +1795,7 @@
   margin-right: 4px;
   padding: 0 8px;
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   font-size: max(11px, var(--fs-min));
   line-height: 20px;
   color: var(--text-primary);
@@ -2163,7 +2163,7 @@
   margin: 0 0.1em;
   padding: 0.05em 0.5em 0.05em 0.2em;
   vertical-align: 0.05em;
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   background: color-mix(in srgb, var(--accent) 12%, transparent);
   border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
   color: var(--note-page-ink);
@@ -2527,7 +2527,7 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  border-radius: var(--radius-panel);
+  border-radius: var(--shape-panel);
   background: var(--surface-2);
   color: var(--text-primary);
   font-size: max(12px, var(--fs-min));

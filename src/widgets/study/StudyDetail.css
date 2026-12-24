@@ -34,7 +34,7 @@
   display: flex;
   gap: 4px;
   background: var(--surface-1);
-  border-radius: var(--radius-item);
+  border-radius: var(--shape-item);
   padding: 3px;
 }
 
@@ -83,7 +83,7 @@
 
   background: var(--card-bg);
   border: var(--card-border);
-  border-radius: var(--radius-card);
+  border-radius: var(--shape-card);
   box-shadow: var(--card-shadow);
 }
 
@@ -198,4 +198,10 @@
   height: 44px;
   font-size: 14px;
   font-weight: 600;
+}
+
+/* Ipogeo: i numeri del riepilogo in grande. */
+:root[data-theme="ipogeo"] .study-stat-value:not(.study-stat-value--text) {
+  font-size: 36px;
+  line-height: 1.1;
 }
