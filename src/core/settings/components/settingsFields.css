@@ -75,6 +75,25 @@
   gap: 12px;
 }
 
+.settings-field-reset {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent-strong);
+  font: inherit;
+  cursor: pointer;
+}
+
+.settings-field-reset:disabled {
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.settings-field-reset:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
 .settings-field-value {
   min-width: 4ch;
   font-size: 13px;

@@ -92,7 +92,7 @@
   --on-accent: #24100A;
   --accent-2: #B3A9BD;
   /* la pausa ha il lilla delle falene; se l'utente sceglie un colore suo vince quello */
-  --study-break: #B3A9BD;
+  --theme-study-break: #B3A9BD;
   --success: #9FC4A6;
   --success-text: #9FC4A6;
   /* ritardo e urgenza: sempre insieme a un testo o a una forma */
@@ -396,7 +396,7 @@
   --on-accent: #F3F9E6;
   --accent-2: #4C4576;
   /* la pausa ha il lilla delle falene; se l'utente sceglie un colore suo vince quello */
-  --study-break: #4C4576;
+  --theme-study-break: #4C4576;
   --success: #17573A;
   --success-text: #17573A;
   /* ritardo e urgenza: sempre insieme a un testo o a una forma */

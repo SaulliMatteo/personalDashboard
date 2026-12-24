@@ -10,6 +10,11 @@ function formatNumber(value: number, step: number) {
   return value.toFixed(decimals);
 }
 
+/** Il colore che il tema dà a un token: le impostazioni non lo sovrascrivono mai, quindi si legge anche mentre cambiano. */
+function themeColor(token: string): string {
+  return getComputedStyle(document.documentElement).getPropertyValue(token).trim();
+}
+
 /**
  * Renderizza UN controllo a partire dalla sua definizione nello schema:
  * una riga con etichetta (e la "i" con la spiegazione) a sinistra, controllo a destra.
@@ -59,7 +64,21 @@ function SettingsField({ def, action }: { def: SettingDef; action?: ReactNode })
 
     case "color":
       control = (
-        <input id={id} type="color" aria-describedby={described} disabled={disabled} value={String(value)} onChange={(e) => set(e.target.value)} />
+        <>
+          {def.themeToken && (
+            <button type="button" className="settings-field-reset" disabled={disabled || !value} onClick={() => set("")}>
+              Usa quello del tema
+            </button>
+          )}
+          <input
+            id={id}
+            type="color"
+            aria-describedby={described}
+            disabled={disabled}
+            value={String(value) || (def.themeToken ? themeColor(def.themeToken) : "")}
+            onChange={(e) => set(e.target.value)}
+          />
+        </>
       );
       break;
 

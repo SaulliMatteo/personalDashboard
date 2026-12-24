@@ -154,7 +154,8 @@ export const DEFAULT_SETTINGS = {
   studyDailyGoalMinutes: 0,
   studyMinLoggableSeconds: 10,
   studySleepHours: 8,
-  studyBreakColor: "#f5a35c",
+  /** Vuoto = il colore del tema (`--theme-study-break`). */
+  studyBreakColor: "",
   studyShowSubjectsInWidget: true,
   /**
    * Finestra di studio del Pianificatore a ritroso del Calendario ("HH:MM", a mezz'ore; fine "24:00" = mezzanotte):
@@ -312,7 +313,8 @@ export type SettingDef = BaseDef &
     | { type: "boolean" }
     | { type: "number"; min: number; max: number; step: number; unit?: string; control?: "slider" | "input" }
     | { type: "select"; options: { value: string; label: string }[] }
-    | { type: "color" }
+    /** `themeToken`: il token col colore del tema; il valore vuoto è ammesso e vuol dire "quello del tema". */
+    | { type: "color"; themeToken?: `--theme-${string}` }
     | { type: "text"; maxLength: number; placeholder?: string }
   );
 
@@ -448,7 +450,7 @@ export const SETTING_DEFS: SettingDef[] = [
   { key: "studyPlanDayStart", group: "study", section: "Pianificatore", type: "select", label: "Studio dalle", description: "Il Pianificatore mette i blocchi per gli esami solo in questa fascia, nei buchi liberi.", options: HALF_HOUR_OPTIONS.slice(0, 48) },
   { key: "studyPlanDayEnd", group: "study", section: "Pianificatore", type: "select", label: "Studio fino alle", options: HALF_HOUR_OPTIONS.slice(1) },
 
-  { key: "studyBreakColor", group: "study", section: "Aspetto", type: "color", label: "Colore delle pause" },
+  { key: "studyBreakColor", group: "study", section: "Aspetto", type: "color", themeToken: "--theme-study-break", label: "Colore delle pause" },
   { key: "studyShowSubjectsInWidget", group: "study", section: "Aspetto", type: "boolean", label: "Mostra le materie nel widget grande" },
 
   // ======================= WIDGET: YOUTUBE =======================
@@ -711,7 +713,7 @@ export function isValidSetting(key: SettingKey, value: unknown): boolean {
     case "select":
       return def.options.some((o) => o.value === value);
     case "color":
-      return typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value);
+      return typeof value === "string" && (/^#[0-9a-f]{6}$/i.test(value) || (value === "" && def.themeToken !== undefined));
     case "text":
       return typeof value === "string" && value.length <= def.maxLength;
     default:

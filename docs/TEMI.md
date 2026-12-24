@@ -182,6 +182,8 @@ Sesto tema, dal mockup `docs/mockup/temi/Tema Ipogeo.html`; finché ha `base: "n
   città, fuori da un riquadro, prende lì un fondo pieno.
 - Lanterna dello Studio (`study/components/dial/`): il liquido è la fase, una lucciola per ciclo finito (al massimo 4, il
   conto è scritto accanto), col cronometro si riempie in un'ora, in pausa è ferma. Conti in `lanternLevel.ts`.
+- Il colore delle pause di un tema è `--theme-study-break`, mai `--study-break` (lì scrive la scelta dell'utente): da esso
+  Impostazioni legge il colore da mostrare finché l'utente non ne sceglie uno.
 - Un avanzamento è una radice (linea con un punto in fondo), un confronto di altezze è un tubo pieno.
 - `--cave-light` (la luce) di giorno quasi non si vede sulle card: sempre col contorno `--cave-light-line`.
 
