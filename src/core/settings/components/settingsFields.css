@@ -204,6 +204,14 @@
   flex: 0 0 auto;
 }
 
+:root[data-compact] .settings-field--action > .settings-field-text {
+  flex: 1 1 0;
+}
+
+:root[data-compact] .settings-field--action > .settings-field-control {
+  flex: 0 0 auto;
+}
+
 :root[data-compact] .settings-field-control > :is(select, input[type="text"], input[type="range"], textarea) {
   flex: 1 1 auto;
   min-width: 0;

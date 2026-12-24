@@ -11,6 +11,7 @@ import { GRID_COLS } from "../../../core/layout/gridConfig";
 import { useCompact } from "../../../core/layout/useCompact";
 import { THEME_EFFECTS } from "../../../themes/effects";
 import InfoTip from "../../../ui/InfoTip";
+import ThemeSoundSettings from "./ThemeSoundSettings";
 
 /** Opzioni del controllo "Variante"; con "auto" le anteprime mostrano la variante risolta. */
 const MODE_OPTIONS = [
@@ -95,7 +96,7 @@ function AppearanceTab() {
   const isPreset = ACCENT_PRESETS.some((p) => p.color.toLowerCase() === effectiveAccent);
   const effects = useThemeVariant(EFFECT_SETTINGS);
   // Solo se il tema usa questa impostazione e qui lo sfondo può muoversi davvero.
-  const { background } = useThemeVariant(THEME_EFFECTS);
+  const { background, sounds, ambient } = useThemeVariant(THEME_EFFECTS);
   const animatedBackground = background?.movesWith === "themeAnimatedBackground" && (!compact || background.onPhone === "moving");
 
   function pickAccent(color: string) {
@@ -218,6 +219,7 @@ function AppearanceTab() {
       <SettingsSection group="appearance" omit={["theme", "themeMode", "accentOverrideGiorno", "accentColorGiorno", "accentOverrideNotte", "accentColorNotte"]} />
 
       {animatedBackground && <SettingsSection group="themeEffects" />}
+      {(sounds || ambient) && <ThemeSoundSettings key={theme.id} sounds={sounds} ambient={ambient} />}
 
       {effects === "glass" ? (
         <GlassSettings />

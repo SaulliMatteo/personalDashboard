@@ -90,6 +90,17 @@ export const DEFAULT_SETTINGS = {
   // ---- Effetti dei temi (Vetro ha i suoi, qui sotto) ----
   /** Lo sfondo disegnato dal tema si muove; spento resta fermo. Compare solo coi temi che lo usano (themes/effects.ts). */
   themeAnimatedBackground: true,
+  /** Suoni del tema (core/sound/themeSounds.ts): uno per momento dell'app, più l'ambiente. Spenti di default. */
+  themeSoundTap: false,
+  themeSoundPageChange: false,
+  themeSoundTimerStarted: false,
+  themeSoundTimerPaused: false,
+  themeSoundTaskDone: false,
+  themeSoundCycleDone: false,
+  themeSoundNotification: false,
+  themeSoundError: false,
+  themeAmbient: false,
+  themeSoundVolume: 60,
 
   // ---- Effetti del vetro (solo tema Vetro) ----
   /** Il riflesso dentro le card che segue il mouse. */
@@ -359,6 +370,17 @@ export const SETTING_DEFS: SettingDef[] = [
   { key: "glowEdgeSensitivity", group: "glow", section: "Intensità e forma", type: "number", control: "slider", min: 5, max: 45, step: 1, dependsOn: "glowEnabled", label: "Sensibilità al bordo", description: "Alta: si accende solo col mouse vicino al bordo. Bassa: anche da lontano." },
   { key: "glowConeSpread", group: "glow", section: "Intensità e forma", type: "number", control: "slider", min: 10, max: 45, step: 1, dependsOn: "glowEnabled", label: "Ampiezza del cono" },
   { key: "themeAnimatedBackground", group: "themeEffects", section: "Effetti del tema", type: "boolean", label: "Sfondo animato", description: "Spento, lo sfondo resta fermo." },
+  // I suoni li mostra ThemeSoundSettings (Aspetto), solo quelli che il tema dichiara e con la sua descrizione.
+  { key: "themeSoundVolume", custom: true, group: "themeEffects", section: "Suoni del tema", type: "number", control: "slider", min: 5, max: 100, step: 5, unit: "%", label: "Volume" },
+  { key: "themeAmbient", custom: true, group: "themeEffects", section: "Suoni del tema", type: "boolean", label: "Ambiente" },
+  { key: "themeSoundTap", custom: true, group: "themeEffects", section: "Suoni del tema", type: "boolean", label: "Tocco" },
+  { key: "themeSoundPageChange", custom: true, group: "themeEffects", section: "Suoni del tema", type: "boolean", label: "Cambio pagina" },
+  { key: "themeSoundTimerStarted", custom: true, group: "themeEffects", section: "Suoni del tema", type: "boolean", label: "Avvia lo studio" },
+  { key: "themeSoundTimerPaused", custom: true, group: "themeEffects", section: "Suoni del tema", type: "boolean", label: "Metti in pausa" },
+  { key: "themeSoundTaskDone", custom: true, group: "themeEffects", section: "Suoni del tema", type: "boolean", label: "Attività completata" },
+  { key: "themeSoundCycleDone", custom: true, group: "themeEffects", section: "Suoni del tema", type: "boolean", label: "Ciclo finito" },
+  { key: "themeSoundNotification", custom: true, group: "themeEffects", section: "Suoni del tema", type: "boolean", label: "Notifica" },
+  { key: "themeSoundError", custom: true, group: "themeEffects", section: "Suoni del tema", type: "boolean", label: "Errore" },
   { key: "glassSheen", group: "glass", section: "Effetti del vetro", type: "boolean", label: "Riflesso che segue il mouse" },
   { key: "glassAnimatedWall", group: "glass", section: "Effetti del vetro", type: "boolean", label: "Sfondo animato", description: "La stanza dietro il vetro si muove piano." },
   {
@@ -615,6 +637,16 @@ export const PER_DEVICE_SETTINGS: ReadonlySet<SettingKey> = new Set<SettingKey>(
   "glowConeSpread",
   "glowFillOpacity",
   "themeAnimatedBackground",
+  "themeSoundVolume",
+  "themeAmbient",
+  "themeSoundTap",
+  "themeSoundPageChange",
+  "themeSoundTimerStarted",
+  "themeSoundTimerPaused",
+  "themeSoundTaskDone",
+  "themeSoundCycleDone",
+  "themeSoundNotification",
+  "themeSoundError",
   "glassSheen",
   "glassAnimatedWall",
   "glassStrongBlur",

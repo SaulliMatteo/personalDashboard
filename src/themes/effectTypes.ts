@@ -1,11 +1,12 @@
 import type { ComponentType } from "react";
 import type { SettingKey } from "../core/settings/schema";
 import type { ActivityPoint } from "../core/activity/activityBus";
+import type { ThemeAmbient, ThemeSounds } from "../core/sound/themeSounds";
 import type { ThemeMoment } from "../core/theme/moments";
 
 /**
  * Gli effetti che un tema dichiara (`src/themes/<id>/effects.ts`): ogni voce è facoltativa e un tema senza voci non monta
- * niente. Li monta e li spegne un solo posto, `app/ThemeEffects.tsx`: un pezzo non guarda mai da sé impostazioni,
+ * niente. Li monta e li spegne un solo posto, `app/ThemeEffects.tsx` (i suoni `app/ThemeSounds.tsx`): un pezzo non guarda mai da sé impostazioni,
  * `prefers-reduced-motion`, finestra nascosta o telefono.
  */
 
@@ -52,4 +53,8 @@ export interface ThemeEffects {
   transition?: ThemeAnimation;
   /** Animazioni legate a un momento dell'app (core/theme/moments.ts). */
   reactions?: Partial<Record<ThemeMoment, ThemeAnimation>>;
+  /** Suoni legati agli stessi momenti: ognuno ha il suo interruttore in Aspetto, spento di default. */
+  sounds?: ThemeSounds;
+  /** Suono continuo di sottofondo, spento di default. */
+  ambient?: ThemeAmbient;
 }

@@ -28,7 +28,8 @@ export function momentOf(event: ActivityEvent): ThemeMoment | null {
     case "goalReached":
       return "taskDone";
     case "pomodoroDone":
-      return "cycleDone";
+      // scoperto in ritardo non è più un momento: niente suoni né animazioni al rientro
+      return event.late ? null : "cycleDone";
     case "notificationSent":
       // la fine di un pomodoro è già "fine ciclo": niente due effetti per la stessa cosa (la fine della pausa no)
       return event.kind === "pomodoroDone" ? null : "notification";

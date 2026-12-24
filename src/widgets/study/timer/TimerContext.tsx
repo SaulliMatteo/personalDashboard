@@ -387,7 +387,7 @@ export function TimerProvider({ children }: { children: ReactNode }) {
 
   function alertPhaseChange(notification: AppNotification) {
     const s = settingsRef.current;
-    if (s.studySoundEnabled) playChime(s.studyVolume);
+    if (s.studySoundEnabled) playChime(s.studyVolume, s.studyNotificationsEnabled ? "notification" : null);
     if (s.studyNotificationsEnabled) void sendAppNotification({ open: OPEN_STUDY, ...notification });
   }
 
@@ -462,8 +462,13 @@ export function TimerProvider({ children }: { children: ReactNode }) {
       if (logged) await refreshToday();
       const last = ends.at(-1);
       if (!last) return;
-      emitActivityEvent({ type: last.kind });
-      if (cfg.studySoundEnabled && now - last.at < CHIME_FRESH_MS) playChime(cfg.studyVolume);
+      const late = now - last.at >= CHIME_FRESH_MS;
+      emitActivityEvent({ type: last.kind, late });
+      if (cfg.studySoundEnabled && !late) {
+        // la fine della pausa per il tema è una notifica: su Android qui non parte (era già pianificata)
+        const notified = cfg.studyNotificationsEnabled && !canScheduleNotifications();
+        playChime(cfg.studyVolume, last.kind === "pomodoroDone" ? "cycleDone" : notified ? "notification" : null);
+      }
       if (cfg.studyNotificationsEnabled) {
         // su Android quella di sistema era già pianificata: nella campanella va all'ora in cui la fase è finita
         if (canScheduleNotifications()) void postInAppNotification(phaseEndNotification(last), last.at);

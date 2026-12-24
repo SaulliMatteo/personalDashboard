@@ -74,6 +74,21 @@ nella Stanza comune (`AppShell scroll={false}`): lì la pagina sta nella finestr
   schermo) di `core/activity/activityBus.ts`; mai per lavori in background (sync, giri a tempo, caricamenti).
 - Sfondo animato di un tema nuovo: `movesWith: "themeAnimatedBackground"` (per dispositivo, compare in Aspetto solo coi
   temi che lo usano). Vetro tiene la sua `glassAnimatedWall`.
+- **Suoni** (`core/sound/`): un tema dichiara in `effects.ts` anche `sounds` (un suono per momento) e `ambient` (continuo),
+  sintetizzati con Web Audio, mai file. Li accende `app/ThemeSounds.tsx`: ognuno ha il suo interruttore in Aspetto
+  (`SOUND_SETTINGS`, più `themeAmbient` e `themeSoundVolume`), **spenti di default**, per dispositivo, visibili solo se il
+  tema li dichiara, con "Ascolta". `engine.ts` è l'unico `AudioContext` dell'app (nasce al primo suono, si sospende dopo
+  2 s di silenzio e si chiude dopo altri 30, o se resta bloccato: cuffie staccate, PC sospeso): un suono collega i suoi nodi a `stage.out`, parte da `stage.at` e finisce entro `seconds`, code
+  comprese. I suoni non dipendono dalle animazioni e si sentono anche a finestra nascosta; l'ambiente invece tace a finestra
+  nascosta o ridotta a icona e mentre va un video del widget YouTube.
+  - Mai ammassati (`crowd.ts`): 90 ms tra due tocchi, mezzo secondo tra due suoni uguali, al massimo 4 insieme. Il tocco
+    aspetta 60 ms: se lo stesso clic cambia pagina o avvia il timer si sente solo quel suono.
+  - Fine fase dello Studio: `playChime` (`study/timer/alerts.ts`) suona come sempre con `studySoundEnabled` e
+    `studyVolume`, ma tace se il tema ha acceso il suono dello stesso momento (fine pomodoro = ciclo finito; fine pausa e
+    stop automatico = notifica, se le notifiche dello Studio sono accese). Mai due suoni insieme.
+    Se la fase finita completa anche l'obiettivo, "attività completata" tace.
+  - Un pomodoro scoperto in ritardo (PC sospeso, `late` nell'evento) non è un momento: né suoni né animazioni.
+    La fine della pausa in ritardo invece manda la notifica in quel momento, quindi il suo suono sì.
 - Effetti del puntatore: un solo listener, `src/themes/vetro/pointerSheen.ts`, scrive `--lx/--ly` su ogni card.
 - Pixy di Vetro: stile `glass` di `core/pixy/render/styles.ts` (matrice LED con i punti spenti visibili) in un
   riquadro lucido (`.cv-box`). Il quadrante dello Studio è `GlassDial` (`Dials.tsx`). In Vetro orologio,
@@ -120,6 +135,33 @@ nella Stanza comune (`AppShell scroll={false}`): lì la pagina sta nella finestr
 - Suggerimenti al passaggio: i `title` non mostrano il riquadro bianco di sistema; `ui/titleTips.ts` (installato in
   `main.tsx`) li disegna coi colori del tema, stesso aspetto della "i" (`.itip--title`). Basta mettere `title`.
 
+
+## Aggiungere un tema
+
+Quasi tutto sta in `src/themes/<id>/`. Prima il mockup approvato in `docs/mockup/temi/`, nelle due varianti.
+
+1. **Definizione**: `src/themes/<id>/theme.ts` (etichetta, descrizione, variante nativa, accent, colori della splash) e una
+   riga in `src/themes/registry.ts`. Mentre lo costruisci `base: "notte"` lascia prendere da Notte ciò che manca.
+2. **Token**: `src/themes/<id>/tokens.css` con il blocco della variante nativa (`:root[data-theme="<id>"]`), quello completo
+   dell'altra (`…[data-mode="…"]`) e i `--preview-<id>-*` per Aspetto; un `@import` in `src/themes/tokens.css`.
+   Contrasto: 4,5:1 per i testi, 3:1 per bordi e simboli che portano informazione. I token nuovi hanno un default in
+   `base.css`.
+3. **Font**: pacchetto `@fontsource` importato in `src/main.tsx` e `src/pixy-main.tsx`, solo i pesi usati.
+4. **Da non fare a mano**: temi ammessi e splash in `index.html`, scelta e anteprima in Aspetto escono dal registro.
+5. **Effetti e suoni** (facoltativi): `src/themes/<id>/effects.ts` con i pezzi che servono e la voce in
+   `src/themes/effects.ts` (`{}` se non ne ha: il tema resta fermo e muto). Se per un effetto devi guardare impostazioni,
+   telefono o finestra nascosta dentro il tema, va corretta la struttura (`app/ThemeEffects.tsx`, `ThemeSounds.tsx`).
+6. **Forme**: `npm run theme:report -- <id>` elenca le mappe `ThemeVariants` ereditate (card dei widget, quadranti, faccia di
+   Pixy…) e le regole CSS solo di Notte, che non si ereditano. Per ogni voce decidi: una variante sua o quella di un altro
+   tema scritta apposta. Tutte le taglie, la 1×1, le pagine di dettaglio, il telefono, Pixy sul desktop (`--desk-*`).
+7. **Fine**: togli `base` da `theme.ts`; il compilatore pretende ogni voce rimasta. Aggiorna il numero dei temi in
+   `CLAUDE.md` e qui.
+8. **Prove**: `tokens.mjs --ref dev` (gli altri temi identici), `registry`, `effects` e `sounds.test.mts` in
+   `scripts/theme/` (l'elenco dei temi senza suoni è in `sounds.test.mts`), build e lint; dal vivo ogni widget e pagina,
+   giorno e notte, computer e telefono.
+
+Per togliere un tema: cartella, riga nel registro, `@import`, voci nelle mappe (le indica il compilatore) e il tema di
+ripiego in `LEGACY_THEMES` di `schema.ts`.
 
 ## Prova dei token
 

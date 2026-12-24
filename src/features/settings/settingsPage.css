@@ -326,6 +326,11 @@
   cursor: pointer;
 }
 
+/* "Ascolta" che diventa "Ferma" non cambia larghezza */
+.settings-field--action .sp-btn {
+  min-width: 96px;
+}
+
 .sp-btn--ghost {
   border: var(--btn-ghost-border);
   background: transparent;
@@ -482,6 +487,15 @@
 :root[data-compact] .settings-field-control > .sp-btn,
 :root[data-compact] .settings-backup-actions > .sp-btn {
   flex: 1 1 140px;
+}
+
+/* riga con pulsante e interruttore ("Ascolta" dei suoni): sono stretti, restano a destra del testo */
+:root[data-compact] .settings-field--action > .settings-field-control {
+  flex-wrap: nowrap;
+}
+
+:root[data-compact] .settings-field--action .sp-btn {
+  flex: none;
 }
 
 :root[data-compact] .settings-backup-text {

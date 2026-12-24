@@ -9,6 +9,7 @@ import { useThemeVariant } from "../core/theme/variants";
 import type { ThemeAnimation, ThemeBackground, ThemeEffects, ThemePointer } from "../themes/effectTypes";
 import { THEME_EFFECTS } from "../themes/effects";
 import { backgroundMotion, layerRuns, motionAllowed, type EffectConditions } from "./effectRules";
+import ThemeSounds from "./ThemeSounds";
 import { useMoments } from "./useMoments";
 import "./themeEffects.css";
 
@@ -120,15 +121,16 @@ function Layer({ overlay, transition, reactions }: LayerPieces) {
   );
 }
 
-/** Tutto il resto: ciò che segue il puntatore, lo strato sopra l'app, transizioni e reazioni. In fondo a `.app`. */
+/** Tutto il resto: ciò che segue il puntatore, lo strato sopra l'app, transizioni, reazioni e suoni. In fondo a `.app`. */
 export function ThemeLayers() {
-  const { pointer, overlay, transition, reactions } = useThemeVariant(THEME_EFFECTS);
+  const { pointer, overlay, transition, reactions, sounds, ambient } = useThemeVariant(THEME_EFFECTS);
   const compact = useCompact();
   const { id } = useTheme();
   return (
     <>
       {pointer && !compact && <Pointer piece={pointer} />}
       {(overlay || transition || reactions) && <Layer key={id} overlay={overlay} transition={transition} reactions={reactions} />}
+      {(sounds || ambient) && <ThemeSounds sounds={sounds} ambient={ambient} />}
     </>
   );
 }

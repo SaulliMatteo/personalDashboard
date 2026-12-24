@@ -109,8 +109,9 @@ export type ActivityEvent =
   /** È fallito qualcosa che l'utente ha appena chiesto (mai lavori in background): lo manda `reportActionError`. */
   | { type: "actionFailed" }
   | { type: "studyStopped"; seconds: number }
-  | { type: "pomodoroDone" }
-  | { type: "breakOver" }
+  /** `late`: finito da un pezzo (PC sospeso, app chiusa), lo si scopre adesso. */
+  | { type: "pomodoroDone"; late?: boolean }
+  | { type: "breakOver"; late?: boolean }
   | { type: "goalReached" }
   | { type: "videoEnded" }
   | { type: "fileReceived"; count: number }

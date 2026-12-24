@@ -73,7 +73,7 @@ src/
 │   ├─ DatabaseGate.tsx      non monta nulla finché le migrazioni DB non sono finite
 │   ├─ BootGate.tsx          tiene la splash finché il layout non è pronto (failsafe 10 s)
 │   ├─ splash.ts             controllo della schermata di avvio definita in index.html
-│   ├─ ThemeEffects.tsx      ospite degli effetti dei temi; useMoments.ts = i momenti dell'app (docs/TEMI.md)
+│   ├─ ThemeEffects.tsx      ospite degli effetti dei temi (ThemeSounds.tsx = i suoni); useMoments.ts = i momenti dell'app (docs/TEMI.md)
 │   └─ AppShell.tsx / shell.css   sidebar + area contenuto (.main è l'UNICO che scrolla)
 ├─ core/                     infrastruttura, NON conosce nessun widget specifico
 │   ├─ db/                   client SQLite, migrazioni versionate, store chiave/valore "meta"
@@ -93,6 +93,7 @@ src/
 │                            (compiti dopo il giro, es. i file delle Note). Vedi docs/SYNC.md
 │   ├─ theme/                themes.ts (riesporta src/themes/, resolveMode, ACCENT_PRESETS), variants.ts (useThemeVariant),
 │                            moments.ts (momenti dell'app per effetti e suoni), useTheme.ts (tema con la variante risolta), useSystemDark.ts (prefers-color-scheme)
+│   ├─ sound/                engine.ts = UNICO AudioContext; themeSounds.ts (suoni e ambiente del tema), crowd.ts (regole, puro)
 │   ├─ widgets/              tipi (WidgetDefinition), taglie, WidgetFrame (cornice comune)
 │   ├─ activity/             bacheca delle attività: i widget pubblicano (studio, video, file)
 │   │                        e chi vuole ascolta, senza importarsi a vicenda
