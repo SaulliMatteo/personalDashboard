@@ -1,6 +1,7 @@
 import type { FaceFrame } from "../../../core/pixy/engine/animator";
-import { tweakFace } from "../../../core/pixy/engine/animator";
+import { effectiveTweak, tweakFace } from "../../../core/pixy/engine/animator";
 import { emotionFace } from "../../../core/pixy/engine/face";
+import { faceColor } from "../../../core/pixy/faceColor";
 import type { FaceTweak } from "../../../core/pixy/engine/personalities";
 import type { CompanionStyle } from "../../../core/pixy/render/styles";
 import type { PixyLook } from "./pixyNotifications";
@@ -21,7 +22,7 @@ export function renderNotificationFace(
   opts: { style: CompanionStyle; tweak: FaceTweak; showMouth: boolean; useAccent: boolean; tokensFrom: Element }
 ): string {
   const css = getComputedStyle(opts.tokensFrom);
-  const color = css.getPropertyValue(opts.useAccent ? "--accent" : "--face-on").trim() || "#ffffff";
+  const color = faceColor(opts.tokensFrom, opts.useAccent) || "#ffffff";
   const background = firstColor(css.getPropertyValue("--card-bg")) ?? "#000000";
 
   const frame: FaceFrame = {
@@ -35,12 +36,18 @@ export function renderNotificationFace(
     costume: null,
     glow: 0,
     glowPos: 0,
+    emotion: look.emotion,
+    pose: null,
+    motion: "none",
+    tweak: effectiveTweak(look.emotion, opts.tweak),
+    time: 0,
+    still: true,
   };
 
   const face = document.createElement("canvas");
   face.width = SIZE;
   face.height = SIZE;
-  opts.style.draw(face, frame, { color, showMouth: opts.showMouth, dpr: 1, maxPointSize: POINT, padding: 4 });
+  opts.style.draw(face, frame, { color, showMouth: opts.showMouth, dpr: 1, maxPointSize: POINT, padding: 4, tiny: true });
 
   const out = document.createElement("canvas");
   out.width = SIZE;

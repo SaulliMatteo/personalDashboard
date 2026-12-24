@@ -236,3 +236,46 @@ export function CompanionCardFosforo({ size }: CardProps) {
     </article>
   );
 }
+
+/**
+ * Ipogeo (Tema Ipogeo.html, card "Pixy"): la falena intera direttamente sulla card. 2×2: sotto, cosa sta facendo e la
+ * frase del momento (quando tace, il nome). 2×1: a destra nome, stato e frase. 1×1: solo la falena.
+ */
+export function CompanionCardIpogeo({ size }: CardProps) {
+  const { name, status, bubble, out } = useCompanionCard();
+  if (size === "S") {
+    return (
+      <article className="widget ci ci--S">
+        <Face />
+      </article>
+    );
+  }
+  if (size === "W") {
+    return (
+      <article className="widget ci ci--W">
+        <Face className="ci-face-box" />
+        <div className="ci-text">
+          <h2 className="ci-title">{name}</h2>
+          <span className="ci-status">{status}</span>
+          <Bubble className="ci-say" />
+        </div>
+      </article>
+    );
+  }
+  return (
+    <article className="widget ci ci--M dk-host">
+      {out ? (
+        <DeskOutPanel />
+      ) : (
+        <>
+          <Face />
+          <DeskSendButton />
+        </>
+      )}
+      <footer className="ci-text">
+        <h2 className="ci-title">{status}</h2>
+        <div className="ci-say-slot">{bubble ? <Bubble className="ci-say" /> : <span className="ci-status">{name}</span>}</div>
+      </footer>
+    </article>
+  );
+}

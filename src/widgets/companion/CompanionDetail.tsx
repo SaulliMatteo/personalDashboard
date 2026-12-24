@@ -8,11 +8,13 @@ import BackButton from "../../ui/BackButton";
 import { useCompanion } from "./useCompanion";
 import { useThemeVariant } from "../../core/theme/variants";
 import { COMPANION_CARDS } from "./card/cards";
+import PoseThumb from "./PoseThumb";
 import { ANIMATIONS, ANIMATION_CATEGORIES, ANIMATION_GALLERY, type AnimationCategory, type GalleryItem } from "./engine/animations";
 import { CHOOSABLE_PERSONALITY_IDS, PERSONALITIES } from "../../core/pixy/engine/personalities";
 import { APP_CATEGORIES, type AppCategory } from "../../core/system/appCategory";
 import { systemSignalsAvailable } from "../../core/system/systemApi";
 import { isMac } from "../../core/system/platform";
+import { FACE_STYLES } from "../../core/pixy/render/styles";
 import "./CompanionDetail.css";
 import { DeskPageAction, DeskSection } from "./desk/DeskCardParts";
 import { deskPixySupported } from "./desk/deskApi";
@@ -67,6 +69,7 @@ function CompanionDetail() {
   const { settings, updateSetting } = useSettings();
   const activity = useActivityStatus();
   const Card = useThemeVariant(COMPANION_CARDS);
+  const faceStyle = useThemeVariant(FACE_STYLES);
   const subtitle = DEFAULT_SUBTITLE;
   const {
     snapshot,
@@ -303,7 +306,7 @@ function CompanionDetail() {
                         return (
                           <div key={gi} className="companion-gallery-group">
                             {group.label && <h4 className="companion-sub-title">{group.label}</h4>}
-                            <div className="companion-gallery">
+                            <div className={`companion-gallery${faceStyle.figure ? " companion-gallery--figures" : ""}`}>
                               {group.items.map((item, i) => {
                                 const index = start + i;
                                 const playing = current?.cat === cat.id && current.index === index;
@@ -314,7 +317,16 @@ function CompanionDetail() {
                                     className={`companion-pose${playing ? " is-playing" : ""}`}
                                     onClick={() => tryItem(cat.id, index)}
                                   >
-                                    <MdPlayArrow className="companion-pose-icon" aria-hidden />
+                                    {faceStyle.figure ? (
+                                      <PoseThumb
+                                        pose={item.pose}
+                                        emotion={ANIMATIONS.find((a) => a.id === item.animation)?.emotion}
+                                        personality={settings.companionPersonality}
+                                        style={faceStyle}
+                                      />
+                                    ) : (
+                                      <MdPlayArrow className="companion-pose-icon" aria-hidden />
+                                    )}
                                     {item.label}
                                   </button>
                                 );

@@ -1,6 +1,7 @@
 import type { ThemeVariants } from "../../theme/variants";
 import type { FaceFrame } from "../engine/animator";
 import { drawLedFace } from "./ledRenderer";
+import { drawMoth } from "./mothRenderer";
 import { drawSolidFace } from "./solidRenderer";
 
 /**
@@ -20,11 +21,15 @@ export interface StyleDrawOptions {
   minPointSize?: number;
   /** Margine intorno alla faccia, in punti (default FACE_PADDING). */
   padding?: number;
+  /** Immagine che verrà rimpicciolita (notifiche): chi ha un disegno semplificato usa quello. */
+  tiny?: boolean;
 }
 
 export interface CompanionStyle {
   id: string;
   label: string;
+  /** Disegna una figura intera e non solo la faccia: la galleria delle pose mostra le miniature. */
+  figure?: boolean;
   draw: (canvas: HTMLCanvasElement, frame: FaceFrame, options: StyleDrawOptions) => void;
 }
 
@@ -73,6 +78,13 @@ export const COMPANION_STYLES = {
         minPitch: o.minPointSize === undefined ? undefined : o.minPointSize * o.dpr,
       }),
   },
+  /** Ipogeo: una falena intera e senza bocca (`showMouth` non conta), a colori (`--pixy-*`). */
+  moth: {
+    id: "moth",
+    label: "Falena",
+    figure: true,
+    draw: (canvas, frame, o) => drawMoth(canvas, frame, { color: o.color, dpr: o.dpr, tiny: o.tiny }),
+  },
 } satisfies Record<string, CompanionStyle>;
 
 /** Come viene disegnata la faccia in ogni tema (mockup: card del Companion). Usato dal canvas e dalle notifiche. */
@@ -82,4 +94,5 @@ export const FACE_STYLES: ThemeVariants<CompanionStyle> = {
   quaderno: COMPANION_STYLES.pill,
   fosforo: COMPANION_STYLES.led,
   vetro: COMPANION_STYLES.glass,
+  ipogeo: COMPANION_STYLES.moth,
 };

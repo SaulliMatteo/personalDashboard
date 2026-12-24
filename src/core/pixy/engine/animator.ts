@@ -1,7 +1,7 @@
 import type { BrainSnapshot } from "./snapshot";
 import { EMOTIONS, emotionFace, NEUTRAL_FACE, type EmotionId, type FaceMotion, type FaceParams, type GlyphId } from "./face";
 import { PERSONALITIES, type FaceTweak } from "./personalities";
-import { aimPos, kernelPos, planePos, type CostumeId, type GazeMode } from "./poses";
+import { aimPos, kernelPos, planePos, type CostumeId, type GazeMode, type PoseId } from "./poses";
 
 /**
  * Trasforma le decisioni del cervello (che cambiano poche volte al minuto)
@@ -28,6 +28,19 @@ export interface FaceFrame {
   /** 0 = niente bagliore; altrimenti intensità, con `glowPos` 0..1 la posizione della banda. */
   glow: number;
   glowPos: number;
+  /**
+   * Cosa c'è dietro ai parametri: lo leggono solo gli stili che disegnano una figura intera (la falena di Ipogeo,
+   * mothRenderer.ts), gli altri disegnano `face`.
+   */
+  emotion: EmotionId;
+  pose: PoseId | null;
+  motion: FaceMotion;
+  /** Il ritocco della personalità, già tolto dalle espressioni su cui non vale. */
+  tweak: FaceTweak;
+  /** L'istante del fotogramma, in ms. */
+  time: number;
+  /** Animazioni spente: niente movimenti né passaggi. */
+  still: boolean;
 }
 
 export interface AnimatorOptions {
@@ -75,10 +88,17 @@ function approachFace(a: FaceParams, b: FaceParams, k: number): FaceParams {
   };
 }
 
+/** Il ritocco che vale davvero su un'espressione: chi dorme non ne ha, chi è sveglio non abbassa le palpebre. */
+export function effectiveTweak(emotion: EmotionId, tweak: FaceTweak): FaceTweak {
+  if (emotion === "sleep") return {};
+  return AWAKE.has(emotion) ? { ...tweak, lidTop: 0 } : tweak;
+}
+
 /** Il ritocco della personalità su un'espressione (es. sopracciglia aggrottate del Brontolone). */
-export function tweakFace(face: FaceParams, emotion: EmotionId, tweak: FaceTweak): FaceParams {
+export function tweakFace(face: FaceParams, emotion: EmotionId, raw: FaceTweak): FaceParams {
   if (emotion === "sleep") return face;
-  const lidTop = AWAKE.has(emotion) ? 0 : (tweak.lidTop ?? 0);
+  const tweak = effectiveTweak(emotion, raw);
+  const lidTop = tweak.lidTop ?? 0;
   const eye = (e: FaceParams["left"]) => ({
     ...e,
     lidTop: clamp(e.lidTop + lidTop, 0, 0.85),
@@ -109,6 +129,9 @@ export class FaceAnimator {
   private doubleBlink = false;
   private motionAmp = 0;
   private lastMotion: FaceMotion = "none";
+  /** La reazione in corso (il suo `startedAt`) e quando è comparsa qui: `t` e il cervello usano orologi diversi. */
+  private reactionKey: number | null = null;
+  private reactionSince = 0;
   private glyphId: GlyphId | null = null;
   private glyphSince = 0;
   private glow = 0;
@@ -209,6 +232,11 @@ export class FaceAnimator {
     // --- Movimento di tutta la faccia.
     let motion: FaceMotion = (reaction ? (reaction.motion ?? EMOTIONS[reaction.emotion].motion) : (snap.motion ?? EMOTIONS[snap.mood].motion)) ?? "none";
     if (still) motion = "none";
+    const reactionKey = reaction?.startedAt ?? null;
+    if (reactionKey !== this.reactionKey) {
+      this.reactionKey = reactionKey;
+      this.reactionSince = t;
+    }
     if (motion !== this.lastMotion) {
       this.lastMotion = motion;
       this.motionAmp = 0;
@@ -224,7 +252,7 @@ export class FaceAnimator {
         offsetY = -Math.abs(Math.sin(clock * Math.PI * 1.8)) * 1.1;
         break;
       case "shake": {
-        const since = reaction ? t - reaction.startedAt : 0;
+        const since = reaction ? t - this.reactionSince : 0;
         offsetX = Math.sin((t / 1000) * 38) * 0.6 * Math.max(0, 1 - since / 900);
         break;
       }
@@ -273,7 +301,23 @@ export class FaceAnimator {
     const glowPos = ((t / 2800) % 1) * 1.4 - 0.2;
 
     const costume = this.costumeId && this.costumeAlpha > 0.01 ? { id: this.costumeId, t: this.costumeT, alpha: this.costumeAlpha, value: snap.costumeValue } : null;
-    const frame: FaceFrame = { face, gazeX: this.gazeX, gazeY: this.gazeY, offsetX, offsetY, glyph, costume, glow: this.glow, glowPos };
+    const frame: FaceFrame = {
+      face,
+      gazeX: this.gazeX,
+      gazeY: this.gazeY,
+      offsetX,
+      offsetY,
+      glyph,
+      costume,
+      glow: this.glow,
+      glowPos,
+      emotion,
+      pose: reaction ? reaction.pose : snap.pose,
+      motion,
+      tweak: effectiveTweak(emotion, personality.faceTweak),
+      time: t,
+      still,
+    };
     this.lastFrame = frame;
     return frame;
   }

@@ -132,7 +132,22 @@
   --bubble-bg: #28252E;
   --bubble-fg: #DDD7CA;
   --bubble-radius: 2px 12px 12px 12px;
-  --face-on: #DDD7CA;
+  /* Pixy è una falena (mothRenderer.ts): occhi, brace e luci sono il colore della faccia */
+  --face-on: var(--cave-light);
+  --face-accent: var(--accent);
+  --pixy-line: #77717C;
+  --pixy-ink: #DDD7CA;
+  --pixy-soft: #A49DA3;
+  --pixy-card: #131116;
+  --pixy-card2: #28252E;
+  --pixy-body: #2B2731;
+  --pixy-body2: #413B47;
+  --pixy-head: #100E13;
+  --pixy-lilac: #B3A9BD;
+  --pixy-glow: #E58A66;
+  --pixy-mark: #E58A66;
+  --pixy-rim: #8B8490;
+  --pixy-shadow: #0C0B0F;
   --face-halo: color-mix(in srgb, var(--cave-light) 18%, transparent);
 
   --thumb-bg: linear-gradient(135deg, #3A3540 0%, #0C0B0F 100%);
@@ -436,7 +451,22 @@
   --bubble-bg: #B9D3BC;
   --bubble-fg: #0B211B;
   --bubble-radius: 2px 12px 12px 12px;
-  --face-on: #0B211B;
+  --face-on: var(--cave-light);
+  /* la testa della falena è scura anche di giorno: l'accent verde scuro va schiarito */
+  --face-accent: color-mix(in srgb, var(--accent) 35%, #EAF4DE);
+  --pixy-line: #34594C;
+  --pixy-ink: #0B211B;
+  --pixy-soft: #28483D;
+  --pixy-card: #EFF5E5;
+  --pixy-card2: #B9D3BC;
+  --pixy-body: #3F6D5C;
+  --pixy-body2: #86B09A;
+  --pixy-head: #0F2821;
+  --pixy-lilac: #4C4576;
+  --pixy-glow: #0F5A4B;
+  --pixy-mark: #0F5A4B;
+  --pixy-rim: #EAF4DE;
+  --pixy-shadow: #1A3A31;
   --face-halo: color-mix(in srgb, var(--cave-light) 18%, transparent);
 
   --thumb-bg: linear-gradient(135deg, #A5C5B0 0%, #C4DAC4 100%);

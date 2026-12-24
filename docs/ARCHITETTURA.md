@@ -252,7 +252,7 @@ core/pixy/
 ├─ engine/                   logica PURA: face.ts (parametri ed emozioni), animator.ts (interpola, battiti di ciglia,
 │                            sguardo, respiro), personalities.ts (frasi, ritmo, ritocchi), poses.ts (pose e varianti),
 │                            snapshot.ts (BrainSnapshot: lo stato del cervello che serve per animare)
-└─ render/                   stili grafici: ledRenderer.ts (matrice LED), solidRenderer.ts, styles.ts (registro); costumes.ts (forme dei costumi: fiamma, coperta,
+└─ render/                   stili grafici: ledRenderer.ts (matrice LED), solidRenderer.ts, moth*.ts (falena di Ipogeo), styles.ts (registro); costumes.ts (forme dei costumi: fiamma, coperta,
                              libro…) e sdf.ts (distanze)
 ```
 

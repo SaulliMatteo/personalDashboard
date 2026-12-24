@@ -1,4 +1,4 @@
-/* Card del Companion nei quattro temi (vedi CompanionCards.tsx). */
+/* Card del Companion in ogni tema (vedi CompanionCards.tsx). */
 
 .cc-face {
   flex: 1 1 auto;
@@ -459,4 +459,89 @@
   flex-direction: column;
   justify-content: center;
   gap: 2px;
+}
+
+/* ==================== Ipogeo ==================== */
+.widget.ci {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 18px 16px 14px;
+  text-align: center;
+}
+
+.ci > .cc-face,
+.ci > .dk-out {
+  align-self: stretch;
+}
+
+.widget.ci--S {
+  padding: 14px 10px 10px;
+}
+
+.ci-text {
+  align-self: stretch;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ci-title {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 23px;
+  font-weight: var(--title-weight);
+  line-height: 1.1;
+}
+
+.ci-title,
+.ci-status {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ci-status,
+.ci-say {
+  font-size: max(14px, var(--fs-min));
+  line-height: 1.3;
+  color: var(--text-secondary);
+}
+
+/* alta due righe anche quando tace: la falena non cambia grandezza a ogni frase */
+.ci-say-slot {
+  height: 37px;
+  display: flex;
+  justify-content: center;
+}
+
+.ci-say {
+  max-width: 100%;
+}
+
+/* 2×1: la falena a sinistra, alta quanto la card */
+.widget.ci--W {
+  flex-direction: row;
+  gap: 14px;
+  padding: 14px 18px 12px 14px;
+  text-align: left;
+}
+
+.ci--W .ci-face-box {
+  flex: 0 0 auto;
+  height: 100%;
+  width: auto;
+  aspect-ratio: 160 / 196;
+}
+
+.ci--W .ci-status {
+  color: var(--text-primary);
+}
+
+.ci--W .ci-text {
+  flex: 1 1 auto;
+  align-self: center;
 }

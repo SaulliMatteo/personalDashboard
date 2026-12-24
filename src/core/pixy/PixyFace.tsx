@@ -3,6 +3,7 @@ import { useLatestRef } from "../hooks/useLatestRef";
 import { useTheme } from "../theme/useTheme";
 import { useThemeVariant } from "../theme/variants";
 import type { FaceFrame } from "./engine/animator";
+import { faceColor } from "./faceColor";
 import { FACE_STYLES } from "./render/styles";
 import "./PixyFace.css";
 
@@ -73,8 +74,7 @@ function PixyFace({
   useEffect(() => {
     const wrap = wrapRef.current;
     if (!wrap) return;
-    const token = color === "accent" ? "--accent" : "--face-on";
-    const css = getComputedStyle(wrap).getPropertyValue(token).trim();
+    const css = faceColor(wrap, color === "accent");
     if (css) colorRef.current = css;
   }, [color, theme.accent, theme.id, theme.mode]);
 

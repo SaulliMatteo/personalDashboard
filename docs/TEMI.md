@@ -184,6 +184,15 @@ Sesto tema, dal mockup `docs/mockup/temi/Tema Ipogeo.html`; finché ha `base: "n
   conto è scritto accanto), col cronometro si riempie in un'ora, in pausa è ferma. Conti in `lanternLevel.ts`.
 - Il colore delle pause di un tema è `--theme-study-break`, mai `--study-break` (lì scrive la scelta dell'utente): da esso
   Impostazioni legge il colore da mostrare finché l'utente non ne sceglie uno.
+- Pixy è una falena intera, senza bocca ("Mostra la bocca" non ha effetto): stile `moth` di `core/pixy/render/styles.ts`.
+  `mothParts.ts` ha i dati (un'espressione per emozione, un oggetto per costume, un simbolo per `GlyphId`), `mothRenderer.ts`
+  dipinge. Un'emozione, un costume o un simbolo nuovo va aggiunto anche lì (lo pretende TypeScript), a misura del riquadro
+  160×196 del mockup. Con `t` = 0 un oggetto si disegna fermo e completo: così escono le miniature e l'app senza animazioni.
+  - Tre misure decise dallo spazio: intera, semplificata (sotto 84 px di larghezza, come nella Stanza comune), busto
+    (riquadri bassi e immagine delle notifiche, `tiny`).
+  - Colori: `--pixy-*`; occhi, brace e luci sono `--face-on`, o `--face-accent` se l'utente ha scelto l'accent (di giorno è
+    schiarito, la testa è scura). Li legge `core/pixy/faceColor.ts`.
+  - `figure: true` nello stile: la galleria delle pose mostra le miniature (`PoseThumb.tsx`) al posto della freccia.
 - Un avanzamento è una radice (linea con un punto in fondo), un confronto di altezze è un tubo pieno.
 - `--cave-light` (la luce) di giorno quasi non si vede sulle card: sempre col contorno `--cave-light-line`.
 

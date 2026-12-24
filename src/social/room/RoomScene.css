@@ -308,11 +308,32 @@
   pointer-events: none;
 }
 
+/* Ipogeo: Pixy è una falena intera, seduta dietro il tavolo (il piano sta a 110): niente testa, corpo e
+   libro del disegno (il libro ce l'ha in mano) */
+:root[data-theme="ipogeo"] :is(.rs-seat--work, .rs-seat--break) :is(.rs-head, .rs-body, .rs-page) {
+  display: none;
+}
+
+:root[data-theme="ipogeo"] .rs-face-slot {
+  left: 38px;
+  top: 21px;
+  width: 74px;
+  height: 91px;
+}
+
+:root[data-theme="ipogeo"] .rs-face-slot .room-seat-face {
+  inset: 0;
+}
+
 /* 16px sopra il disegno = 30px sopra la testa */
 .rs-face-slot .pixy-bubble {
   top: auto;
   bottom: calc(100% + 16px);
   max-width: 140px;
+}
+
+:root[data-theme="ipogeo"] .rs-face-slot .pixy-bubble {
+  bottom: calc(100% + 8px);
 }
 
 .rs-pill {

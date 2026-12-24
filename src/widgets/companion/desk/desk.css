@@ -210,6 +210,14 @@ html.dk-doc #root {
   background: var(--display-texture), var(--desk-display);
 }
 
+/* Ipogeo: dentro lo schermo scuro anche i simboli della falena sono chiari, di giorno e di notte */
+:root[data-theme="ipogeo"] .dk-screen {
+  --pixy-mark: var(--cave-light);
+  --pixy-line: var(--cave-rim);
+  --pixy-ink: var(--desk-body-rim);
+  --pixy-soft: var(--desk-body-rim);
+}
+
 .dk-face {
   flex: 1 1 auto;
   min-width: 0;

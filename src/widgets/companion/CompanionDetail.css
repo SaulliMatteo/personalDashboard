@@ -414,6 +414,24 @@
   transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
 }
 
+/* Pixy a figura intera (Ipogeo): la miniatura della posa sopra il nome */
+.companion-gallery--figures {
+  grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
+  gap: 8px;
+}
+
+.companion-gallery--figures .companion-pose {
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 6px 10px;
+  text-align: center;
+}
+
+.companion-pose-thumb {
+  width: 90px;
+  height: 110px;
+}
+
 .companion-pose-icon {
   flex-shrink: 0;
   font-size: 16px;
@@ -622,4 +640,9 @@
 
 :root[data-compact] .companion-small-btn {
   height: 36px;
+}
+
+/* Ipogeo sul telefono: il palco è più alto, se no la falena intera non ci sta e diventa quella semplificata */
+:root[data-theme="ipogeo"][data-compact] .companion-stage {
+  height: 290px;
 }
