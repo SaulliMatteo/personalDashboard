@@ -3,13 +3,25 @@
 Aggiunge al Carrello della dashboard il prodotto della pagina che stai guardando. Funziona con l'app su questo stesso
 computer (Windows o macOS).
 
+## Installarla dall'app (la via normale)
+
+L'estensione arriva con l'installer. Nell'app: Impostazioni, Widget, Carrello, rotellina, accendi "Collegamento col
+browser" e segui "Come installare l'estensione". Il pulsante "Apri la cartella" la copia nei dati dell'app
+(`estensione/Estensione Carrello`) e la mostra: basta trascinarla nella pagina `chrome://extensions` con la "Modalità
+sviluppatore" accesa.
+
+Quando l'app si aggiorna, all'avvio aggiorna anche quella cartella. Il browser la rilegge al riavvio, o con il pulsante di
+ricarica nella scheda dell'estensione.
+
+Il resto di questa pagina serve a chi sviluppa.
+
 ## Preparare la cartella
 
 ```bash
 npm run estensione
 ```
 
-Crea `estensione/dist/chrome` e `estensione/dist/firefox`. Non spostare né cancellare la cartella dopo averla caricata: il
+Crea `estensione/dist/chrome` e `estensione/dist/firefox`, e una copia in `src-tauri/estensione/` per l'installer. Non spostare né cancellare la cartella dopo averla caricata: il
 browser la legge da lì a ogni avvio.
 
 ## Installarla

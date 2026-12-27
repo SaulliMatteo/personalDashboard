@@ -193,6 +193,7 @@ pub fn run() {
             cart_bridge::cart_bridge_pair_cancel,
             cart_bridge::cart_bridge_unpair,
             cart_bridge::cart_bridge_reply,
+            cart_bridge::cart_extension_open,
             app_tray::app_set_close_to_tray,
             app_tray::app_quit,
             app_tray::tray_set_today,
@@ -285,6 +286,7 @@ pub fn run() {
                 .build()?;
             #[cfg(desktop)]
             app_tray::create(app.handle())?;
+            cart_bridge::refresh_extension(app.handle());
             Ok(())
         })
         .build(tauri::generate_context!())

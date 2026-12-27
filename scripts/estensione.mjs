@@ -2,10 +2,11 @@
  * Costruisce l'estensione del Carrello (estensione/): `npm run estensione`. Escono due cartelle da caricare a mano:
  *   estensione/dist/chrome   Chrome, Opera, Edge, Brave
  *   estensione/dist/firefox  Firefox
+ * Quella di Chrome si copia anche in src-tauri/estensione/, da cui la prende l'installer (tauri.conf.json, `resources`).
  * Niente codice remoto: tutto ciò che serve (font compresi) finisce nella cartella.
  */
 import { execFileSync } from "node:child_process";
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
@@ -67,4 +68,8 @@ writeFileSync(
     2
   )
 );
+// la copia per l'installer: via tutto tranne il segnaposto, che sta nel repository
+const installer = path.join(root, "src-tauri/estensione");
+for (const name of readdirSync(installer)) if (name !== "LEGGIMI.txt") rmSync(path.join(installer, name), { recursive: true, force: true });
+cpSync(chrome, installer, { recursive: true });
 console.log(`Estensione ${version} pronta in estensione/dist/chrome e estensione/dist/firefox`);

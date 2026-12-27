@@ -321,7 +321,7 @@ cart/
   carrello sparito → "Senza carrello"; foto non valida → prodotto senza foto. Lo stesso prodotto si riconosce con
   `linkKey` (codice di Amazon e AliExpress, altrimenti il link senza tracciamento). L'ultima porta riuscita sta in `meta`
   (`cart_bridge_port`).
-- **Estensione** (`estensione/`, installazione in `estensione/LEGGIMI.md`): legge la pagina solo quando si preme l'icona e
+- **Estensione** (`estensione/`, arriva con l'installer: "Come installare l'estensione" nel pannello, `estensione/LEGGIMI.md`): legge la pagina solo quando si preme l'icona e
   non salva niente senza conferma. Ordine delle fonti: lettore dedicato (`amazon.ts`, `aliexpress.ts`), JSON-LD, microdati,
   meta tag, titolo; la prima fonte che parla del prezzo decide, e se non è uno solo (varianti, intervalli, primo acquisto)
   il campo resta vuoto. `cleanLink` toglie tracciamento e affiliazioni. Foto: scaricamento normale, poi ritaglio della

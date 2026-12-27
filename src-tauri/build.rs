@@ -81,6 +81,7 @@ fn main() {
             "cart_bridge_pair_cancel",
             "cart_bridge_unpair",
             "cart_bridge_reply",
+            "cart_extension_open",
             "app_set_close_to_tray",
             "app_quit",
             "tray_set_today",

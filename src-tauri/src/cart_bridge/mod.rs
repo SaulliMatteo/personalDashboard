@@ -13,6 +13,8 @@ use tauri::AppHandle;
 #[cfg(any(windows, target_os = "macos"))]
 mod auth;
 #[cfg(any(windows, target_os = "macos"))]
+mod extension;
+#[cfg(any(windows, target_os = "macos"))]
 mod server;
 #[cfg(any(windows, target_os = "macos"))]
 mod validate;
@@ -46,6 +48,7 @@ pub struct BridgeStatus {
 #[cfg(any(windows, target_os = "macos"))]
 mod imp {
     use std::collections::HashMap;
+    use std::path::PathBuf;
     use std::sync::atomic::{AtomicU64, Ordering};
     use std::sync::mpsc::{sync_channel, SyncSender};
     use std::sync::{Arc, Mutex};
@@ -57,7 +60,7 @@ mod imp {
     use super::auth::{Association, Auth};
     use super::server::{lock, Backend, BackendError, Limits, Server};
     use super::validate::Op;
-    use super::{BridgeStatus, PairedInfo, PairingInfo};
+    use super::{extension, BridgeStatus, PairedInfo, PairingInfo};
     use crate::secure_store;
 
     /// Lontane tra loro di proposito: Windows può riservare blocchi di porte vicine. Sotto 49152 (da lì in su le assegna
@@ -172,6 +175,35 @@ mod imp {
         Ok(status(app))
     }
 
+    /// Dov'è nell'installer (`bundle.resources`) e dove la legge il browser.
+    fn extension_paths(app: &AppHandle) -> Option<(PathBuf, PathBuf)> {
+        let source = app.path().resource_dir().ok()?.join("estensione-browser");
+        let target = app.path().app_data_dir().ok()?.join("estensione").join("Estensione Carrello");
+        Some((source, target))
+    }
+
+    /// Prepara la cartella e la mostra selezionata, pronta da trascinare nella pagina delle estensioni.
+    pub fn open_extension(app: &AppHandle) -> Result<String, String> {
+        let (source, target) = extension_paths(app).ok_or("Cartella dei dati non disponibile")?;
+        extension::install(&source, &target).map_err(|e| {
+            log::warn!("Estensione del Carrello non preparata: {e}");
+            "Non sono riuscito a preparare la cartella dell'estensione".to_string()
+        })?;
+        // il percorso serve comunque ("Carica estensione non pacchettizzata"): se la finestra non si apre non è un errore
+        if let Err(e) = tauri_plugin_opener::reveal_item_in_dir(&target) {
+            log::warn!("Cartella dell'estensione non mostrata: {e}");
+        }
+        Ok(target.to_string_lossy().into_owned())
+    }
+
+    pub fn refresh_extension(app: &AppHandle) {
+        if let Some((source, target)) = extension_paths(app) {
+            if let Err(e) = extension::refresh(&source, &target) {
+                log::warn!("Estensione del Carrello non aggiornata: {e}");
+            }
+        }
+    }
+
     /// Solo per una richiesta in corso: un id sconosciuto o già risposto non fa niente.
     pub fn reply(app: &AppHandle, id: u64, ok: bool, data: Value) {
         let sender = lock(&app.state::<CartBridgeState>().pending).remove(&id);
@@ -207,6 +239,10 @@ mod imp {
         Ok(status(app))
     }
     pub fn reply(_app: &AppHandle, _id: u64, _ok: bool, _data: Value) {}
+    pub fn open_extension(_app: &AppHandle) -> Result<String, String> {
+        Err("Il collegamento col browser non è disponibile su questo sistema".into())
+    }
+    pub fn refresh_extension(_app: &AppHandle) {}
 }
 
 pub use imp::CartBridgeState;
@@ -214,6 +250,11 @@ pub use imp::CartBridgeState;
 /// Ferma il server e libera la porta (chiusura, uscita, aggiornamento). Si può chiamare più volte.
 pub fn shutdown(app: &AppHandle) {
     imp::stop(app);
+}
+
+/// All'avvio, dopo un aggiornamento dell'app: rinnova la cartella dell'estensione già preparata.
+pub fn refresh_extension(app: &AppHandle) {
+    imp::refresh_extension(app);
 }
 
 // `async`: fuori dal thread principale, perché toccano l'archivio sicuro e aspettano il thread del server.
@@ -253,4 +294,10 @@ pub fn cart_bridge_unpair(app: AppHandle) -> Result<BridgeStatus, String> {
 #[tauri::command(async)]
 pub fn cart_bridge_reply(app: AppHandle, id: u64, ok: bool, data: Value) {
     imp::reply(&app, id, ok, data);
+}
+
+/// Nessun argomento: i percorsi li decide il Rust. Restituisce quello della cartella, da copiare.
+#[tauri::command(async)]
+pub fn cart_extension_open(app: AppHandle) -> Result<String, String> {
+    imp::open_extension(&app)
 }

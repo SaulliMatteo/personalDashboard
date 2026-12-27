@@ -72,6 +72,11 @@ crea la finestra `main`.
   anche nell'estensione, non si cambiano. `accept` è bloccante: lo ferma una connessione a sé stesso (`Drop` di
   `Server`). Si ferma in `shutdown` (chiusura, `RunEvent::Exit`, `updater_prepare_install`); con l'app nella tray resta
   acceso. Test: `cargo test --lib cart_bridge`.
+- **Estensione del browser nell'installer** (`src/cart_bridge/extension.rs`): `npm run estensione` la copia in
+  `src-tauri/estensione/` (nel repo c'è solo il segnaposto `LEGGIMI.txt`, senza cui `resources` farebbe fallire anche
+  `cargo check`); `beforeBuildCommand` la costruisce a ogni build desktop. `cart_extension_open` la copia in
+  `<dati dell'app>/estensione/Estensione Carrello` e la mostra: il browser rilegge quella cartella a ogni avvio, quindi il
+  percorso non deve cambiare. All'avvio dell'app si rinnova da sola se c'era già ed è di un'altra versione.
 - **Icona vicino all'orologio** (`src/app_tray.rs`, feature `tray-icon` di tauri): menu Apri / tempo di oggi / Esci.
   `CloseRequested` nasconde la finestra solo se il frontend ha acceso `closeToTray` (`app_set_close_to_tray`; finché
   non lo dice la X chiude come prima). **Uscita con salvataggio**: "Esci" manda `app:quitting`, il frontend finisce i

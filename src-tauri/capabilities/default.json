@@ -32,6 +32,7 @@
     "allow-cart-bridge-pair-cancel",
     "allow-cart-bridge-unpair",
     "allow-cart-bridge-reply",
+    "allow-cart-extension-open",
     "allow-secure-store-get",
     "allow-secure-store-set",
     "allow-secure-store-remove",

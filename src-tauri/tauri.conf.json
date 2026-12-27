@@ -7,7 +7,7 @@
     "frontendDist": "../dist",
     "devUrl": "http://localhost:5173",
     "beforeDevCommand": "npm run dev",
-    "beforeBuildCommand": "npm run build"
+    "beforeBuildCommand": "npm run build && npm run estensione"
   },
   "app": {
     "macOSPrivateApi": true,
@@ -70,7 +70,8 @@
       "icons/icon.ico"
     ],
     "resources": {
-      "filetransfer/public/": "filetransfer-public/"
+      "filetransfer/public/": "filetransfer-public/",
+      "estensione/": "estensione-browser/"
     },
     "windows": {
       "nsis": {

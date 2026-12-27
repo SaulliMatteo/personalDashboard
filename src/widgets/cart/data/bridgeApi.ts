@@ -23,6 +23,8 @@ export const stopBridge = () => invoke<BridgeStatus>("cart_bridge_stop");
 export const startPairing = () => invoke<BridgeStatus>("cart_bridge_pair_start");
 export const cancelPairing = () => invoke<BridgeStatus>("cart_bridge_pair_cancel");
 export const unpairBridge = () => invoke<BridgeStatus>("cart_bridge_unpair");
+/** Prepara la cartella dell'estensione arrivata con l'app e la mostra selezionata; ne dà il percorso. */
+export const openExtensionFolder = () => invoke<string>("cart_extension_open");
 export const replyToBridge = (id: number, ok: boolean, data: unknown) => invoke<void>("cart_bridge_reply", { id, ok, data });
 
 export const onBridgeRequest = (handler: (raw: unknown) => void): Promise<UnlistenFn> => listen<unknown>("cart-bridge:request", (e) => handler(e.payload));

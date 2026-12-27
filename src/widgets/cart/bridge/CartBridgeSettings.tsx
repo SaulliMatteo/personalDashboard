@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNow } from "../../../core/hooks/useNow";
 import { useSettings } from "../../../core/settings/useSettings";
 import ConfirmButton from "../../../ui/ConfirmButton";
-import { cancelPairing, startPairing, unpairBridge, type BridgeStatus } from "../data/bridgeApi";
+import { cancelPairing, openExtensionFolder, startPairing, unpairBridge, type BridgeStatus } from "../data/bridgeApi";
 import { shortDate } from "../lib/fields";
 import { refreshBridgeStatus, setBridgeStatus, useBridgeStatus } from "./bridgeStore";
 import { launchBridge } from "./useCartBridge";
@@ -16,6 +16,8 @@ function CartBridgeSettings() {
   const { settings, updateSetting } = useSettings();
   const status = useBridgeStatus();
   const [failed, setFailed] = useState("");
+  /** Dov'è la cartella dell'estensione, dopo averla aperta. */
+  const [folder, setFolder] = useState("");
   const on = settings.cartBridgeEnabled;
 
   useEffect(() => {
@@ -80,8 +82,60 @@ function CartBridgeSettings() {
           )}
         </>
       )}
+      {on && status && (
+        // con un browser già associato le istruzioni restano a portata, ma chiuse
+        <details className="cart-bridge-install" key={status.paired ? "associato" : "nuovo"} open={!status.paired}>
+          <summary>Come installare l'estensione</summary>
+          <ol>
+            <li>
+              Nel browser scrivi <CopyText text="chrome://extensions" /> nella barra degli indirizzi. Vale anche per Edge, Opera e Brave.
+            </li>
+            <li>Accendi "Modalità sviluppatore".</li>
+            <li>
+              <button
+                type="button"
+                className="cart-btn"
+                onClick={() => {
+                  setFailed("");
+                  openExtensionFolder().then(setFolder, (cause) => setFailed(typeof cause === "string" ? `${cause}.` : "Non sono riuscito ad aprire la cartella."));
+                }}
+              >
+                Apri la cartella
+              </button>
+              <span> e trascina "Estensione Carrello" nella pagina del browser. Non spostarla da lì: il browser la rilegge a ogni avvio.</span>
+              {folder && (
+                <p className="cart-hint">
+                  Se trascinarla non funziona, premi "Carica estensione non pacchettizzata" e incolla questo percorso: <CopyText text={folder} />
+                </p>
+              )}
+            </li>
+            <li>Fissa l'icona del carrello nella barra, poi associa il browser qui sopra.</li>
+          </ol>
+        </details>
+      )}
       {failed && <p className="cart-warn" role="alert">{failed}</p>}
     </section>
+  );
+}
+
+/** Un testo da copiare con un clic: le pagine interne del browser non si possono aprire da un link. */
+function CopyText({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <button
+      type="button"
+      className="cart-link"
+      aria-label={`Copia ${text}`}
+      onClick={() =>
+        void navigator.clipboard.writeText(text).then(
+          () => setCopied(true),
+          () => setCopied(false)
+        )
+      }
+    >
+      {text}
+      {copied ? " (copiato)" : ""}
+    </button>
   );
 }
 
