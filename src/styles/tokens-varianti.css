@@ -1000,6 +1000,10 @@
   --glass-line: rgba(255, 255, 255, 0.16);
   --glass-knob: #F6F2EC;
   --btn-glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 6px 18px rgba(0, 0, 0, 0.35);
+  --glass-pop-bg: rgba(28, 24, 20, 0.62);
+  --glass-pop-filter: blur(30px) saturate(180%);
+  --hg-pop-bg: var(--glass-pop-bg);
+  --guard-dialog-bg: var(--glass-pop-bg);
   --accent-2: #FF8A6B;
   /* La stanza di sera: più scura, finestra blu, lampade calde e la lampada da terra accesa. */
   --room-wall-top: #4A3B30;
@@ -1546,4 +1550,210 @@
   --nq-mark-arancio: #FF9A2E;
   --nq-mark-viola: #A77BFF;
   --nq-mark-strength: 34%;
+}
+
+/* ==========================================================================
+   PIANIFICATORE A RITROSO, variante opposta (vedi la sezione in fondo a tokens.css). Vetro e Ombra: valori di
+   partenza.
+   ========================================================================== */
+
+:root[data-theme="notte"][data-mode="giorno"] {
+  --plan-late: #C27628;
+  --plan-late-fg: #A35F1C;
+  --plan-warn-fg: #8A4F14;
+  --plan-cap-line: #9AA6C4;
+  --plan-busy: repeating-linear-gradient(135deg, #E4E9F4 0 6px, #F4F6FB 6px 12px);
+  --plan-hi-bg: var(--card-bg);
+}
+
+/* Opaco notte: il blocco della proposta diventa chiaro su una pagina scura. */
+:root[data-theme="opaco"][data-mode="notte"] {
+  --plan-late: #D2B26A;
+  --plan-dark: #ECE9E2;
+  --plan-dark-fg: #22251F;
+  --plan-dark-sec: #4D5047;
+  --plan-dark-panel: #E2DED5;
+  --plan-dark-line: #C9C5BB;
+}
+
+:root[data-theme="quaderno"][data-mode="notte"] {
+  --plan-late: #F08A80;
+  --plan-late-fg: #F08A80;
+  --plan-warn-fg: #F8B9B2;
+  --plan-late-soft: rgba(240, 138, 128, 0.14);
+  --plan-late-border: 1.5px solid #F08A80;
+  --plan-track: #151A24;
+  --plan-busy: repeating-linear-gradient(135deg, #2A3140 0 2px, transparent 2px 7px);
+  --plan-cap-line: var(--accent);
+  --plan-exam-bg: var(--postit-bg);
+  --plan-exam-fg: var(--note-postit-ink);
+  --plan-bar-radius: 3px;
+  --plan-progress-track: #2A3140;
+  --plan-hi-bg: var(--postit-bg);
+  --plan-hi-border: 0;
+  --plan-hi-fg: #1B2433;
+  --plan-hi-sec: #3A3A22;
+  --plan-hi-panel-bg: #EDE3A6;
+  --plan-hi-panel-border: 0;
+  --plan-hi-line: #CFC48A;
+  --plan-hi-fill: #2340A0;
+  --plan-hi-add: #B23A2E;
+  --plan-hi-btn-bg: #2340A0;
+  --plan-hi-btn-fg: #FFFFFF;
+  --plan-hi-ghost-border: 1.5px solid #1B2433;
+}
+
+:root[data-theme="fosforo"][data-mode="giorno"] {
+  --plan-late: #D0542A;
+  --plan-late-fg: #B8441C;
+  --plan-warn-fg: #8A2E12;
+  --plan-late-soft: rgba(208, 84, 42, 0.1);
+  --plan-late-border: 1px solid rgba(208, 84, 42, 0.45);
+  --plan-track: radial-gradient(rgba(42, 18, 21, 0.08) 1px, transparent 1.4px) 0 0 / 5px 5px, #F6EEEA;
+  --plan-busy: repeating-linear-gradient(135deg, rgba(42, 18, 21, 0.1) 0 2px, transparent 2px 6px);
+  --plan-cap-line: rgba(42, 18, 21, 0.45);
+  --plan-exam-bg: rgba(208, 84, 42, 0.12);
+  --plan-bar-radius: 6px;
+  --plan-progress-track: rgba(42, 18, 21, 0.14);
+  --plan-hi-border: 1px solid rgba(208, 84, 42, 0.45);
+  --plan-hi-panel-bg: radial-gradient(rgba(42, 18, 21, 0.08) 1px, transparent 1.4px) 0 0 / 5px 5px, #F6EEEA;
+  --plan-hi-panel-border: 1px solid rgba(42, 18, 21, 0.1);
+  --plan-hi-line: rgba(42, 18, 21, 0.1);
+  --plan-hi-ghost-border: 1px solid rgba(42, 18, 21, 0.22);
+}
+
+/* ==========================================================================
+   CLESSIDRA DELLE SCADENZE: la variante opposta dei 4 temi. Il resto segue i token del Pianificatore (--plan-*) e
+   l'accento, che hanno già la loro variante qui sopra.
+   ========================================================================== */
+
+/* Notte giorno: le celle sul grigio chiaro della card, i tappi più chiari del vetro. */
+:root[data-theme="notte"][data-mode="giorno"],
+:root[data-theme="notte"][data-mode="giorno"] [data-pigment] {
+  --hg-cap: #C9D1E4;
+}
+
+/* Opaco notte: il blocco delle 24 ore è chiaro (--plan-dark), la sabbia resta senape scura. */
+:root[data-theme="opaco"][data-mode="notte"] [data-pigment] {
+  --hg-warn-sand: var(--pg-bg);
+  --hg-track: var(--pg-mid);
+  --hg-cell-bg: var(--pg-dark);
+}
+
+/* Quaderno notte: il post-it scuro della variante. */
+:root[data-theme="quaderno"][data-mode="notte"],
+:root[data-theme="quaderno"][data-mode="notte"] [data-pigment] {
+  --hg-warn-sand: #B23A2E;
+}
+
+/* Fosforo giorno: tappi d'inchiostro sulla carta. */
+:root[data-theme="fosforo"][data-mode="giorno"],
+:root[data-theme="fosforo"][data-mode="giorno"] [data-pigment] {
+  --hg-cap: rgba(42, 18, 21, 0.25);
+}
+
+/* ==========================================================================
+   PIXY GUARDIANO DELLA CONCENTRAZIONE: la variante opposta dei 4 temi. Il resto segue i token di base
+   (carta, testo, accento, --plan-*), che hanno già la loro variante qui sopra.
+   ========================================================================== */
+
+/* Notte giorno: linee e dialog chiari. */
+:root[data-theme="notte"][data-mode="giorno"],
+:root[data-theme="notte"][data-mode="giorno"] [data-pigment] {
+  --guard-line: #C9D1E4;
+  --guard-dialog-bg: #FFFFFF;
+}
+
+/* Quaderno notte: righe sul foglio scuro; il post-it resta chiaro (come .card-postit), quindi dentro inchiostro,
+   faccia e accento tornano quelli del giorno. */
+:root[data-theme="quaderno"][data-mode="notte"],
+:root[data-theme="quaderno"][data-mode="notte"] [data-pigment] {
+  --guard-line: #34405A;
+  --guard-shadow: none;
+  --guard-seg-bg: #252D40;
+  --guard-row-bg: #252D40;
+}
+
+:root[data-theme="quaderno"][data-mode="notte"] .guard-box {
+  --face-on: #1B2433;
+  --guard-sec: var(--note-postit-ink);
+  --guard-focus: #2340A0;
+  --guard-distr: #B23A2E;
+  --guard-distr-fg: #B23A2E;
+  --guard-on-bg: #2340A0;
+  --guard-on-fg: #FFFFFF;
+  --guard-ghost-border: 1.5px solid #2340A0;
+}
+
+/* Fosforo giorno: pozzetti e linee d'inchiostro sulla carta. */
+:root[data-theme="fosforo"][data-mode="giorno"],
+:root[data-theme="fosforo"][data-mode="giorno"] [data-pigment] {
+  --guard-line: rgba(42, 18, 21, 0.22);
+  --guard-well: #F6EEEA;
+  --guard-seg-bg: #F6EEEA;
+  --guard-row-bg: #F6EEEA;
+}
+
+/* ==========================================================================
+   PIXY SUL DESKTOP: varianti (tokens.css, "PIXY SUL DESKTOP"). Opaco segue il pigmento, che ha già la sua variante.
+   ========================================================================== */
+
+:root[data-theme="notte"][data-mode="giorno"],
+:root[data-theme="notte"][data-mode="giorno"] [data-pigment] {
+  --desk-body: #FFFFFF;
+  --desk-body-line: #C9D2E6;
+  --desk-body-rim: rgba(20, 26, 46, 0.16);
+  --desk-display: #EEF2FA;
+  --desk-line: #DCE2EE;
+  --desk-ghost-border: 1px solid #C9D1E4;
+  --desk-bubble-bg: #FFFFFF;
+  --desk-out-border: 2px dashed #C9D1E4;
+  --desk-send-bg: #FFFFFF;
+  --desk-body-shadow: 0 6px 16px rgba(20, 26, 46, 0.18);
+  --desk-bubble-shadow: 0 6px 18px rgba(20, 26, 46, 0.14);
+}
+
+/* Quaderno di notte, finestra di Pixy sul desktop: il corpo è un post-it, dentro faccia e inchiostro
+   tornano scuri come in .card-postit. */
+:root[data-theme="quaderno"][data-mode="notte"] .dk-root {
+  --face-on: #1B2433;
+  --accent: #2340A0;
+}
+
+/* Quaderno di notte: il post-it scurito resta di carta, inchiostro scuro come il post-it delle note. */
+:root[data-theme="quaderno"][data-mode="notte"],
+:root[data-theme="quaderno"][data-mode="notte"] [data-pigment] {
+  --desk-body-line: #C9BA6E;
+  --desk-body-rim: rgba(230, 234, 242, 0.25);
+  --desk-sec: #4A5468;
+  --desk-line: #C9BA6E;
+  --desk-bubble-bg: #F3F0E4;
+  --desk-out-border: 2px dashed #6E7A92;
+  --desk-send-bg: #F3F0E4;
+}
+
+:root[data-theme="fosforo"][data-mode="giorno"],
+:root[data-theme="fosforo"][data-mode="giorno"] [data-pigment] {
+  --desk-body: #FDFAF8;
+  --desk-body-line: rgba(70, 24, 28, 0.25);
+  --desk-body-rim: rgba(42, 18, 21, 0.18);
+  --desk-display: #E5DDD7;
+  --desk-line: rgba(70, 24, 28, 0.12);
+  --desk-primary-bg: #2A1215;
+  --desk-primary-fg: #EFE9E5;
+  --desk-ghost-border: 1px solid rgba(42, 18, 21, 0.22);
+  --desk-bubble-bg: #FDFAF8;
+  --desk-out-border: 2px dashed rgba(42, 18, 21, 0.22);
+  --desk-send-bg: #FDFAF8;
+  --desk-body-shadow: 0 6px 16px rgba(42, 18, 21, 0.18);
+  --desk-bubble-shadow: 0 6px 18px rgba(42, 18, 21, 0.14);
+}
+
+:root[data-theme="vetro"][data-mode="notte"],
+:root[data-theme="vetro"][data-mode="notte"] [data-pigment] {
+  --desk-body: rgba(28, 24, 20, 0.46);
+  --desk-body-line: rgba(255, 255, 255, 0.3);
+  --desk-body-rim: rgba(255, 255, 255, 0.18);
+  --desk-display: rgba(255, 255, 255, 0.06);
+  --desk-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 45%);
 }

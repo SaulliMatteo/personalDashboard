@@ -24,8 +24,8 @@ crea la finestra `main`.
   `core/pixy/engine/animator.ts` (fotogrammi) → `core/pixy/render/` (campo SDF della faccia + costumi; LED in Fosforo,
   pieno negli altri temi), disegnati da `core/pixy/PixyFace.tsx`. Motore e disegno stanno in `core/pixy` perché li usano
   anche i Gruppi (i Pixy dei compagni nella Stanza comune); il cervello resta nel widget.
-- **Notifiche con immagine** (Windows): comando `notify_with_image` (`src/notify.rs`, `tauri-winrt-notification`),
-  chiamato solo da `core/notify/notifyApi.ts`. Resto in `docs/NOTIFICHE.md`.
+- **Notifiche con immagine** (Windows): comandi `notify_with_image` e `notify_with_actions` (pulsanti, evento
+  `notify-action`; `src/notify.rs`, `tauri-winrt-notification`), chiamati solo da `core/notify/notifyApi.ts`. Resto in `docs/NOTIFICHE.md`.
 - **Esporta/Importa i dati**: `core/db/backup.ts` + `src/db_backup.rs` (`VACUUM INTO`, import con controllo di
   intestazione e `user_version`, DB chiuso e pagina ricaricata; restano i `cloud_device_id:*` del dispositivo). Il DB
   sostituito resta accanto come `dashboard.db.prima` (solo l'ultimo): se il file importato era rovinato si recupera
@@ -48,6 +48,35 @@ crea la finestra `main`.
   sono bersagli), non da un comando. Il `CloseRequested` globale di `lib.rs` la esclude (Alt+F4 la nasconde soltanto,
   senza fermare server e conteggio) e la chiusura vera la distrugge (`screen_block::shutdown`), altrimenti l'app
   resterebbe aperta con una finestra nascosta. Test: `cargo test --lib screen_block`.
+- **Pixy sul desktop** (`src/desk_pixy/`: `mod.rs` thread e comandi, `motion.rs` e `world.rs` puri, `windows_list.rs`
+  le finestre delle altre app; Windows e macOS; su Linux `deskpixy_supported` dice no): thread
+  `deskpixy`, acceso finché `deskpixy_config` dice `enabled`, che crea la finestra `pixy` (trasparente, senza bordi,
+  sempre in primo piano, fuori dalla barra, `focusable(false)` = WS_EX_NOACTIVATE, mai il focus), la sposta, la fa
+  muovere (`docs/WIDGET.md`), la segue nel trascinamento e decide i clic che passano (`set_ignore_cursor_events`).
+  Ritmo: 16 ms mentre si muove, sta su una finestra (per seguirla e sentire la scossa) o col mouse vicino, 120 ms
+  fermo, 250 ms nascosto (nascosto il movimento si ferma); elenco delle finestre ogni 250 ms solo in "Esplora";
+  schermo intero e dashboard aperta ogni 500 ms. Feature `Win32_Graphics_Dwm` di windows-sys per
+  `DwmGetWindowAttribute` (rettangolo senza il bordo invisibile, finestre nascoste da DWM). Stesse
+  insidie del blocco: finestra creata dal thread (mai da un comando sincrono: su Windows si blocca tutto), lucchetto
+  lasciato prima di toccare la finestra, esclusa dal `CloseRequested` globale (Alt+F4 non la chiude) e distrutta in
+  `desk_pixy::shutdown`. Spento, la finestra si distrugge (libera la seconda WebView). La pagina si apre con
+  `app_page_url` (`lib.rs`: su macOS installato `http://localhost:14321/pixy.html`). Test: `cargo test --lib desk_pixy`.
+  Timer della principale: su Windows con Tauri 2.11 una finestra nascosta o ridotta non rallenta (wry non chiama
+  `SetIsVisible(false)`, misurato); su macOS la principale ha `backgroundThrottling: "disabled"` (macOS 14+), così il
+  cervello di Pixy e il timer dello Studio non si fermano col dashboard nel tray.
+- **Ponte del Carrello** (`src/cart_bridge/`: `mod.rs` comandi ed eventi, `server.rs` HTTP, `auth.rs` codice e token,
+  `validate.rs` contenuti; Windows e macOS, altrove i comandi dicono "non supportato"): server HTTP scritto a mano con
+  `httparse` e thread normali, solo `127.0.0.1`, una richiesta per connessione. Non è il server di File Transfer e non
+  tocca il DB: manda `cart-bridge:request` alla finestra principale e aspetta `cart_bridge_reply` (8 s). Cinque porte
+  fisse (`PORTS`), **lontane tra loro** perché Windows può riservare blocchi vicini, provate dall'ultima riuscita: sono
+  anche nell'estensione, non si cambiano. `accept` è bloccante: lo ferma una connessione a sé stesso (`Drop` di
+  `Server`). Si ferma in `shutdown` (chiusura, `RunEvent::Exit`, `updater_prepare_install`); con l'app nella tray resta
+  acceso. Test: `cargo test --lib cart_bridge`.
+- **Estensione del browser nell'installer** (`src/cart_bridge/extension.rs`): `npm run estensione` la copia in
+  `src-tauri/estensione/` (nel repo c'è solo il segnaposto `LEGGIMI.txt`, senza cui `resources` farebbe fallire anche
+  `cargo check`); `beforeBuildCommand` la costruisce a ogni build desktop. `cart_extension_open` la copia in
+  `<dati dell'app>/estensione/Estensione Carrello` e la mostra: il browser rilegge quella cartella a ogni avvio, quindi il
+  percorso non deve cambiare. All'avvio dell'app si rinnova da sola se c'era già ed è di un'altra versione.
 - **Icona vicino all'orologio** (`src/app_tray.rs`, feature `tray-icon` di tauri): menu Apri / tempo di oggi / Esci.
   `CloseRequested` nasconde la finestra solo se il frontend ha acceso `closeToTray` (`app_set_close_to_tray`; finché
   non lo dice la X chiude come prima). **Uscita con salvataggio**: "Esci" manda `app:quitting`, il frontend finisce i
@@ -68,13 +97,16 @@ crea la finestra `main`.
   portachiavi risulta "non disponibile").
 - `on_navigation` vede anche le navigazioni degli iframe: un iframe nuovo da un altro host va in `is_embed_url`,
   altrimenti viene annullato e aperto nel browser.
+- `macOSPrivateApi: true` (`tauri.conf.json`) con la feature `macos-private-api`: serve alla finestra trasparente di
+  Pixy sul desktop. Una finestra a schermo intero sta in uno Spazio suo: Pixy non chiede di stare in tutti gli Spazi,
+  così lì non compare. Mai provato su un Mac.
 - Il codice macOS non si compila da Windows: lo prova solo la CI della release o un Mac.
 
 ## Aggiornamenti
 
 `core/updater/`, `src/updater.rs`. Su Windows `install` chiude il processo con `std::process::exit` senza
 `CloseRequested` né `RunEvent::Exit`: ciò che va fermato alla chiusura (server di File Transfer, campionatore del
-Monitor di sistema, registratore di Tempo allo schermo) va fermato anche in `updater_prepare_install`, chiamato prima di `install`; il riavvio su macOS
+Monitor di sistema, registratore di Tempo allo schermo, ponte del Carrello) va fermato anche in `updater_prepare_install`, chiamato prima di `install`; il riavvio su macOS
 (`relaunch`) passa invece da `RunEvent::Exit` in `src/lib.rs`. La chiave pubblica in `plugins.updater.pubkey` non si
 cambia più: le app installate accettano solo pacchetti firmati con la privata corrispondente (Secret
 `TAURI_SIGNING_PRIVATE_KEY`); persa quella, chi ha l'app deve reinstallarla a mano. Con `createUpdaterArtifacts`

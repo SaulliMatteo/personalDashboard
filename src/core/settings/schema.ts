@@ -120,20 +120,53 @@ export const DEFAULT_SETTINGS = {
   studyStopwatchLapMinutes: 60,
   studyAutoStopEnabled: true,
   studyAutoStopMinutes: 10,
-  studyAutoStopGame: true,
-  studyAutoStopVideo: false,
-  studyAutoStopChat: false,
+  /** Pixy guardiano della concentrazione (widgets/study/timer/focusGuard.ts). Solo Windows e macOS, per dispositivo. */
+  studyGuardEnabled: true,
+  studyGuardLevel: "normal" as "gentle" | "normal" | "strict",
+  studyGuardQuietInCalls: true,
+  /**
+   * "Distrazioni durante lo studio": categorie separate da virgole (focusGuard.ts), per il Guardiano e per lo Stop
+   * automatico. Sincronizzata. Ha preso il posto delle caselle studyAutoStopGame/Video/Chat (convertLegacySettings).
+   */
+  studyDistractions: "game,social,video",
+  /** App consentite in tutte le materie (JSON [{k, n}], focusGuard.ts). Quelle di una materia: subjects.allowed_apps. */
+  studyAllowedApps: "",
   studyDailyGoalMinutes: 0,
   studyMinLoggableSeconds: 10,
   studySleepHours: 8,
   studyBreakColor: "#f5a35c",
   studyShowSubjectsInWidget: true,
   /**
+   * Finestra di studio del Pianificatore a ritroso del Calendario ("HH:MM", a mezz'ore; fine "24:00" = mezzanotte):
+   * i blocchi si mettono solo lì dentro. Viaggiano col sync: la generazione deve dare lo stesso piano ovunque.
+   */
+  studyPlanDayStart: "09:00",
+  studyPlanDayEnd: "21:00",
+  /**
    * Livello più alto raggiunto nella progressione (1–7, widgets/study/lib/progression.ts): il livello non scende mai.
    * Viaggia col sync come le altre impostazioni; le Prove si ricalcolano dalle sessioni. Lo scrive lo Studio da solo:
    * nessuna voce in SETTING_DEFS (il valore si ripulisce in progression.ts).
    */
   studyLevelReached: 1,
+
+  // ---- Widget: Clessidra delle scadenze ----
+  /**
+   * La scadenza della 1×2: id locale dell'evento (0 = automatica, la prossima). Per dispositivo: l'id locale cambia
+   * da un dispositivo all'altro e le dashboard sono diverse. Lo scrive la card: nessuna voce in SETTING_DEFS.
+   */
+  hourglassEventId: 0,
+
+  // ---- Widget: Carrello ----
+  /**
+   * Il carrello mostrato dal widget: id locale (0 = tutti). Per dispositivo, come la scadenza della Clessidra: l'id
+   * cambia da un dispositivo all'altro. Lo scrive il titolo della card 2×2: nessuna voce in SETTING_DEFS.
+   */
+  cartWidgetCartId: 0,
+  /**
+   * Ponte con l'estensione del browser (src-tauri/src/cart_bridge/): apre una porta su questo computer, quindi spento di
+   * default e mai sincronizzato. L'interruttore sta nel pannello del Carrello (CartBridgeSettings).
+   */
+  cartBridgeEnabled: false,
 
   // ---- Widget: YouTube ----
   youtubeCountAsStudy: false,
@@ -158,6 +191,34 @@ export const DEFAULT_SETTINGS = {
   /** Categorie scelte a mano per le app, "processo=categoria;…". Si modifica dalla pagina del Companion e da Tempo allo
    *  schermo: nessuna voce in SETTING_DEFS. Sincronizzata: vale anche per le righe arrivate dagli altri dispositivi. */
   companionAppCategories: "",
+  // Pixy sul desktop (widgets/companion/desk/, src-tauri/src/desk_pixy/): tutte per dispositivo, solo Windows e macOS.
+  // Si cambiano dalla scheda "Sul desktop" della pagina di Pixy e da DeskPixySettings (DeskOptions): nessun
+  // controllo automatico (`custom`).
+  deskPixyEnabled: false,
+  deskPixyPlace: "bar" as "bar" | "corner" | "explore",
+  deskPixyWalk: true,
+  deskPixyDrag: true,
+  /** Le singole azioni di Pixy sul desktop, tutte accese di default (DeskOptions, `Moves` in desk_pixy/motion.rs). */
+  deskPixyClimb: true,
+  deskPixyThread: true,
+  deskPixyJump: true,
+  deskPixyHang: true,
+  deskPixyPeek: true,
+  deskPixyApproach: true,
+  deskPixyLook: true,
+  deskPixyThrow: true,
+  deskPixyShake: true,
+  deskPixyPoke: true,
+  deskPixyDoubleClick: true,
+  deskPixySize: "medium" as "small" | "medium" | "large",
+  deskPixyBubbles: "important" as "important" | "all" | "never",
+  deskPixyHideFullscreen: true,
+  deskPixyHideInCalls: true,
+  deskPixyHideWithDashboard: false,
+  /** Dove l'hai lasciato: JSON {monitor, x, y} (frazioni dell'area di lavoro), "" = posto di partenza. */
+  deskPixyPosition: "",
+  /** "Nascondi per un'ora": fino a quando (ms), 0 = non nascosto. */
+  deskPixyHiddenUntil: 0,
 
   // ---- Widget: Meteo ----
   /** Vuota = meteo spento: nessuna richiesta in rete. */
@@ -205,11 +266,13 @@ export const DEFAULT_SETTINGS = {
   groupsShareTodo: false,
   /** Notifica di sistema per i messaggi nuovi dei gruppi. */
   groupsNotifyMessages: true,
+  /** Comandi nascosti nella barra degli strumenti delle note, separati da virgole ("" = tutti visibili; widgets/notes/lib/toolbarConfig.ts). */
+  notesToolbarHidden: "",
 };
 
 export type AppSettings = typeof DEFAULT_SETTINGS;
 export type SettingKey = keyof AppSettings;
-export type SettingsGroup = "general" | "appearance" | "glow" | "glass" | "dashboard" | "study" | "youtube" | "companion" | "weather" | "sysmon" | "screentime" | "groups";
+export type SettingsGroup = "general" | "appearance" | "glow" | "glass" | "dashboard" | "study" | "youtube" | "companion" | "weather" | "sysmon" | "screentime" | "groups" | "notes";
 
 interface BaseDef {
   key: SettingKey;
@@ -226,6 +289,8 @@ interface BaseDef {
   systemSignals?: true;
   /** Solo dove si conta il tempo allo schermo: Windows, macOS e Android (`screenUsageAvailable`). */
   screenUsage?: true;
+  /** Lo mostra un pannello del widget (es. GuardSettings dello Studio), non SettingsSection: qui solo la validazione. */
+  custom?: true;
   /** Testi da usare su Android, se lì il campo vuol dire altro (es. lo stop automatico dello Studio). */
   android?: { label: string; description?: string };
 }
@@ -238,6 +303,20 @@ export type SettingDef = BaseDef &
     | { type: "color" }
     | { type: "text"; maxLength: number; placeholder?: string }
   );
+
+/** "00:00", "00:30" … "24:00": orari della finestra di studio del Pianificatore. */
+const HALF_HOUR_OPTIONS = Array.from({ length: 49 }, (_, i) => {
+  const text = `${String(Math.floor(i / 2)).padStart(2, "0")}:${i % 2 ? "30" : "00"}`;
+  return { value: text, label: text };
+});
+
+/** Minuti dalla mezzanotte di un orario "HH:MM" delle impostazioni (null se non valido). */
+export function settingTimeMinutes(text: string): number | null {
+  const m = /^(\d{2}):(\d{2})$/.exec(text);
+  if (!m) return null;
+  const minutes = Number(m[1]) * 60 + Number(m[2]);
+  return minutes >= 0 && minutes <= 1440 ? minutes : null;
+}
 
 const GLOW_PALETTE_OPTIONS = [
   ...Object.entries(GLOW_PALETTES).map(([value, p]) => ({ value, label: p.label })),
@@ -322,10 +401,17 @@ export const SETTING_DEFS: SettingDef[] = [
   { key: "studyStopwatchLapMinutes", group: "study", section: "Timer", type: "number", control: "input", min: 1, max: 240, step: 1, label: "Giro dell'anello del cronometro (min)", description: "Ogni quanti minuti l'anello del cronometro compie un giro." },
 
   { key: "studyAutoStopEnabled", group: "study", section: "Stop automatico", type: "boolean", label: "Ferma il timer se sei inattivo", description: "Senza mouse né tastiera per il tempo qui sotto, il timer si ferma e registra lo studio fino a quando hai smesso. Solo Windows e macOS.", android: { label: "Ferma il timer se usi altre app", description: "Se mentre studi usi il telefono in altre app per il tempo qui sotto, al rientro il timer si ferma e registra lo studio fino a quando sei uscito. Lo schermo spento conta come studio." } },
-  { key: "studyAutoStopMinutes", group: "study", section: "Stop automatico", type: "number", control: "input", min: 1, max: 120, step: 1, dependsOn: "studyAutoStopEnabled", label: "Inattività prima dello stop (min)", description: "Vale anche per le app qui sotto. Le assenze più brevi contano come studio.", android: { label: "Minuti in altre app prima dello stop", description: "Le uscite più brevi contano come studio." } },
-  { key: "studyAutoStopGame", systemSignals: true, group: "study", section: "Stop automatico", type: "boolean", dependsOn: "studyAutoStopEnabled", label: "Ferma anche se stai giocando", description: "Giochi e launcher (Steam, Epic, Riot…) in primo piano, anche se non sei inattivo." },
-  { key: "studyAutoStopVideo", systemSignals: true, group: "study", section: "Stop automatico", type: "boolean", dependsOn: "studyAutoStopEnabled", label: "Ferma anche se guardi video", description: "YouTube, Netflix, Twitch… nel browser o nelle loro app. I video aperti nella dashboard non contano." },
-  { key: "studyAutoStopChat", systemSignals: true, group: "study", section: "Stop automatico", type: "boolean", dependsOn: "studyAutoStopEnabled", label: "Ferma anche se sei in chat", description: "Discord, WhatsApp, Telegram… La categoria di un'app si può cambiare nella pagina di Pixy." },
+  { key: "studyAutoStopMinutes", group: "study", section: "Stop automatico", type: "number", control: "input", min: 1, max: 120, step: 1, dependsOn: "studyAutoStopEnabled", label: "Inattività prima dello stop (min)", description: "Vale anche per le distrazioni scelte nel Guardiano della concentrazione: un'app che distrae per questo tempo ferma il timer. Le assenze più brevi contano come studio.", android: { label: "Minuti in altre app prima dello stop", description: "Le uscite più brevi contano come studio." } },
+
+  // Il Guardiano ha un pannello suo (widgets/study/guard/GuardSettings.tsx): queste definizioni servono alla validazione.
+  { key: "studyGuardEnabled", custom: true, systemSignals: true, group: "study", section: "Guardiano della concentrazione", type: "boolean", label: "Guardiano della concentrazione" },
+  {
+    key: "studyGuardLevel", custom: true, systemSignals: true, group: "study", section: "Guardiano della concentrazione", type: "select", label: "Livello",
+    options: [{ value: "gentle", label: "Gentile" }, { value: "normal", label: "Normale" }, { value: "strict", label: "Severo" }],
+  },
+  { key: "studyGuardQuietInCalls", custom: true, systemSignals: true, group: "study", section: "Guardiano della concentrazione", type: "boolean", label: "Zitto se sono in una videochiamata" },
+  { key: "studyDistractions", custom: true, group: "study", section: "Guardiano della concentrazione", type: "text", maxLength: 120, label: "Distrazioni durante lo studio" },
+  { key: "studyAllowedApps", custom: true, group: "study", section: "Guardiano della concentrazione", type: "text", maxLength: 8000, label: "App consentite in tutte le materie" },
 
   { key: "studySoundEnabled", group: "study", section: "Suoni e notifiche", type: "boolean", label: "Suono a fine fase" },
   { key: "studyVolume", group: "study", section: "Suoni e notifiche", type: "number", control: "slider", min: 5, max: 100, step: 5, unit: "%", dependsOn: "studySoundEnabled", label: "Volume" },
@@ -334,6 +420,9 @@ export const SETTING_DEFS: SettingDef[] = [
   { key: "studyDailyGoalMinutes", group: "study", section: "Obiettivi e registrazione", type: "number", control: "input", min: 0, max: 720, step: 5, label: "Obiettivo giornaliero (min)", description: "Usato solo quando nessuna materia di oggi ha un obiettivo. 0 = nessun obiettivo." },
   { key: "studyMinLoggableSeconds", group: "study", section: "Obiettivi e registrazione", type: "number", control: "input", min: 1, max: 300, step: 1, label: "Durata minima da registrare (sec)", description: "Le sessioni più brevi vengono scartate (avvii accidentali)." },
   { key: "studySleepHours", group: "study", section: "Obiettivi e registrazione", type: "number", control: "input", min: 0, max: 16, step: 1, label: "Ore di sonno al giorno", description: "Servono alla scheda Prospettiva: il tempo da sveglio è 24 ore meno queste." },
+
+  { key: "studyPlanDayStart", group: "study", section: "Pianificatore", type: "select", label: "Studio dalle", description: "Il Pianificatore del Calendario mette i blocchi di preparazione agli esami solo in questa fascia, nei buchi liberi.", options: HALF_HOUR_OPTIONS.slice(0, 48) },
+  { key: "studyPlanDayEnd", group: "study", section: "Pianificatore", type: "select", label: "Studio fino alle", options: HALF_HOUR_OPTIONS.slice(1) },
 
   { key: "studyBreakColor", group: "study", section: "Aspetto", type: "color", label: "Colore delle pause" },
   { key: "studyShowSubjectsInWidget", group: "study", section: "Aspetto", type: "boolean", label: "Mostra le materie nel widget grande" },
@@ -446,7 +535,41 @@ export const SETTING_DEFS: SettingDef[] = [
   {
     key: "companionWatchForegroundApp", systemSignals: true, group: "companion", section: "Comportamento", type: "boolean",
     label: "Osserva l'app in primo piano (Windows e macOS)",
-    description: "Legge nome e titolo della finestra attiva per capire se stai ascoltando musica, programmando o guardando un video. Tutto resta sul PC: niente viene salvato né inviato.",
+    description: "Legge nome e titolo della finestra attiva per capire se stai ascoltando musica, programmando o guardando un video. I titoli restano sul PC e non vengono mai salvati; il Guardiano della concentrazione salva solo il nome dei programmi aperti durante i pomodori (nello Studio, sincronizzato coi tuoi dispositivi, mai coi Gruppi).",
+  },
+  { key: "deskPixyEnabled", custom: true, desktopOnly: true, group: "companion", section: "Pixy sul desktop", type: "boolean", label: "Pixy sul desktop" },
+  {
+    key: "deskPixyPlace", custom: true, desktopOnly: true, group: "companion", section: "Pixy sul desktop", type: "select", label: "Dove sta",
+    options: [{ value: "bar", label: "Sulla barra" }, { value: "corner", label: "In un angolo" }, { value: "explore", label: "Esplora" }],
+  },
+  { key: "deskPixyWalk", custom: true, desktopOnly: true, group: "companion", section: "Pixy sul desktop", type: "boolean", label: "Cammina da solo" },
+  { key: "deskPixyDrag", custom: true, desktopOnly: true, group: "companion", section: "Pixy sul desktop", type: "boolean", label: "Posso trascinarlo" },
+  { key: "deskPixyClimb", custom: true, desktopOnly: true, group: "companion", section: "Pixy sul desktop", type: "boolean", label: "Si arrampica sui fianchi" },
+  { key: "deskPixyThread", custom: true, desktopOnly: true, group: "companion", section: "Pixy sul desktop", type: "boolean", label: "Scende con la corda" },
+  { key: "deskPixyJump", custom: true, desktopOnly: true, group: "companion", section: "Pixy sul desktop", type: "boolean", label: "Salta" },
+  { key: "deskPixyHang", custom: true, desktopOnly: true, group: "companion", section: "Pixy sul desktop", type: "boolean", label: "Si appende e dondola" },
+  { key: "deskPixyPeek", custom: true, desktopOnly: true, group: "companion", section: "Pixy sul desktop", type: "boolean", label: "Si affaccia dal bordo" },
+  { key: "deskPixyApproach", custom: true, desktopOnly: true, group: "companion", section: "Pixy sul desktop", type: "boolean", label: "Viene verso di me" },
+  { key: "deskPixyLook", custom: true, desktopOnly: true, group: "companion", section: "Pixy sul desktop", type: "boolean", label: "Mi guarda" },
+  { key: "deskPixyThrow", custom: true, desktopOnly: true, group: "companion", section: "Pixy sul desktop", type: "boolean", label: "Posso lanciarlo" },
+  { key: "deskPixyShake", custom: true, desktopOnly: true, group: "companion", section: "Pixy sul desktop", type: "boolean", label: "Cade se scuoto la finestra" },
+  { key: "deskPixyPoke", custom: true, desktopOnly: true, group: "companion", section: "Pixy sul desktop", type: "boolean", label: "Reagisce ai colpetti" },
+  { key: "deskPixyDoubleClick", custom: true, desktopOnly: true, group: "companion", section: "Pixy sul desktop", type: "boolean", label: "Saltello col doppio clic" },
+  {
+    key: "deskPixySize", custom: true, desktopOnly: true, group: "companion", section: "Pixy sul desktop", type: "select", label: "Grandezza",
+    options: [{ value: "small", label: "Piccolo" }, { value: "medium", label: "Medio" }, { value: "large", label: "Grande" }],
+  },
+  {
+    key: "deskPixyBubbles", custom: true, desktopOnly: true, group: "companion", section: "Pixy sul desktop", type: "select", label: "Fumetti sul desktop",
+    options: [{ value: "important", label: "Solo importanti" }, { value: "all", label: "Tutti" }, { value: "never", label: "Mai" }],
+  },
+  { key: "deskPixyHideFullscreen", custom: true, desktopOnly: true, group: "companion", section: "Pixy sul desktop", type: "boolean", label: "Si nasconde con un'app a schermo intero" },
+  { key: "deskPixyHideInCalls", custom: true, desktopOnly: true, group: "companion", section: "Pixy sul desktop", type: "boolean", label: "Si nasconde in videochiamata" },
+  { key: "deskPixyHideWithDashboard", custom: true, desktopOnly: true, group: "companion", section: "Pixy sul desktop", type: "boolean", label: "Si nasconde con la dashboard aperta" },
+  { key: "deskPixyPosition", custom: true, desktopOnly: true, group: "companion", section: "Pixy sul desktop", type: "text", maxLength: 300, label: "Posizione" },
+  {
+    key: "deskPixyHiddenUntil", custom: true, desktopOnly: true, group: "companion", section: "Pixy sul desktop", type: "number", min: 0, max: 8_640_000_000_000_000, step: 1,
+    label: "Nascosto fino a",
   },
   {
     key: "companionHotC", group: "companion", section: "Meteo", type: "number", control: "input", min: 15, max: 45, step: 1, label: "Caldo da (°C)",
@@ -456,6 +579,9 @@ export const SETTING_DEFS: SettingDef[] = [
     key: "companionColdC", group: "companion", section: "Meteo", type: "number", control: "input", min: -20, max: 20, step: 1, label: "Freddo da (°C)",
     description: "Sotto questa temperatura ogni tanto diventa un fiocco di neve.",
   },
+
+  // La barra delle note ha un pannello suo (widgets/notes/components/ToolbarSettings.tsx): qui solo la validazione.
+  { key: "notesToolbarHidden", custom: true, desktopOnly: true, group: "notes", section: "Barra degli strumenti", type: "text", maxLength: 400, label: "Comandi nascosti nella barra delle note" },
 ];
 
 /**
@@ -496,17 +622,44 @@ export const PER_DEVICE_SETTINGS: ReadonlySet<SettingKey> = new Set<SettingKey>(
   "studyNotificationsEnabled",
   "studyAutoStopEnabled",
   "studyAutoStopMinutes",
-  "studyAutoStopGame",
-  "studyAutoStopVideo",
-  "studyAutoStopChat",
+  "studyGuardEnabled",
+  "studyGuardLevel",
+  "studyGuardQuietInCalls",
   "companionWatchForegroundApp",
+  // Pixy sul desktop: dipende dagli schermi di questo computer (posizione, monitor, grandezza).
+  "deskPixyEnabled",
+  "deskPixyPlace",
+  "deskPixyWalk",
+  "deskPixyDrag",
+  "deskPixyClimb",
+  "deskPixyThread",
+  "deskPixyJump",
+  "deskPixyHang",
+  "deskPixyPeek",
+  "deskPixyApproach",
+  "deskPixyLook",
+  "deskPixyThrow",
+  "deskPixyShake",
+  "deskPixyPoke",
+  "deskPixyDoubleClick",
+  "deskPixySize",
+  "deskPixyBubbles",
+  "deskPixyHideFullscreen",
+  "deskPixyHideInCalls",
+  "deskPixyHideWithDashboard",
+  "deskPixyPosition",
+  "deskPixyHiddenUntil",
   "sysmonMetrics",
   "sysmonInterval",
   "screentimeEnabled",
   "screentimeIdleMinutes",
   "screentimeBreakMinutes",
   "screentimeDeviceFilter",
+  "hourglassEventId",
+  "cartWidgetCartId",
+  "cartBridgeEnabled",
   "syncEnabled",
+  "notesToolbarHidden",
 ]);
 
 const DEFS_BY_KEY = new Map<SettingKey, SettingDef>(SETTING_DEFS.map((d) => [d.key, d]));
@@ -566,6 +719,15 @@ const LEGACY_THEMES: Record<string, ThemeId> = { dark: "notte", light: "quaderno
 function convertLegacySettings(raw: Record<string, unknown>): Record<string, unknown> {
   // "Pixel" era il nome predefinito del Companion: chi non l'aveva cambiato diventa Pixy.
   if (raw.companionName === "Pixel") raw = { ...raw, companionName: "Pixy" };
+  // Le caselle dello Stop automatico (giochi acceso, video e chat spenti di default) sono diventate "Distrazioni
+  // durante lo studio", che parte da giochi, social e video: si rispettano le scelte esplicite (giochi spento, chat
+  // accesa); video spento era il vecchio default, quindi non conta come scelta.
+  if (!("studyDistractions" in raw) && (raw.studyAutoStopGame === false || raw.studyAutoStopChat === true)) {
+    const list = ["social", "video"];
+    if (raw.studyAutoStopGame !== false) list.unshift("game");
+    if (raw.studyAutoStopChat === true) list.push("chat");
+    raw = { ...raw, studyDistractions: list.join(",") };
+  }
   const theme = raw.theme;
   if (typeof theme === "string" && !isThemeId(theme) && LEGACY_THEMES[theme]) raw = { ...raw, theme: LEGACY_THEMES[theme] };
   return convertToThemeModes(raw);

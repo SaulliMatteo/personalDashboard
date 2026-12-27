@@ -5,6 +5,7 @@ import { asStrokes } from "./ink";
 import { asLangName, langMarkdown } from "./codeLanguages";
 import { asCellAlign, asCellWidth, readTable } from "./tableDom";
 import { MAX_SPAN, asBorderStyle, asBorderWidth, asFillColor, asInkColor, tableToMarkdown } from "./tables";
+import { asNoteRefId } from "./anchors";
 import { MARKER_TEXT, asBookmarkId, markerAnchor, markerAttr, pdfLinkAttr, readMarker } from "./bookmarks";
 
 /**
@@ -176,7 +177,11 @@ export function sanitizeHtml(html: string, options: SanitizeOptions = {}): strin
       // Rientro (lib/indent.ts): solo livelli 1…6 e solo sui blocchi di testo.
       if (name === "data-indent" && !isBlock && /^[1-6]$/.test(attr.value) && /^(P|DIV|H1|H2|H3)$/.test(el.tagName)) continue;
       if (el.tagName === "SPAN" && validTextAttr(name, attr.value)) continue;
-      if (el.tagName === "SPAN" && name === "data-ref-row" && !external && asId(attr.value) !== null) continue;
+      // Collegamenti @ (righe, note, frasi) e frasi collegabili (lib/anchors.ts): solo dalla nostra app (anche
+      // copiati da una nota: l'editor dà un id nuovo alle frasi incollate che esistono già).
+      if (el.tagName === "SPAN" && name === "data-ref-row" && keepMarkers && asId(attr.value) !== null) continue;
+      if (el.tagName === "SPAN" && name === "data-ref-note" && keepMarkers && asNoteRefId(attr.value) !== null) continue;
+      if (el.tagName === "SPAN" && (name === "data-ref-anchor" || name === "data-anchor") && keepMarkers && asBookmarkId(attr.value)) continue;
       // Segni: solo id, nome, tipo e colore, e solo su uno span con un id valido.
       if (el.tagName === "SPAN" && name.startsWith("data-bm") && keepMarkers && asBookmarkId(el.getAttribute("data-bm"))) {
         const kept = markerAttr(name, attr.value);

@@ -11,6 +11,7 @@ import SeriesScopeDialog from "./components/SeriesScopeDialog";
 import LinkNoteButton from "./components/LinkNoteButton";
 import { linkNote } from "./data/noteLinkOps";
 import EventPanel, { type PanelTarget } from "./panel/EventPanel";
+import PlanPage from "./plan/PlanPage";
 import { blankEvent, loadLastView, saveLastView } from "./data/calendarRepository";
 import { addEvent, changeOccurrence, deleteOccurrence, type SeriesScope } from "./data/occurrenceOps";
 import { useCalendarData } from "./hooks/useCalendarData";
@@ -84,6 +85,8 @@ function CalendarDetail() {
   const [quick, setQuick] = useState<QuickState | null>(null);
   const [scope, setScope] = useState<ScopeState | null>(null);
   const [panel, setPanel] = useState<PanelTarget | null>(null);
+  // Il piano di preparazione di un esame (dal pannello o dal riquadro "Sei indietro" dello Studio) al posto delle viste.
+  const [planFor, setPlanFor] = useState<number | null>(() => (intent?.type === "openPlan" ? intent.examId : null));
   const closePanel = useCallback(() => setPanel(null), []);
   const anchorRef = useRef<HTMLElement | null>(null);
   const newButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -256,6 +259,14 @@ function CalendarDetail() {
         endMin: quick.endMin,
       }
     : null;
+
+  if (planFor !== null) {
+    return (
+      <div className="cal-detail">
+        <PlanPage examId={planFor} categories={data.categoryList} onClose={() => setPlanFor(null)} />
+      </div>
+    );
+  }
 
   return (
     <div className="cal-detail">
@@ -449,6 +460,10 @@ function CalendarDetail() {
           onOpenTarget={setPanel}
           onDelete={removeFromPanel}
           onPlanSession={planSession}
+          onOpenPlan={(examId) => {
+            closePanel();
+            setPlanFor(examId);
+          }}
           onOpenNote={(id) => {
             closePanel();
             openNote(id);

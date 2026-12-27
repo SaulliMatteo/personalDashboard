@@ -36,6 +36,7 @@ export type SyncStore = Pick<
   | "outbox"
   | "ackOutbox"
   | "dropOutbox"
+  | "requeue"
   | "rows"
   | "localRows"
   | "findBy"
@@ -58,6 +59,8 @@ export interface RoundOptions {
   pendingKey: string;
   /** Massimo di elementi per invio (limite del server). */
   batch?: number;
+  /** Peso massimo di un invio (JSON): oltre, si divide in più blocchi. Un elemento da solo passa comunque. */
+  maxBatchBytes?: number;
   /** Elemento troppo grande per il server: non si manda (chi chiama lo segnala). */
   maxRecordBytes?: number;
   onSkipped?: (kind: SyncKind, reason: "too_large" | "unresolved") => void;
@@ -95,6 +98,13 @@ const SAME_ELEMENT: Partial<Record<SyncKind, readonly string[]>> = {
   calendar_property: ["uid"],
   calendar_event: ["kind", "title", "start_at", "end_at", "series_id", "original_start"],
   calendar_note: ["note_id", "day", "event_id"],
+  // un piano per esame (di solito l'id globale è già lo stesso: "plan:<uid dell'esame>")
+  study_plan: ["exam_id"],
+  // con l'istante di creazione: due carrelli "Regali" fatti a mano su due dispositivi hanno campi con id diversi, e
+  // unirli nasconderebbe i valori dei prodotti
+  cart: ["name", "created_at"],
+  cart_item: ["name", "url", "saved_at"],
+  cart_photo: ["item_id"],
 };
 
 /**
@@ -103,6 +113,15 @@ const SAME_ELEMENT: Partial<Record<SyncKind, readonly string[]>> = {
  * l'inserimento violerebbe l'indice e fermerebbe il giro.
  */
 const ADOPT_OWN: ReadonlySet<SyncKind> = new Set<SyncKind>(["screen_usage"]);
+
+/**
+ * Colonne 0/1 che una volta accese non si spengono più (nessuna azione le rimette a 0): la versione con la colonna
+ * accesa vince su quella spenta a qualunque ora. Esempio: una sessione fissata su un dispositivo mentre l'altro,
+ * offline, ridistribuisce il piano e la sposta: con il solo "vince la più recente" il lucchetto e lo spostamento a mano
+ * si perderebbero. Chi ha la versione accesa la tiene e la rimanda più nuova, così anche il cloud e l'altro si allineano.
+ * Le cancellazioni restano "vince la più recente".
+ */
+const STICKY: Partial<Record<SyncKind, string>> = { calendar_event: "plan_pinned" };
 
 /** Colonne UNIQUE: un nome già usato da un altro elemento qui diventa "Nome (2)". */
 const UNIQUE_TEXT: Partial<Record<SyncKind, string>> = { subject: "name" };
@@ -189,8 +208,25 @@ export async function syncRound(store: SyncStore, server: SyncServer, opts: Roun
     if (record.kind === "setting" && !isSyncedSetting(record.uid)) return "done";
     const local = maps.local(spec.table, record.uid);
 
+    // colonna "che resta accesa" (STICKY): decide lei, prima dell'ora
+    let stickyWins = false;
+    const sticky = STICKY[spec.kind];
+    if (local !== null && sticky && !record.deleted && record.data) {
+      const mineRow = (await store.rows(spec, [local])).get(local);
+      const localOn = Number(mineRow?.[sticky] ?? 0) === 1;
+      const incomingOn = Number(record.data[sticky] ?? 0) === 1;
+      if (localOn && !incomingOn) {
+        // si tiene la versione di qui e la si rimanda più nuova di quella arrivata
+        const changedAt = Math.max(Date.now(), record.changedAt - opts.clockOffset + 1);
+        await store.requeue(spec.table, local, changedAt);
+        outbox.set(keyOf(spec.table, local), { tbl: spec.table, localId: local, uid: record.uid, changedAt, deleted: false });
+        return "done";
+      }
+      stickyWins = incomingOn && !localOn;
+    }
+
     // una modifica locale più nuova non ancora mandata vince (partirà nel push di questo giro)
-    if (local !== null) {
+    if (local !== null && !stickyWins) {
       const mine = outbox.get(keyOf(spec.table, local));
       if (mine && isNewer({ changedAt: mine.changedAt + opts.clockOffset, deviceId: opts.deviceId }, record)) return "done";
       // l'eco di una modifica fatta qui: la riga c'è già così
@@ -333,6 +369,8 @@ export async function syncRound(store: SyncStore, server: SyncServer, opts: Roun
       if (!spec) continue;
       current.set(table, await store.rows(spec, entries.filter((e) => e.tbl === table && !e.deleted).map((e) => e.localId)));
     }
+    let bytes = 0;
+    let full = false;
     for (const entry of entries) {
       sent.push(entry);
       const spec = specOfTable(entry.tbl);
@@ -347,10 +385,18 @@ export async function syncRound(store: SyncStore, server: SyncServer, opts: Roun
       }
       const data = rowToData(spec, row, { deviceId: opts.deviceId, uidOf, fieldTypeOf });
       if (!data) continue; // impostazione di questo dispositivo, o riga orfana
-      if (opts.maxRecordBytes && new TextEncoder().encode(JSON.stringify(data)).length > opts.maxRecordBytes) {
+      const size = new TextEncoder().encode(JSON.stringify(data)).length;
+      if (opts.maxRecordBytes && size > opts.maxRecordBytes) {
         opts.onSkipped?.(spec.kind, "too_large");
         continue;
       }
+      if (opts.maxBatchBytes && records.length > 0 && bytes + size > opts.maxBatchBytes) {
+        // il blocco è pieno: questo elemento resta nel registro e parte col prossimo
+        sent.pop();
+        full = true;
+        break;
+      }
+      bytes += size;
       records.push({ kind: spec.kind, uid: entry.uid, changedAt, deleted: false, deviceId: opts.deviceId, data });
     }
     const rejected = await server.push(records);
@@ -362,7 +408,7 @@ export async function syncRound(store: SyncStore, server: SyncServer, opts: Roun
       await applyAll(rejected);
       await store.setMeta(opts.pendingKey, pending.length > 0 ? JSON.stringify(pending) : null);
     }
-    if (entries.length < batch) break;
+    if (!full && entries.length < batch) break;
   }
 
   return {

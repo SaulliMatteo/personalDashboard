@@ -89,7 +89,7 @@ reinstallare cancella i dati: esportali prima).
   Su Android c'è anche il backup automatico di Google (se attivo nel telefono): salva solo questo database.
 - **Stessi dati sul PC e sul telefono** (facoltativo): accedi ai Gruppi con lo stesso account Google su tutti e
   due e accendi **Impostazioni › Account › I miei dispositivi › Sincronizza i miei dati** su ciascuno. Viaggiano
-  studio, note, raccolte (con allegati, immagini e PDF fino a 50 MB l'uno) e impostazioni; aspetto, suoni e
+  studio, note, raccolte (con allegati, immagini e PDF fino a 50 MB l'uno), calendario, carrelli e impostazioni; aspetto, suoni e
   disposizione restano di ogni dispositivo. Se due dispositivi cambiano la stessa cosa vince l'ultima modifica.
   I dati passano dal servizio online dei Gruppi e li vedi solo tu, nemmeno i membri dei tuoi gruppi. Non è un
   backup: una cancellazione arriva anche sugli altri dispositivi.
@@ -106,6 +106,10 @@ reinstallare cancella i dati: esportali prima).
   macOS): per chiudere davvero usa **Esci** nel menu dell'icona, oppure spegni **Impostazioni › Generale › Finestra e
   avvio › Chiudendo la finestra resta vicino all'orologio**. Lì c'è anche **Avvia con il computer** (spento di
   default).
+- **Carrello ed estensione del browser** (facoltativa, Windows e macOS): l'estensione legge la pagina di un prodotto solo
+  quando premi la sua icona e passa ciò che confermi all'app, dentro il tuo computer. Non manda niente ad altri servizi;
+  scarica soltanto la foto del prodotto dal negozio. Il collegamento è spento finché non lo accendi in **Impostazioni ›
+  Widget › Carrello**, dove trovi anche come installarla. L'app non visita mai da sola le pagine dei negozi.
 - L'app usa internet solo per quello che attivi tu:
   - il **Meteo**, se imposti una città (dati di [Open-Meteo](https://open-meteo.com));
   - i **video di YouTube**, quando li guardi;

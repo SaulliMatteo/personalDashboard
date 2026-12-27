@@ -7,7 +7,8 @@ import SettingsField from "./SettingsField";
 /**
  * Renderizza tutte le impostazioni di un gruppo, in automatico dallo
  * schema, raggruppate per `section` (nell'ordine in cui compaiono).
- * `omit` toglie le chiavi che la pagina mostra con un controllo suo;
+ * `omit` toglie le chiavi che la pagina mostra con un controllo suo (le `custom` non ci sono mai: le mostra il
+ * pannello del widget, `settingsPanel`);
  * `overrides` sostituisce una definizione al suo posto (es. opzioni prese dal registry).
  * Sul telefono le definizioni `desktopOnly` non compaiono, senza segnali di sistema quelle `systemSignals`, dove non si
  * conta il tempo allo schermo quelle `screenUsage`; su Android
@@ -29,7 +30,7 @@ function SettingsSection({
   const signals = systemSignalsAvailable();
   const screenUsage = screenUsageAvailable();
   const defs = SETTING_DEFS.filter(
-    (def) => def.group === group && !omit.includes(def.key) && !(compact && def.desktopOnly) && !(def.systemSignals && !signals) && !(def.screenUsage && !screenUsage)
+    (def) => def.group === group && !def.custom && !omit.includes(def.key) && !(compact && def.desktopOnly) && !(def.systemSignals && !signals) && !(def.screenUsage && !screenUsage)
   ).map((def) => overrides.find((o) => o.key === def.key) ?? (isAndroid() && def.android ? { ...def, ...def.android } : def));
   const sections = [...new Set(defs.map((def) => def.section))];
 

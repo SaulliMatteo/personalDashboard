@@ -24,7 +24,9 @@
   padding: 26px;
   border: var(--modal-border);
   border-radius: var(--radius-card);
-  background: var(--modal-bg);
+  background: var(--glass-pop-bg);
+  backdrop-filter: var(--glass-pop-filter);
+  -webkit-backdrop-filter: var(--glass-pop-filter);
   box-shadow: var(--shadow-pop);
   color: var(--text-primary);
   font-family: var(--font-family);

@@ -9,6 +9,10 @@ import assert from "node:assert/strict";
 import {
   asPdfInfo,
   asPdfInk,
+  clampPdfPage,
+  fitPdfScale,
+  parsePdfPageInput,
+  stepPdfPage,
   isPdfName,
   newPdfInfo,
   pagesLabel,
@@ -86,6 +90,41 @@ test("Markdown e miniatura", () => {
   assert.ok(isPdfName("Libro.PDF") && !isPdfName("libro.pdf.txt"));
   assert.deepEqual(pdfSummary(asPdfInfo(ok)), { file: "dispensa.pdf", name: "Dispensa.pdf", pages: 3 });
   assert.equal(pdfSummary(null), null);
+});
+
+test("vista a slide: il flag si tiene solo se è true", () => {
+  const base = { id: "abcd1234", file: "a.pdf", name: "a.pdf", from: 1, to: 2, sizes: [[600, 800], [600, 800]] };
+  assert.equal(asPdfInfo({ ...base, slides: true })?.slides, true);
+  assert.equal("slides" in (asPdfInfo({ ...base, slides: "sì" }) ?? {}), false);
+  assert.equal("slides" in (asPdfInfo(base) ?? {}), false);
+});
+
+test("pagina prima/dopo ferma ai bordi del blocco", () => {
+  const info = { from: 3, to: 7 };
+  assert.equal(stepPdfPage(5, 1, info), 6);
+  assert.equal(stepPdfPage(7, 1, info), 7);
+  assert.equal(stepPdfPage(3, -1, info), 3);
+  assert.equal(clampPdfPage(1, info), 3);
+  assert.equal(clampPdfPage(99, info), 7);
+  assert.equal(clampPdfPage(4, { from: 1, to: 0 }), 1);
+});
+
+test("vai a pagina: solo numeri dentro il blocco", () => {
+  const info = { from: 3, to: 7 };
+  assert.equal(parsePdfPageInput(" 5 ", info), 5);
+  assert.equal(parsePdfPageInput("2", info), null);
+  assert.equal(parsePdfPageInput("8", info), null);
+  assert.equal(parsePdfPageInput("5a", info), null);
+  assert.equal(parsePdfPageInput("", info), null);
+  assert.equal(parsePdfPageInput("4", { from: 1, to: 0 }), null);
+});
+
+test("una pagina alla volta: la pagina intera sta nello spazio", () => {
+  // Pagina verticale: comanda l'altezza; orizzontale (slide): comanda la larghezza.
+  assert.equal(fitPdfScale([600, 800], 900, 400), 0.5);
+  assert.equal(fitPdfScale([800, 450], 400, 900), 0.5);
+  assert.equal(fitPdfScale([600, 800], 300, 0), 0.5);
+  assert.equal(fitPdfScale([0, 800], 300, 300), 0);
 });
 
 console.log(`pdf: ${passed} prove superate`);

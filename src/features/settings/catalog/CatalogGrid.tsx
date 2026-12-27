@@ -64,7 +64,7 @@ function CatalogGrid({ initialOpenId = null, onAdded }: { initialOpenId?: string
         const selectedSize = getSelectedSize(widget);
         const hasAnyFreeSlot = sizes.some(fits);
         const selectedFits = fits(selectedSize);
-        const open = openId === widget.id && Boolean(widget.settingsGroup);
+        const open = openId === widget.id && Boolean(widget.settingsGroup ?? widget.settingsPanel);
 
         return (
           <article
@@ -94,6 +94,7 @@ function CatalogGrid({ initialOpenId = null, onAdded }: { initialOpenId?: string
             {open && widget.settingsGroup && (
               <SettingsSection group={widget.settingsGroup} className="widget-catalog-settings" />
             )}
+            {open && widget.settingsPanel && <widget.settingsPanel />}
 
             {present ? (
               <div className="widget-catalog-actions">

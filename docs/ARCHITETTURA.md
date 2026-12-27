@@ -15,7 +15,7 @@ Backend nativo: `docs/BACKEND.md`. Le altre guide sono nell'indice del `CLAUDE.m
 
 **Tutto è guidato dal registry.** `src/widgets/registry.ts` è l'unico elenco dei widget; ogni widget esporta una
 `WidgetDefinition` (`core/widgets/types.ts`: taglie, `defaultPlacement`, `detailComponent`, `provider`,
-`settingsGroup`, `mini`, `phoneSizes`, `chatActions`, `roomControls`). Catalogo (che è anche Impostazioni > Widget: la
+`settingsGroup`, `mini`, `phoneSizes`, `chatActions`, `roomControls`, `detailBarAction` = pulsante della pagina nella barra in alto del telefono). Catalogo (che è anche Impostazioni > Widget: la
 rotellina di una card apre il suo `settingsGroup`), dashboard, layout di default, provider, spazi in alto a destra
 dell'intestazione (`mini`, `features/dashboard/HeaderSlots.tsx`) e comandi nell'intestazione della Stanza comune
 (`roomControls`, raccolti in `app/App.tsx` e passati a `RoomPage`: così `social` non importa i widget) derivano da lì:
@@ -34,7 +34,7 @@ reagire agli altri.
   (`core/db/index.ts`) guarda solo `PRAGMA user_version`: due rami che usano lo stesso numero si scontrano al merge, e
   un DB già passato da quel numero salta l'altra migrazione. Si rinumera la parte non rilasciata e si aggiunge una
   migrazione di "riparazione" che riesegue quella saltata (es. la v16).
-- **Tabelle sincronizzate** (`SYNC_TABLES` in `core/sync/tables.ts`: Studio, Note, Raccolte, Tempo allo schermo, impostazioni): una colonna
+- **Tabelle sincronizzate** (`SYNC_TABLES` in `core/sync/tables.ts`: Studio, Note, Raccolte, Tempo allo schermo, Calendario e piani, Carrello, impostazioni): una colonna
   nuova va aggiunta ai trigger (migrazione nuova con DROP/CREATE TRIGGER) e in `tables.ts`, altrimenti non viaggia
   tra i dispositivi. Dettagli in `docs/SYNC.md`.
 - Impostazioni: `core/settings/schema.ts` è l'unica fonte (`DEFAULT_SETTINGS` + `SETTING_DEFS`; il controllo in UI
@@ -50,7 +50,9 @@ reagire agli altri.
 ## Backend nativo, in breve
 
 `src-tauri/src/lib.rs` registra plugin e comandi e crea la finestra `main` (in `tauri.conf.json` ha `create: false`). Su Windows c'è una seconda finestra, `blocco`
-(Tempo allo schermo, `src/screen_block.rs`), creata dal Rust quando serve.
+(Tempo allo schermo, `src/screen_block.rs`), creata dal Rust quando serve; su Windows e macOS la finestra `pixy` (Pixy
+sul desktop, `src/desk_pixy/`, pagina `pixy.html` con ingresso `src/pixy-main.tsx`, build a due pagine in
+`vite.config.ts`).
 Lato frontend ogni widget chiama `invoke()` da un solo file `data/*Api.ts` (segnali di sistema condivisi da
 `core/system/systemApi.ts`). Sui sistemi non supportati (oggi: Linux) l'app deve compilare e i widget mostrano un
 errore chiaro. Moduli, macOS, aggiornamenti e release: `docs/BACKEND.md`; cosa serve per un comando nuovo:
@@ -58,9 +60,13 @@ errore chiaro. Moduli, macOS, aggiornamenti e release: `docs/BACKEND.md`; cosa s
 
 ## Mappa delle cartelle
 
+Fuori da `src/`: `estensione/` è l'estensione del browser per il Carrello (build a parte, `npm run estensione`). Riusa le
+funzioni pure di `src/widgets/cart/lib/`, `data/photo.ts`, icone e controlli del Carrello e i token dei temi.
+
 ```
 src/
 ├─ main.tsx                  entry point: importa gli stili e monta <App/> (con `?view=blocco` solo la schermata di blocco)
+├─ pixy-main.tsx             entry di pixy.html: solo la finestra di Pixy sul desktop (widgets/companion/desk/)
 ├─ app/                      guscio dell'applicazione
 │   ├─ App.tsx               albero dei provider + vista corrente
 │   ├─ DatabaseGate.tsx      non monta nulla finché le migrazioni DB non sono finite
@@ -72,8 +78,12 @@ src/
 │   ├─ settings/             schema.ts = UNICA fonte di verità delle impostazioni
 │   ├─ layout/               griglia: contesto, repository, compactor (spinta ritardata)
 │   ├─ nav/                  vista corrente (dashboard / catalogo / dettaglio widget / impostazioni / stanza comune);
-│   │                        intents.ts: "apri il widget X così" (nota, timer con materia, vista del calendario)
+│   │                        intents.ts: "apri il widget X così" (nota, timer con materia, vista o piano del calendario)
 │   ├─ study/, notes/        letture in sola lettura per gli altri widget (materie, studio fatto, titoli delle note)
+│   ├─ calendar/             Calendario per chi non è il Calendario: planStatus.ts (ritardo, puro),
+│   │                        planReadRepository.ts (solo letture + "Lascia così" in meta) per lo Studio e la
+│   │                        Clessidra; deadlines.ts (scadenze della Clessidra, puro) e deadlineReadRepository.ts
+│   │                        (solo letture); calendarChanges.ts ("il calendario è cambiato", solo memoria)
 │   ├─ cloud/                UNICO punto con Supabase (account, gruppi, totali, presenza, orologio): docs/GRUPPI.md
 │   ├─ sync/                 sync dei miei dati tra dispositivi: tables.ts (tabelle e colonne), engine/ (puro:
 │                            traduzione degli id, giro pull+push, scheduler), syncRepository.ts (UNICO SQL del
@@ -87,10 +97,12 @@ src/
 │   │                        (lo Studio pubblica anche studyTodaySeconds/Spans per intestazione e sidebar)
 │   ├─ system/               systemApi.ts: invoke("companion_snapshot") → src-tauri/src/companion.rs (inattività
 │   │                        di sistema + app in primo piano; Windows, macOS); appCategory.ts: app → categoria
-│   │                        (pura). Li usano il Companion e lo stop automatico dello Studio
+│   │                        (pura); appName.ts: nome leggibile di un'app. Li usano il Companion, il Tempo allo
+│   │                        schermo e lo Studio (stop automatico e Guardiano)
 │   ├─ notify/               notifier.ts: UNICO punto da cui partono le notifiche (sendAppNotification); un
 │   │                        decoratore registrato dal Companion le firma Pixy. notifyApi.ts: invoke
-│   │                        "notify_with_image" (src-tauri/src/notify.rs, toast con immagine su Windows)
+│   │                        "notify_with_image" / "notify_with_actions" (src-tauri/src/notify.rs, toast con
+│   │                        immagine e pulsanti su Windows)
 │   ├─ updater/              aggiornamenti dell'app (Impostazioni > Generale > Versione e aggiornamenti):
 │   │                        updaterApi.ts = UNICO punto con getVersion/check/download/install/relaunch
 │   │                        (tauri-plugin-updater/process) e invoke("updater_prepare_install") → src-tauri/
@@ -98,7 +110,7 @@ src/
 │   │                        installazione/errore) a livello di modulo. In rete solo col pulsante o col controllo
 │   │                        giornaliero `autoCheckUpdates` (docs/SICUREZZA.md); la UI è features/settings/tabs/UpdateSection.tsx. Nessun widget lo importa
 │   ├─ report/               periods.ts: periodi (settimana/mese/anno) e barre per i grafici di report
-│   └─ hooks/                hook generici (useLatestRef, useNow)
+│   └─ hooks/                hook generici (useLatestRef, useNow, useDocumentVisible, usePointerDrag)
 ├─ features/                 schermate dell'app (dashboard + intestazione, sidebar,
 │                            settings/SettingsPage.tsx: pagina Impostazioni con le schede in tabs/;
 │                            settings/catalog/: le card del catalogo, usate dalla scheda Widget e dalla pagina catalogo)
@@ -111,6 +123,8 @@ src/
 │   ├─ notes/                widget Quaderno (vedi sotto)
 │   ├─ companion/            widget Companion (vedi sotto)
 │   ├─ calendar/             widget Calendario (docs/WIDGET.md)
+│   ├─ hourglass/            Clessidra delle scadenze: legge il Calendario da core/calendar/ (docs/WIDGET.md)
+│   ├─ cart/                 Carrello: cose da comprare divise in carrelli; bridge/ = ponte col browser (docs/WIDGET.md)
 │   ├─ clock/, date/         Orario e Giorno: solo 1×1 + mini dell'intestazione
 │   └─ weather/              Meteo (Open-Meteo, opzionale): 1×1 + mini, provider con cache
 ├─ social/                   i Gruppi (opzionali, docs/GRUPPI.md)
@@ -142,7 +156,9 @@ study/
 ├─ components/               TimerRing, ModeToggle, SubjectSettingsPopup, NumberField
 ├─ timer/                    TimerContext (stato e logica), useTimerView (come si DISEGNA il timer),
 │                            alerts.ts (suono di fine fase), autoStop.ts (quando fermarsi da solo:
-│                            inattività o app che distrae, puro con orologio iniettato)
+│                            inattività o app che distrae, puro con orologio iniettato), focusGuard.ts e
+│                            guardApp.ts (Guardiano della concentrazione, docs/WIDGET.md)
+├─ guard/                    barra delle tre scelte, resoconto, riga del report, impostazioni del Guardiano
 ├─ data/studyRepository.ts   tutte le query SQL di Studio
 └─ lib/                      format.ts, colors.ts, report.ts, schedule.ts, progression.ts (funzioni pure)
 ```
@@ -205,14 +221,48 @@ Va spostato in `core/` (o fatto passare dall'activityBus) quando si tocca quella
 ```
 notes/
 ├─ index.ts                  WidgetDefinition (taglie 3×1, 1×1, 2×2)
-├─ NotesWidget.tsx/.css      widget in dashboard
-├─ NotesDetail.tsx/.css      pagina: cartelle a sinistra, elenco note, editor
+├─ NotesWidget.tsx           smista le card per tema (card/)
+├─ NotesDetail.tsx/.css      pagina: cartelle a sinistra, elenco note, editor (anche schermo diviso)
+├─ card/, mini/, chat/, sync/ card della dashboard, finestra mini, note tra Amici, sync
+├─ collections/              raccolte (pagina, tabella, schede, bacheca, vista collegata nella nota)
 ├─ components/               FolderPanel, FolderTree, NoteCollection, NoteEditor,
 │                            PageSurface (pagina di carta: contentEditable NON controllato da React),
-│                            InkLayer (canvas per penna/evidenziatore/gomma)
-├─ data/notesRepository.ts   tutte le query SQL (note_folders, notes, note_pages)
-└─ lib/                      drag.ts, editorDom.ts, folders.ts, html.ts (sanitizeHtml)
+│                            InkLayer (canvas per penna/evidenziatore/gomma), AnchorCitations ("Citata in")…
+├─ data/                     notesRepository.ts (note_folders, notes, note_pages, indici note_bookmarks e
+│                            note_anchors), collectionsRepository.ts (note_collection_*): tutto l'SQL
+└─ lib/                      html.ts (sanitizeHtml), blocks.ts (blocchi e serializzazione dell'editor),
+                             bookmarks.ts (segni), anchors.ts + anchorsStore.ts (frasi collegabili e collegamenti
+                             @ a note e frasi), collections.ts + collectionsStore.ts, tables.ts, history.ts,
+                             exportNote.ts, viewExport.ts, vault.ts (copia su disco)…
 ```
+
+Collegamenti dentro le note (tutti nell'HTML della pagina, che resta l'unica fonte):
+
+- **Segni** `<span data-bm>` e **frasi collegabili** `<span data-anchor>` (tasto destro "Rendi collegabile",
+  Ctrl+Alt+L). Le tabelle `note_bookmarks` e `note_anchors` sono solo **indici locali**: si ricalcolano dall'HTML a
+  ogni salvataggio della pagina (`savePage`, `insertPage`) e dopo il sync, e non viaggiano col sync.
+- **Collegamenti @** (menu "@": note, frasi, righe delle raccolte): `<span data-ref-note>`, `<span data-ref-anchor>`,
+  `<span data-ref-row>`. Il testo dell'etichetta lo riallinea `PageSurface` dall'indice; "Citata in" e "Usata in"
+  cercano l'attributo nelle pagine salvate. Da fuori (altre app, note ricevute dagli Amici) `sanitizeHtml` li toglie;
+  copiati dentro l'app restano, e una frase copiata che esiste ancora altrove torna testo normale.
+
+Barra degli strumenti (desktop): i comandi sono in gruppi (`lib/toolbarConfig.ts`); quelli nascosti stanno
+nell'impostazione per dispositivo `notesToolbarHidden` (id separati da virgole, "" = tutto visibile). Si sceglie in
+`components/ToolbarSettings.tsx`, aperto dal menu ⋯, dal tasto destro sulla barra e da Impostazioni → Widget → Notes
+(`settingsPanel`). La barra del telefono non cambia; i comandi nascosti restano con scorciatoie e menu "/".
+
+Allegati: niente striscia sopra la pagina. Nella barra in basso c'è il pulsante con la graffetta e il numero (assente
+con 0 allegati), che apre la griglia `components/AttachmentsGallery.tsx`; la stessa griglia sta nel foglio "Opzioni
+della nota" del telefono. Clic su un elemento = inserito nel cursore; sul desktop si trascina nel punto della pagina
+con i puntatori (non il drag-and-drop HTML, che la finestra usa per i file dall'esterno). "Mostra nella nota" e
+l'etichetta "Non nella nota" cercano i blocchi immagine e file nell'HTML salvato delle pagine (`lib/attachmentPlaces.ts`;
+prima di aprire il pop-up si salva la pagina) e vanno a giro tra i punti; il lampeggio `data-att-flash` lo toglie
+`serializeEditor`, quindi non finisce mai nella pagina salvata.
+
+Blocchi PDF (`components/pdf/`): pagina prima/dopo, "vai a pagina", miniature e vista "una pagina alla volta"
+(`PdfBlockInfo.slides`, salvata nel blocco). Il testo delle pagine si seleziona (lo strato di testo riattiva
+`user-select`, spento dall'app in `shell.css`); la barra della selezione copia, evidenzia e cita nella nota.
+L'evidenziazione diventa tratti dell'evidenziatore in `pdf_ink` (`lib/pdf/pdfHighlight.ts`): il PDF resta intatto.
 
 ### Il widget Companion (`widgets/companion/`)
 
@@ -230,6 +280,8 @@ companion/
 │   └─ subjectKind.ts        nome della materia → tipo (matematica, scienze, lingue…)
 ├─ notify/                   notifiche firmate da Pixy: pixyNotifications.ts (espressione, emoji, frase per tipo,
 │                            puro), renderNotificationFace.ts (faccia nello stile del tema → PNG)
+├─ desk/                     Pixy sul desktop: ponte nella principale, finestra "pixy", parti di card e pagina,
+│                            impostazioni (docs/WIDGET.md)
 └─ (segnali di sistema e categorie delle app: core/system/, condivisi con lo Studio)
 
 (motore e disegno di Pixy stanno in core/pixy/, così li usano anche i Gruppi per i Pixy dei compagni:)
@@ -306,6 +358,8 @@ Esempio già fatto: `social/modules/pixy/` (migrazione `supabase/migrations/…_
 ### Aggiungere un'impostazione
 1. `core/settings/schema.ts`: chiave con valore di default in `DEFAULT_SETTINGS`.
 2. Stesso file: una voce in `SETTING_DEFS` (gruppo, sezione, etichetta, tipo). Il controllo compare da solo.
+   Un controllo che lo schema non sa disegnare: `custom: true` nella voce (niente controllo standard) e un pannello
+   proprio nella `settingsPanel` della `WidgetDefinition`, mostrato nella card del catalogo (es. il Guardiano).
 3. Leggila con `useSettings()`. Nessuna migrazione: sono righe chiave/valore e le chiavi mancanti usano il default.
    Valori non validi nel DB vengono sostituiti dal default (`sanitizeSettings`).
 

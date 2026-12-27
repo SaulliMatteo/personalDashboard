@@ -33,6 +33,8 @@ export interface PdfBlockInfo {
   sizes: [number, number][];
   /** Colori invertiti per leggere di notte. */
   invert?: boolean;
+  /** Una pagina alla volta (come slide) invece delle pagine una sotto l'altra. */
+  slides?: boolean;
 }
 
 /** Inchiostro per numero di pagina del PDF. */
@@ -82,7 +84,7 @@ export function asPdfInfo(value: unknown): PdfBlockInfo | null {
   // Dimensioni mancanti o rotte: si rileggono dal PDF all'apertura.
   const valid = sizes.length === count && sizes.every((s) => s !== null) ? (sizes as [number, number][]) : [];
   const name = typeof v.name === "string" && v.name.trim() ? v.name.trim().slice(0, 200) : file;
-  return { id, file, name, from, to, sizes: valid, ...(v.invert === true ? { invert: true } : {}) };
+  return { id, file, name, from, to, sizes: valid, ...(v.invert === true ? { invert: true } : {}), ...(v.slides === true ? { slides: true } : {}) };
 }
 
 export function parsePdfInfo(json: string | null | undefined): PdfBlockInfo | null {
@@ -119,6 +121,33 @@ export function parsePdfInk(json: string | null | undefined): PdfInk {
 export function pdfPageNumbers(info: PdfBlockInfo): number[] {
   if (info.to === 0) return [];
   return Array.from({ length: info.to - info.from + 1 }, (_, i) => info.from + i);
+}
+
+/** Una pagina dentro l'intervallo del blocco (la più vicina se è fuori). */
+export function clampPdfPage(n: number, info: Pick<PdfBlockInfo, "from" | "to">): number {
+  if (info.to === 0) return info.from;
+  return Math.min(info.to, Math.max(info.from, Math.round(n)));
+}
+
+/** La pagina dopo (1) o prima (−1), ferma ai bordi del blocco. */
+export function stepPdfPage(current: number, delta: number, info: Pick<PdfBlockInfo, "from" | "to">): number {
+  return clampPdfPage(current + delta, info);
+}
+
+/** Il numero scritto in "vai a pagina": solo cifre e dentro il blocco; altrimenti null. */
+export function parsePdfPageInput(text: string, info: Pick<PdfBlockInfo, "from" | "to">): number | null {
+  const t = text.trim();
+  if (!/^[0-9]{1,5}$/.test(t)) return null;
+  const n = Number(t);
+  return info.to !== 0 && n >= info.from && n <= info.to ? n : null;
+}
+
+/** Scala (px CSS per punto) che fa stare una pagina intera nello spazio dato (vista una pagina alla volta). */
+export function fitPdfScale(size: [number, number], availWidth: number, availHeight: number): number {
+  const [w, h] = size;
+  if (w <= 0 || h <= 0 || availWidth <= 0) return 0;
+  const byWidth = availWidth / w;
+  return availHeight > 0 ? Math.min(byWidth, availHeight / h) : byWidth;
 }
 
 /** Quante pagine mostra il blocco (0 = non ancora note). */

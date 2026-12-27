@@ -68,6 +68,8 @@ import {
   type NoteSummary,
 } from "./data/notesRepository";
 import { editMarkerInHtml, editPin, type BookmarkPatch } from "./lib/bookmarks";
+import type { LinkNote, NoteLinksApi } from "./lib/anchors";
+import { reloadAnchorsSoon } from "./lib/anchorsStore";
 import { PDF_MAX_BYTES, isPdfName, newPdfInfo, pdfThumbName } from "./lib/pdf/pdfData";
 import { PdfOpenError } from "./lib/pdf/pdfDocument";
 import { inspectPdf } from "./lib/pdf/pdfImport";
@@ -556,22 +558,30 @@ function NotesDetail() {
    * dello schermo diviso, che si apre se non c'è. Una nota già aperta in un lato si usa lì.
    */
   function openBookmark(b: BookmarkRow, other: boolean) {
+    openAt(b.noteId, b.id, other);
+  }
+
+  /**
+   * Apre una nota e, se c'è `markId`, va al suo segno o alla sua frase collegabile (pannello dei segni,
+   * collegamenti @). Stesse regole dei lati dello schermo diviso di openBookmark.
+   */
+  function openAt(noteId: number, markId: string | null, other: boolean) {
     const split = splitNote !== null;
     let pane: "main" | "side" = split ? activePane.current : "main";
     if (other) pane = pane === "main" ? "side" : "main";
-    else if (openId === b.noteId) pane = "main";
-    else if (split && splitId === b.noteId) pane = "side";
+    else if (openId === noteId) pane = "main";
+    else if (split && splitId === noteId) pane = "side";
 
-    if (pane === "side" && (openNote === null || openNote.id === b.noteId)) pane = "main";
+    if (pane === "side" && (openNote === null || openNote.id === noteId)) pane = "main";
     if (pane === "side") {
-      setSplitId(b.noteId);
+      setSplitId(noteId);
     } else {
       // La stessa nota non sta mai nei due lati.
-      if (splitId === b.noteId) setSplitId(null);
-      setOpenId(b.noteId);
+      if (splitId === noteId) setSplitId(null);
+      setOpenId(noteId);
     }
     setQuery("");
-    setJump({ pane, noteId: b.noteId, id: b.id, nonce: Date.now() });
+    setJump(markId ? { pane, noteId, id: markId, nonce: Date.now() } : null);
   }
 
   /** Rinomina o elimina dal pannello: dall'editor se la nota è aperta, altrimenti nella pagina salvata. */
@@ -748,6 +758,18 @@ function NotesDetail() {
       await reload();
     });
   }
+
+  // Collegamenti @ a note e frasi (lib/anchors.ts): tutte le note, anche nel cestino (le etichette lo dicono).
+  const linkNotes = useMemo<LinkNote[]>(() => notes.map((n) => ({ id: n.id, title: n.title, trashed: n.deletedAt !== null })), [notes]);
+  // L'indice delle frasi sa se la loro nota è nel cestino: si rilegge quando cambiano le note.
+  useEffect(() => {
+    reloadAnchorsSoon();
+  }, [notes]);
+  const noteLinks: NoteLinksApi = {
+    notes: linkNotes,
+    onOpen: openAt,
+    onRestore: (id) => void handleRestore(id),
+  };
 
   async function handleDeleteForever(id: number) {
     const note = notes.find((n) => n.id === id);
@@ -1092,6 +1114,7 @@ function NotesDetail() {
         onClosePane={onClosePane}
         onClose={onClosePane ? undefined : () => setOpenId(null)}
         collections={collectionLinks}
+        links={noteLinks}
         jumpTo={jump && jump.pane === (onClosePane ? "side" : "main") && jump.noteId === note.id ? jump : null}
         onJumped={() => setJump(null)}
       />

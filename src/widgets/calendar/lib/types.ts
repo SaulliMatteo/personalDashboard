@@ -55,6 +55,8 @@ export interface CalendarCategory {
   name: string;
   color: string;
   position: number;
+  /** "Mostra nella Clessidra": i suoi eventi sono scadenze (core/calendar/deadlines.ts). Sincronizzato. */
+  showInHourglass: boolean;
 }
 
 export interface CalendarEvent {
@@ -80,6 +82,12 @@ export interface CalendarEvent {
   description: string;
   /** Solo promemoria: inizi delle occorrenze segnate come fatte. */
   done: number[];
+  /** Sessione generata dal piano di preparazione `planId` (lib/planner.ts), null = fatta a mano. */
+  planId: number | null;
+  /** Spostata o modificata a mano: ridistribuire il piano non la tocca più. */
+  planPinned: boolean;
+  /** "YYYY-MM-DD#n": giorno e indice del blocco nel piano (dà l'id globale deterministico della sessione). */
+  planSlot: string | null;
   createdAt: number;
   updatedAt: number;
 }

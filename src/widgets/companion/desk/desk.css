@@ -1,0 +1,598 @@
+/* Pixy sul desktop (mockup docs/mockup/widget/pixy-desktop-extra.html e pixy-desktop-vivo.html): parti della card e della pagina, finestra
+   "pixy" (corpo e fumetto), scelte nella pagina e nelle impostazioni. Colori e forme dai token --desk-* (tokens.css). */
+
+/* ==================== Card e pagina ==================== */
+
+.dk-host {
+  position: relative;
+}
+
+.dk-icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dk-send {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: var(--desk-ghost-border);
+  border-radius: var(--desk-btn-radius);
+  background: var(--desk-send-bg);
+  color: var(--desk-fg);
+  cursor: pointer;
+}
+
+/* Opaco: in alto c'è l'intestazione col nome e lo stato, il pulsante va sotto, sul bordo della faccia. */
+.co--M .dk-send {
+  top: 74px;
+  right: 22px;
+}
+
+.dk-send::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+}
+
+.dk-out {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px;
+  text-align: center;
+  border-radius: var(--radius-panel);
+  border: var(--desk-out-border);
+  color: var(--desk-fg);
+}
+
+.dk-out-text {
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.dk-btn {
+  height: 32px;
+  padding: 0 12px;
+  border: var(--desk-ghost-border);
+  border-radius: var(--desk-btn-radius);
+  background: transparent;
+  color: var(--desk-fg);
+  font-size: 12.5px;
+  text-transform: var(--desk-transform-text);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.dk-btn--primary {
+  border: 0;
+  background: var(--desk-primary-bg);
+  color: var(--desk-primary-fg);
+  font-weight: 600;
+}
+
+.dk-btn--tall {
+  height: 36px;
+  padding: 0 14px;
+  align-self: flex-start;
+}
+
+.dk-page {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dk-page-note {
+  margin: 0;
+  font-size: max(11.5px, var(--fs-min));
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+/* ==================== Finestra "pixy" ==================== */
+
+html.dk-doc,
+html.dk-doc body,
+html.dk-doc #root {
+  background: transparent;
+  overflow: hidden;
+  user-select: none;
+}
+
+.dk-root {
+  position: relative;
+  font-family: var(--font-family);
+  color: var(--desk-fg);
+}
+
+.dk-body {
+  position: absolute;
+  cursor: grab;
+  touch-action: none;
+}
+
+.dk-body:active {
+  cursor: grabbing;
+}
+
+/* Tutto il corpo: si muove insieme nel saltello del colpetto (spavento) e del doppio clic (contento). */
+.dk-hop {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+}
+
+.dk-hop[data-hop="poke"][data-hop-alt="0"] {
+  animation: dk-poke-a 0.45s ease-out;
+}
+.dk-hop[data-hop="poke"][data-hop-alt="1"] {
+  animation: dk-poke-b 0.45s ease-out;
+}
+.dk-hop[data-hop="joy"][data-hop-alt="0"] {
+  animation: dk-joy-a 0.45s ease-out;
+}
+.dk-hop[data-hop="joy"][data-hop-alt="1"] {
+  animation: dk-joy-b 0.45s ease-out;
+}
+
+/* due copie con nomi diversi: cambiare nome fa ripartire l'animazione a ogni colpetto */
+@keyframes dk-poke-a {
+  0% { transform: none; }
+  25% { transform: translateY(-14%) scale(0.94, 1.06); }
+  55% { transform: translateY(0) scale(1.06, 0.92); }
+  100% { transform: none; }
+}
+@keyframes dk-poke-b {
+  0% { transform: none; }
+  25% { transform: translateY(-14%) scale(0.94, 1.06); }
+  55% { transform: translateY(0) scale(1.06, 0.92); }
+  100% { transform: none; }
+}
+@keyframes dk-joy-a {
+  0% { transform: none; }
+  40% { transform: translateY(-24%) rotate(-6deg); }
+  70% { transform: translateY(0) scale(1.05, 0.94); }
+  100% { transform: none; }
+}
+@keyframes dk-joy-b {
+  0% { transform: none; }
+  40% { transform: translateY(-24%) rotate(6deg); }
+  70% { transform: translateY(0) scale(1.05, 0.94); }
+  100% { transform: none; }
+}
+
+/* Il quadratino (mockup docs/mockup/widget/pixy-desktop-vivo.html): guscio che riempie il riquadro, bordo chiaro
+   intorno (--desk-body-rim) e ombra per vederlo su sfondi scuri e chiari; lo schermo dentro, con la faccia. */
+.dk-shell {
+  position: absolute;
+  inset: 6%;
+  /* cornice sottile quanto il bordo: lo schermo prende tutto lo spazio (richiesta dell'utente) */
+  padding: calc(1.5px * var(--dk-k, 1));
+  /* raggi e bordi scalano con la grandezza: --dk-k = lato / 84 (DeskBody) */
+  border-radius: calc(var(--desk-body-radius) * var(--dk-k, 1));
+  border: calc(1.5px * var(--dk-k, 1)) solid var(--desk-body-line);
+  background: var(--desk-body);
+  transform: var(--desk-body-transform);
+  box-shadow: 0 0 0 calc(1.5px * var(--dk-k, 1)) var(--desk-body-rim), var(--desk-body-shadow);
+}
+
+/* Vetro: il riflesso sul vetro. */
+.dk-shell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--desk-sheen);
+  pointer-events: none;
+}
+
+.dk-screen {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  /* angoli dello schermo concentrici a quelli del guscio (raggio meno bordo e cornice) */
+  border-radius: max(0px, calc((var(--desk-body-radius) - 3px) * var(--dk-k, 1)));
+  background: var(--display-texture), var(--desk-display);
+}
+
+/* Ombra: il corpo (l'ombra o la fiamma) lo disegna la faccia stessa (ombraRenderer), senza guscio né schermo. */
+:root[data-theme="ombra"] .dk-shell {
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  transform: none;
+}
+
+:root[data-theme="ombra"] .dk-shell::after {
+  display: none;
+}
+
+:root[data-theme="ombra"] .dk-screen {
+  overflow: visible;
+  border-radius: 0;
+  background: none;
+}
+
+.dk-face {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* La corda: dall'angolo di una finestra (o dal soffitto) fino al centro della cima del corpo. Parte dal punto
+   d'attacco e ruota verso il corpo (l'angolo lo dà la pagina). In Ombra è il filo d'ombra, col suo token. */
+.dk-thread {
+  position: absolute;
+  width: 1.6px;
+  margin-left: -0.8px;
+  transform-origin: 50% 0;
+  background: var(--desk-thread);
+  pointer-events: none;
+}
+
+/* La corda appena lanciata verso il prossimo punto: tratteggiata, compare e si tende (mockup). */
+.dk-thread[data-toss] {
+  background: repeating-linear-gradient(to bottom, var(--desk-thread) 0 4px, transparent 4px 9px);
+  opacity: 0.85;
+  animation: dk-toss 0.5s ease-out;
+}
+@keyframes dk-toss {
+  from { opacity: 0.15; }
+  to { opacity: 0.85; }
+}
+
+/* ==================== Le pose (data-pose dal Rust, desk_pixy/motion.rs) ====================
+   Si muove tutto il quadrato: saltella, si schiaccia e si allunga, salta, gira. --dk-step è la durata di
+   un passo; data-step alternato fa ripartire l'animazione a ogni passo (la salita finisce dove il Rust
+   sposta il corpo, poi ripartono da capo). */
+
+.dk-move {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+}
+
+.dk-body[data-dir="1"] {
+  --dk-dir: 1;
+}
+
+.dk-body[data-dir="-1"] {
+  --dk-dir: -1;
+}
+
+/* Sale il fianco come un bruco: si allunga in su, poi si ritira un gradino più in alto (35% del lato). */
+.dk-body[data-pose="climb"][data-step="0"] .dk-move {
+  animation: dk-inch-a var(--dk-step) ease-in-out forwards;
+}
+.dk-body[data-pose="climb"][data-step="1"] .dk-move {
+  animation: dk-inch-b var(--dk-step) ease-in-out forwards;
+}
+@keyframes dk-inch-a {
+  0% { transform: none; }
+  45% { transform: scale(0.86, 1.38); }
+  100% { transform: translateY(-35%); }
+}
+@keyframes dk-inch-b {
+  0% { transform: none; }
+  45% { transform: scale(0.86, 1.38); }
+  100% { transform: translateY(-35%); }
+}
+
+/* Cammina (sulla barra e in Esplora): saltella, schiacciandosi a ogni passo. */
+.dk-body[data-pose="hop"] .dk-move {
+  animation: dk-hopwalk 0.5s ease-in-out infinite;
+}
+@keyframes dk-hopwalk {
+  0%, 100% { transform: translateY(0) scale(1.08, 0.9); }
+  25%, 75% { transform: translateY(0) scale(1, 1); }
+  50% { transform: translateY(-11%) scale(0.96, 1.05); }
+}
+
+/* Ombra non saltella: scivola (l'ombra) o galleggia (la fiamma), con un'onda e piegato in avanti. */
+:root[data-theme="ombra"] .dk-body[data-pose="hop"] .dk-move {
+  transform-origin: 50% 100%;
+  animation: dk-glide 1.2s ease-in-out infinite;
+}
+@keyframes dk-glide {
+  0%, 100% { transform: translateY(0) skewX(calc(var(--dk-dir) * -5deg)); }
+  50% { transform: translateY(-6%) skewX(calc(var(--dk-dir) * -9deg)); }
+}
+
+/* Guarda il mouse: si piega verso di lui. */
+.dk-body[data-pose="look"] .dk-move {
+  transform: skewX(calc(var(--dk-dir) * -6deg));
+  transition: transform 0.3s ease-out;
+}
+
+/* Si affaccia dal bordo: inclinato sullo spigolo davanti, guarda giù. */
+.dk-body[data-pose="peek"] .dk-move {
+  transform-origin: calc(50% + var(--dk-dir) * 50%) 100%;
+  transform: rotate(calc(var(--dk-dir) * 12deg));
+  animation: dk-peek 2.6s ease-in-out infinite alternate;
+}
+@keyframes dk-peek {
+  from { transform: rotate(calc(var(--dk-dir) * 4deg)); }
+  to { transform: rotate(calc(var(--dk-dir) * 18deg)); }
+}
+
+/* Si cala oltre lo spigolo (mockup pixy-desktop-corde.html): si sporge, gira sull'angolo davanti e finisce di lato,
+   un lato più in basso, dove il Rust sposta il corpo alla fine della posa. Risale col movimento al contrario (il corpo
+   è già tornato sul bordo: l'animazione parte da dov'era). Stesse funzioni in ogni passo. */
+.dk-body[data-pose="over"] .dk-move {
+  transform-origin: calc(50% + var(--dk-dir) * 50%) 100%;
+  animation: dk-over var(--dk-step) ease-in-out forwards;
+}
+@keyframes dk-over {
+  0%, 15% { transform: translate(0, 0) rotate(0deg); }
+  35% { transform: translate(0, 0) rotate(calc(var(--dk-dir) * 20deg)); }
+  55% { transform: translate(0, 0) rotate(calc(var(--dk-dir) * 75deg)); }
+  100% { transform: translate(calc(var(--dk-dir) * (100% + 2px)), 100%) rotate(0deg); }
+}
+.dk-body[data-pose="back"] .dk-move {
+  transform-origin: calc(50% + var(--dk-dir) * 50%) 100%;
+  animation: dk-back var(--dk-step) ease-in-out forwards;
+}
+@keyframes dk-back {
+  0% { transform: translate(calc(var(--dk-dir) * (100% + 2px)), 100%) rotate(0deg); }
+  45% { transform: translate(0, 0) rotate(calc(var(--dk-dir) * 75deg)); }
+  65% { transform: translate(0, 0) rotate(calc(var(--dk-dir) * 20deg)); }
+  85%, 100% { transform: translate(0, 0) rotate(0deg); }
+}
+
+/* Calato con la corda: dondola piano appeso alla cima. */
+.dk-body[data-pose="thread"] .dk-move {
+  transform-origin: 50% 0;
+  animation: dk-sway 1.6s ease-in-out infinite alternate;
+}
+@keyframes dk-sway {
+  from { transform: rotate(-6deg); }
+  to { transform: rotate(6deg); }
+}
+
+/* A testa in giù sotto un soffitto: capovolto sul posto e inclinato come la corda (--dk-tilt dalla pagina, il pendolo
+   lo fa il Rust spostando il corpo). Il giro intorno alla cima: rotate(tilt), poi capovolto intorno al centro. */
+.dk-body[data-pose="hang"] .dk-move {
+  transform-origin: 50% 0;
+  transform: rotate(var(--dk-tilt, 0rad)) translateY(50%) rotate(180deg) translateY(-50%);
+}
+
+/* Salto che finisce appeso sotto una finestra: mezzo giro, arriva capovolto. */
+.dk-body[data-pose="catch"] .dk-move {
+  transform-origin: 50% 50%;
+  animation: dk-catch var(--dk-step) ease-in-out forwards;
+}
+@keyframes dk-catch {
+  0% { transform: rotate(0deg) scale(1.1, 0.88); }
+  20% { transform: rotate(0deg) scale(0.95, 1.06); }
+  85%, 100% { transform: rotate(calc(var(--dk-dir) * 180deg)) scale(1, 1); }
+}
+
+/* Salto: si schiaccia, salta con una capriola. */
+.dk-body[data-pose="jump"] .dk-move {
+  transform-origin: 50% 50%;
+}
+.dk-body[data-pose="jump"][data-step="0"] .dk-move {
+  animation: dk-flip-a var(--dk-step) ease-in-out forwards;
+}
+.dk-body[data-pose="jump"][data-step="1"] .dk-move {
+  animation: dk-flip-b var(--dk-step) ease-in-out forwards;
+}
+@keyframes dk-flip-a {
+  /* stesse funzioni in ogni passo: con liste diverse il browser interpola le matrici e la capriola non gira */
+  0% { transform: rotate(0deg) scale(1.12, 0.86); }
+  15% { transform: rotate(0deg) scale(0.94, 1.08); }
+  85%, 100% { transform: rotate(calc(var(--dk-dir) * 360deg)) scale(1, 1); }
+}
+@keyframes dk-flip-b {
+  /* stesse funzioni in ogni passo: con liste diverse il browser interpola le matrici e la capriola non gira */
+  0% { transform: rotate(0deg) scale(1.12, 0.86); }
+  15% { transform: rotate(0deg) scale(0.94, 1.08); }
+  85%, 100% { transform: rotate(calc(var(--dk-dir) * 360deg)) scale(1, 1); }
+}
+
+/* Tieni forte: trema con la finestra. */
+.dk-body[data-pose="shake"] .dk-move {
+  animation: dk-wobble 0.32s ease-in-out infinite alternate;
+}
+@keyframes dk-wobble {
+  from { transform: rotate(-7deg); }
+  to { transform: rotate(7deg); }
+}
+
+/* Lanciato: gira su sé stesso. Cade: si allunga. Atterra: si schiaccia. Stordito: ondeggia. */
+.dk-body[data-pose="thrown"] .dk-move {
+  transform-origin: 50% 50%;
+  animation: dk-spin 0.7s linear infinite;
+}
+@keyframes dk-spin {
+  to { transform: rotate(calc(var(--dk-dir) * 360deg)); }
+}
+
+.dk-body[data-pose="fall"] .dk-move {
+  transform-origin: 50% 50%;
+  transform: scale(0.88, 1.18);
+  transition: transform 0.15s ease-out;
+}
+
+.dk-body[data-pose="land"] .dk-move {
+  animation: dk-land 0.35s ease-out;
+}
+@keyframes dk-land {
+  0% { transform: scale(1.3, 0.68); }
+  50% { transform: scale(0.95, 1.06); }
+  100% { transform: none; }
+}
+
+.dk-body[data-pose="dizzy"] .dk-move {
+  animation: dk-dizzy 0.6s ease-in-out infinite alternate;
+}
+@keyframes dk-dizzy {
+  from { transform: rotate(-4deg); }
+  to { transform: rotate(4deg); }
+}
+
+.dk-body[data-pose="dragged"] .dk-move {
+  transform: scale(0.96, 1.05);
+}
+
+/* Animazioni spente o movimento ridotto: restano le pose ferme (appeso resta capovolto, affacciato inclinato). */
+:root[data-animations="off"] .dk-move,
+:root[data-animations="off"] .dk-hop,
+:root[data-animations="off"] .dk-thread {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dk-move,
+  .dk-hop,
+  .dk-thread,
+  .dk-bubble {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.dk-bubble {
+  position: absolute;
+  max-width: 200px;
+  padding: 7px 12px;
+  border-radius: var(--desk-bubble-radius);
+  background: var(--desk-bubble-bg);
+  color: var(--desk-bubble-fg);
+  font-size: var(--desk-bubble-size);
+  line-height: 1.35;
+  box-shadow: var(--desk-bubble-shadow);
+  pointer-events: none;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  animation-name: dk-bubble-life;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@keyframes dk-bubble-life {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  6%,
+  90% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+:root[data-theme="quaderno"] .dk-bubble {
+  font-family: var(--font-title);
+}
+
+.dk-sec {
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--desk-sec);
+}
+
+.dk-row-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.dk-row-title {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ==================== Impostazioni (DeskPixySettings) ==================== */
+
+/* Titoletti dei gruppi di scelte (Come si muove, Con il mouse, Con te, Quando si nasconde). */
+.settings-fields .dk-options-group {
+  padding-top: 18px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.dk-options-note {
+  margin: 0;
+  padding: 10px 0 4px;
+  border-top: 1px solid var(--divider);
+}
+
+/* Scheda "Sul desktop" della pagina (DeskSection): le scelte con le righe delle impostazioni (DeskOptions). */
+.dk-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dk-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.dk-section-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dk-section .dk-btn {
+  height: 36px;
+}
+
+.dk-section .dk-sec {
+  color: var(--text-secondary);
+}
+
+.dk-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.dk-settings-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dk-settings-title {
+  font-weight: 600;
+}
+
+.dk-settings .dk-sec {
+  color: var(--text-secondary);
+}
+

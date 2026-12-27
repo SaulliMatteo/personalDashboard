@@ -6,7 +6,9 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  background: var(--modal-bg);
+  background: var(--glass-pop-bg);
+  backdrop-filter: var(--glass-pop-filter);
+  -webkit-backdrop-filter: var(--glass-pop-filter);
   border: var(--modal-border);
   border-radius: 18px;
   box-shadow: var(--shadow-pop);

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import {
   MdAdd,
   MdArrowBack,
@@ -27,7 +27,6 @@ import {
   MdLooksOne,
   MdLooksTwo,
   MdMoreHoriz,
-  MdOutlineAddPhotoAlternate,
   MdOutlineAttachFile,
   MdOutlineBookmarkAdd,
   MdOutlinePictureAsPdf,
@@ -50,6 +49,10 @@ import {
   MdOutlineTableChart,
   MdOutlineStorage,
   MdAlternateEmail,
+  MdFormatQuote,
+  MdTune,
+  MdLinkOff,
+  MdOutlineDescription,
   MdOutlineVerticalSplit,
   MdOutlineViewSidebar,
   MdRedo,
@@ -74,6 +77,7 @@ import {
   saveCodeDetect,
   saveInkShapes,
   savePage,
+  anchorCitations,
   setPageBackground,
   setPagePdf,
   insertPdfPage,
@@ -147,7 +151,35 @@ import { duplicateBlock, moveBlock } from "../lib/blockActions";
 import { caretCell, createTableElement, placeCaret } from "../lib/tableDom";
 import { shortcutLabel, type ShortcutAction } from "../lib/shortcuts";
 import { filterInsertItems, type InsertItem } from "../lib/insertItems";
-import { createCodeBlock, createFileBlock, createImageBlock, createRowRef, createViewBlock, insertBlocks, caretAt, serializeEditor } from "../lib/blocks";
+import {
+  ANCHOR_SELECTOR,
+  anchorLabel,
+  createAnchorRef,
+  createNoteRef,
+  readAnchors,
+  unwrapAnchor,
+  wrapAnchor,
+  type LinkTarget,
+  type NoteLinksApi,
+} from "../lib/anchors";
+import { getAnchorsState, loadAnchors, reloadAnchorsSoon, useAnchors } from "../lib/anchorsStore";
+import AnchorCitations, { type CitingNote } from "./AnchorCitations";
+import { ToolbarSettingsDialog } from "./ToolbarSettings";
+import { TOOLBAR_GROUPS, parseHidden } from "../lib/toolbarConfig";
+import { useSettings } from "../../../core/settings/useSettings";
+import {
+  ATTACHMENT_BLOCK_SELECTOR,
+  createCodeBlock,
+  createFileBlock,
+  createImageBlock,
+  createRowRef,
+  createViewBlock,
+  insertBlocks,
+  caretAt,
+  serializeEditor,
+} from "../lib/blocks";
+import { attachmentPlaces, type AttachmentPlace } from "../lib/attachmentPlaces";
+import { AttachmentsGallery } from "./AttachmentsGallery";
 import { detectCode } from "../lib/codeDetect";
 import { normalizeLang, type CodeLang } from "../lib/codeLanguages";
 import { rowTitle } from "../lib/collections";
@@ -155,7 +187,7 @@ import { createCollection, createView, fieldsOf, restoreRow, rowInfo, setCell, t
 import type { CollectionLinks } from "../collections/CollectionView";
 import RowCard from "../collections/RowCard";
 import { attachmentUrl, imageSize, isImageName, IMAGE_EXTENSIONS } from "../lib/attachmentUrls";
-import { MAX_FILE_BYTES, classifyFile, formatBytes, pastedImageName, readPaths, textFileToHtml, type IncomingFile } from "../lib/insertFiles";
+import { MAX_FILE_BYTES, classifyFile, pastedImageName, readPaths, textFileToHtml, type IncomingFile } from "../lib/insertFiles";
 import type { EditorApi, ScreenPoint, StoredFile } from "../lib/editorApi";
 import DropOverlay, { type DropZone } from "./DropOverlay";
 import FindBar from "./FindBar";
@@ -208,6 +240,8 @@ interface NoteEditorProps {
   onOpenShortcuts?: () => void;
   /** Note e navigazione per raccolte, viste collegate e riferimenti @. */
   collections: CollectionLinks;
+  /** Collegamenti @ a note e frasi: note (anche nel cestino), apertura e ripristino. */
+  links: NoteLinksApi;
   /** Segno da raggiungere (pannello dei segni): un oggetto nuovo per ogni richiesta. */
   jumpTo?: { id: string; nonce: number } | null;
   /** Il segno di jumpTo è stato raggiunto (chi chiama può dimenticare la richiesta). */
@@ -285,6 +319,7 @@ function NoteEditor({
   onStorePdf,
   onOpenShortcuts,
   collections,
+  links,
   jumpTo = null,
   onJumped,
 }: NoteEditorProps) {
@@ -341,7 +376,7 @@ function NoteEditor({
   // "format", "insert" e "note" sono i fogli del telefono (Aa, + e ⋯); gli altri sono i menu del desktop, che sul
   // telefono si aprono anch'essi come fogli
   const [menu, setMenu] = useState<
-    "export" | "split" | "color" | "mark" | "more" | "pages" | "views" | "format" | "insert" | "note" | "page" | null
+    "export" | "split" | "color" | "mark" | "more" | "pages" | "views" | "format" | "insert" | "note" | "page" | "attachments" | null
   >(null);
   /** Telefono (core/layout/useCompact.ts): barra in alto ridotta, una riga di strumenti in basso, fogli dal basso. */
   const phone = useCompact();
@@ -349,6 +384,23 @@ function NoteEditor({
   const [boldOn, setBoldOn] = useState(false);
   const [italicOn, setItalicOn] = useState(false);
   const store = useCollections();
+  // Indice delle frasi collegabili (menu "@", etichette): caricato una volta, poi segue i salvataggi.
+  const anchorsState = useAnchors();
+  useEffect(() => {
+    if (!getAnchorsState().loaded) void loadAnchors();
+  }, []);
+  /** Collegamento a una nota nel cestino (o a una frase di una nota nel cestino): riquadro con "Ripristina". */
+  const [goneLink, setGoneLink] = useState<{ noteId: number; title: string; phrase: boolean } | null>(null);
+  // Barra degli strumenti: comandi nascosti su questo dispositivo (lib/toolbarConfig.ts) e il riquadro per sceglierli.
+  const { settings: appSettings } = useSettings();
+  const hiddenTools = parseHidden(appSettings.notesToolbarHidden);
+  const [toolbarSetup, setToolbarSetup] = useState(false);
+  const [toolbarMenu, setToolbarMenu] = useState<{ x: number; y: number } | null>(null);
+  /** Riquadro "Citata in" di una frase collegabile (passaggio del mouse o tasto destro). */
+  const [citePop, setCitePop] = useState<{ id: string; rect: DOMRect; notes: CitingNote[] | null } | null>(null);
+  const citeTimer = useRef<number | undefined>(undefined);
+  const citeHoverId = useRef<string | null>(null);
+  const citeInside = useRef(false);
   const [mentionState, setMention] = useState<SlashState | null>(null);
   /** Riga aperta da un riferimento @ (scheda della riga). */
   const [refRow, setRefRow] = useState<number | null>(null);
@@ -483,6 +535,7 @@ function NoteEditor({
         const page = pagesRef.current.find((p) => p.id === id);
         if (page) await savePage(page.id, note.id, page.content, page.ink, page.pins, page.pdfInk);
       }
+      if (ids.length > 0) reloadAnchorsSoon();
       setSavedAt(Date.now());
       setSaving(false);
       onChanged();
@@ -976,6 +1029,32 @@ async function changePageColor(color: string | null) {
     patchPage(current.id, { pdfInk: next });
   }
 
+  /**
+   * "Nella nota" dal testo selezionato in un PDF: la citazione va in fondo alla pagina di testo più vicina prima del
+   * blocco (o dopo, se prima non ce ne sono), con il nome del PDF, la pagina e il collegamento al blocco.
+   */
+  function quoteFromPdf(text: string, pageNumber: number) {
+    const list = pagesRef.current;
+    const info = list[index]?.pdf;
+    if (!info) return;
+    let target = -1;
+    for (let i = index - 1; i >= 0 && target < 0; i--) if (!list[i].pdf) target = i;
+    for (let i = index + 1; i < list.length && target < 0; i++) if (!list[i].pdf) target = i;
+    if (target < 0) {
+      showToast("Aggiungi una pagina di testo alla nota per copiarci il testo");
+      return;
+    }
+    const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const link = createPdfLink({ id: info.id, name: info.name, pages: pdfPageCount(info), file: info.file });
+    const html =
+      `<p><i>«${esc(text)}»</i></p>` + `<p>— ${esc(info.name)}, pag. ${pageNumber} ${link.outerHTML}</p>`;
+    const p = list[target];
+    // Una pagina vuota (<p><br></p>) si sostituisce invece di lasciare la riga vuota sopra.
+    const base = p.content.trim() === "<p><br></p>" ? "" : p.content;
+    patchPage(p.id, { content: base + html });
+    showToast(`Copiato in fondo alla pagina ${target + 1} della nota`);
+  }
+
   /** Dati del blocco PDF (dimensioni lette, colori invertiti): si salvano subito, fuori dalla cronologia. */
   function handlePdfInfo(pageId: number, info: PdfBlockInfo) {
     const next = pagesRef.current.map((p) => (p.id === pageId ? { ...p, pdf: info } : p));
@@ -1001,7 +1080,15 @@ async function changePageColor(color: string | null) {
 
   const [bmPop, setBmPop] = useState<BookmarkPop | null>(null);
   /** Menu del tasto destro: dove, e il segno sotto il puntatore (id) se c'era. */
-  const [pageMenu, setPageMenu] = useState<{ x: number; y: number; marker: string | null; pdfLink: string | null; hasSelection: boolean } | null>(
+  const [pageMenu, setPageMenu] = useState<{
+    x: number;
+    y: number;
+    marker: string | null;
+    pdfLink: string | null;
+    hasSelection: boolean;
+    /** La frase collegabile dove sta il cursore. */
+    anchor: string | null;
+  } | null>(
     null
   );
   /** Segno da mostrare appena la sua pagina è aperta (pannello, segno dopo/prima). */
@@ -1187,6 +1274,14 @@ async function changePageColor(color: string | null) {
     window.setTimeout(() => el.removeAttribute("data-bm-flash"), 1600);
   }
 
+  /** La frase collegabile raggiunta (o appena creata) si illumina per un attimo. */
+  function flashAnchor(el: HTMLElement) {
+    el.removeAttribute("data-anchor-flash");
+    void el.offsetWidth; // fa ripartire l'animazione
+    el.setAttribute("data-anchor-flash", "");
+    window.setTimeout(() => el.removeAttribute("data-anchor-flash"), 1800);
+  }
+
   /** Il segno è nella pagina aperta: ci si scorre, il cursore va subito dopo e il segno lampeggia. */
   function revealBookmark(id: string): boolean {
     const root = editorRef.current;
@@ -1204,6 +1299,19 @@ async function changePageColor(color: string | null) {
       caretAfterMarker(el);
       flashBookmark(el);
       lastJump.current = { id, pageId, at: getTextOffsets(root) };
+      return true;
+    }
+    // Una frase collegabile (collegamento @ da un'altra nota o da questa).
+    const anchor = root.querySelector<HTMLElement>(`span[data-anchor="${id}"]`);
+    if (anchor) {
+      if (mode !== "text") {
+        pendingJump.current = id;
+        setMode("text");
+        return true;
+      }
+      anchor.scrollIntoView({ block: "center", behavior: "smooth" });
+      caretAfterMarker(anchor);
+      flashAnchor(anchor);
       return true;
     }
     const pin = scrollWrapRef.current?.querySelector<HTMLElement>(`[data-pin="${id}"]`);
@@ -1252,9 +1360,11 @@ async function changePageColor(color: string | null) {
       goToPdfBlock(id);
       return;
     }
-    const target = pagesRef.current.findIndex((p) => readBookmarks(p.content, p.pins).some((b) => b.id === id));
+    const target = pagesRef.current.findIndex(
+      (p) => readBookmarks(p.content, p.pins).some((b) => b.id === id) || p.content.includes(`data-anchor="${id}"`)
+    );
     if (target < 0) {
-      showToast("Il segno non c'è più");
+      showToast(getAnchorsState().byId.has(id) ? "La frase non c'è più" : "Il segno non c'è più");
       return;
     }
     setBmPop(null);
@@ -1380,7 +1490,15 @@ async function changePageColor(color: string | null) {
     setBmPop(null);
     const after = window.getSelection();
     const hasSelection = Boolean(after && !after.isCollapsed && root.contains(after.anchorNode));
-    setPageMenu({ ...point, marker: marker?.dataset.bm ?? null, pdfLink: marker?.dataset.pdf ?? null, hasSelection });
+    const at = after && after.rangeCount > 0 ? after.getRangeAt(0).startContainer : null;
+    const anchorEl = at && root.contains(at) ? (at instanceof Element ? at : at.parentElement)?.closest<HTMLElement>(ANCHOR_SELECTOR) : null;
+    setPageMenu({
+      ...point,
+      marker: marker?.dataset.bm ?? null,
+      pdfLink: marker?.dataset.pdf ?? null,
+      hasSelection,
+      anchor: anchorEl?.dataset.anchor ?? null,
+    });
   }
 
   /** HTML copiato da una nota (con i suoi segni): i segni incollati sono segni nuovi. */
@@ -1390,6 +1508,7 @@ async function changePageColor(color: string | null) {
     const box = document.createElement("template");
     box.innerHTML = sanitizeHtml(html, { source: "esterno", bookmarks: true });
     freshMarkerIds(box.content);
+    box.content.querySelectorAll(ANCHOR_SELECTOR).forEach((a) => a.setAttribute("data-pasted", ""));
     const out = document.createElement("div");
     out.appendChild(box.content);
     commandActive.current = true;
@@ -1399,7 +1518,114 @@ async function changePageColor(color: string | null) {
       commandActive.current = false;
     }
     prepareMarkers(root);
+    keepAnchorsUnique(root);
     commitEditor();
+  }
+
+  /**
+   * Frasi collegabili appena incollate: una copia non ruba il collegamento. Se la frase esiste ancora altrove (in
+   * questa pagina, in un'altra pagina della nota o, per l'indice, in un'altra nota) quella incollata torna testo
+   * normale; se non c'è più (taglia e incolla) resta collegabile e i collegamenti la seguono.
+   */
+  function keepAnchorsUnique(root: HTMLElement) {
+    const pasted = root.querySelectorAll<HTMLElement>("span[data-anchor][data-pasted]");
+    if (pasted.length === 0) return;
+    const otherPages = new Set<string>();
+    pagesRef.current.forEach((p, i) => {
+      if (i !== index) for (const a of readAnchors(p.content)) otherPages.add(a.id);
+    });
+    const indexed = getAnchorsState().byId;
+    pasted.forEach((el) => {
+      el.removeAttribute("data-pasted");
+      const id = el.dataset.anchor ?? "";
+      const twin = Array.from(root.querySelectorAll(`span[data-anchor="${id}"]`)).some((o) => o !== el && !o.hasAttribute("data-pasted"));
+      const otherNote = (indexed.get(id)?.noteId ?? note.id) !== note.id;
+      if (twin || otherPages.has(id) || otherNote) unwrapAnchor(el);
+    });
+  }
+
+  // ---------------- Frasi collegabili (lib/anchors.ts) ----------------
+
+  /** "Rendi collegabile": la selezione diventa una frase che si può collegare con "@" da qualunque nota. */
+  function makeAnchor() {
+    const root = editorRef.current;
+    const sel = window.getSelection();
+    if (!root || mode !== "text" || page?.pdf) return;
+    if (!sel || sel.rangeCount === 0 || sel.isCollapsed || !root.contains(sel.anchorNode)) {
+      showToast("Seleziona prima la frase da rendere collegabile");
+      return;
+    }
+    const result = wrapAnchor(root, sel.getRangeAt(0), newBookmarkId());
+    if (!result.ok) {
+      showToast(result.reason);
+      return;
+    }
+    caretAfterMarker(result.el);
+    flashAnchor(result.el);
+    commitEditor();
+    showToast("Frase collegabile: scrivi @ in una nota per collegarla");
+  }
+
+  /** Toglie "collegabile" alla frase: il testo resta, i collegamenti verso di lei non portano più qui. */
+  function removeAnchor(id: string) {
+    const el = editorRef.current?.querySelector<HTMLElement>(`span[data-anchor="${id}"]`);
+    if (!el) return;
+    unwrapAnchor(el);
+    commitEditor();
+    showToast("La frase non è più collegabile");
+  }
+
+  /** Apre "Citata in" per la frase e cerca le note che la collegano (nelle pagine salvate). */
+  function openCitations(el: HTMLElement) {
+    const id = el.dataset.anchor;
+    if (!id) return;
+    setCitePop({ id, rect: el.getBoundingClientRect(), notes: null });
+    anchorCitations(id)
+      .then((notes) => setCitePop((p) => (p && p.id === id ? { ...p, notes } : p)))
+      .catch((error) => {
+        console.error("Ricerca di \"Citata in\" non riuscita:", error);
+        setCitePop((p) => (p && p.id === id ? { ...p, notes: [] } : p));
+      });
+  }
+
+  /** Il mouse sopra una frase collegabile: dopo un attimo "Citata in"; uscendo si chiude (non se è sul riquadro). */
+  function handleAnchorHover(el: HTMLElement | null) {
+    const id = el?.dataset.anchor ?? null;
+    if (id === citeHoverId.current) return;
+    citeHoverId.current = id;
+    window.clearTimeout(citeTimer.current);
+    if (el && id) {
+      citeTimer.current = window.setTimeout(() => openCitations(el), 450);
+      return;
+    }
+    citeTimer.current = window.setTimeout(() => {
+      if (!citeInside.current) setCitePop(null);
+    }, 250);
+  }
+
+  useEffect(() => () => window.clearTimeout(citeTimer.current), []);
+
+  /** Clic su un collegamento @ a una nota o a una frase. */
+  function handleLinkClick(target: LinkTarget, other: boolean) {
+    if (target.kind === "note") {
+      const n = links.notes.find((x) => x.id === target.id);
+      if (!n) showToast("Questa nota è stata eliminata per sempre");
+      else if (n.trashed) setGoneLink({ noteId: n.id, title: n.title, phrase: false });
+      else if (n.id === note.id && !other) showToast("Sei già in questa nota");
+      else links.onOpen(n.id, null, other);
+      return;
+    }
+    const a = getAnchorsState().byId.get(target.id);
+    if (!a) {
+      showToast("La frase non c'è più: è stata cancellata o non è più collegabile");
+      return;
+    }
+    if (a.noteTrashed) {
+      setGoneLink({ noteId: a.noteId, title: links.notes.find((x) => x.id === a.noteId)?.title ?? "", phrase: true });
+      return;
+    }
+    if (a.noteId === note.id && !other) goToBookmark(a.id);
+    else links.onOpen(a.noteId, a.id, other);
   }
 
   /** Taglia/Copia dal menu: gli stessi eventi di Ctrl+X/C (i segni passano da PageSurface). */
@@ -1536,6 +1762,53 @@ async function changePageColor(color: string | null) {
     if (ready) revealPdfBlockRef.current();
   }, [index, ready, revealPdfBlockRef]);
 
+  const attachBtnRef = useRef<HTMLButtonElement>(null);
+  /** Allegato da mostrare (e far lampeggiare) appena la sua pagina è aperta ("Mostra nella nota"). */
+  const pendingAttachment = useRef<{ name: string; nth: number } | null>(null);
+  /** "Mostra nella nota" a giro: per ogni allegato, il prossimo punto da visitare. */
+  const attachmentCycle = useRef(new Map<string, number>());
+  useEffect(() => {
+    attachmentCycle.current.clear();
+  }, [note.id]);
+
+  function goToAttachment(name: string, place: AttachmentPlace) {
+    pendingAttachment.current = { name, nth: place.nth };
+    if (place.page !== index) setIndex(place.page);
+    else revealAttachment();
+  }
+
+  function revealAttachment() {
+    const target = pendingAttachment.current;
+    if (!target) return;
+    pendingAttachment.current = null;
+    // Un fotogramma dopo: la pagina appena montata deve avere la sua altezza prima di scorrere.
+    window.requestAnimationFrame(() => {
+      const blocks = [...(editorRef.current?.querySelectorAll<HTMLElement>(ATTACHMENT_BLOCK_SELECTOR) ?? [])].filter(
+        (el) => el.dataset.attachment === target.name && !el.closest("[data-runtime]")
+      );
+      const el = blocks[target.nth];
+      if (!el) {
+        showToast("L'allegato non è più in quel punto");
+        return;
+      }
+      // Scorre solo la pagina: scrollIntoView sposterebbe anche i contenitori dell'app.
+      if (scrollEl) {
+        const box = scrollEl.getBoundingClientRect();
+        const r = el.getBoundingClientRect();
+        scrollEl.scrollTo({ top: scrollEl.scrollTop + r.top - box.top - (box.height - r.height) / 2, behavior: "smooth" });
+      }
+      el.removeAttribute("data-att-flash");
+      void el.offsetWidth; // fa ripartire l'animazione
+      el.setAttribute("data-att-flash", "");
+      window.setTimeout(() => el.removeAttribute("data-att-flash"), 1600);
+    });
+  }
+
+  const revealAttachmentRef = useLatestRef(revealAttachment);
+  useEffect(() => {
+    if (ready) revealAttachmentRef.current();
+  }, [index, ready, revealAttachmentRef]);
+
   // Collegamenti a blocchi PDF che non ci sono più: in grigio ("PDF rimosso").
   useEffect(() => {
     const root = editorRef.current;
@@ -1648,6 +1921,9 @@ async function changePageColor(color: string | null) {
       case "bookmark":
         insertBookmark();
         return true;
+      case "anchor":
+        makeAnchor();
+        return true;
       case "nextBookmark":
         stepBookmark(1);
         return true;
@@ -1746,19 +2022,38 @@ async function changePageColor(color: string | null) {
 
   // ---------------- Riferimenti "@" a una riga di raccolta ----------------
 
+  // Il menu "@": note, frasi collegabili e righe delle raccolte, in tre gruppi (al massimo 5 voci ciascuno).
   const mentionCtx = { now: new Date(), noteTitle: () => null };
+  const mentionQ = mention ? mention.query.toLowerCase() : "";
+  const noteTitleOf = (id: number) => links.notes.find((n) => n.id === id)?.title.trim() || "Senza titolo";
   const mentionItems: InsertItem[] = mention
-    ? store.rows
-        .flatMap((r) => {
-          if (r.deletedAt !== null) return [];
-          const info = rowInfo(store, r.id);
-          if (!info || info.collection.deletedAt !== null) return [];
-          const label = rowTitle(info.fields, r, mentionCtx);
-          return label.toLowerCase().includes(mention.query.toLowerCase())
-            ? [{ id: String(r.id), label, hint: info.collection.name, icon: <MdAlternateEmail /> }]
-            : [];
-        })
-        .slice(0, 8)
+    ? [
+        ...links.notes
+          .filter((n) => !n.trashed && n.id !== note.id && (n.title.trim() || "Senza titolo").toLowerCase().includes(mentionQ))
+          .slice(0, 5)
+          .map((n) => ({ id: `n:${n.id}`, label: n.title.trim() || "Senza titolo", hint: "nota", icon: <MdOutlineDescription />, group: "Note" })),
+        ...anchorsState.anchors
+          .filter((a) => !a.noteTrashed && a.text.toLowerCase().includes(mentionQ))
+          .slice(0, 5)
+          .map((a) => ({
+            id: `a:${a.id}`,
+            label: anchorLabel(a.text),
+            hint: a.noteId === note.id ? "questa nota" : noteTitleOf(a.noteId),
+            icon: <MdFormatQuote />,
+            group: "Frasi",
+          })),
+        ...store.rows
+          .flatMap((r) => {
+            if (r.deletedAt !== null) return [];
+            const info = rowInfo(store, r.id);
+            if (!info || info.collection.deletedAt !== null) return [];
+            const label = rowTitle(info.fields, r, mentionCtx);
+            return label.toLowerCase().includes(mentionQ)
+              ? [{ id: `r:${r.id}`, label, hint: info.collection.name, icon: <MdAlternateEmail />, group: "Righe delle raccolte" }]
+              : [];
+          })
+          .slice(0, 5),
+      ]
     : [];
 
   /** Il "@testo" appena prima del cursore (anche dentro una cella), o null. */
@@ -1794,13 +2089,23 @@ async function changePageColor(color: string | null) {
   function pickMention(item: InsertItem) {
     setMention(null);
     const found = mentionBefore();
-    const info = rowInfo(store, Number(item.id));
-    if (!found || !info) return;
+    const raw = item.id.slice(2);
+    let chip: HTMLElement | null = null;
+    if (item.id.startsWith("r:")) {
+      const info = rowInfo(store, Number(raw));
+      if (info) chip = createRowRef(info.row.id, rowTitle(info.fields, info.row, mentionCtx));
+    } else if (item.id.startsWith("n:")) {
+      const n = links.notes.find((x) => x.id === Number(raw));
+      if (n) chip = createNoteRef(n.id, n.title);
+    } else if (item.id.startsWith("a:")) {
+      const a = getAnchorsState().byId.get(raw);
+      if (a) chip = createAnchorRef(a.id, a.text);
+    }
+    if (!found || !chip) return;
     const range = document.createRange();
     range.setStart(found.node, found.start);
     range.setEnd(found.node, found.end);
     range.deleteContents();
-    const chip = createRowRef(info.row.id, rowTitle(info.fields, info.row, mentionCtx));
     const space = document.createTextNode("\u00a0");
     range.insertNode(space);
     range.insertNode(chip);
@@ -2322,13 +2627,13 @@ async function changePageColor(color: string | null) {
   }
 
   /** "Inserisci nella pagina" da un allegato che c'è già: il blocco usa lo stesso file, senza copiarlo. */
-  async function insertAttachment(attachment: Attachment) {
+  async function insertAttachment(attachment: Attachment, point?: Range | null) {
     const el = editorRef.current;
     if (!el || !note.diskPath) {
       showToast("La copia su disco non è ancora pronta, riprova tra un attimo");
       return;
     }
-    const at = insertionPoint();
+    const at = point ?? insertionPoint();
     let block: HTMLElement;
     if (isImageName(attachment.name)) {
       const dims = await attachmentUrl(note.diskPath, attachment.name)
@@ -2366,11 +2671,13 @@ async function changePageColor(color: string | null) {
       if (note.diskPath) await removeAttachmentFile(note.diskPath, attachment.name);
       await deleteAttachment(attachment.id);
       setAttachments((list) => list.filter((a) => a.id !== attachment.id));
+      // Tolto l'ultimo allegato sparisce il pulsante: il pop-up non deve restare "aperto" senza vedersi.
+      if (attachments.every((a) => a.id === attachment.id)) setMenu((m) => (m === "attachments" ? null : m));
     });
   }
 
   /** Voci del menu del tasto destro: sul segno (modifica, elimina) o nel testo. */
-  function pageMenuGroups(markerId: string | null, hasSelection: boolean, pdfLink: string | null = null): PageMenuItem[][] {
+  function pageMenuGroups(markerId: string | null, hasSelection: boolean, pdfLink: string | null = null, anchor: string | null = null): PageMenuItem[][] {
     if (pdfLink) {
       return [
         [
@@ -2403,7 +2710,30 @@ async function changePageColor(color: string | null) {
       ];
     }
     return [
-      [{ label: "Inserisci un segno qui", icon: <MdOutlineBookmarkAdd />, hint: shortcutLabel("bookmark"), onSelect: insertBookmark }],
+      [
+        { label: "Inserisci un segno qui", icon: <MdOutlineBookmarkAdd />, hint: shortcutLabel("bookmark"), onSelect: insertBookmark },
+        ...(anchor
+          ? [
+              {
+                label: "Citata in…",
+                icon: <MdFormatQuote />,
+                onSelect: () => {
+                  const el = editorRef.current?.querySelector<HTMLElement>(`span[data-anchor="${anchor}"]`);
+                  if (el) openCitations(el);
+                },
+              },
+            ]
+          : []),
+        anchor
+          ? { label: "Non più collegabile", icon: <MdLinkOff />, onSelect: () => removeAnchor(anchor) }
+          : {
+              label: "Rendi collegabile",
+              icon: <MdFormatQuote />,
+              hint: shortcutLabel("anchor"),
+              disabled: !hasSelection || Boolean(page?.pdf),
+              onSelect: makeAnchor,
+            },
+      ],
       [
         { label: "Taglia", icon: <MdContentCut />, hint: `${modKeyLabel()} X`, disabled: !hasSelection, onSelect: () => clipboardCommand("cut") },
         { label: "Copia", icon: <MdContentCopy />, hint: `${modKeyLabel()} C`, disabled: !hasSelection, onSelect: () => clipboardCommand("copy") },
@@ -2609,6 +2939,17 @@ async function changePageColor(color: string | null) {
           {!phone && <small>{modKeyLabel()}+Shift+V incolla sempre come testo</small>}
         </span>
       </label>
+      {!phone && (
+        <button
+          type="button"
+          onClick={() => {
+            setMenu(null);
+            setToolbarSetup(true);
+          }}
+        >
+          <MdTune aria-hidden="true" /> Personalizza la barra degli strumenti…
+        </button>
+      )}
       {!phone && trashButton}
     </>
   );
@@ -2820,27 +3161,118 @@ async function changePageColor(color: string | null) {
     </>
   );
 
-  const attachmentItems = attachments.map((a) => (
-    <span key={a.id} className="nq-attach">
-      <button type="button" onClick={() => void openAttachment(a)} title="Apri">
-        <MdOutlineAttachFile /> {a.name} <em>{formatBytes(a.size)}</em>
-      </button>
-      <button
-        type="button"
-        onClick={() => {
-          if (phone) setMenu(null);
-          void insertAttachment(a);
-        }}
-        aria-label={`Inserisci ${a.name} nella pagina`}
-        title="Inserisci nella pagina"
-      >
-        <MdOutlineAddPhotoAlternate />
-      </button>
-      <button type="button" onClick={() => void removeAttachment(a)} aria-label={`Rimuovi ${a.name}`}>
-        <MdClose />
-      </button>
-    </span>
-  ));
+  /** Griglia degli allegati: pop-up della barra in basso (desktop) o foglio "Opzioni della nota" (telefono). */
+  const attachmentsGallery = (
+    <AttachmentsGallery
+      attachments={attachments}
+      noteDir={note.diskPath}
+      placesOf={(name) => attachmentPlaces(pagesRef.current, name)}
+      nextShow={(name) => attachmentCycle.current.get(name) ?? 0}
+      onInsert={(a) => {
+        setMenu(null);
+        void insertAttachment(a);
+      }}
+      onShow={(a) => {
+        const places = attachmentPlaces(pagesRef.current, a.name);
+        if (places.length === 0) return;
+        const i = (attachmentCycle.current.get(a.name) ?? 0) % places.length;
+        attachmentCycle.current.set(a.name, (i + 1) % places.length);
+        setMenu(null);
+        goToAttachment(a.name, places[i]);
+      }}
+      onOpen={(a) => {
+        setMenu(null);
+        void openAttachment(a);
+      }}
+      onRemove={(a) => void removeAttachment(a)}
+      onDragStart={phone ? undefined : startAttachmentDrag}
+    />
+  );
+
+  /**
+   * Trascinamento di un allegato dal pop-up nella pagina, con i puntatori: il drag-and-drop HTML non va bene perché
+   * la finestra intercetta i file trascinati dall'esterno (DropOverlay). Sotto i 5 px resta un clic (inserisci nel
+   * cursore); oltre, il pop-up si chiude, un fantasma segue il puntatore e il cursore della pagina mostra il punto.
+   * Si inserisce solo rilasciando sul testo di una pagina normale; altrove, con Esc o pointercancel, niente.
+   */
+  function startAttachmentDrag(attachment: Attachment, e: ReactPointerEvent<HTMLElement>) {
+    if (e.button !== 0) return;
+    const sx = e.clientX;
+    const sy = e.clientY;
+    let ghost: HTMLDivElement | null = null;
+    const canDrop = () => mode === "text" && !page?.pdf;
+    // Il cursore di prima: se il trascinamento non inserisce niente, si rimette lì.
+    const before = insertionPoint();
+    const onMove = (ev: PointerEvent) => {
+      // Rilascio perso (Alt+Tab, finestra di sistema): niente pointerup, quindi si annulla qui.
+      if (ghost && ev.buttons === 0) {
+        finish(null);
+        return;
+      }
+      if (!ghost) {
+        if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 5) return;
+        ghost = document.createElement("div");
+        ghost.className = "nq-agal-ghost";
+        ghost.textContent = attachment.name;
+        document.body.append(ghost);
+        setMenu(null);
+        if (canDrop()) editorRef.current?.focus({ preventScroll: true });
+      }
+      ghost.style.left = `${ev.clientX}px`;
+      ghost.style.top = `${ev.clientY}px`;
+      const root = editorRef.current;
+      const range = root && canDrop() ? caretAt(root, ev.clientX, ev.clientY) : null;
+      if (range) {
+        const sel = window.getSelection();
+        sel?.removeAllRanges();
+        sel?.addRange(range);
+      }
+    };
+    const finish = (ev: PointerEvent | null) => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onCancel);
+      window.removeEventListener("keydown", onKey, true);
+      window.removeEventListener("blur", onCancel);
+      if (!ghost) return;
+      ghost.remove();
+      ghost = null;
+      const root = editorRef.current;
+      const range = ev && root && canDrop() ? caretAt(root, ev.clientX, ev.clientY) : null;
+      if (range) {
+        void insertAttachment(attachment, range);
+        return;
+      }
+      if (before && root?.contains(before.startContainer)) {
+        const sel = window.getSelection();
+        sel?.removeAllRanges();
+        sel?.addRange(before);
+      }
+    };
+    const onUp = (ev: PointerEvent) => finish(ev);
+    const onCancel = () => finish(null);
+    const onKey = (ev: globalThis.KeyboardEvent) => {
+      if (ev.key === "Escape" && ghost) {
+        ev.stopPropagation();
+        finish(null);
+      }
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onCancel);
+    window.addEventListener("keydown", onKey, true);
+    window.addEventListener("blur", onCancel);
+  }
+
+  /** Apre o chiude il pop-up degli allegati; prima salva la pagina, così i punti contano le modifiche appena fatte. */
+  function toggleAttachments() {
+    if (menu === "attachments") {
+      setMenu(null);
+      return;
+    }
+    commitEditor();
+    setMenu("attachments");
+  }
 
   const linkInput = (
     <span className="nq-link-pop">
@@ -2936,6 +3368,7 @@ async function changePageColor(color: string | null) {
             onCloseFind={() => setFindOpen(false)}
             onNotice={showToast}
             onBackToLink={pdfBlockId && pages.some((p) => pdfLinkIds(p.content).includes(pdfBlockId)) ? () => goToBookmark(pdfBlockId, true) : undefined}
+            onQuote={pages.some((p) => !p.pdf) ? quoteFromPdf : undefined}
           />
         ) : (
         <PageSurface
@@ -2963,6 +3396,9 @@ async function changePageColor(color: string | null) {
             checkMention(true);
           }}
           collections={collections}
+          linkNotes={links.notes}
+          onLinkClick={handleLinkClick}
+          onAnchorHover={handleAnchorHover}
           onRefClick={(rowId) => {
             const info = rowInfo(store, rowId);
             if (!info) showToast("Riga eliminata per sempre dalla sua raccolta");
@@ -3013,6 +3449,58 @@ async function changePageColor(color: string | null) {
           onPick={pickMention}
           onHover={(i) => setMention({ ...mention, active: i })}
         />
+      )}
+
+      {toolbarSetup && <ToolbarSettingsDialog onClose={() => setToolbarSetup(false)} />}
+      {toolbarMenu && (
+        <PageMenu
+          x={toolbarMenu.x}
+          y={toolbarMenu.y}
+          groups={[[{ label: "Personalizza la barra…", icon: <MdTune />, onSelect: () => setToolbarSetup(true) }]]}
+          onClose={() => setToolbarMenu(null)}
+        />
+      )}
+
+      {citePop && (
+        <AnchorCitations
+          anchor={citePop.rect}
+          notes={citePop.notes}
+          currentNoteId={note.id}
+          onHover={(inside) => {
+            citeInside.current = inside;
+            if (!inside && citeHoverId.current !== citePop.id) {
+              window.clearTimeout(citeTimer.current);
+              citeTimer.current = window.setTimeout(() => setCitePop(null), 250);
+            } else window.clearTimeout(citeTimer.current);
+          }}
+          onOpen={(id, other) => {
+            setCitePop(null);
+            citeInside.current = false;
+            if (id === note.id && !other) showToast("Sei già in questa nota");
+            else links.onOpen(id, null, other);
+          }}
+        />
+      )}
+
+      {goneLink && (
+        <div className="nq-ref-gone" role="dialog" aria-label="Nota nel cestino">
+          <span>
+            {goneLink.phrase ? "La frase sta in una nota nel cestino" : "La nota è nel cestino"}: «{goneLink.title.trim() || "Senza titolo"}»
+          </span>
+          <button
+            type="button"
+            className="nq-btn nq-btn--small"
+            onClick={() => {
+              setGoneLink(null);
+              links.onRestore(goneLink.noteId);
+            }}
+          >
+            Ripristina
+          </button>
+          <button type="button" className="nq-icon-btn" aria-label="Chiudi" onClick={() => setGoneLink(null)}>
+            ×
+          </button>
+        </div>
       )}
 
       {refRow !== null &&
@@ -3091,7 +3579,7 @@ async function changePageColor(color: string | null) {
         />
       )}
 
-      {pageMenu && <PageMenu x={pageMenu.x} y={pageMenu.y} groups={pageMenuGroups(pageMenu.marker, pageMenu.hasSelection, pageMenu.pdfLink)} onClose={() => setPageMenu(null)} />}
+      {pageMenu && <PageMenu x={pageMenu.x} y={pageMenu.y} groups={pageMenuGroups(pageMenu.marker, pageMenu.hasSelection, pageMenu.pdfLink, pageMenu.anchor)} onClose={() => setPageMenu(null)} />}
 
       {toast && (
         <div className={`nq-toast${toastAction ? " nq-toast--action" : ""}`} role="status">
@@ -3286,7 +3774,7 @@ async function changePageColor(color: string | null) {
             {attachments.length > 0 && (
               <>
                 <h5>Allegati ({attachments.length})</h5>
-                <div className="nq-ph-attachments">{attachmentItems}</div>
+                {attachmentsGallery}
               </>
             )}
             <h5>Pagine</h5>
@@ -3362,6 +3850,139 @@ async function changePageColor(color: string | null) {
   }
 
   // ---------------- Desktop e tablet ----------------
+
+  // Barra degli strumenti per gruppi (stesso ordine di lib/toolbarConfig.ts): solo i comandi non nascosti; un gruppo
+  // senza comandi visibili sparisce con il suo separatore.
+  const show = (id: string) => !hiddenTools.has(id);
+  const toolGroup = (id: string, nodes: (ReactNode | false)[]) => ({ id, nodes: nodes.filter((n): n is ReactNode => n !== false) });
+  const toolbarGroups = [
+    toolGroup("modifica", [
+      show("undo") && <ToolButton key="undo" label="Annulla" shortcut="undo" icon={<MdUndo />} onClick={handleUndo} />,
+      show("redo") && <ToolButton key="redo" label="Ripeti" shortcut="redo" icon={<MdRedo />} onClick={handleRedo} />,
+    ]),
+    toolGroup("testo", [
+      show("block") && (
+        <select
+          key="block"
+          className="nq-tsel"
+          value={block}
+          disabled={textOff}
+          onChange={(e) => handleBlockChange(e.target.value)}
+          aria-label="Stile del paragrafo"
+          title="Stile del paragrafo"
+        >
+          <option value="p">Testo normale</option>
+          <option value="h1">Titolo 1</option>
+          <option value="h2">Titolo 2</option>
+          <option value="h3">Titolo 3</option>
+        </select>
+      ),
+      show("font") && <Fragment key="font">{fontSelect}</Fragment>,
+      show("size") && <Fragment key="size">{sizeControl}</Fragment>,
+    ]),
+    toolGroup("formato", [
+      show("bold") && <ToolButton key="bold" label="Grassetto" shortcut="bold" icon={<MdFormatBold />} disabled={textOff} onClick={() => exec("bold")} />,
+      show("italic") && <ToolButton key="italic" label="Corsivo" shortcut="italic" icon={<MdFormatItalic />} disabled={textOff} onClick={() => exec("italic")} />,
+      show("underline") && (
+        <ToolButton key="underline" label="Sottolineato" shortcut="underline" icon={<MdFormatUnderlined />} disabled={textOff} onClick={() => exec("underline")} />
+      ),
+      show("strike") && (
+        <ToolButton key="strike" label="Barrato" shortcut="strike" icon={<MdFormatStrikethrough />} disabled={textOff} onClick={() => exec("strikeThrough")} />
+      ),
+      show("color") && (
+        <div key="color" className="nq-menu-anchor">
+          <ToolButton
+            label="Colore del testo"
+            legend="colore"
+            icon={<MdFormatColorText className="nq-color-ico" data-color={colorKey || undefined} />}
+            disabled={textOff}
+            pressed={menu === "color"}
+            onClick={() => setMenu(menu === "color" ? null : "color")}
+          />
+          {menu === "color" && (
+            <>
+              <div className="nq-menu-backdrop" onClick={() => setMenu(null)} />
+              <div className="nq-menu nq-menu--swatches" role="dialog" aria-label="Colore del testo">
+                {textColorPanel}
+              </div>
+            </>
+          )}
+        </div>
+      ),
+      show("mark") && (
+        <div key="mark" className="nq-menu-anchor">
+          <ToolButton label="Evidenzia" legend="evid." icon={<MdHighlight />} disabled={textOff} pressed={menu === "mark"} onClick={() => setMenu(menu === "mark" ? null : "mark")} />
+          {menu === "mark" && (
+            <>
+              <div className="nq-menu-backdrop" onClick={() => setMenu(null)} />
+              <div className="nq-menu nq-menu--swatches" role="dialog" aria-label="Evidenziatore">
+                {markPanel}
+              </div>
+            </>
+          )}
+        </div>
+      ),
+      show("clear") && (
+        <ToolButton key="clear" label="Cancella la formattazione" legend="pulisci" icon={<MdFormatClear />} disabled={textOff} onClick={() => withSelection(clearFormatting)} />
+      ),
+    ]),
+    toolGroup("elenchi", [
+      show("bullets") && (
+        <ToolButton key="bullets" label="Elenco puntato" shortcut="bullets" icon={<MdFormatListBulleted />} disabled={textOff} onClick={() => exec("insertUnorderedList")} />
+      ),
+      show("checklist") && <ToolButton key="checklist" label="Checklist" shortcut="checklist" icon={<MdChecklist />} disabled={textOff} onClick={handleChecklist} />,
+      show("link") && <ToolButton key="link" label="Link" shortcut="link" icon={<MdLink />} disabled={textOff} pressed={linkOpen} onClick={openLink} />,
+      show("bookmark") && <ToolButton key="bookmark" label="Inserisci un segno" shortcut="bookmark" icon={<MdOutlineBookmarkAdd />} onClick={insertBookmark} />,
+    ]),
+    toolGroup("inserisci", [
+      show("table") && <ToolButton key="table" label="Inserisci tabella" shortcut="table" icon={<MdOutlineTableChart />} disabled={textOff} onClick={insertTable} />,
+      show("code") && <ToolButton key="code" label="Blocco di codice" shortcut="code" icon={<MdCode />} disabled={textOff} onClick={() => insertCodeBlock()} />,
+      show("image") && (
+        <ToolButton key="image" label="Inserisci immagine" legend="img" icon={<MdOutlineImage />} disabled={busy} onClick={() => void pickAndInsert("image")} />
+      ),
+      show("file") && <ToolButton key="file" label="Allega file" legend="file" icon={<MdOutlineAttachFile />} onClick={() => void pickFiles()} />,
+      show("pdf") && Boolean(onStorePdf) && (
+        <ToolButton key="pdf" label="Inserisci un PDF (pagine nuove dopo questa)" legend="pdf" icon={<MdOutlinePictureAsPdf />} disabled={busy} onClick={() => void pickPdf()} />
+      ),
+      show("views") && (
+        <div key="views" className="nq-menu-anchor">
+          <ToolButton
+            label="Inserisci vista di una raccolta"
+            legend="racc."
+            icon={<MdOutlineStorage />}
+            disabled={textOff}
+            pressed={menu === "views"}
+            onClick={() => {
+              commitEditor();
+              setMenu(menu === "views" ? null : "views");
+            }}
+          />
+          {menu === "views" && (
+            <>
+              <div className="nq-menu-backdrop" onClick={() => setMenu(null)} />
+              <div className="nq-menu" role="menu" aria-label="Vista di una raccolta" onMouseDown={(e) => e.preventDefault()}>
+                {viewsItems}
+              </div>
+            </>
+          )}
+        </div>
+      ),
+    ]),
+    toolGroup("pagina", [show("pageColor") && <Fragment key="pageColor">{pageColorControls}</Fragment>]),
+    toolGroup("altro", [
+      show("ink") && (
+        <ToolButton
+          key="ink"
+          label={mode === "ink" ? "Torna al testo" : "Scrittura a mano"}
+          legend="mano"
+          icon={<MdOutlineGesture />}
+          pressed={mode === "ink"}
+          onClick={() => setMode(mode === "ink" ? "text" : "ink")}
+        />
+      ),
+      show("help") && Boolean(onOpenShortcuts) && <ToolButton key="help" label="Scorciatoie" shortcut="help" icon={<MdKeyboard />} onClick={() => onOpenShortcuts?.()} />,
+    ]),
+  ].filter((g) => g.nodes.length > 0);
 
   return (
     <div className={`nq-editor${compact ? " nq-editor--compact" : ""}`}>
@@ -3489,113 +4110,38 @@ async function changePageColor(color: string | null) {
         )}
       </header>
 
-      <div className="nq-toolbar" role="toolbar" aria-label="Strumenti di scrittura" onMouseDown={keepSelection}>
-        <ToolButton label="Annulla" shortcut="undo" icon={<MdUndo />} onClick={handleUndo} />
-        <ToolButton label="Ripeti" shortcut="redo" icon={<MdRedo />} onClick={handleRedo} />
-        <span className="nq-tsep" />
-        <select
-          className="nq-tsel"
-          value={block}
-          disabled={textOff}
-          onChange={(e) => handleBlockChange(e.target.value)}
-          aria-label="Stile del paragrafo"
-          title="Stile del paragrafo"
-        >
-          <option value="p">Testo normale</option>
-          <option value="h1">Titolo 1</option>
-          <option value="h2">Titolo 2</option>
-          <option value="h3">Titolo 3</option>
-        </select>
-        {fontSelect}
-        {sizeControl}
-        <span className="nq-tsep" />
-        <ToolButton label="Grassetto" shortcut="bold" icon={<MdFormatBold />} disabled={textOff} onClick={() => exec("bold")} />
-        <ToolButton label="Corsivo" shortcut="italic" icon={<MdFormatItalic />} disabled={textOff} onClick={() => exec("italic")} />
-        <ToolButton label="Sottolineato" shortcut="underline" icon={<MdFormatUnderlined />} disabled={textOff} onClick={() => exec("underline")} />
-        <ToolButton label="Barrato" shortcut="strike" icon={<MdFormatStrikethrough />} disabled={textOff} onClick={() => exec("strikeThrough")} />
-        <div className="nq-menu-anchor">
-          <ToolButton
-            label="Colore del testo"
-            legend="colore"
-            icon={<MdFormatColorText className="nq-color-ico" data-color={colorKey || undefined} />}
-            disabled={textOff}
-            pressed={menu === "color"}
-            onClick={() => setMenu(menu === "color" ? null : "color")}
-          />
-          {menu === "color" && (
-            <>
-              <div className="nq-menu-backdrop" onClick={() => setMenu(null)} />
-              <div className="nq-menu nq-menu--swatches" role="dialog" aria-label="Colore del testo">
-                {textColorPanel}
-              </div>
-            </>
-          )}
-        </div>
-        <div className="nq-menu-anchor">
-          <ToolButton
-            label="Evidenzia"
-            legend="evid."
-            icon={<MdHighlight />}
-            disabled={textOff}
-            pressed={menu === "mark"}
-            onClick={() => setMenu(menu === "mark" ? null : "mark")}
-          />
-          {menu === "mark" && (
-            <>
-              <div className="nq-menu-backdrop" onClick={() => setMenu(null)} />
-              <div className="nq-menu nq-menu--swatches" role="dialog" aria-label="Evidenziatore">
-                {markPanel}
-              </div>
-            </>
-          )}
-        </div>
-        <ToolButton label="Cancella la formattazione" legend="pulisci" icon={<MdFormatClear />} disabled={textOff} onClick={() => withSelection(clearFormatting)} />
-        <span className="nq-tsep" />
-        <ToolButton label="Elenco puntato" shortcut="bullets" icon={<MdFormatListBulleted />} disabled={textOff} onClick={() => exec("insertUnorderedList")} />
-        <ToolButton label="Checklist" shortcut="checklist" icon={<MdChecklist />} disabled={textOff} onClick={handleChecklist} />
-        <ToolButton label="Link" shortcut="link" icon={<MdLink />} disabled={textOff} pressed={linkOpen} onClick={openLink} />
-        <ToolButton label="Inserisci un segno" shortcut="bookmark" icon={<MdOutlineBookmarkAdd />} onClick={insertBookmark} />
-        {linkOpen && linkInput}
-        <span className="nq-tsep" />
-        <ToolButton label="Inserisci tabella" shortcut="table" icon={<MdOutlineTableChart />} disabled={textOff} onClick={insertTable} />
-        <ToolButton label="Blocco di codice" shortcut="code" icon={<MdCode />} disabled={textOff} onClick={() => insertCodeBlock()} />
-        <ToolButton label="Inserisci immagine" legend="img" icon={<MdOutlineImage />} disabled={busy} onClick={() => void pickAndInsert("image")} />
-        <ToolButton label="Allega file" legend="file" icon={<MdOutlineAttachFile />} onClick={() => void pickFiles()} />
-        {onStorePdf && <ToolButton label="Inserisci un PDF (pagine nuove dopo questa)" legend="pdf" icon={<MdOutlinePictureAsPdf />} disabled={busy} onClick={() => void pickPdf()} />}
-        <div className="nq-menu-anchor">
-          <ToolButton
-            label="Inserisci vista di una raccolta"
-            legend="racc."
-            icon={<MdOutlineStorage />}
-            disabled={textOff}
-            pressed={menu === "views"}
-            onClick={() => {
-              commitEditor();
-              setMenu(menu === "views" ? null : "views");
-            }}
-          />
-          {menu === "views" && (
-            <>
-              <div className="nq-menu-backdrop" onClick={() => setMenu(null)} />
-              <div className="nq-menu" role="menu" aria-label="Vista di una raccolta" onMouseDown={(e) => e.preventDefault()}>
-                {viewsItems}
-              </div>
-            </>
-          )}
-        </div>
-        <span className="nq-tsep" />
-        {pageColorControls}
-        <span className="nq-tsep" />
-        <ToolButton
-          label={mode === "ink" ? "Torna al testo" : "Scrittura a mano"}
-          legend="mano"
-          icon={<MdOutlineGesture />}
-          pressed={mode === "ink"}
-          onClick={() => setMode(mode === "ink" ? "text" : "ink")}
-        />
-        {onOpenShortcuts && (
-          <ToolButton label="Scorciatoie" shortcut="help" icon={<MdKeyboard />} onClick={onOpenShortcuts} />
+      <div
+        className="nq-toolbar"
+        role="toolbar"
+        aria-label="Strumenti di scrittura"
+        onMouseDown={keepSelection}
+        onContextMenu={(e) => {
+          e.preventDefault();
+          setToolbarMenu({ x: e.clientX, y: e.clientY });
+        }}
+      >
+        {toolbarGroups.length > 0 ? (
+          toolbarGroups.map((g, i) => {
+            const info = TOOLBAR_GROUPS.find((t) => t.id === g.id);
+            return (
+              <Fragment key={g.id}>
+                {i > 0 && <span className="nq-tsep" />}
+                {/* Il nome del gruppo sopra i suoi comandi. */}
+                <div className="nq-tgroup" role="group" aria-label={info?.label}>
+                  <span className="nq-tgroup-label" aria-hidden="true">
+                    {info?.short}
+                  </span>
+                  <div className="nq-tgroup-items">{g.nodes}</div>
+                </div>
+              </Fragment>
+            );
+          })
+        ) : (
+          <button type="button" className="nq-tb-empty" onClick={() => setToolbarSetup(true)}>
+            <MdTune aria-hidden="true" /> Barra nascosta: scegli cosa vedere
+          </button>
         )}
+        {linkOpen && linkInput}
       </div>
 
       {mode === "ink" && (
@@ -3616,12 +4162,6 @@ async function changePageColor(color: string | null) {
           <span className="nq-tsep" />
           {inkColors}
           {sizeSelect}
-        </div>
-      )}
-
-      {attachments.length > 0 && (
-        <div className="nq-attachments" aria-label="Allegati">
-          {attachmentItems}
         </div>
       )}
 
@@ -3652,6 +4192,36 @@ async function changePageColor(color: string | null) {
             <MdChevronRight />
           </button>
         </span>
+        {attachments.length > 0 && (
+          <div className="nq-menu-anchor">
+            <button
+              ref={attachBtnRef}
+              type="button"
+              className={`nq-btn nq-btn--small${menu === "attachments" ? " is-on" : ""}`}
+              aria-expanded={menu === "attachments"}
+              aria-label={`Allegati (${attachments.length})`}
+              title="Allegati della nota"
+              onClick={toggleAttachments}
+            >
+              <MdOutlineAttachFile aria-hidden="true" /> {attachments.length}
+            </button>
+            {menu === "attachments" && (
+              <>
+                <div className="nq-menu-backdrop" onClick={() => setMenu(null)} />
+                <div
+                  className="nq-menu nq-menu--up nq-att-pop"
+                  role="dialog"
+                  aria-label="Allegati"
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape") attachBtnRef.current?.focus();
+                  }}
+                >
+                  {attachmentsGallery}
+                </div>
+              </>
+            )}
+          </div>
+        )}
         <div className="nq-menu-anchor">
           <button
             type="button"

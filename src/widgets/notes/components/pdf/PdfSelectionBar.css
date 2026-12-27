@@ -1,0 +1,91 @@
+/* Barra sopra il testo selezionato in un PDF (components/pdf/PdfSelectionBar.tsx). Solo token; i pallini hanno i
+   colori dell'evidenziatore salvati nell'inchiostro. */
+
+.nq-pdf-selbar {
+  position: fixed;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border: var(--modal-border);
+  border-radius: 12px;
+  background: var(--glass-pop-bg);
+  backdrop-filter: var(--glass-pop-filter);
+  -webkit-backdrop-filter: var(--glass-pop-filter);
+  box-shadow: var(--shadow-pop);
+  color: var(--text-primary);
+  font-family: var(--font-family);
+  font-size: 12.5px;
+}
+
+.nq-pdf-selbar > button {
+  all: unset;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 9px;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.nq-pdf-selbar > button:hover {
+  background: var(--surface-2);
+}
+
+.nq-pdf-selbar button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.nq-pdf-selbar svg {
+  font-size: 16px;
+}
+
+.nq-pdf-selbar-sep {
+  width: 1px;
+  height: 18px;
+  background: var(--border-subtle);
+}
+
+.nq-pdf-selbar-colors {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 4px;
+}
+
+.nq-pdf-selbar-dot {
+  all: unset;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--border-subtle);
+  cursor: pointer;
+}
+
+.nq-pdf-selbar-dot:hover {
+  transform: scale(1.15);
+}
+
+/* Forme per tema. */
+:root[data-theme="quaderno"] .nq-pdf-selbar {
+  border-radius: 6px;
+}
+
+:root[data-theme="fosforo"] .nq-pdf-selbar,
+:root[data-theme="fosforo"] .nq-pdf-selbar > button {
+  border-radius: 0;
+}
+
+:root[data-theme="ombra"][data-mode="notte"] .nq-pdf-selbar {
+  border-radius: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nq-pdf-selbar-dot:hover {
+    transform: none;
+  }
+}

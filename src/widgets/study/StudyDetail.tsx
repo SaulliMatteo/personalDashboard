@@ -9,6 +9,8 @@ import TimerTab from "./detail/TimerTab";
 import ReportTab from "./detail/ReportTab";
 import PerspectiveTab from "./detail/PerspectiveTab";
 import RunesTab from "./detail/RunesTab";
+import PlanLateBox from "./detail/PlanLateBox";
+import GuardBar from "./guard/GuardBar";
 
 type DetailTab = "timer" | "report" | "perspective" | "runes";
 
@@ -93,6 +95,9 @@ function StudyDetail() {
           <BackButton onClick={goToDashboard} />
         </div>
       </header>
+
+      {ready && <GuardBar />}
+      {ready && <PlanLateBox />}
 
       {!ready ? (
         <p className="study-detail-loading">Caricamento…</p>

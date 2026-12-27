@@ -68,7 +68,8 @@ function CurrentView() {
     // data-pigment: in Opaco la pagina usa il pigmento del suo widget.
     const widget = getWidget(view.widgetId);
     const Detail = widget?.detailComponent;
-    if (Detail) bar = { lead: "back", title: widget.name };
+    const BarAction = widget?.detailBarAction;
+    if (Detail) bar = { lead: "back", title: widget.name, actions: BarAction && <BarAction /> };
     content = Detail ? (
       <div className="detail-scope" data-pigment={widgetPigment(view.widgetId)}>
         <Detail />

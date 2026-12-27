@@ -5,6 +5,7 @@ import NotesDetail from "./NotesDetail";
 import NotesMini from "./mini/NotesMini";
 import { NotesSyncProvider } from "./sync/NotesSyncProvider";
 import { noteChatAction } from "./chat";
+import { NotesSettingsPanel } from "./components/ToolbarSettings";
 
 export const notesWidget: WidgetDefinition = {
   id: "notes",
@@ -19,4 +20,7 @@ export const notesWidget: WidgetDefinition = {
   // Note arrivate dagli altri dispositivi: cartelle su disco, segni e avviso a chi le mostra, anche a pagina chiusa.
   provider: NotesSyncProvider,
   chatActions: [noteChatAction],
+  // Impostazioni (Widget → Notes): la barra degli strumenti, per dispositivo (components/ToolbarSettings.tsx).
+  settingsGroup: "notes",
+  settingsPanel: NotesSettingsPanel,
 };

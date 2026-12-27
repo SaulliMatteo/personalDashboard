@@ -1,4 +1,5 @@
 import { getDatabase, getMeta, setMeta } from "../../../core/db";
+import { PlanRepository } from "./planRepository";
 import { parseDone, parseOptions, parseProps, parsePropType, parseReminders, parseRepeat, parseTodos } from "../lib/serialize";
 import type {
   CalendarCategory,
@@ -38,13 +39,16 @@ interface EventRow {
   todos: string;
   description: string;
   done: string;
+  plan_id: number | null;
+  plan_pinned: number;
+  plan_slot: string | null;
   created_at: number;
   updated_at: number;
 }
 
 const EVENT_COLUMNS =
   "id, kind, title, start_at, end_at, all_day, category_id, subject_id, parent_id, series_id, original_start, color, " +
-  "repeat, reminders, props, todos, description, done, created_at, updated_at";
+  "repeat, reminders, props, todos, description, done, plan_id, plan_pinned, plan_slot, created_at, updated_at";
 
 function mapEvent(r: EventRow): CalendarEvent {
   return {
@@ -67,6 +71,9 @@ function mapEvent(r: EventRow): CalendarEvent {
     todos: parseTodos(r.todos),
     description: r.description,
     done: parseDone(r.done),
+    planId: r.plan_id,
+    planPinned: r.plan_pinned === 1,
+    planSlot: r.plan_slot,
     createdAt: r.created_at,
     updatedAt: r.updated_at,
   };
@@ -94,6 +101,9 @@ const FIELD_COLUMNS: { [K in keyof EventFields]: [string, (v: EventFields[K]) =>
   todos: ["todos", (v) => JSON.stringify(v)],
   description: ["description", (v) => v],
   done: ["done", (v) => JSON.stringify(v)],
+  planId: ["plan_id", (v) => v],
+  planPinned: ["plan_pinned", (v) => (v ? 1 : 0)],
+  planSlot: ["plan_slot", (v) => v],
 };
 
 function toColumns(patch: Partial<EventFields>): { columns: string[]; values: unknown[] } {
@@ -129,6 +139,9 @@ export function blankEvent(kind: ItemKind, startAt: number, endAt: number): Even
     todos: [],
     description: "",
     done: [],
+    planId: null,
+    planPinned: false,
+    planSlot: null,
   };
 }
 
@@ -143,6 +156,16 @@ export async function listEventsInRange(start: number, end: number): Promise<Cal
      WHERE start_at < ? AND (repeat IS NOT NULL OR end_at > ? OR (end_at = start_at AND start_at >= ?))
      ORDER BY start_at, id`,
     [end, start, start]
+  );
+  return rows.map(mapEvent);
+}
+
+/** Gli eventi con una materia finiti prima di `before` (i possibili esami passati del riferimento del Pianificatore). */
+export async function listPastSubjectEvents(before: number): Promise<CalendarEvent[]> {
+  const db = await getDatabase();
+  const rows = await db.select<EventRow[]>(
+    `SELECT ${EVENT_COLUMNS} FROM calendar_events WHERE kind = 'event' AND subject_id IS NOT NULL AND end_at <= ? ORDER BY start_at DESC LIMIT 200`,
+    [before]
   );
   return rows.map(mapEvent);
 }
@@ -198,12 +221,14 @@ export async function updateEvent(id: number, patch: Partial<EventFields>, now =
 
 /**
  * Elimina un elemento (o una serie intera): con lui le sue eccezioni e le note collegate a lui; le sessioni di
- * studio collegate restano, scollegate.
+ * studio collegate restano, scollegate. Se era l'esame di un piano di preparazione, il piano se ne va con le sue
+ * sessioni future non fissate (le passate e le fissate restano come sessioni normali).
  */
 export async function deleteEvent(id: number): Promise<void> {
   const db = await getDatabase();
   const exceptions = await db.select<{ id: number }[]>(`SELECT id FROM calendar_events WHERE series_id = ?`, [id]);
   const ids = [id, ...exceptions.map((e) => e.id)];
+  await new PlanRepository(db).deletePlansOfExams(ids, Date.now());
   const marks = ids.map(() => "?").join(", ");
   await db.execute(`UPDATE calendar_events SET parent_id = NULL WHERE parent_id IN (${marks})`, ids);
   await db.execute(`DELETE FROM calendar_note_links WHERE event_id IN (${marks})`, ids);
@@ -215,7 +240,16 @@ export async function duplicateEvent(id: number): Promise<number | null> {
   const event = await getEvent(id);
   if (!event) return null;
   const { id: _id, createdAt: _c, updatedAt: _u, ...fields } = event;
-  const copyId = await createEvent({ ...fields, title: event.title ? `${event.title} (copia)` : "", seriesId: null, originalStart: null });
+  // la copia è un elemento a sé: fuori dalla serie e dal piano di preparazione
+  const copyId = await createEvent({
+    ...fields,
+    title: event.title ? `${event.title} (copia)` : "",
+    seriesId: null,
+    originalStart: null,
+    planId: null,
+    planPinned: false,
+    planSlot: null,
+  });
   const db = await getDatabase();
   await db.execute(
     `INSERT INTO calendar_note_links (note_id, day, event_id, created_at)
@@ -231,7 +265,10 @@ export async function duplicateEvent(id: number): Promise<number | null> {
 
 export async function listCategories(): Promise<CalendarCategory[]> {
   const db = await getDatabase();
-  return db.select<CalendarCategory[]>(`SELECT id, name, color, position FROM calendar_categories ORDER BY position, id`);
+  const rows = await db.select<{ id: number; name: string; color: string; position: number; show_in_hourglass: number }[]>(
+    `SELECT id, name, color, position, show_in_hourglass FROM calendar_categories ORDER BY position, id`
+  );
+  return rows.map((r) => ({ id: r.id, name: r.name, color: r.color, position: r.position, showInHourglass: Number(r.show_in_hourglass) === 1 }));
 }
 
 export async function createCategory(name: string, color: string): Promise<number> {
@@ -244,10 +281,13 @@ export async function createCategory(name: string, color: string): Promise<numbe
   return Number(result.lastInsertId);
 }
 
-export async function updateCategory(id: number, patch: { name?: string; color?: string }): Promise<void> {
+export async function updateCategory(id: number, patch: { name?: string; color?: string; showInHourglass?: boolean }): Promise<void> {
   const db = await getDatabase();
   if (patch.name !== undefined) await db.execute(`UPDATE calendar_categories SET name = ? WHERE id = ?`, [patch.name, id]);
   if (patch.color !== undefined) await db.execute(`UPDATE calendar_categories SET color = ? WHERE id = ?`, [patch.color, id]);
+  if (patch.showInHourglass !== undefined) {
+    await db.execute(`UPDATE calendar_categories SET show_in_hourglass = ? WHERE id = ?`, [patch.showInHourglass ? 1 : 0, id]);
+  }
 }
 
 /** Gli eventi della categoria restano, senza categoria. */
@@ -372,4 +412,20 @@ export async function loadReminderCheck(): Promise<number | null> {
 
 export async function saveReminderCheck(at: number): Promise<void> {
   await setMeta(REMINDER_CHECK_KEY, String(at));
+}
+
+/** Scadenze della Clessidra già dette da Pixy (chiavi di core/calendar/deadlines.ts), per dispositivo in `meta`. */
+const DEADLINE_CUES_KEY = "calendar_deadline_cues_told";
+
+export async function loadDeadlineCuesTold(): Promise<string[]> {
+  try {
+    const parsed: unknown = JSON.parse((await getMeta(DEADLINE_CUES_KEY)) ?? "[]");
+    return Array.isArray(parsed) ? parsed.filter((k): k is string => typeof k === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function saveDeadlineCuesTold(keys: readonly string[]): Promise<void> {
+  await setMeta(DEADLINE_CUES_KEY, JSON.stringify(keys));
 }

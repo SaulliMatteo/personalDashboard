@@ -7,9 +7,10 @@
     "frontendDist": "../dist",
     "devUrl": "http://localhost:5173",
     "beforeDevCommand": "npm run dev",
-    "beforeBuildCommand": "npm run build"
+    "beforeBuildCommand": "npm run build && npm run estensione"
   },
   "app": {
+    "macOSPrivateApi": true,
     "windows": [
       {
         "label": "main",
@@ -23,7 +24,8 @@
         "fullscreen": false,
         "theme": "Dark",
         "backgroundColor": "#0b0b0e",
-        "acceptFirstMouse": true
+        "acceptFirstMouse": true,
+        "backgroundThrottling": "disabled"
       }
     ],
     "security": {
@@ -68,7 +70,8 @@
       "icons/icon.ico"
     ],
     "resources": {
-      "filetransfer/public/": "filetransfer-public/"
+      "filetransfer/public/": "filetransfer-public/",
+      "estensione/": "estensione-browser/"
     },
     "windows": {
       "nsis": {

@@ -24,6 +24,10 @@ export type SyncKind =
   | "calendar_property"
   | "calendar_event"
   | "calendar_note"
+  | "study_plan"
+  | "cart"
+  | "cart_item"
+  | "cart_photo"
   | "setting";
 
 export interface RefSpec {
@@ -72,18 +76,20 @@ export const SYNC_TABLES: readonly TableSpec[] = [
     kind: "subject",
     table: "subjects",
     key: "id",
-    columns: ["name", "created_at", "color", "mode", "work_minutes", "short_break_minutes", "long_break_minutes", "cycles_before_long_break", "archived_at", "study_days", "daily_goal_minutes"],
+    columns: ["name", "created_at", "color", "mode", "work_minutes", "short_break_minutes", "long_break_minutes", "cycles_before_long_break", "archived_at", "study_days", "daily_goal_minutes", "allowed_apps"],
     refs: {},
-    // migrazione 26: senza giorni = ogni giorno, senza obiettivo = 0
-    defaults: { study_days: 0, daily_goal_minutes: 0 },
+    // migrazione 26: senza giorni = ogni giorno, senza obiettivo = 0; migrazione 38: nessuna app consentita
+    defaults: { study_days: 0, daily_goal_minutes: 0, allowed_apps: "" },
   },
   {
     kind: "session",
     table: "study_sessions",
     key: "id",
-    columns: ["subject_id", "started_at", "ended_at", "duration_seconds", "origin_device"],
+    columns: ["subject_id", "started_at", "ended_at", "duration_seconds", "origin_device", "distraction_seconds", "distraction_json"],
     refs: { subject_id: { kind: "subject" } },
     origin: true,
+    // migrazione 38: le versioni vecchie mandano sessioni senza Guardiano
+    defaults: { distraction_seconds: 0, distraction_json: null },
   },
   { kind: "folder", table: "note_folders", key: "id", columns: ["parent_id", "name", "color", "icon", "created_at"], refs: { parent_id: { kind: "folder", nullable: true } } },
   {
@@ -137,21 +143,31 @@ export const SYNC_TABLES: readonly TableSpec[] = [
   },
   // Calendario (widgets/calendar). Nei JSON degli elementi non ci sono id locali: `props` è indicizzato per
   // calendar_properties.uid (che viaggia come colonna), exdates/done/original_start sono istanti.
-  { kind: "calendar_category", table: "calendar_categories", key: "id", columns: ["name", "color", "position", "created_at"], refs: {} },
+  {
+    kind: "calendar_category",
+    table: "calendar_categories",
+    key: "id",
+    columns: ["name", "color", "position", "created_at", "show_in_hourglass"],
+    refs: {},
+    // migrazione 37: una categoria di una versione vecchia arriva senza il flag della Clessidra (spento)
+    defaults: { show_in_hourglass: 0 },
+  },
   { kind: "calendar_property", table: "calendar_properties", key: "id", columns: ["uid", "name", "type", "options", "position"], refs: {} },
   {
     kind: "calendar_event",
     table: "calendar_events",
     key: "id",
-    columns: ["kind", "title", "start_at", "end_at", "all_day", "category_id", "subject_id", "parent_id", "series_id", "original_start", "color", "repeat", "reminders", "props", "todos", "description", "done", "created_at", "updated_at"],
-    // categoria, materia, evento padre (sessione collegata) e serie possono sparire: l'elemento resta, senza
+    columns: ["kind", "title", "start_at", "end_at", "all_day", "category_id", "subject_id", "parent_id", "series_id", "original_start", "color", "repeat", "reminders", "props", "todos", "description", "done", "created_at", "updated_at", "plan_id", "plan_pinned", "plan_slot"],
+    // categoria, materia, evento padre (sessione collegata), serie e piano possono sparire: l'elemento resta, senza
     refs: {
       category_id: { kind: "calendar_category", nullable: true },
       subject_id: { kind: "subject", nullable: true },
       parent_id: { kind: "calendar_event", nullable: true },
       series_id: { kind: "calendar_event", nullable: true },
+      plan_id: { kind: "study_plan", nullable: true },
     },
-    defaults: { reminders: "[]", props: "{}", todos: "[]", description: "", done: "[]" },
+    // migrazione 36: un elemento di una versione vecchia arriva senza piano (plan_id e plan_slot NULL), non fissato
+    defaults: { reminders: "[]", props: "{}", todos: "[]", description: "", done: "[]", plan_pinned: 0 },
   },
   {
     kind: "calendar_note",
@@ -160,6 +176,46 @@ export const SYNC_TABLES: readonly TableSpec[] = [
     columns: ["note_id", "day", "event_id", "created_at"],
     // senza la nota (o senza l'elemento, se era collegata a uno) il collegamento non ha senso
     refs: { note_id: { kind: "note" }, event_id: { kind: "calendar_event" } },
+  },
+  // Piani di preparazione agli esami (widgets/calendar/lib/planner.ts). Dopo calendar_event, a cui punta; le sessioni
+  // (calendar_event.plan_id) puntano a lui: il riferimento circolare lo regge l'attesa dei riferimenti mancanti.
+  // L'id globale non è casuale: "plan:<uid dell'esame>" (widgets/calendar/data/planRepository.ts), così due
+  // dispositivi che creano lo stesso piano offline scrivono lo stesso elemento. `slots` non contiene id locali.
+  {
+    kind: "study_plan",
+    table: "study_plans",
+    key: "id",
+    columns: ["exam_id", "subject_id", "target_minutes", "study_days", "daily_max_minutes", "light_last_day", "start_day", "slots", "created_at", "updated_at"],
+    // senza l'esame (o la materia) il piano non ha senso
+    refs: { exam_id: { kind: "calendar_event" }, subject_id: { kind: "subject" } },
+    defaults: { study_days: 0, light_last_day: 1, slots: "[]" },
+  },
+  // Carrello (widgets/cart/). Nei JSON non ci sono id locali: `fields` ha gli uuid dei campi e `field_values` è
+  // indicizzato con quelli. `request_id` (ponte del browser) non viaggia: ha un indice unico.
+  {
+    kind: "cart",
+    table: "carts",
+    key: "id",
+    columns: ["name", "color", "position", "created_at", "fields"],
+    refs: {},
+    defaults: { color: "tinta1", position: 0, fields: "[]" },
+  },
+  {
+    kind: "cart_item",
+    table: "cart_items",
+    key: "id",
+    columns: ["cart_id", "name", "price_cents", "currency", "shop", "url", "quantity", "priority", "note", "field_values", "saved_at", "bought_at", "saved_price_cents", "saved_price_at", "price_read_at", "updated_at"],
+    // un carrello eliminato altrove: il prodotto resta, in "Senza carrello"
+    refs: { cart_id: { kind: "cart", nullable: true } },
+    defaults: { currency: "EUR", shop: "", url: "", quantity: 1, priority: "media", note: "", field_values: "{}" },
+  },
+  // la foto a parte: cambiare un prezzo non rimanda anche lei (al massimo 200 KB in base64, il server ne ammette 2 MB)
+  {
+    kind: "cart_photo",
+    table: "cart_photos",
+    key: "id",
+    columns: ["item_id", "data", "updated_at"],
+    refs: { item_id: { kind: "cart_item" } },
   },
   { kind: "setting", table: "settings", key: "key", columns: ["value"], refs: {} },
 ];

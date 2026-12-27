@@ -22,7 +22,9 @@
   flex-direction: column;
   gap: 14px;
   padding: 18px 26px 22px;
-  background: var(--modal-bg);
+  background: var(--glass-pop-bg);
+  backdrop-filter: var(--glass-pop-filter);
+  -webkit-backdrop-filter: var(--glass-pop-filter);
   border-left: var(--modal-border);
   box-shadow: var(--shadow-pop);
   color: var(--text-primary);
@@ -634,6 +636,28 @@
   border-style: dashed;
 }
 
+.cal-linked-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cal-linked-plan:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* telefono: tocchi da 44 px */
+:root[data-compact] .cal-linked-plan {
+  height: 44px;
+}
+
+.cal-linked-hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
 .cal-panel-foot {
   margin-top: auto;
   padding-top: 8px;
@@ -666,7 +690,9 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  background: var(--modal-bg);
+  background: var(--glass-pop-bg);
+  backdrop-filter: var(--glass-pop-filter);
+  -webkit-backdrop-filter: var(--glass-pop-filter);
   border: var(--modal-border);
   border-radius: 14px;
   box-shadow: var(--shadow-pop);
@@ -703,6 +729,37 @@
 
 .cal-mini-option:focus-visible {
   outline: var(--focus-ring);
+}
+
+/* "Mostra nella Clessidra" accanto alla categoria: accesa = piena, sul colore pieno della Clessidra (--hg-on-*). */
+.cal-mini-hg {
+  all: unset;
+  box-sizing: border-box;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin: 0 2px;
+  display: grid;
+  place-items: center;
+  border: var(--btn-ghost-border);
+  border-radius: min(var(--hg-btn-radius), 8px);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.cal-mini-hg[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--hg-on-bg);
+  color: var(--hg-on-fg);
+}
+
+.cal-mini-hg:focus-visible {
+  outline: var(--focus-ring);
+}
+
+:root[data-compact] .cal-mini-hg {
+  width: 44px;
+  height: 44px;
 }
 
 .cal-mini-remove {

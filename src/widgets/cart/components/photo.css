@@ -1,0 +1,45 @@
+/* Foto di un prodotto (o segnaposto): la misura la decide chi la usa. */
+
+.cart-pic {
+  flex: none;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  overflow: hidden;
+  background: var(--surface-2);
+  color: var(--text-secondary);
+  filter: var(--cart-pic);
+}
+
+.cart-pic img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cart-pic svg {
+  width: 56%;
+  height: 56%;
+}
+
+:root[data-theme="opaco"] .cart-pic {
+  border-radius: 50%;
+}
+
+:root[data-theme="quaderno"] .cart-pic {
+  border-radius: 4px;
+  border: 1px solid var(--sheet-edge);
+}
+
+:root[data-theme="ombra"] .cart-pic {
+  border-radius: 4px;
+  transition: filter 0.25s;
+}
+
+:root[data-theme="ombra"] :is(.cart-row, .cart-item):hover .cart-pic {
+  filter: none;
+}

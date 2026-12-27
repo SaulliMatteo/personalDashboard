@@ -850,4 +850,166 @@ export const MIGRATIONS: Migration[] = [
       `ALTER TABLE screentime_limits ADD COLUMN block INTEGER NOT NULL DEFAULT 0`,
     ],
   },
+  {
+    version: 36,
+    description: "Calendario: piani di preparazione agli esami (Pianificatore a ritroso), con il sync",
+    statements: [
+      // Un piano per esame (widgets/calendar/lib/planner.ts). Va col sync: lo stesso piano su PC e telefono, e la
+      // generazione deterministica (stessi input → stesse sessioni) ha bisogno degli stessi parametri ovunque.
+      // exam_id: l'evento dell'esame; subject_id: la materia presa dall'esame alla creazione. Niente FK (come il
+      // Calendario: la pulizia la fa widgets/calendar/data/planRepository.ts) e niente UNIQUE su exam_id: un vincolo
+      // violato al pull fermerebbe tutto il giro di sync (due piani per un esame: si usa il più recente).
+      // target_minutes e daily_max_minutes: minuti di calendario (blocchi con le pause brevi del pomodoro).
+      // study_days: bitmask come subjects.study_days (0 = tutti). start_day: giorno locale 'YYYY-MM-DD' da cui parte.
+      // slots: JSON [{slot, start, end}] delle sessioni future non fissate dell'ultima generazione: dopo un sync la
+      // riconciliazione toglie le sessioni del piano che non ci sono (due ridistribuzioni diverse fatte offline).
+      `CREATE TABLE IF NOT EXISTS study_plans (
+         id INTEGER PRIMARY KEY AUTOINCREMENT,
+         exam_id INTEGER NOT NULL,
+         subject_id INTEGER NOT NULL,
+         target_minutes INTEGER NOT NULL,
+         study_days INTEGER NOT NULL DEFAULT 0,
+         daily_max_minutes INTEGER NOT NULL,
+         light_last_day INTEGER NOT NULL DEFAULT 1,
+         start_day TEXT NOT NULL,
+         slots TEXT NOT NULL DEFAULT '[]',
+         created_at INTEGER NOT NULL,
+         updated_at INTEGER NOT NULL
+       )`,
+      `CREATE INDEX IF NOT EXISTS idx_study_plans_exam ON study_plans(exam_id)`,
+      // Sessioni generate da un piano (tutte col sync, come il resto dell'elemento): plan_id = il piano;
+      // plan_pinned = 1 se l'utente l'ha spostata o modificata (ridistribuire non la tocca più);
+      // plan_slot = 'YYYY-MM-DD#n' (giorno e indice del blocco): con l'esame dà l'id globale deterministico della
+      // sessione, così due dispositivi che generano lo stesso piano offline non la duplicano.
+      `ALTER TABLE calendar_events ADD COLUMN plan_id INTEGER`,
+      `ALTER TABLE calendar_events ADD COLUMN plan_pinned INTEGER NOT NULL DEFAULT 0`,
+      `ALTER TABLE calendar_events ADD COLUMN plan_slot TEXT`,
+      `CREATE INDEX IF NOT EXISTS idx_calendar_events_plan ON calendar_events(plan_id)`,
+      // Trigger del sync rifatti con le colonne nuove (core/sync/tables.ts), più quelli della tabella nuova.
+      `DROP TRIGGER IF EXISTS sync_calendar_events_ins`,
+      `DROP TRIGGER IF EXISTS sync_calendar_events_upd`,
+      `DROP TRIGGER IF EXISTS sync_calendar_events_del`,
+      ...syncTracking("calendar_events", "id", ["kind", "title", "start_at", "end_at", "all_day", "category_id", "subject_id", "parent_id", "series_id", "original_start", "color", "repeat", "reminders", "props", "todos", "description", "done", "created_at", "updated_at", "plan_id", "plan_pinned", "plan_slot"]),
+      ...syncTracking("study_plans", "id", ["exam_id", "subject_id", "target_minutes", "study_days", "daily_max_minutes", "light_last_day", "start_day", "slots", "created_at", "updated_at"]),
+    ],
+  },
+  {
+    version: 37,
+    description: "Calendario: categorie mostrate nella Clessidra delle scadenze",
+    statements: [
+      // 1 = gli eventi della categoria sono scadenze della Clessidra (core/calendar/deadlines.ts). Va col sync: è una
+      // scelta dell'utente su cosa conta come scadenza, uguale su PC e telefono. 0 per tutte: niente deduzioni dal nome.
+      `ALTER TABLE calendar_categories ADD COLUMN show_in_hourglass INTEGER NOT NULL DEFAULT 0`,
+      // Trigger del sync rifatti con la colonna nuova (core/sync/tables.ts).
+      `DROP TRIGGER IF EXISTS sync_calendar_categories_ins`,
+      `DROP TRIGGER IF EXISTS sync_calendar_categories_upd`,
+      `DROP TRIGGER IF EXISTS sync_calendar_categories_del`,
+      ...syncTracking("calendar_categories", "id", ["name", "color", "position", "created_at", "show_in_hourglass"]),
+    ],
+  },
+  {
+    version: 38,
+    description: "Studio: Pixy guardiano della concentrazione (distrazioni dei pomodori, app consentite per materia)",
+    statements: [
+      // Secondi passati su app che distraggono durante la sessione e i loro tratti (widgets/study/timer/focusGuard.ts):
+      // JSON con inizio e fine in secondi dall'inizio della sessione e il NOME del programma, mai il titolo della
+      // finestra. NULL = sessione senza Guardiano (telefono, Guardiano spento, versioni vecchie). Vanno col sync tra i
+      // propri dispositivi; ai Gruppi arrivano solo i minuti (social/modules/study/ legge solo duration_seconds).
+      // Non tolgono nulla a duration_seconds né alla progressione.
+      `ALTER TABLE study_sessions ADD COLUMN distraction_seconds INTEGER NOT NULL DEFAULT 0`,
+      `ALTER TABLE study_sessions ADD COLUMN distraction_json TEXT`,
+      // App consentite per la materia (JSON [{k, n}], '' = nessuna). Col sync: la materia ha un id diverso su ogni
+      // dispositivo, quindi non può stare in un'impostazione.
+      `ALTER TABLE subjects ADD COLUMN allowed_apps TEXT NOT NULL DEFAULT ''`,
+      // Trigger del sync rifatti con le colonne nuove (core/sync/tables.ts).
+      `DROP TRIGGER IF EXISTS sync_study_sessions_ins`,
+      `DROP TRIGGER IF EXISTS sync_study_sessions_upd`,
+      `DROP TRIGGER IF EXISTS sync_study_sessions_del`,
+      ...syncTracking("study_sessions", "id", ["subject_id", "started_at", "ended_at", "duration_seconds", "distraction_seconds", "distraction_json"]),
+      `DROP TRIGGER IF EXISTS sync_subjects_ins`,
+      `DROP TRIGGER IF EXISTS sync_subjects_upd`,
+      `DROP TRIGGER IF EXISTS sync_subjects_del`,
+      ...syncTracking("subjects", "id", ["name", "created_at", "color", "mode", "work_minutes", "short_break_minutes", "long_break_minutes", "cycles_before_long_break", "archived_at", "study_days", "daily_goal_minutes", "allowed_apps"]),
+    ],
+  },
+  {
+    version: 39,
+    description: "Notes: indice delle frasi collegabili (collegamenti @ a una frase)",
+    statements: [
+      // Indice delle frasi collegabili (<span data-anchor>, widgets/notes/lib/anchors.ts) per il menu "@" e le
+      // etichette: si ricalcola a ogni salvataggio della pagina dal suo HTML, come note_bookmarks. Non va col sync
+      // (lo rifà ogni dispositivo dalle pagine arrivate). Niente FK, come le altre tabelle delle Note.
+      `CREATE TABLE IF NOT EXISTS note_anchors (
+         id TEXT PRIMARY KEY,
+         note_id INTEGER NOT NULL,
+         page_id INTEGER NOT NULL,
+         text TEXT NOT NULL,
+         position INTEGER NOT NULL
+       )`,
+      `CREATE INDEX IF NOT EXISTS idx_note_anchors_note ON note_anchors(note_id)`,
+      `CREATE INDEX IF NOT EXISTS idx_note_anchors_page ON note_anchors(page_id)`,
+    ],
+  },
+  {
+    version: 40,
+    description: "Carrello: carrelli con campi personalizzati, prodotti da comprare e foto",
+    statements: [
+      // Carrelli (widgets/cart/). color: nome del colore ('tinta1'…'tinta4'), mai un esadecimale: quello vero è un token
+      // del tema. fields: JSON [{id uuid, name, type, options?}].
+      `CREATE TABLE IF NOT EXISTS carts (
+         id INTEGER PRIMARY KEY AUTOINCREMENT,
+         name TEXT NOT NULL,
+         color TEXT NOT NULL,
+         position INTEGER NOT NULL DEFAULT 0,
+         created_at INTEGER NOT NULL,
+         fields TEXT NOT NULL DEFAULT '[]'
+       )`,
+      // Prodotti. cart_id NULL = "Senza carrello" (niente FK, come le altre tabelle: la pulizia la fa cartRepository.ts).
+      // Prezzi in centesimi interi, NULL = manca. price_cents è l'ultimo conosciuto, saved_price_cents quello di partenza
+      // con cui si confronta. field_values: JSON {id del campo: testo}, anche di campi di altri carrelli (nascosti).
+      // request_id: uuid della richiesta dell'estensione, per non salvarla due volte. L'indice è unico, quindi la colonna
+      // NON deve andare col sync: un vincolo violato al pull fermerebbe tutto il giro.
+      `CREATE TABLE IF NOT EXISTS cart_items (
+         id INTEGER PRIMARY KEY AUTOINCREMENT,
+         cart_id INTEGER,
+         name TEXT NOT NULL,
+         price_cents INTEGER,
+         currency TEXT NOT NULL DEFAULT 'EUR',
+         shop TEXT NOT NULL DEFAULT '',
+         url TEXT NOT NULL DEFAULT '',
+         quantity INTEGER NOT NULL DEFAULT 1,
+         priority TEXT NOT NULL DEFAULT 'media',
+         note TEXT NOT NULL DEFAULT '',
+         field_values TEXT NOT NULL DEFAULT '{}',
+         saved_at INTEGER NOT NULL,
+         bought_at INTEGER,
+         saved_price_cents INTEGER,
+         saved_price_at INTEGER,
+         price_read_at INTEGER,
+         request_id TEXT,
+         updated_at INTEGER NOT NULL
+       )`,
+      `CREATE INDEX IF NOT EXISTS idx_cart_items_cart ON cart_items(cart_id)`,
+      `CREATE UNIQUE INDEX IF NOT EXISTS idx_cart_items_request ON cart_items(request_id)`,
+      // Foto a parte, così gli elenchi non le caricano: JPEG già ridotto (480 px, 150 KB) come data URL.
+      `CREATE TABLE IF NOT EXISTS cart_photos (
+         id INTEGER PRIMARY KEY AUTOINCREMENT,
+         item_id INTEGER NOT NULL,
+         data TEXT NOT NULL,
+         updated_at INTEGER NOT NULL
+       )`,
+      `CREATE INDEX IF NOT EXISTS idx_cart_photos_item ON cart_photos(item_id)`,
+    ],
+  },
+  {
+    version: 41,
+    description: "Carrello: sync tra i propri dispositivi",
+    statements: [
+      // Trigger del sync per le tabelle della 40 (core/sync/tables.ts). cart_items.request_id resta fuori di proposito:
+      // ha un indice unico e serve solo al ponte di questo computer.
+      ...syncTracking("carts", "id", ["name", "color", "position", "created_at", "fields"]),
+      ...syncTracking("cart_items", "id", ["cart_id", "name", "price_cents", "currency", "shop", "url", "quantity", "priority", "note", "field_values", "saved_at", "bought_at", "saved_price_cents", "saved_price_at", "price_read_at", "updated_at"]),
+      ...syncTracking("cart_photos", "id", ["item_id", "data", "updated_at"]),
+    ],
+  },
 ];

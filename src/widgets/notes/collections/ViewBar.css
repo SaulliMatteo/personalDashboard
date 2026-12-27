@@ -152,3 +152,10 @@
 :root[data-theme="quaderno"] .nq-vchip {
   border-radius: 4px;
 }
+
+/* Vetro: vetro smerigliato come nel mockup (colori e trasparenza; i menu nativi <option> restano pieni). */
+:root[data-theme="vetro"] .nq-vpop {
+  background: var(--glass-pop-bg);
+  backdrop-filter: var(--glass-pop-filter);
+  -webkit-backdrop-filter: var(--glass-pop-filter);
+}

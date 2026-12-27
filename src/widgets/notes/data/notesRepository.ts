@@ -8,6 +8,7 @@ import {
   type BookmarkPlace,
   type PagePin,
 } from "../lib/bookmarks";
+import { readAnchors } from "../lib/anchors";
 import { asPageColor } from "../lib/pageColor";
 import { parsePdfInfo, parsePdfInk, pdfSummary, pdfThumbName, type PdfBlockInfo, type PdfInk, type PdfSummary } from "../lib/pdf/pdfData";
 import { isNoteFont, type NoteFont } from "../lib/textStyle";
@@ -297,6 +298,7 @@ async function insertPage(noteId: number, position: number, p: NewPageInput): Pr
   );
   if (result.lastInsertId == null) throw new Error("Pagina non creata");
   await syncPageBookmarks(result.lastInsertId, noteId, p.content, pins);
+  await syncPageAnchors(result.lastInsertId, noteId, p.content);
   return result.lastInsertId;
 }
 
@@ -417,6 +419,7 @@ export async function restoreNote(id: number, folderStillExists: boolean): Promi
 export async function deleteNoteForever(id: number): Promise<void> {
   const db = await getDatabase();
   await db.execute(`DELETE FROM note_bookmarks WHERE note_id = ?`, [id]);
+  await db.execute(`DELETE FROM note_anchors WHERE note_id = ?`, [id]);
   await db.execute(`DELETE FROM note_pages WHERE note_id = ?`, [id]);
   await db.execute(`DELETE FROM note_attachments WHERE note_id = ?`, [id]);
   await db.execute(`DELETE FROM notes WHERE id = ?`, [id]);
@@ -496,6 +499,7 @@ export async function savePage(
   ]);
   await db.execute(`UPDATE notes SET updated_at = ? WHERE id = ?`, [Date.now(), noteId]);
   await syncPageBookmarks(pageId, noteId, content, pins);
+  await syncPageAnchors(pageId, noteId, content);
 }
 
 /** Dati del blocco PDF della pagina (dimensioni lette all'apertura, colori invertiti…): non tocca "ultima modifica". */
@@ -518,7 +522,82 @@ export async function insertPdfPage(noteId: number, after: number, info: PdfBloc
 export async function deletePage(pageId: number): Promise<void> {
   const db = await getDatabase();
   await db.execute(`DELETE FROM note_bookmarks WHERE page_id = ?`, [pageId]);
+  await db.execute(`DELETE FROM note_anchors WHERE page_id = ?`, [pageId]);
   await db.execute(`DELETE FROM note_pages WHERE id = ?`, [pageId]);
+}
+
+// ---------------------------------------------------------------------
+// Frasi collegabili (indice per il menu "@" e le etichette; la fonte è la pagina, vedi lib/anchors.ts)
+// ---------------------------------------------------------------------
+
+export interface AnchorRow {
+  id: string;
+  noteId: number;
+  pageId: number;
+  /** Numero della pagina nella nota, da 0. */
+  pageIndex: number;
+  text: string;
+  /** La nota è nel cestino. */
+  noteTrashed: boolean;
+}
+
+/** Riallinea l'indice delle frasi di una pagina a quelle che contiene adesso. */
+export async function syncPageAnchors(pageId: number, noteId: number, content: string): Promise<void> {
+  const db = await getDatabase();
+  const entries = readAnchors(content);
+  const rows = await db.select<{ id: string }[]>(`SELECT id FROM note_anchors WHERE page_id = ?`, [pageId]);
+  if (entries.length === 0 && rows.length === 0) return;
+  const keep = new Set(entries.map((e) => e.id));
+  for (const row of rows) {
+    if (!keep.has(row.id)) await db.execute(`DELETE FROM note_anchors WHERE id = ? AND page_id = ?`, [row.id, pageId]);
+  }
+  // Un id già su un'altra pagina (frase copiata prima che l'editor le desse un id nuovo): vince l'ultima salvata.
+  for (const e of entries) {
+    await db.execute(
+      `INSERT INTO note_anchors (id, note_id, page_id, text, position) VALUES (?, ?, ?, ?, ?)
+       ON CONFLICT(id) DO UPDATE SET note_id = excluded.note_id, page_id = excluded.page_id, text = excluded.text,
+         position = excluded.position`,
+      [e.id, noteId, pageId, e.text, e.position]
+    );
+  }
+}
+
+/** Tutte le frasi collegabili (anche delle note nel cestino, per dirlo nelle etichette). */
+export async function listAnchors(): Promise<AnchorRow[]> {
+  const db = await getDatabase();
+  const rows = await db.select<{ id: string; note_id: number; page_id: number; text: string; trashed: number; page_index: number }[]>(
+    `SELECT a.id, a.note_id, a.page_id, a.text, n.deleted_at IS NOT NULL AS trashed,
+            (SELECT COUNT(*) FROM note_pages q
+              WHERE q.note_id = p.note_id AND (q.position < p.position OR (q.position = p.position AND q.id < p.id))) AS page_index
+     FROM note_anchors a
+     JOIN notes n ON n.id = a.note_id
+     JOIN note_pages p ON p.id = a.page_id AND p.note_id = a.note_id
+     ORDER BY n.updated_at DESC, page_index, a.position`
+  );
+  return rows.map((r) => ({
+    id: r.id,
+    noteId: r.note_id,
+    pageId: r.page_id,
+    pageIndex: r.page_index,
+    text: r.text,
+    noteTrashed: Boolean(r.trashed),
+  }));
+}
+
+/**
+ * "Citata in": le note (fuori dal cestino) che hanno un collegamento alla frase.
+ * Si cerca il testo dell'attributo nelle pagine salvate (l'id è di 8 caratteri [a-z0-9], niente da sfuggire).
+ */
+export async function anchorCitations(anchorId: string): Promise<{ id: number; title: string }[]> {
+  if (!/^[a-z0-9]{8}$/.test(anchorId)) return [];
+  const db = await getDatabase();
+  return db.select<{ id: number; title: string }[]>(
+    `SELECT n.id, n.title FROM notes n
+     WHERE n.deleted_at IS NULL
+       AND EXISTS (SELECT 1 FROM note_pages p WHERE p.note_id = n.id AND instr(p.content, ?) > 0)
+     ORDER BY n.updated_at DESC`,
+    [`data-ref-anchor="${anchorId}"`]
+  );
 }
 
 // ---------------------------------------------------------------------
@@ -730,10 +809,14 @@ export async function afterRemoteChanges(noteIds: number[], pageIds: number[]): 
     const chunk = ids.slice(i, i + 500);
     await db.execute(`UPDATE notes SET synced_at = NULL WHERE id IN (${chunk.map(() => "?").join(", ")})`, chunk);
   }
-  for (const page of pages) await syncPageBookmarks(page.id, page.note_id, page.content, parsePins(page.pins));
+  for (const page of pages) {
+    await syncPageBookmarks(page.id, page.note_id, page.content, parsePins(page.pins));
+    await syncPageAnchors(page.id, page.note_id, page.content);
+  }
   await db.execute(
     `DELETE FROM note_bookmarks WHERE page_id NOT IN (SELECT id FROM note_pages) OR note_id NOT IN (SELECT id FROM notes)`
   );
+  await db.execute(`DELETE FROM note_anchors WHERE page_id NOT IN (SELECT id FROM note_pages) OR note_id NOT IN (SELECT id FROM notes)`);
   await db.execute(`DELETE FROM note_attachments WHERE note_id NOT IN (SELECT id FROM notes)`);
   return ids;
 }

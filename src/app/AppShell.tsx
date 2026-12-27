@@ -19,6 +19,8 @@ export interface CompactBarSpec {
   subtitle?: string;
   /** "menu": ☰ apre il menu; "back": ← torna alla dashboard. */
   lead: "menu" | "back";
+  /** Pulsanti a destra del titolo. */
+  actions?: ReactNode;
 }
 
 /** Cosa c'è dentro `.app-wall`: in Vetro la foto sfocata (la stanza o l'immagine scelta). */
@@ -146,6 +148,7 @@ function AppShell({ children, scroll = true, compactBar }: { children: ReactNode
               onLead={compactBar.lead === "menu" ? () => setDrawerOpen(true) : () => runBackHandler() || goToDashboard()}
               title={compactBar.title}
               subtitle={compactBar.subtitle}
+              actions={compactBar.actions}
             />
           )}
           {children}

@@ -11,6 +11,12 @@ I file senza cartella stanno in `src/core/notify/`.
 - Il Companion registra un decoratore che le firma Pixy (faccia nello stile del tema, emoji, frase della personalità,
   `widgets/companion/notify/`); su Windows il toast con l'immagine lo mostra il comando `notify_with_image`
   (`notifyApi.ts` → `src-tauri/src/notify.rs`), altrove si ripiega sul plugin senza immagine.
+- **Con pulsanti** (`sendActionNotification`, solo il Guardiano della concentrazione, kind `focusGuard`): su Windows il
+  comando `notify_with_actions` (al massimo 3 pulsanti, azioni di sole minuscole, etichetta `tag`) manda all'app
+  l'evento `notify-action` `{tag, action}`; il clic sul corpo è `open` e porta la finestra in primo piano.
+  `onNotificationAction` lo ascolta; il TimerContext accetta solo il `tag` della richiesta in corso. Funziona con l'app
+  aperta (anche nel tray). Altrove ripiega su `sendAppNotification` e le scelte restano nella barra dello Studio.
+  Il clic che apre una vista da fuori da `NavProvider` passa da `requestView` (`core/nav/viewRequests.ts`).
 - Promemoria del Calendario (`calendarReminder`): li manda `widgets/calendar/hooks/useCalendarWatch.ts` ogni 20 s
   con l'app aperta, e all'apertura quelli scaduti nel frattempo se l'impegno non è ancora iniziato. Solo desktop.
 

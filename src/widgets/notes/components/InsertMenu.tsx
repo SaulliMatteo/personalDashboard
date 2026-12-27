@@ -23,7 +23,12 @@ function InsertMenu({ items, active, left, top, onPick, onHover }: InsertMenuPro
       onMouseDown={(e) => e.preventDefault()}
     >
       {items.length === 0 && <p className="nq-slash-empty">Nessuna voce. Esc per chiudere.</p>}
-      {items.map((item, i) => (
+      {items.map((item, i) => [
+        item.group && item.group !== items[i - 1]?.group ? (
+          <p key={`g-${item.group}`} className="nq-slash-group" role="presentation">
+            {item.group}
+          </p>
+        ) : null,
         <button
           key={item.id}
           type="button"
@@ -36,8 +41,8 @@ function InsertMenu({ items, active, left, top, onPick, onHover }: InsertMenuPro
           {item.icon}
           <span>{item.label}</span>
           {item.hint && <small>{item.hint}</small>}
-        </button>
-      ))}
+        </button>,
+      ])}
     </div>
   );
 }

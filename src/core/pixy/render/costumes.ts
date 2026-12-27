@@ -472,6 +472,32 @@ export const COSTUMES: Record<CostumeId, CostumeDef> = {
       return lit(Math.min(sdSeg(x, y, 13.4, -7.6, 13.4, -2.6, 0.8), sdSeg(x, y, 16.6, -7.6, 16.6, -2.6, 0.8)), s, a);
     },
   },
+  hourglass: {
+    // Clessidra delle scadenze: una clessidrina in alto a destra (lo sguardo va lì), la sabbia sopra cala in 6 s e
+    // sotto cresce; un granello cade nel collo.
+    shape(x, y, t, s) {
+      const cx = 29.5;
+      const top = -7.2;
+      const bot = 2.2;
+      const mid = (top + bot) / 2;
+      let d = Math.min(sdSeg(x, y, 26.3, top, 32.7, top, 0.5), sdSeg(x, y, 26.3, bot, 32.7, bot, 0.5));
+      for (const side of [-1, 1]) {
+        const ox = cx + side * 2.3;
+        d = Math.min(d, sdSeg(x, y, ox, top + 0.6, cx + side * 0.35, mid, 0.35), sdSeg(x, y, cx + side * 0.35, mid, ox, bot - 0.6, 0.35));
+      }
+      let b = lit(d, s);
+      const p = (t % 6) / 6;
+      const upper = top + 1 + p * (mid - top - 1.4);
+      if (y > upper && inTriangle(x, y, cx - 2, top + 0.8, cx + 2, top + 0.8, cx, mid)) b = Math.max(b, 0.6);
+      const lower = bot - 0.8 - p * (bot - mid - 2);
+      if (y > lower && inTriangle(x, y, cx, mid, cx - 2, bot - 0.8, cx + 2, bot - 0.8)) b = Math.max(b, 0.6);
+      return b;
+    },
+    dots(t) {
+      const fall = (t * 1.8) % 1;
+      return [[29.5, Math.round(-2.5 + fall * 3.4), fall < 0.8 ? 1 : (1 - fall) / 0.2]];
+    },
+  },
   confetti: {
     shape(x, y, t, s) {
       // Due manine che applaudono.

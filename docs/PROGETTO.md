@@ -13,6 +13,7 @@ npm install
 npm run tauri dev      # sviluppo (finestra Tauri, compila anche Rust e C)
 npm run tauri build    # installer
 npm run build          # tsc -b + vite build: è il controllo dei tipi
+npm run estensione     # estensione del Carrello in estensione/dist/ (istruzioni: estensione/LEGGIMI.md)
 npm run lint           # oxlint (plugin react/typescript/oxc, vedi .oxlintrc.json); ~600 avvisi già noti
                        # (quasi tutti della pagina iPad impacchettata): il controllo è "nessun avviso nuovo"
 cd src-tauri && cargo check   # dopo modifiche a Rust o C
@@ -36,11 +37,19 @@ node node_modules/.tmp/gruppi-chat.test.mjs
 | `social/`, `core/cloud/`, `supabase/` | `scripts/gruppi/<modulo>.test.mts` (chat, presence, room, leaderboard, friends, chatCards, sync, subjects, todo, pixy); pgTAP se tocchi il server |
 | `core/sync/` o una tabella sincronizzata | `scripts/sync/records.test.mts`, `schema.test.mts` (SQLite vero, migrazioni da zero), `round.test.mts` |
 | `widgets/notes/sync/filePlan.ts` | `scripts/sync/files.test.mts` |
+| `widgets/notes/lib/attachmentPlaces.ts` (pop-up degli allegati) | `scripts/notes/attachments.test.mts` (bundle con rolldown) |
 | `widgets/youtube/lib/recommender.ts` | `scripts/youtube/recommender.test.mts` |
 | `core/layout/mobileLayout.ts` | `scripts/layout/mobileLayout.test.mts` |
 | `widgets/study/timer/phases.ts` | `scripts/study/phases.test.mts` |
+| Guardiano della concentrazione (`widgets/study/timer/focusGuard.ts`, colonne della 38) | `scripts/study/focusGuard.test.mts`; colonne in `scripts/sync/schema.test.mts` e `records.test.mts` |
 | `widgets/study/lib/` | `scripts/studio/` (piano settimanale, Prospettiva) |
+| Pixy sul desktop (`widgets/companion/desk/`, `src-tauri/src/desk_pixy/`) | `scripts/companion/desk.test.mts`, `cargo test --lib desk_pixy`; dal vivo: saltelli sulla barra, Esplora (arrampicata, corda dall'angolo e yo-yo, salti e tuffi, appeso di corda in corda sotto lo schermo e sotto le finestre), scuotere una finestra, lancio, finestra chiusa sotto di lui, due monitor, CPU col thread a 16 ms, colpetti e doppio clic, scelte cambiate dalla scheda "Sul desktop" con Pixy fuori, schermo intero su un altro monitor |
 | `widgets/calendar/lib/` | `scripts/calendar/calendar.test.mts` (bundle con rolldown) |
+| Pianificatore (`widgets/calendar/lib/planner.ts`, `core/calendar/planStatus.ts`, `data/planRepository.ts`) | `scripts/calendar/planner.test.mts` (fuso Europe/Rome, cambio d'ora) e `scripts/sync/round.test.mts` (due dispositivi) |
+| Clessidra (`core/calendar/deadlines.ts`, `deadlineReadRepository.ts`, `widgets/hourglass/`) | `scripts/calendar/deadlines.test.mts` (fuso Europe/Rome, mezzanotte, cambio d'ora); flag della categoria in `scripts/sync/schema.test.mts` e `records.test.mts` |
+| Carrello (`widgets/cart/lib/`, `data/cartRepository.ts`, migrazione 40) | `scripts/cart/cart.test.mts` (bundle con rolldown; prezzi, totali, gruppi, link, foto e SQL su SQLite vero) |
+| Ponte col browser (`src-tauri/src/cart_bridge/`, `widgets/cart/bridge/`, `lib/bridge.ts`) | `cd src-tauri && cargo test --lib cart_bridge` (server vero su porte libere) e `scripts/cart/bridge.test.mts` (bundle con rolldown) |
+| Estensione del Carrello (`estensione/`) | `estensione/prove/lettura.test.mts` (bundle con rolldown: lettori su pagine di esempio, link, prova di identità, manifest) e `npm run estensione` (controllo dei tipi); dal vivo con una pagina vera di Amazon e AliExpress |
 | `core/notify/inbox.ts` | `scripts/notify/inbox.test.mts` |
 | Monitor di sistema | `scripts/sysmon/metrics.test.mts` e `cd src-tauri && cargo test --lib system_monitor` |
 | `widgets/screentime/lib/`, `src-tauri/src/screen_time/` | `scripts/screentime/siteFromTitle.test.mts`, `logic.test.mts` e `cd src-tauri && cargo test --lib screen_time` |
@@ -66,6 +75,9 @@ Le logiche "pure" (es. `widgets/companion/engine/`, `core/pixy/engine/`, `widget
 - Testi con "Ctrl": `modKeyLabel()` di `core/system/platform.ts`. Click sui link esterni: `core/system/externalLinks.ts`.
 - `tauri` e diversi plugin sono pinnati a versioni esatte (le successive vogliono `tauri ^2.12`): non aggiornarli
   senza leggere `docs/BACKEND.md`.
+- `npm run tauri dev` con l'app installata aperta (anche solo nella tray, es. partita con l'avvio col computer):
+  stesso identificativo, quindi single-instance porta in primo piano l'app installata e chiude quella di sviluppo.
+  Sembra che le modifiche "non ci siano". Prima si chiude l'app installata (processo `app.exe`).
 - I file sono UTF-8; PowerShell 5.1 con `Get-Content` mostra le accentate storte anche se sono corrette.
 - Negli script Node, `String.replace` con una stringa che contiene `$` interpreta `` $` `` e `$&`: per testo
   letterale si passa una funzione (`replace(x, () => testo)`). È così che `docs/ARCHITETTURA.md` si era rovinato.

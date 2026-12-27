@@ -112,3 +112,10 @@
   font-size: 18px;
   font-weight: 900;
 }
+
+/* Vetro: vetro smerigliato come nel mockup (colori e trasparenza; i menu nativi <option> restano pieni). */
+:root[data-theme="vetro"] .nq-keys {
+  background: var(--glass-pop-bg);
+  backdrop-filter: var(--glass-pop-filter);
+  -webkit-backdrop-filter: var(--glass-pop-filter);
+}

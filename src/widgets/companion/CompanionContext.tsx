@@ -18,6 +18,8 @@ import { publishMyPixy } from "../../core/pixy/myPixy";
 import { pixyLook, pixyText } from "./notify/pixyNotifications";
 import { renderNotificationFace } from "./notify/renderNotificationFace";
 import { COMPANION_WIDGET_ID, CompanionContext, type CompanionContextValue, type SeenApp } from "./useCompanion";
+import { deskPixySupported } from "./desk/deskApi";
+import { useDeskPixyBridge } from "./desk/useDeskPixyBridge";
 
 /**
  * UN SOLO Companion per tutta l'app: cervello + animatore vivono qui e i
@@ -101,8 +103,8 @@ export function CompanionProvider({ children }: { children: ReactNode }) {
   const appChoicesRef = useLatestRef(appChoices);
 
   const placed = useWidgetPlaced(COMPANION_WIDGET_ID);
-  // Con le espressioni condivise nei Gruppi il cervello lavora anche se Pixy non è in dashboard.
-  const active = placed || retainCount > 0 || settings.groupsSharePixy;
+  // Con le espressioni condivise nei Gruppi o con Pixy sul desktop il cervello lavora anche fuori dalla dashboard.
+  const active = placed || retainCount > 0 || settings.groupsSharePixy || (settings.deskPixyEnabled && deskPixySupported());
 
   const settingsRef = useLatestRef(settings);
 
@@ -352,6 +354,9 @@ export function CompanionProvider({ children }: { children: ReactNode }) {
   }, [active, snapshot]);
   useEffect(() => () => publishMyPixy(null), []);
 
+  // Pixy sul desktop: la finestra "pixy" segue questo cervello.
+  const desk = useDeskPixyBridge(snapshot, foreground);
+
   const value = useMemo<CompanionContextValue>(
     () => ({
       snapshot,
@@ -364,9 +369,10 @@ export function CompanionProvider({ children }: { children: ReactNode }) {
       disabled,
       sampleFrame,
       setAnimationEnabled,
+      desk,
       ...actions,
     }),
-    [snapshot, foreground, idleSeconds, systemSupported, seenApps, appChoices, setAppCategory, disabled, sampleFrame, setAnimationEnabled, actions]
+    [snapshot, foreground, idleSeconds, systemSupported, seenApps, appChoices, setAppCategory, disabled, sampleFrame, setAnimationEnabled, desk, actions]
   );
 
   return <CompanionContext.Provider value={value}>{children}</CompanionContext.Provider>;

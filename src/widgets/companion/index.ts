@@ -5,6 +5,7 @@ import CompanionDetail from "./CompanionDetail";
 import CompanionMini from "./mini/CompanionMini";
 import { CompanionProvider } from "./CompanionContext";
 import { COMPANION_WIDGET_ID } from "./useCompanion";
+import DeskPixySettings from "./desk/DeskPixySettings";
 
 export const companionWidget: WidgetDefinition = {
   id: COMPANION_WIDGET_ID,
@@ -16,6 +17,8 @@ export const companionWidget: WidgetDefinition = {
   detailComponent: CompanionDetail,
   mini: CompanionMini,
   settingsGroup: "companion",
+  // Pixy sul desktop (desk/): impostazioni per dispositivo coi controlli suoi
+  settingsPanel: DeskPixySettings,
   // Un solo cervello per tutte le copie disegnate (widget, fantasma del drag, pagina).
   provider: CompanionProvider,
 };

@@ -24,6 +24,10 @@ export const SYNC_KINDS: readonly SyncKind[] = [
   "calendar_property",
   "calendar_event",
   "calendar_note",
+  "study_plan",
+  "cart",
+  "cart_item",
+  "cart_photo",
   "setting",
 ];
 

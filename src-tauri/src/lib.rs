@@ -1,6 +1,8 @@
 mod app_tray;
+mod cart_bridge;
 mod companion;
 mod db_backup;
+mod desk_pixy;
 mod file_open;
 mod file_send;
 mod file_transfer;
@@ -27,6 +29,19 @@ const LOCALHOST_PORT: u16 = 14321;
 fn main_window_url() -> tauri::WebviewUrl {
     let url = format!("http://localhost:{LOCALHOST_PORT}");
     tauri::WebviewUrl::External(url.parse().expect("URL localhost valido"))
+}
+
+/// URL di un'altra pagina dell'app (es. `pixy.html` di Pixy sul desktop) dalla stessa origine della finestra
+/// principale: su macOS l'app installata serve il frontend da `http://localhost` (vedi `main_window_url`).
+#[cfg(desktop)]
+pub(crate) fn app_page_url(page: &str) -> tauri::WebviewUrl {
+    #[cfg(all(target_os = "macos", not(dev)))]
+    {
+        let url = format!("http://localhost:{LOCALHOST_PORT}/{page}");
+        return tauri::WebviewUrl::External(url.parse().expect("URL localhost valido"));
+    }
+    #[allow(unreachable_code)]
+    tauri::WebviewUrl::App(page.into())
 }
 
 /// La finestra principale mostra solo l'app: `tauri://localhost` / `http://tauri.localhost` (app installata),
@@ -125,6 +140,8 @@ pub fn run() {
         .manage(system_monitor::SysmonState::default())
         .manage(screen_time::ScreenTimeState::default())
         .manage(screen_block::ScreenBlockState::default())
+        .manage(desk_pixy::DeskPixyState::default())
+        .manage(cart_bridge::CartBridgeState::default())
         .manage(app_tray::TrayState::default())
         .invoke_handler(tauri::generate_handler![
             file_transfer::ft_start_server,
@@ -137,6 +154,7 @@ pub fn run() {
             file_send::ft_send_file,
             companion::companion_snapshot,
             notify::notify_with_image,
+            notify::notify_with_actions,
             secure_store::secure_store_get,
             secure_store::secure_store_set,
             secure_store::secure_store_remove,
@@ -163,6 +181,19 @@ pub fn run() {
             screen_block::screenblock_close_target,
             screen_block::screenblock_extend,
             screen_block::screenblock_open_dashboard,
+            desk_pixy::deskpixy_supported,
+            desk_pixy::deskpixy_config,
+            desk_pixy::deskpixy_ready,
+            desk_pixy::deskpixy_drag,
+            desk_pixy::deskpixy_action,
+            cart_bridge::cart_bridge_status,
+            cart_bridge::cart_bridge_start,
+            cart_bridge::cart_bridge_stop,
+            cart_bridge::cart_bridge_pair_start,
+            cart_bridge::cart_bridge_pair_cancel,
+            cart_bridge::cart_bridge_unpair,
+            cart_bridge::cart_bridge_reply,
+            cart_bridge::cart_extension_open,
             app_tray::app_set_close_to_tray,
             app_tray::app_quit,
             app_tray::tray_set_today,
@@ -180,6 +211,11 @@ pub fn run() {
                 let app = window.app_handle();
                 // La schermata di blocco di Tempo allo schermo (src/screen_block.rs) non si chiude con Alt+F4: si
                 // nasconde, e se l'app finita è ancora davanti torna al giro dopo. Non ferma nulla dell'app.
+                // Pixy sul desktop (src/desk_pixy/): Alt+F4 non lo chiude, si spegne dalla pagina di Pixy o dal widget.
+                if window.label() == desk_pixy::WINDOW_LABEL {
+                    api.prevent_close();
+                    return;
+                }
                 if window.label() == screen_block::WINDOW_LABEL {
                     api.prevent_close();
                     let _ = window.hide();
@@ -196,6 +232,8 @@ pub fn run() {
                 screen_time::shutdown(app);
                 // Altrimenti la finestra di blocco nascosta terrebbe aperta l'app.
                 screen_block::shutdown(app);
+                desk_pixy::shutdown(app);
+                cart_bridge::shutdown(app);
             }
         })
         .setup(|app| {
@@ -248,6 +286,7 @@ pub fn run() {
                 .build()?;
             #[cfg(desktop)]
             app_tray::create(app.handle())?;
+            cart_bridge::refresh_extension(app.handle());
             Ok(())
         })
         .build(tauri::generate_context!())
@@ -261,6 +300,8 @@ pub fn run() {
                 system_monitor::shutdown(app);
                 screen_time::shutdown(app);
                 screen_block::shutdown(app);
+                desk_pixy::shutdown(app);
+                cart_bridge::shutdown(app);
             }
             // macOS: clic sull'icona nel Dock con la finestra nascosta.
             #[cfg(target_os = "macos")]

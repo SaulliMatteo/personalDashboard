@@ -65,11 +65,19 @@ function roundTrip(kind: SyncKind, row: Record<string, unknown>) {
 
 // ---------------------------------------------------------------- tabelle
 
-test("ogni riferimento punta a un tipo che viene prima (ordine di dipendenza), tranne la cartella madre", () => {
+// L'unico riferimento in avanti: la sessione generata punta al suo piano, che punta all'esame (un calendar_event).
+// Lo regge l'attesa dei riferimenti mancanti di engine/round.ts (facoltativo: dopo LENIENT_AFTER giri resta senza).
+const FORWARD_REFS = new Set(["calendar_event.plan_id"]);
+
+test("ogni riferimento punta a un tipo che viene prima (ordine di dipendenza), tranne la cartella madre e il piano", () => {
   for (const spec of SYNC_TABLES) {
     for (const [column, ref] of Object.entries(spec.refs)) {
       assert.ok(spec.columns.includes(column), `${spec.kind}.${column} tra le colonne`);
       if (ref.kind === spec.kind) continue;
+      if (FORWARD_REFS.has(`${spec.kind}.${column}`)) {
+        assert.ok(ref.nullable, "un riferimento in avanti deve essere facoltativo");
+        continue;
+      }
       assert.ok(kindOrder(ref.kind) < kindOrder(spec.kind), `${spec.kind}.${column} -> ${ref.kind}`);
     }
   }
@@ -82,6 +90,12 @@ test("le colonne del singolo dispositivo non viaggiano", () => {
   assert.equal(isSyncedSetting("studyAutoStopMinutes"), false);
   assert.equal(isSyncedSetting("theme"), true);
   assert.equal(isSyncedSetting("userName"), true);
+});
+
+test("Carrello: l'id della richiesta del browser e le scelte del dispositivo non viaggiano", () => {
+  assert.ok(!specOf("cart_item").columns.includes("request_id"));
+  assert.equal(isSyncedSetting("cartWidgetCartId"), false);
+  assert.equal(isSyncedSetting("cartBridgeEnabled"), false);
 });
 
 // ---------------------------------------------------------------- push
@@ -184,6 +198,18 @@ test("materia da una versione vecchia (senza giorni né obiettivo): valori di ri
   assert.equal(nuova.row.daily_goal_minutes, 60);
 });
 
+test("categoria del Calendario: il flag della Clessidra viaggia; da una versione vecchia (senza) arriva spento", () => {
+  const sent = rowToData(specOf("calendar_category"), { id: 1, name: "Esami", color: "#f00", position: 0, created_at: 1, show_in_hourglass: 1 }, push("A"));
+  assert.ok(sent);
+  assert.equal(sent.show_in_hourglass, 1);
+  const back = dataToRow("calendar_category", sent, pull("B"));
+  assert.ok(back.ok);
+  assert.equal(back.row.show_in_hourglass, 1);
+  const old = dataToRow("calendar_category", { name: "Lezioni", color: "#0f0", position: 1, created_at: 1 }, pull("B"));
+  assert.ok(old.ok);
+  assert.equal(old.row.show_in_hourglass, 0);
+});
+
 test("elemento arrivato prima di quello a cui punta: rimandato con l'id che manca", () => {
   const result = dataToRow("page", { note_id: "u-nuova", position: 0, content: '<div data-view="u-vista-nuova"></div>', ink: "[]", background: "dots", pdf_ink: "{}", pins: "[]" }, pull("B"));
   assert.deepEqual(result, { ok: false, missing: ["u-nuova", "u-vista-nuova"] });
@@ -224,6 +250,28 @@ test("sessioni: l'origine è il dispositivo che le ha registrate", () => {
   const backHome = dataToRow("session", structuredClone(data), pull("A"));
   assert.ok(backHome.ok);
   assert.equal(backHome.row.origin_device, null, "tornata sul PC: di nuovo «fatta qui»");
+});
+
+test("Guardiano (migrazione 38): distrazioni della sessione e app consentite della materia viaggiano; da una versione vecchia arrivano vuote", () => {
+  const json = '{"v":1,"spans":[[10,70,"steam","Steam"]],"seen":[],"glares":1,"notifies":0}';
+  const sent = rowToData(specOf("session"), { id: 1, subject_id: 3, started_at: 100, ended_at: 200, duration_seconds: 100, origin_device: null, distraction_seconds: 60, distraction_json: json }, push("A"));
+  assert.ok(sent);
+  assert.equal(sent.distraction_seconds, 60);
+  assert.equal(sent.distraction_json, json);
+  const back = dataToRow("session", structuredClone(sent), pull("B"));
+  assert.ok(back.ok);
+  assert.equal(back.row.distraction_json, json);
+  const old = dataToRow("session", { subject_id: sent.subject_id, started_at: 1, ended_at: 2, duration_seconds: 1, origin_device: "dev-B" }, pull("A"));
+  assert.ok(old.ok);
+  assert.equal(old.row.distraction_seconds, 0);
+  assert.equal(old.row.distraction_json, null);
+  const apps = '[{"k":"vlc","n":"VLC"}]';
+  const subject = rowToData(specOf("subject"), { id: 3, name: "Fisica", created_at: 1, color: null, mode: "pomodoro", work_minutes: 25, short_break_minutes: 5, long_break_minutes: 15, cycles_before_long_break: 4, archived_at: null, study_days: 0, daily_goal_minutes: 0, allowed_apps: apps }, push("A"));
+  assert.ok(subject);
+  assert.equal(subject.allowed_apps, apps);
+  const oldSubject = dataToRow("subject", { name: "Chimica", created_at: 1, color: null, mode: "pomodoro", work_minutes: 25, short_break_minutes: 5, long_break_minutes: 15, cycles_before_long_break: 4, archived_at: null }, pull("B"));
+  assert.ok(oldSubject.ok);
+  assert.equal(oldSubject.row.allowed_apps, "");
 });
 
 test("sessione arrivata da un altro dispositivo e rimandata: l'origine non cambia", () => {

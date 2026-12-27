@@ -256,3 +256,12 @@
   background: transparent;
   color: inherit;
 }
+
+/* Vetro e Ombra: come i collegamenti a note e frasi (components/noteEditor.css). */
+:root[data-theme="vetro"] .nq-doc [data-ref-row] {
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+:root[data-theme="ombra"][data-mode="notte"] .nq-doc [data-ref-row] {
+  border-radius: 2px;
+}

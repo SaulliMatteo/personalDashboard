@@ -1,0 +1,2 @@
+Qui `npm run estensione` copia l'estensione del browser (estensione/dist/chrome), che l'installer porta con sé.
+Il resto della cartella non sta nel repository. Questo file serve a farla esistere: senza, il progetto non compilerebbe.

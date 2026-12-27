@@ -9,8 +9,9 @@ import type { AppCategory } from "../../../core/system/appCategory";
  * Scatta in tre casi, tutti con la stessa soglia:
  *  - inattività di sistema ≥ soglia: lo studio è finito con l'ultimo input;
  *  - buco tra due check ≥ soglia (PC in sospensione, WebView congelato): finito all'ultimo check.
- *    Mai sotto i 3 minuti: a finestra ridotta a icona il WebView può rallentare i timer
- *    fino a un giro al minuto, e non è un'assenza;
+ *    Mai sotto i 3 minuti, per prudenza: un WebView nascosto può rallentare i timer fino a un giro al minuto, e
+ *    non è un'assenza (su Windows con Tauri 2.11 misurato che non succede; su macOS lo spegne
+ *    `backgroundThrottling: "disabled"` della finestra principale, per Pixy sul desktop);
  *  - app di una categoria "che distrae" in primo piano da ≥ soglia: finito quando è comparsa.
  * Le assenze più brevi della soglia non tolgono nulla: contano come studio.
  * Al 90% della soglia (inattività o app) arriva prima un preavviso, una volta per episodio.

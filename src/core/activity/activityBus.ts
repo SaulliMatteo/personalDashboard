@@ -76,6 +76,8 @@ export interface ActivityStatus {
   studyTodayGoalSeconds: number;
   /** Timer di Studio avviato (anche in pausa); null = fermo. */
   studyTimer: StudyTimerSnapshot | null;
+  /** Guardiano dello Studio: sei su un'app che distrae da un po' ("glare") o è partita la notifica ("alarm"). */
+  studyGuard: "glare" | "alarm" | null;
   /** Progressione dello Studio; null finché non è calcolata. */
   studyProgress: StudyProgressSummary | null;
 }
@@ -95,7 +97,16 @@ export type ActivityEvent =
   /** Calendario: fatto almeno quanto pianificato (`minutes` di studio). */
   | { type: "plannedStudyDone"; title: string; minutes: number }
   /** Calendario: è suonato un promemoria (oltre alla notifica, Pixy lo dice). */
-  | { type: "calendarReminder"; title: string };
+  | { type: "calendarReminder"; title: string }
+  /** Clessidra delle scadenze: una scadenza è entrata nelle ultime 24 ore (`left` = "7 h 40", come nella card). */
+  | { type: "deadlineNear"; title: string; left: string }
+  /** Guardiano dello Studio: sei tornato a studiare dopo lo sguardo storto (o la notifica). */
+  | { type: "guardRelief" }
+  /** Pixy sul desktop: un colpetto (clic sul corpo) o un doppio clic (saltello contento). */
+  | { type: "deskPoke" }
+  | { type: "deskHop" }
+  /** Pixy sul desktop: lanciato, caduto (finestra sparita o scossa), atterrato forte, finestra scossa. */
+  | { type: "deskTumble"; kind: "thrown" | "fell" | "dizzy" | "shaken" };
 
 const IDLE: ActivityStatus = {
   studying: false,
@@ -112,6 +123,7 @@ const IDLE: ActivityStatus = {
   studyTodaySpans: [],
   studyTodayGoalSeconds: 0,
   studyTimer: null,
+  studyGuard: null,
   studyProgress: null,
 };
 

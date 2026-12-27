@@ -49,3 +49,36 @@ export async function getStudySpansBetween(startMs: number, endMs: number): Prom
     durationSeconds: r.duration_seconds,
   }));
 }
+
+/** Quello che serve al Pianificatore del Calendario di una materia (anche archiviata): pomodoro e giorni di studio. */
+export interface SubjectPlanInfo {
+  id: number;
+  name: string;
+  mode: "pomodoro" | "stopwatch";
+  workMinutes: number;
+  shortBreakMinutes: number;
+  longBreakMinutes: number;
+  /** Bitmask dei giorni (bit 0 = lunedì); 0 = ogni giorno. */
+  studyDays: number;
+}
+
+export async function getSubjectPlanInfo(ids: readonly number[]): Promise<SubjectPlanInfo[]> {
+  if (ids.length === 0) return [];
+  const db = await getDatabase();
+  const rows = await db.select<
+    { id: number; name: string; mode: string; work_minutes: number; short_break_minutes: number; long_break_minutes: number; study_days: number }[]
+  >(
+    `SELECT id, name, mode, work_minutes, short_break_minutes, long_break_minutes, study_days FROM subjects
+     WHERE id IN (${ids.map(() => "?").join(", ")})`,
+    [...ids]
+  );
+  return rows.map((r) => ({
+    id: r.id,
+    name: r.name,
+    mode: r.mode === "stopwatch" ? "stopwatch" : "pomodoro",
+    workMinutes: r.work_minutes,
+    shortBreakMinutes: r.short_break_minutes,
+    longBreakMinutes: r.long_break_minutes,
+    studyDays: (Number(r.study_days) || 0) & 0x7f,
+  }));
+}

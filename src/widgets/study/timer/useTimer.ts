@@ -1,11 +1,43 @@
 import { createContext, useContext } from "react";
 import type { Subject, SubjectMode, SubjectSettingsPatch, TimerPhase } from "../data/studyRepository";
+import type { DistractionData } from "./focusGuard";
 
 /* Contesto e hook separati dal provider: così l'aggiornamento a caldo di Vite non crea
    un secondo contesto quando cambia il file del provider (o qualcosa che importa). */
 
 /** "archived" = esiste già una materia ARCHIVIATA con questo nome (si ripristina, non si ricrea). */
 export type AddSubjectResult = "ok" | "empty" | "duplicate" | "archived" | "error";
+
+/** Le tre scelte dopo la notifica del Guardiano (barra dello Studio, e pulsanti del toast su Windows). */
+export interface GuardPrompt {
+  /** Etichetta della notifica: il clic su un toast vecchio non vale. */
+  tag: string;
+  appKey: string;
+  appName: string;
+  /** "Sei su Steam da 2 minuti". */
+  title: string;
+  /** "Torniamo ad Analisi 1? Il pomodoro finisce tra 9 minuti." */
+  body: string;
+  /** false nel cronometro: "Pausa breve" mette in pausa il timer. */
+  canBreak: boolean;
+}
+
+/** Azioni della barra del Guardiano: torno a studiare, pausa breve, serve per studiare. */
+export type GuardAction = "back" | "pause" | "allow";
+
+/** Resoconto di un pomodoro guardato dal Guardiano, mostrato durante la sua pausa. */
+export interface FocusReport {
+  subjectName: string | null;
+  /** "Pomodoro 3 di 4". */
+  cycle: number;
+  cycles: number;
+  startedAt: number;
+  endedAt: number;
+  durationSeconds: number;
+  percent: number;
+  distractionSeconds: number;
+  data: DistractionData;
+}
 
 export interface TimerContextValue {
   /** True quando stato timer + materie sono stati caricati dal DB. */
@@ -31,6 +63,12 @@ export interface TimerContextValue {
   dayStart: number;
   /** Obiettivo di oggi in secondi (lib/schedule.ts: materie di oggi, altrimenti l'impostazione); 0 = nessuno. */
   todayGoalSeconds: number;
+  /** Il Guardiano ha chiamato e aspetta una scelta (null = niente). */
+  guardPrompt: GuardPrompt | null;
+  guardAction: (action: GuardAction) => void;
+  /** Resoconto dell'ultimo pomodoro (solo durante la sua pausa). */
+  focusReport: FocusReport | null;
+  dismissFocusReport: () => void;
   startWork: (subjectId: number) => Promise<void>;
   switchSubject: (subjectId: number) => Promise<void>;
   pause: () => void;

@@ -171,6 +171,90 @@ test("Tempo allo schermo: l'UPSERT dei minuti (come addUsage) tiene una riga e u
   assert.equal(count(db, "SELECT count(*) FROM screen_usage"), 2);
 });
 
+test("Pianificatore (migrazione 36): piani nel registro; le colonne del piano sugli eventi viaggiano", () => {
+  const db = upgradedDb();
+  db.exec(`INSERT INTO calendar_events (kind, title, start_at, end_at, created_at, updated_at) VALUES ('event', 'Esame', 10, 20, 1, 1)`);
+  db.exec(`INSERT INTO study_plans (exam_id, subject_id, target_minutes, daily_max_minutes, start_day, created_at, updated_at)
+           VALUES (1, 1, 600, 180, '2026-12-01', 1, 1)`);
+  const plan = one<{ study_days: number; light_last_day: number; slots: string }>(db, "SELECT study_days, light_last_day, slots FROM study_plans");
+  assert.deepEqual({ ...plan }, { study_days: 0, light_last_day: 1, slots: "[]" });
+  db.exec(`INSERT INTO calendar_events (kind, title, start_at, end_at, plan_id, plan_slot, created_at, updated_at) VALUES ('study', '', 30, 40, 1, '2026-12-01#0', 1, 1)`);
+  assert.equal(one<{ plan_pinned: number }>(db, "SELECT plan_pinned FROM calendar_events WHERE plan_id = 1").plan_pinned, 0);
+  db.exec("DELETE FROM sync_outbox");
+  // fissare una sessione è una modifica da mandare; così cambiare gli slot del piano
+  db.exec("UPDATE calendar_events SET plan_pinned = 1 WHERE plan_id = 1");
+  db.exec(`UPDATE study_plans SET slots = '[{"slot":"x"}]'`);
+  assert.deepEqual(all(db, "SELECT tbl, deleted FROM sync_outbox ORDER BY tbl"), [
+    { tbl: "calendar_events", deleted: 0 },
+    { tbl: "study_plans", deleted: 0 },
+  ]);
+  db.exec("DELETE FROM study_plans");
+  assert.equal(count(db, "SELECT count(*) FROM sync_outbox WHERE tbl = 'study_plans' AND deleted = 1"), 1);
+});
+
+test("Clessidra (migrazione 37): il flag della categoria parte spento e accenderlo è una modifica da mandare", () => {
+  const db = upgradedDb();
+  db.exec(`INSERT INTO calendar_categories (name, color, position, created_at) VALUES ('Esami', '#ff0000', 0, 1)`);
+  assert.equal(one<{ show_in_hourglass: number }>(db, "SELECT show_in_hourglass FROM calendar_categories").show_in_hourglass, 0);
+  db.exec("DELETE FROM sync_outbox");
+  db.exec("UPDATE calendar_categories SET show_in_hourglass = 1");
+  assert.deepEqual(all(db, "SELECT tbl, deleted FROM sync_outbox"), [{ tbl: "calendar_categories", deleted: 0 }]);
+  // riscrivere lo stesso valore non manda niente
+  db.exec("DELETE FROM sync_outbox");
+  db.exec("UPDATE calendar_categories SET show_in_hourglass = 1");
+  assert.equal(count(db, "SELECT count(*) FROM sync_outbox"), 0);
+  // una categoria che c'era prima della 37 resta nel registro col suo id globale e prende il default
+  const old = new DatabaseSync(":memory:");
+  migrate(old, 36);
+  old.exec(`INSERT INTO calendar_categories (name, color, position, created_at) VALUES ('Vecchia', '#00ff00', 0, 1)`);
+  const uid = one<{ uid: string }>(old, "SELECT uid FROM sync_map WHERE tbl = 'calendar_categories'").uid;
+  migrate(old);
+  assert.equal(one<{ uid: string }>(old, "SELECT uid FROM sync_map WHERE tbl = 'calendar_categories'").uid, uid);
+  assert.equal(one<{ show_in_hourglass: number }>(old, "SELECT show_in_hourglass FROM calendar_categories").show_in_hourglass, 0);
+});
+
+test("Guardiano (migrazione 38): colonne nuove coi default; cambiarle è una modifica da mandare", () => {
+  const db = upgradedDb();
+  db.exec(`INSERT INTO subjects (name, created_at) VALUES ('Fisica', 1)`);
+  db.exec(`INSERT INTO study_sessions (subject_id, started_at, ended_at, duration_seconds) VALUES (1, 1, 2, 1)`);
+  assert.deepEqual({ ...one(db, "SELECT distraction_seconds, distraction_json FROM study_sessions") }, { distraction_seconds: 0, distraction_json: null });
+  assert.equal(one<{ allowed_apps: string }>(db, "SELECT allowed_apps FROM subjects").allowed_apps, "");
+  db.exec("DELETE FROM sync_outbox");
+  db.exec(`UPDATE subjects SET allowed_apps = '[{"k":"vlc","n":"VLC"}]'`);
+  db.exec(`UPDATE study_sessions SET distraction_seconds = 5, distraction_json = '{}'`);
+  assert.deepEqual(all(db, "SELECT DISTINCT tbl FROM sync_outbox ORDER BY tbl"), [{ tbl: "study_sessions" }, { tbl: "subjects" }]);
+  // le colonne di prima restano tracciate dai trigger rifatti
+  db.exec("DELETE FROM sync_outbox");
+  db.exec("UPDATE subjects SET daily_goal_minutes = 30");
+  db.exec("UPDATE study_sessions SET duration_seconds = 2");
+  assert.equal(count(db, "SELECT count(DISTINCT tbl) FROM sync_outbox"), 2);
+  // una sessione di prima della 38 tiene il suo id globale e resta "senza Guardiano"
+  const old = new DatabaseSync(":memory:");
+  migrate(old, 37);
+  old.exec(`INSERT INTO subjects (name, created_at) VALUES ('Vecchia', 1)`);
+  old.exec(`INSERT INTO study_sessions (subject_id, started_at, ended_at, duration_seconds) VALUES (1, 1, 2, 1)`);
+  const uid = one<{ uid: string }>(old, "SELECT uid FROM sync_map WHERE tbl = 'study_sessions'").uid;
+  migrate(old);
+  assert.equal(one<{ uid: string }>(old, "SELECT uid FROM sync_map WHERE tbl = 'study_sessions'").uid, uid);
+  assert.equal(one<{ distraction_json: string | null }>(old, "SELECT distraction_json FROM study_sessions").distraction_json, null);
+});
+
+test("Carrello (migrazione 41): righe della 40 con un id globale, modifiche nel registro, request_id no", () => {
+  const db = new DatabaseSync(":memory:");
+  migrate(db, 40);
+  db.exec(`INSERT INTO carts (name, color, created_at) VALUES ('Regali', 'tinta1', 1)`);
+  db.exec(`INSERT INTO cart_items (cart_id, name, saved_at, updated_at, request_id) VALUES (1, 'Cuffie', 1, 1, 'r1')`);
+  db.exec(`INSERT INTO cart_photos (item_id, data, updated_at) VALUES (1, 'data:image/jpeg;base64,AA', 1)`);
+  migrate(db);
+  for (const t of ["carts", "cart_items", "cart_photos"]) assert.match(one<{ uid: string }>(db, "SELECT uid FROM sync_map WHERE tbl = ?", t).uid, UUID, t);
+  assert.equal(count(db, "SELECT count(*) FROM sync_outbox"), 0);
+  db.exec("UPDATE cart_items SET request_id = 'r2'");
+  assert.equal(count(db, "SELECT count(*) FROM sync_outbox"), 0, "l'id della richiesta resta qui");
+  // cambiare un prezzo non rimanda la foto
+  db.exec("UPDATE cart_items SET price_cents = 100");
+  assert.deepEqual(all(db, "SELECT tbl, deleted FROM sync_outbox"), [{ tbl: "cart_items", deleted: 0 }]);
+});
+
 test("le tabelle non sincronizzate non finiscono nel registro", () => {
   const db = upgradedDb();
   db.exec("INSERT INTO meta (key, value) VALUES ('x', 'y')");

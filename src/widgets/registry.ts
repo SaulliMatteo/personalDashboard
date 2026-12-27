@@ -13,6 +13,8 @@ import { whiteboardWidget } from "./whiteboard";
 import { sysmonWidget } from "./sysmon";
 import { screenTimeWidget } from "./screentime";
 import { calendarWidget } from "./calendar";
+import { hourglassWidget } from "./hourglass";
+import { cartWidget } from "./cart";
 // L'unica eccezione a "widgets non importa social": il widget Gruppi sta con i moduli che legge.
 import { groupsWidget } from "../social/widget";
 
@@ -24,7 +26,7 @@ import { groupsWidget } from "../social/widget";
  * Catalogo, dashboard, layout di default e provider si aggiornano da soli.
  * L'ordine determina anche l'ordine delle righe nel layout di default.
  */
-export const WIDGET_REGISTRY: WidgetDefinition[] = [studyWidget, fileTransferWidget, youtubeWidget, notesWidget, companionWidget, clockWidget, dateWidget, weatherWidget, groupsWidget, whiteboardWidget, sysmonWidget, screenTimeWidget, calendarWidget];
+export const WIDGET_REGISTRY: WidgetDefinition[] = [studyWidget, fileTransferWidget, youtubeWidget, notesWidget, companionWidget, clockWidget, dateWidget, weatherWidget, groupsWidget, whiteboardWidget, sysmonWidget, screenTimeWidget, calendarWidget, hourglassWidget, cartWidget];
 
 const widgetsById = new Map(WIDGET_REGISTRY.map((widget) => [widget.id, widget] as const));
 
