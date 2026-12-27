@@ -272,8 +272,8 @@ hourglass/
 
 Quello che si vuole comprare in negozi diversi, diviso in carrelli con campi personalizzati. Mockup:
 `docs/mockup/widget/carrello.html` (`#<tema>-<variante>-<vista>`). Tutti e 6 i temi. Pigmento Opaco: `senape`.
-Prova: `scripts/cart/cart.test.mts`. Per ora solo di questo dispositivo: niente sync, niente rete (il ponte col browser
-resta dentro il computer).
+Prova: `scripts/cart/cart.test.mts`. Si sincronizza tra i propri dispositivi (`docs/SYNC.md`); il
+ponte col browser resta dentro il computer.
 
 ```
 cart/
@@ -311,7 +311,7 @@ cart/
 - **Link**: solo `http`/`https` (`parseLink`), ricontrollati quando si leggono dal DB e prima dell'`<a href>`, perché
   `externalLinks.ts` ammette anche `mailto:`. L'app non scarica mai la pagina del negozio.
 - **Foto**: JPEG, PNG o WebP riconosciuti dai primi byte (SVG no), ridisegnate a 480 px e al massimo 150 KB. Il file si
-  sceglie con un `<input type="file">`: non serve nessun permesso `fs`.
+  sceglie con un `<input type="file">`: non serve nessun permesso `fs`. La stessa riga si aggiorna, per il sync.
 - **Quale carrello mostra il widget**: `cartWidgetCartId` per dispositivo (0 = tutti), dal titolo della 2×2; vale per
   tutte le taglie. Un id che non c'è più vale come "tutti". Il mini mostra sempre tutto.
 - **Ponte col browser** (`bridge/`, server in `src-tauri/src/cart_bridge/`, difese in `docs/SICUREZZA.md`): spento di

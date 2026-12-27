@@ -25,6 +25,9 @@ export type SyncKind =
   | "calendar_event"
   | "calendar_note"
   | "study_plan"
+  | "cart"
+  | "cart_item"
+  | "cart_photo"
   | "setting";
 
 export interface RefSpec {
@@ -186,6 +189,33 @@ export const SYNC_TABLES: readonly TableSpec[] = [
     // senza l'esame (o la materia) il piano non ha senso
     refs: { exam_id: { kind: "calendar_event" }, subject_id: { kind: "subject" } },
     defaults: { study_days: 0, light_last_day: 1, slots: "[]" },
+  },
+  // Carrello (widgets/cart/). Nei JSON non ci sono id locali: `fields` ha gli uuid dei campi e `field_values` è
+  // indicizzato con quelli. `request_id` (ponte del browser) non viaggia: ha un indice unico.
+  {
+    kind: "cart",
+    table: "carts",
+    key: "id",
+    columns: ["name", "color", "position", "created_at", "fields"],
+    refs: {},
+    defaults: { color: "tinta1", position: 0, fields: "[]" },
+  },
+  {
+    kind: "cart_item",
+    table: "cart_items",
+    key: "id",
+    columns: ["cart_id", "name", "price_cents", "currency", "shop", "url", "quantity", "priority", "note", "field_values", "saved_at", "bought_at", "saved_price_cents", "saved_price_at", "price_read_at", "updated_at"],
+    // un carrello eliminato altrove: il prodotto resta, in "Senza carrello"
+    refs: { cart_id: { kind: "cart", nullable: true } },
+    defaults: { currency: "EUR", shop: "", url: "", quantity: 1, priority: "media", note: "", field_values: "{}" },
+  },
+  // la foto a parte: cambiare un prezzo non rimanda anche lei (al massimo 200 KB in base64, il server ne ammette 2 MB)
+  {
+    kind: "cart_photo",
+    table: "cart_photos",
+    key: "id",
+    columns: ["item_id", "data", "updated_at"],
+    refs: { item_id: { kind: "cart_item" } },
   },
   { kind: "setting", table: "settings", key: "key", columns: ["value"], refs: {} },
 ];

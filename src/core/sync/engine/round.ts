@@ -59,6 +59,8 @@ export interface RoundOptions {
   pendingKey: string;
   /** Massimo di elementi per invio (limite del server). */
   batch?: number;
+  /** Peso massimo di un invio (JSON): oltre, si divide in più blocchi. Un elemento da solo passa comunque. */
+  maxBatchBytes?: number;
   /** Elemento troppo grande per il server: non si manda (chi chiama lo segnala). */
   maxRecordBytes?: number;
   onSkipped?: (kind: SyncKind, reason: "too_large" | "unresolved") => void;
@@ -98,6 +100,11 @@ const SAME_ELEMENT: Partial<Record<SyncKind, readonly string[]>> = {
   calendar_note: ["note_id", "day", "event_id"],
   // un piano per esame (di solito l'id globale è già lo stesso: "plan:<uid dell'esame>")
   study_plan: ["exam_id"],
+  // con l'istante di creazione: due carrelli "Regali" fatti a mano su due dispositivi hanno campi con id diversi, e
+  // unirli nasconderebbe i valori dei prodotti
+  cart: ["name", "created_at"],
+  cart_item: ["name", "url", "saved_at"],
+  cart_photo: ["item_id"],
 };
 
 /**
@@ -362,6 +369,8 @@ export async function syncRound(store: SyncStore, server: SyncServer, opts: Roun
       if (!spec) continue;
       current.set(table, await store.rows(spec, entries.filter((e) => e.tbl === table && !e.deleted).map((e) => e.localId)));
     }
+    let bytes = 0;
+    let full = false;
     for (const entry of entries) {
       sent.push(entry);
       const spec = specOfTable(entry.tbl);
@@ -376,10 +385,18 @@ export async function syncRound(store: SyncStore, server: SyncServer, opts: Roun
       }
       const data = rowToData(spec, row, { deviceId: opts.deviceId, uidOf, fieldTypeOf });
       if (!data) continue; // impostazione di questo dispositivo, o riga orfana
-      if (opts.maxRecordBytes && new TextEncoder().encode(JSON.stringify(data)).length > opts.maxRecordBytes) {
+      const size = new TextEncoder().encode(JSON.stringify(data)).length;
+      if (opts.maxRecordBytes && size > opts.maxRecordBytes) {
         opts.onSkipped?.(spec.kind, "too_large");
         continue;
       }
+      if (opts.maxBatchBytes && records.length > 0 && bytes + size > opts.maxBatchBytes) {
+        // il blocco è pieno: questo elemento resta nel registro e parte col prossimo
+        sent.pop();
+        full = true;
+        break;
+      }
+      bytes += size;
       records.push({ kind: spec.kind, uid: entry.uid, changedAt, deleted: false, deviceId: opts.deviceId, data });
     }
     const rejected = await server.push(records);
@@ -391,7 +408,7 @@ export async function syncRound(store: SyncStore, server: SyncServer, opts: Roun
       await applyAll(rejected);
       await store.setMeta(opts.pendingKey, pending.length > 0 ? JSON.stringify(pending) : null);
     }
-    if (entries.length < batch) break;
+    if (!full && entries.length < batch) break;
   }
 
   return {

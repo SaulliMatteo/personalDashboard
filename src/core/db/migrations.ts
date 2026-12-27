@@ -955,7 +955,7 @@ export const MIGRATIONS: Migration[] = [
     description: "Carrello: carrelli con campi personalizzati, prodotti da comprare e foto",
     statements: [
       // Carrelli (widgets/cart/). color: nome del colore ('tinta1'…'tinta4'), mai un esadecimale: quello vero è un token
-      // del tema. fields: JSON [{id uuid, name, type, options?}]. Per ora di questo dispositivo: il sync arriva dopo.
+      // del tema. fields: JSON [{id uuid, name, type, options?}].
       `CREATE TABLE IF NOT EXISTS carts (
          id INTEGER PRIMARY KEY AUTOINCREMENT,
          name TEXT NOT NULL,
@@ -999,6 +999,17 @@ export const MIGRATIONS: Migration[] = [
          updated_at INTEGER NOT NULL
        )`,
       `CREATE INDEX IF NOT EXISTS idx_cart_photos_item ON cart_photos(item_id)`,
+    ],
+  },
+  {
+    version: 41,
+    description: "Carrello: sync tra i propri dispositivi",
+    statements: [
+      // Trigger del sync per le tabelle della 40 (core/sync/tables.ts). cart_items.request_id resta fuori di proposito:
+      // ha un indice unico e serve solo al ponte di questo computer.
+      ...syncTracking("carts", "id", ["name", "color", "position", "created_at", "fields"]),
+      ...syncTracking("cart_items", "id", ["cart_id", "name", "price_cents", "currency", "shop", "url", "quantity", "priority", "note", "field_values", "saved_at", "bought_at", "saved_price_cents", "saved_price_at", "price_read_at", "updated_at"]),
+      ...syncTracking("cart_photos", "id", ["item_id", "data", "updated_at"]),
     ],
   },
 ];

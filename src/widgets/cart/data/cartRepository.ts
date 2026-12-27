@@ -228,8 +228,20 @@ export class CartRepository {
   /** Solo immagini già ridotte come data URL (data/photo.ts), mai un indirizzo remoto. */
   async setPhoto(itemId: number, data: string, now: number): Promise<void> {
     if (!data.startsWith("data:image/jpeg;base64,")) throw new Error("Foto non valida");
-    await this.db.execute(`DELETE FROM cart_photos WHERE item_id = ?`, [itemId]);
+    // la riga resta la stessa: per il sync è una modifica, non una foto cancellata e una nuova
+    const rows = await this.db.select<{ id: number }[]>(`SELECT id FROM cart_photos WHERE item_id = ? ORDER BY updated_at DESC, id DESC`, [itemId]);
+    if (rows[0]) {
+      await this.db.execute(`UPDATE cart_photos SET data = ?, updated_at = ? WHERE id = ?`, [data, now, rows[0].id]);
+      // due foto messe offline su due dispositivi: resta questa
+      if (rows.length > 1) await this.db.execute(`DELETE FROM cart_photos WHERE item_id = ? AND id <> ?`, [itemId, rows[0].id]);
+      return;
+    }
     await this.db.execute(`INSERT INTO cart_photos (item_id, data, updated_at) VALUES (?, ?, ?)`, [itemId, data, now]);
+  }
+
+  /** Foto rimaste di prodotti cancellati da un altro dispositivo. */
+  async pruneOrphanPhotos(): Promise<void> {
+    await this.db.execute(`DELETE FROM cart_photos WHERE item_id NOT IN (SELECT id FROM cart_items)`);
   }
 
   async removePhoto(itemId: number): Promise<void> {

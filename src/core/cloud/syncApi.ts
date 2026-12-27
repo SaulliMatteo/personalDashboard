@@ -14,6 +14,9 @@ export const SYNC_BATCH = 500;
 /** Dimensione massima di un elemento accettata dal server (JSON di `data`). */
 export const SYNC_RECORD_MAX_BYTES = 2_000_000;
 
+/** Peso di un invio: le foto del Carrello e le pagine disegnate farebbero blocchi da decine di MB. */
+export const SYNC_BATCH_MAX_BYTES = 4_000_000;
+
 /** Un elemento letto dal server, con la sua posizione nell'ordine di scrittura. */
 export interface PulledRecord extends SyncRecord {
   seq: number;

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { onSyncApplied } from "../../core/sync/syncEvents";
 import { useCartBridge } from "./bridge/useCartBridge";
 import { CartRepository, type ItemPatch } from "./data/cartRepository";
 import { PhotoError, preparePhoto } from "./data/photo";
@@ -57,6 +58,19 @@ export function CartProvider({ children }: { children: ReactNode }) {
       setError("Non riesco a leggere i carrelli.");
     });
   }, [reload]);
+
+  // modifiche arrivate da un altro dispositivo: in fila con le scritture di qui, che poi rileggono tutto
+  useEffect(
+    () =>
+      onSyncApplied(({ kinds, deleted }) => {
+        if (!kinds.has("cart") && !kinds.has("cart_item") && !kinds.has("cart_photo")) return;
+        void write("Carrelli non aggiornati dal sync", async (repo) => {
+          if (deleted.has("cart_item")) await repo.pruneOrphanPhotos();
+          return true;
+        });
+      }),
+    [write]
+  );
 
   useCartBridge(write);
 
