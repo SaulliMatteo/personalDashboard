@@ -9,6 +9,7 @@
     "prebuild": "node scripts/copy-excalidraw-assets.mjs",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
+    "estensione": "node scripts/estensione.mjs",
     "preview": "vite preview",
     "tauri": "tauri",
     "android:release": "tauri android build --apk --target aarch64"

@@ -23,7 +23,8 @@ export default defineConfig({
     host: host || false,
     hmr: host ? { protocol: 'ws', host, port: 1421 } : undefined,
     watch: {
-      ignored: ['**/src-tauri/**'],
+      // estensione/ si costruisce a parte (npm run estensione): i suoi .html ricaricherebbero l'app
+      ignored: ['**/src-tauri/**', '**/estensione/**'],
     },
   },
 })

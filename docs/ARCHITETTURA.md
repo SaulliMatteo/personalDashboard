@@ -60,6 +60,9 @@ errore chiaro. Moduli, macOS, aggiornamenti e release: `docs/BACKEND.md`; cosa s
 
 ## Mappa delle cartelle
 
+Fuori da `src/`: `estensione/` è l'estensione del browser per il Carrello (build a parte, `npm run estensione`). Riusa le
+funzioni pure di `src/widgets/cart/lib/`, `data/photo.ts`, icone e controlli del Carrello e i token dei temi.
+
 ```
 src/
 ├─ main.tsx                  entry point: importa gli stili e monta <App/> (con `?view=blocco` solo la schermata di blocco)

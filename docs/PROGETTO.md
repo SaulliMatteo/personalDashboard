@@ -13,6 +13,7 @@ npm install
 npm run tauri dev      # sviluppo (finestra Tauri, compila anche Rust e C)
 npm run tauri build    # installer
 npm run build          # tsc -b + vite build: è il controllo dei tipi
+npm run estensione     # estensione del Carrello in estensione/dist/ (istruzioni: estensione/LEGGIMI.md)
 npm run lint           # oxlint (plugin react/typescript/oxc, vedi .oxlintrc.json); ~600 avvisi già noti
                        # (quasi tutti della pagina iPad impacchettata): il controllo è "nessun avviso nuovo"
 cd src-tauri && cargo check   # dopo modifiche a Rust o C
@@ -48,6 +49,7 @@ node node_modules/.tmp/gruppi-chat.test.mjs
 | Clessidra (`core/calendar/deadlines.ts`, `deadlineReadRepository.ts`, `widgets/hourglass/`) | `scripts/calendar/deadlines.test.mts` (fuso Europe/Rome, mezzanotte, cambio d'ora); flag della categoria in `scripts/sync/schema.test.mts` e `records.test.mts` |
 | Carrello (`widgets/cart/lib/`, `data/cartRepository.ts`, migrazione 40) | `scripts/cart/cart.test.mts` (bundle con rolldown; prezzi, totali, gruppi, link, foto e SQL su SQLite vero) |
 | Ponte col browser (`src-tauri/src/cart_bridge/`, `widgets/cart/bridge/`, `lib/bridge.ts`) | `cd src-tauri && cargo test --lib cart_bridge` (server vero su porte libere) e `scripts/cart/bridge.test.mts` (bundle con rolldown) |
+| Estensione del Carrello (`estensione/`) | `estensione/prove/lettura.test.mts` (bundle con rolldown: lettori su pagine di esempio, link, prova di identità, manifest) e `npm run estensione` (controllo dei tipi); dal vivo con una pagina vera di Amazon e AliExpress |
 | `core/notify/inbox.ts` | `scripts/notify/inbox.test.mts` |
 | Monitor di sistema | `scripts/sysmon/metrics.test.mts` e `cd src-tauri && cargo test --lib system_monitor` |
 | `widgets/screentime/lib/`, `src-tauri/src/screen_time/` | `scripts/screentime/siteFromTitle.test.mts`, `logic.test.mts` e `cd src-tauri && cargo test --lib screen_time` |

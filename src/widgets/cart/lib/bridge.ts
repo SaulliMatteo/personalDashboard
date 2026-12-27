@@ -123,8 +123,29 @@ export function valuesForFields(fields: readonly CartField[], values: FieldValue
   );
 }
 
-/** Parametri che dicono da dove si arriva, non cosa si guarda. */
-const TRACKING = /^(utm_.*|fbclid|gclid|msclkid|ref|ref_|tag|spm|scm|aff_.*|algo_.*|srsltid)$/i;
+/** Parametri che dicono da dove si arriva o chi prende la provvigione, non cosa si guarda. */
+const TRACKING =
+  /^(utm_.*|(fb|g|ms|tt|dc|y|tw)clid|gbraid|wbraid|gad_.*|_ga.*|_gl|mc_.*|mkt_.*|ref|ref_|referrer|tag|linkcode|linkid|ascsubtag|spm|scm|pvid|aff.*|algo_.*|srsltid|awc|awaid|irclickid|irgwc|cjevent|ranmid|raneaid|ransiteid|clickid|campaign(id)?|cmpid|partner(id)?|subid.*|igshid|sscid|epik|wt_mc|mtm_.*|pk_.*|hsa_.*)$/i;
+
+/**
+ * Il link da salvare: senza tracciamento né codici di affiliazione, con ciò che identifica prodotto e variante. Amazon e
+ * AliExpress si riducono al codice del prodotto.
+ */
+export function cleanLink(url: string): string {
+  const key = linkKey(url);
+  if (!key) return url;
+  const u = new URL(url);
+  const [shop, , code] = key.split(":");
+  if (shop === "amazon" && code) return `${u.origin}/dp/${code}`;
+  if (shop === "aliexpress") {
+    const sku = u.searchParams.get("sku_id");
+    return `${u.origin}/item/${key.split(":")[1]}.html${sku ? `?sku_id=${encodeURIComponent(sku)}` : ""}`;
+  }
+  for (const k of [...u.searchParams.keys()]) if (TRACKING.test(k)) u.searchParams.delete(k);
+  // alcuni siti tengono la pagina dopo il cancelletto
+  if (!/^#[!/]/.test(u.hash)) u.hash = "";
+  return u.href;
+}
 
 /**
  * Chiave per riconoscere lo stesso prodotto da link scritti in modi diversi: per Amazon e AliExpress il codice del

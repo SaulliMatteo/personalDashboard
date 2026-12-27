@@ -128,6 +128,15 @@ può provare a parlarci: ogni sito aperto nel browser, ogni estensione, ogni pro
   `http(s)`; foto JPEG, PNG o WebP dai primi byte, poi sempre ridisegnate.
 - `cart_bridge_reply` vale solo per una richiesta in corso.
 
+**Estensione** (`estensione/`), da non allargare:
+- permessi `activeTab`, `scripting`, `storage` e le sole cinque porte di `127.0.0.1`. Niente accesso ai siti, niente script
+  sempre attivi: la pagina si legge solo quando si preme l'icona;
+- lo script che entra nella pagina (`pagina.ts`) legge e basta: non vede il token (archivio `TRUSTED_CONTEXTS`) e non parla
+  con l'app. Ciò che legge è non fidato: si mostra come testo e lo ricontrollano Rust e app;
+- CSP `default-src 'none'`, niente codice remoto né font da internet. `connect-src https:` serve solo a scaricare la foto,
+  senza cookie né referrer;
+- la chiave privata dell'estensione non esiste nel repo (`key` nel manifest è la pubblica).
+
 Limiti accettati: un programma malevolo che gira col tuo utente può già leggere il database, e il ponte non lo ferma.
 Senza archivio sicuro (Linux) il ponte non c'è: non si ripiega su SQLite.
 
