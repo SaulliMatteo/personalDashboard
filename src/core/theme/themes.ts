@@ -143,6 +143,7 @@ const PIGMENT_BY_WIDGET: Record<string, Pigment> = {
   screentime: "blu",
   calendar: "malva",
   hourglass: "senape",
+  cart: "senape",
 };
 
 /** Pigmento di un widget; `index` (posizione nel registry) serve solo per i widget nuovi. */

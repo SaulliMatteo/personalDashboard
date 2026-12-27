@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-cart-bridge-pair-cancel"
+description = "Enables the cart_bridge_pair_cancel command without any pre-configured scope."
+commands.allow = ["cart_bridge_pair_cancel"]
+
+[[permission]]
+identifier = "deny-cart-bridge-pair-cancel"
+description = "Denies the cart_bridge_pair_cancel command without any pre-configured scope."
+commands.deny = ["cart_bridge_pair_cancel"]

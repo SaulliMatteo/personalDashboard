@@ -17,6 +17,8 @@ export interface WidgetIntents {
     | { type: "new" }
     /** La pagina del piano di preparazione di un esame (dal riquadro "Sei indietro" dello Studio). */
     | { type: "openPlan"; examId: number };
+  /** Apri il Carrello pronto per incollare un link (dalla card vuota). */
+  cart: { type: "add" };
 }
 
 export type IntentWidgetId = keyof WidgetIntents;

@@ -268,6 +268,62 @@ hourglass/
 - **Animazione**: il livello cambia una volta al minuto; il filo si ferma con la finestra nascosta (`data-paused`,
   `core/hooks/useDocumentVisible.ts`), con `data-animations="off"` e con `prefers-reduced-motion`.
 
+## Carrello (`widgets/cart/`)
+
+Quello che si vuole comprare in negozi diversi, diviso in carrelli con campi personalizzati. Mockup:
+`docs/mockup/widget/carrello.html` (`#<tema>-<variante>-<vista>`). Tutti e 6 i temi. Pigmento Opaco: `senape`.
+Prova: `scripts/cart/cart.test.mts`. Per ora solo di questo dispositivo: niente sync, niente rete (il ponte col browser
+resta dentro il computer).
+
+```
+cart/
+├─ index.ts                  WidgetDefinition (taglie 2×2, 2×1, 1×1; pagina; mini; provider; "+" nella barra del telefono)
+├─ CartProvider.tsx/useCart.ts  carrelli e prodotti in memoria; ogni scrittura va in fila, poi si rilegge tutto
+├─ CartWidget.tsx, card/     CartCard (sceglie da CART_CARDS), CardsM e CardsS (una forma per tema, Ombra con
+│                            perMode), CardParts (pezzi comuni, menu del titolo), CardEmpty, useCartCard (dati)
+├─ CartDetail.tsx, detail/   pagina: ItemRow, ItemFields (modifica), CartEditor (nuovo/modifica carrello), AddForm
+├─ components/               Dialog (foglio dal basso sul telefono), TextField (salva all'uscita), Photo/usePhoto
+├─ data/                     cartRepository.ts (tutto l'SQL, su un SqlDb), photo.ts (riduzione della foto)
+├─ bridge/                   ponte col browser: useCartBridge (nel provider), handleRequest, pannello delle impostazioni
+└─ lib/                      PURO: money, totals, groups, fields, price, shop, image, bridge, types
+```
+
+- **Dati** (migrazione 40): `carts` (campi in JSON, ognuno con un uuid: rinominarlo non perde i valori), `cart_items`,
+  `cart_photos` (a parte: gli elenchi leggono solo quando è stata salvata, la foto la carica `usePhoto` quando serve).
+  `cart_items.request_id` è unico e serve all'estensione: **non deve entrare nel sync** (un vincolo violato al pull
+  fermerebbe il giro).
+- **Colori**: nel DB il nome (`tinta1`…`tinta4`), il colore vero è il token `--cart-tintaN` (in fondo a `tokens.css`,
+  ricavato dai token del tema). I negozi prendono i quattro colori in ordine di spesa. Oltre quattro parti, le card
+  mostrano le tre più care e "Altri".
+- **Un prodotto sta in un carrello o in "Senza carrello"** (`cart_id` NULL). Eliminare un carrello prima sposta i
+  prodotti, poi lo cancella. I valori dei campi di un altro carrello restano in `field_values`, nascosti, e tornano se
+  il prodotto torna lì. Togliere un campo compilato chiede conferma.
+- **Totali**: prezzo × quantità dei soli da comprare, in centesimi. Un prezzo che manca resta fuori e si segnala. Le
+  valute diverse dall'euro non si convertono (servirebbe la rete): compaiono a parte ("più 12,00 $").
+- **Prezzi scritti a mano** (`parsePrice`): se il testo è ambiguo (`12,345`, intervalli, "al kg") il risultato è null e
+  resta il prezzo di prima. Il confronto col prezzo di partenza riparte se cambia la valuta; una modifica nello stesso
+  giorno è una correzione (`lib/price.ts`).
+- **Elenco della pagina**: in "Tutti", per carrello e dentro per negozio; le card seguono il mockup (tutti = per
+  carrello, uno solo = per negozio).
+- **Trascinamento** (`detail/useCartDrag.ts`, con `core/hooks/usePointerDrag.ts`): una riga si lascia su una scheda o su
+  un gruppo (`data-cart-drop`), poi per 7 s si può annullare. Puntatori e non drag-and-drop HTML, che la finestra usa
+  per i file; col dito dopo una pressione lunga, e `touchmove` è ascoltato da subito (se no la pagina scorre).
+- **Link**: solo `http`/`https` (`parseLink`), ricontrollati quando si leggono dal DB e prima dell'`<a href>`, perché
+  `externalLinks.ts` ammette anche `mailto:`. L'app non scarica mai la pagina del negozio.
+- **Foto**: JPEG, PNG o WebP riconosciuti dai primi byte (SVG no), ridisegnate a 480 px e al massimo 150 KB. Il file si
+  sceglie con un `<input type="file">`: non serve nessun permesso `fs`.
+- **Quale carrello mostra il widget**: `cartWidgetCartId` per dispositivo (0 = tutti), dal titolo della 2×2; vale per
+  tutte le taglie. Un id che non c'è più vale come "tutti". Il mini mostra sempre tutto.
+- **Ponte col browser** (`bridge/`, server in `src-tauri/src/cart_bridge/`, difese in `docs/SICUREZZA.md`): spento di
+  default (`cartBridgeEnabled`, per dispositivo), solo Windows e macOS (`BRIDGE_AVAILABLE`). Il Rust manda
+  `cart-bridge:request`, `parseBridgeRequest` ricontrolla, `handleBridgeRequest` esegue in fila con le altre scritture e
+  risponde con `cart_bridge_reply`: "aggiunto" si dice solo a salvataggio fatto. Stesso `requestId` = un prodotto solo;
+  carrello sparito → "Senza carrello"; foto non valida → prodotto senza foto. Lo stesso prodotto si riconosce con
+  `linkKey` (codice di Amazon e AliExpress, altrimenti il link senza tracciamento). L'ultima porta riuscita sta in `meta`
+  (`cart_bridge_port`).
+- Celle basse: le container query in fondo a `cartCard.css` tolgono prima righe e legenda, mai il totale.
+- Quaderno: il corsivo sporge a destra, quindi chi ha `overflow: hidden` tiene un po' di `padding-right` (`.cart-el`).
+
 ## Guardiano della concentrazione (`widgets/study/guard/`, `timer/focusGuard.ts`)
 
 Pixy guarda l'app in primo piano durante il **lavoro** del pomodoro (cronometro compreso) e reagisce alle

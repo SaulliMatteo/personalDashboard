@@ -156,6 +156,18 @@ export const DEFAULT_SETTINGS = {
    */
   hourglassEventId: 0,
 
+  // ---- Widget: Carrello ----
+  /**
+   * Il carrello mostrato dal widget: id locale (0 = tutti). Per dispositivo, come la scadenza della Clessidra: l'id
+   * cambia da un dispositivo all'altro. Lo scrive il titolo della card 2×2: nessuna voce in SETTING_DEFS.
+   */
+  cartWidgetCartId: 0,
+  /**
+   * Ponte con l'estensione del browser (src-tauri/src/cart_bridge/): apre una porta su questo computer, quindi spento di
+   * default e mai sincronizzato. L'interruttore sta nel pannello del Carrello (CartBridgeSettings).
+   */
+  cartBridgeEnabled: false,
+
   // ---- Widget: YouTube ----
   youtubeCountAsStudy: false,
 
@@ -644,6 +656,8 @@ export const PER_DEVICE_SETTINGS: ReadonlySet<SettingKey> = new Set<SettingKey>(
   "screentimeBreakMinutes",
   "screentimeDeviceFilter",
   "hourglassEventId",
+  "cartWidgetCartId",
+  "cartBridgeEnabled",
   "syncEnabled",
   "notesToolbarHidden",
 ]);

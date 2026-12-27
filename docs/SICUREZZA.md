@@ -9,7 +9,7 @@ L'app è locale: il rischio principale è che del contenuto non fidato (una nota
 payload della chat, un file importato) riesca a eseguire codice nella pagina, perché la pagina può chiamare i comandi
 dell'app (DB, file del Quaderno, sessione). Le difese sono a strati: HTML ripulito → CSP → finestra che non naviga
 fuori dall'app → comandi che controllano i propri argomenti → capability strette. Il secondo fronte è il server di
-File Transfer, l'unica porta aperta sulla rete locale. Il terzo è il server dei Gruppi, dove ogni utente deve vedere
+File Transfer, l'unica porta aperta sulla rete locale (il ponte del Carrello ascolta solo su `127.0.0.1`). Il terzo è il server dei Gruppi, dove ogni utente deve vedere
 solo ciò che gli spetta.
 
 ## Rete: cosa può uscire
@@ -26,7 +26,8 @@ opzionali:
   al giorno se è acceso `autoCheckUpdates` (`core/updater/autoCheck.ts`), oppure con "Controlla aggiornamenti"; il
   pacchetto solo con "Aggiorna". Tutto da `core/updater/updaterApi.ts` (la rete la fa il plugin in Rust: niente CSP).
   Il pacchetto è accettato solo se firmato con la chiave di `plugins.updater.pubkey`;
-- File Transfer: solo rete locale (server sul PC, invio dal telefono a un IPv4 privato).
+- File Transfer: solo rete locale (server sul PC, invio dal telefono a un IPv4 privato);
+- il ponte del Carrello non esce dal computer: ascolta su `127.0.0.1` e l'app non scarica mai le pagine dei negozi.
 
 **CSP** in `src-tauri/tauri.conf.json` (`csp` e `devCsp`): un dominio nuovo va aggiunto in entrambe, e in questo
 elenco. Niente `unsafe-inline` negli script in produzione, `object-src 'none'`, `form-action 'none'`. Per Supabase c'è
@@ -102,6 +103,33 @@ accentato, `/con`, `Origin` estraneo, `Host` con un dominio, senza `X-File-Name`
 
 Rischio accettato: chiunque sulla stessa rete, col server acceso, può mandare file (finiscono in una cartella dei dati
 dell'app e non vengono mai eseguiti né aperti da soli) e riempire il disco. Il server si accende a mano.
+
+## Ponte del Carrello: difese da non togliere
+
+`src-tauri/src/cart_bridge/` riceve i prodotti dall'estensione del browser. Spento finché l'utente non lo accende. Chi
+può provare a parlarci: ogni sito aperto nel browser, ogni estensione, ogni programma sul PC.
+- **Solo `127.0.0.1`**, mai `0.0.0.0`: dalla rete di casa non si raggiunge.
+- **Elenco chiuso** di operazioni (`Op`): hello, pair, carts, check, add, price, undo. Nessuna legge l'elenco dei
+  prodotti; `check` risponde solo per il link chiesto. Un'operazione nuova va decisa con l'utente.
+- **Ordine dei controlli** (`server.rs`): dimensioni → solo `POST` → percorso → `Host` esatto con la porta (DNS
+  rebinding) → `Origin` di un'estensione, uguale a quella associata → JSON → token → contenuto. `Transfer-Encoding` e
+  intestazioni ripetute rifiutati. CORS risponde solo all'origine ammessa, mai `*`. `POST` per tutto perché su `GET` il
+  browser può non mandare `Origin`.
+- **La prova vera è il token** (256 bit): `Origin` la può falsificare qualunque programma. Si conserva solo
+  l'impronta SHA-256, nell'archivio sicuro (`secure_store`, voce `carrello-ponte`), confronto a tempo costante. Un solo
+  browser associato; una nuova associazione toglie valore al token vecchio.
+- **Codice** di 6 cifre, 3 minuti, 5 tentativi, una volta sola. Codice e token mai nei log né negli errori.
+- **`hello` prima del token**: l'app risponde con un HMAC (chiave = impronta) su un nonce e **sulla propria porta**. Un
+  programma che occupa una delle porte ad app chiusa non sa calcolarlo, e se gira la domanda all'app vera ottiene la
+  risposta per un'altra porta. L'estensione non manda il token a chi non lo supera.
+- **Limiti**: 2 MB, 16 KB di intestazioni, 8 connessioni, 10 s, 60 richieste al minuto col token e 30 senza (separate:
+  chi non ha il token non blocca l'estensione).
+- **Contenuti** controllati in `validate.rs` e di nuovo in `lib/bridge.ts`: tipi, elenchi chiusi, lunghezze, link solo
+  `http(s)`; foto JPEG, PNG o WebP dai primi byte, poi sempre ridisegnate.
+- `cart_bridge_reply` vale solo per una richiesta in corso.
+
+Limiti accettati: un programma malevolo che gira col tuo utente può già leggere il database, e il ponte non lo ferma.
+Senza archivio sicuro (Linux) il ponte non c'è: non si ripiega su SQLite.
 
 ## Sessione dei Gruppi
 
@@ -180,8 +208,9 @@ concede la sola lettura del singolo file. Dettagli in `docs/ANDROID.md`.
 2. Comando nuovo → handler, `build.rs`, capability; argomenti controllati nel Rust; un solo `*Api.ts`.
 3. HTML o testo che viene da fuori → `sanitizeHtml`/validatore, mai `innerHTML` diretto.
 4. Tabella o RPC nuova sul server → RLS, `revoke`, definer con `search_path` vuoto, test pgTAP.
-5. File Transfer → le difese dell'elenco restano tutte; prova con `curl`.
-6. Alla fine: `npm run build`, `npm run lint`, `cargo check`, `cargo test --lib`, `npm audit`, `cargo audit`.
+5. Ponte del Carrello → le difese dell'elenco restano tutte; `cargo test --lib cart_bridge`.
+6. File Transfer → le difese dell'elenco restano tutte; prova con `curl`.
+7. Alla fine: `npm run build`, `npm run lint`, `cargo check`, `cargo test --lib`, `npm audit`, `cargo audit`.
 
 ## Controllo del 2026-11-14
 

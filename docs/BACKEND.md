@@ -64,6 +64,14 @@ crea la finestra `main`.
   Timer della principale: su Windows con Tauri 2.11 una finestra nascosta o ridotta non rallenta (wry non chiama
   `SetIsVisible(false)`, misurato); su macOS la principale ha `backgroundThrottling: "disabled"` (macOS 14+), così il
   cervello di Pixy e il timer dello Studio non si fermano col dashboard nel tray.
+- **Ponte del Carrello** (`src/cart_bridge/`: `mod.rs` comandi ed eventi, `server.rs` HTTP, `auth.rs` codice e token,
+  `validate.rs` contenuti; Windows e macOS, altrove i comandi dicono "non supportato"): server HTTP scritto a mano con
+  `httparse` e thread normali, solo `127.0.0.1`, una richiesta per connessione. Non è il server di File Transfer e non
+  tocca il DB: manda `cart-bridge:request` alla finestra principale e aspetta `cart_bridge_reply` (8 s). Cinque porte
+  fisse (`PORTS`), **lontane tra loro** perché Windows può riservare blocchi vicini, provate dall'ultima riuscita: sono
+  anche nell'estensione, non si cambiano. `accept` è bloccante: lo ferma una connessione a sé stesso (`Drop` di
+  `Server`). Si ferma in `shutdown` (chiusura, `RunEvent::Exit`, `updater_prepare_install`); con l'app nella tray resta
+  acceso. Test: `cargo test --lib cart_bridge`.
 - **Icona vicino all'orologio** (`src/app_tray.rs`, feature `tray-icon` di tauri): menu Apri / tempo di oggi / Esci.
   `CloseRequested` nasconde la finestra solo se il frontend ha acceso `closeToTray` (`app_set_close_to_tray`; finché
   non lo dice la X chiude come prima). **Uscita con salvataggio**: "Esci" manda `app:quitting`, il frontend finisce i
@@ -93,7 +101,7 @@ crea la finestra `main`.
 
 `core/updater/`, `src/updater.rs`. Su Windows `install` chiude il processo con `std::process::exit` senza
 `CloseRequested` né `RunEvent::Exit`: ciò che va fermato alla chiusura (server di File Transfer, campionatore del
-Monitor di sistema, registratore di Tempo allo schermo) va fermato anche in `updater_prepare_install`, chiamato prima di `install`; il riavvio su macOS
+Monitor di sistema, registratore di Tempo allo schermo, ponte del Carrello) va fermato anche in `updater_prepare_install`, chiamato prima di `install`; il riavvio su macOS
 (`relaunch`) passa invece da `RunEvent::Exit` in `src/lib.rs`. La chiave pubblica in `plugins.updater.pubkey` non si
 cambia più: le app installate accettano solo pacchetti firmati con la privata corrispondente (Secret
 `TAURI_SIGNING_PRIVATE_KEY`); persa quella, chi ha l'app deve reinstallarla a mano. Con `createUpdaterArtifacts`

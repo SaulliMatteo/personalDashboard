@@ -2415,3 +2415,33 @@
   --desk-display-radius: 12.5px;
   --desk-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 45%);
 }
+
+/* ==========================================================================
+   Carrello (widgets/cart/): i quattro colori dei carrelli e dei negozi, "Senza carrello" e il filtro delle foto.
+   Vengono dai token di ogni tema e variante, quindi in tokens-varianti.css non serve ridefinirli.
+   ========================================================================== */
+:root {
+  --cart-tinta1: var(--group-subject-0);
+  --cart-tinta2: var(--group-subject-1);
+  --cart-tinta3: var(--group-subject-2);
+  --cart-tinta4: var(--group-subject-3);
+  --cart-nessuna: var(--group-subject-other);
+  --cart-pic: none;
+}
+
+/* Opaco: i toni del pigmento */
+:root[data-theme="opaco"] [data-pigment] {
+  --cart-tinta1: var(--pg-ink);
+  --cart-tinta2: var(--pg-half);
+  --cart-tinta3: var(--pg-light);
+  --cart-tinta4: var(--pg-dark);
+  --cart-nessuna: var(--pg-mid);
+}
+
+:root[data-theme="fosforo"] {
+  --cart-pic: grayscale(1) contrast(1.1) brightness(0.92);
+}
+
+:root[data-theme="ombra"][data-mode="notte"] {
+  --cart-pic: grayscale(1) brightness(0.72) contrast(1.1);
+}

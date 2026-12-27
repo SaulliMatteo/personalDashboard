@@ -46,6 +46,8 @@ node node_modules/.tmp/gruppi-chat.test.mjs
 | `widgets/calendar/lib/` | `scripts/calendar/calendar.test.mts` (bundle con rolldown) |
 | Pianificatore (`widgets/calendar/lib/planner.ts`, `core/calendar/planStatus.ts`, `data/planRepository.ts`) | `scripts/calendar/planner.test.mts` (fuso Europe/Rome, cambio d'ora) e `scripts/sync/round.test.mts` (due dispositivi) |
 | Clessidra (`core/calendar/deadlines.ts`, `deadlineReadRepository.ts`, `widgets/hourglass/`) | `scripts/calendar/deadlines.test.mts` (fuso Europe/Rome, mezzanotte, cambio d'ora); flag della categoria in `scripts/sync/schema.test.mts` e `records.test.mts` |
+| Carrello (`widgets/cart/lib/`, `data/cartRepository.ts`, migrazione 40) | `scripts/cart/cart.test.mts` (bundle con rolldown; prezzi, totali, gruppi, link, foto e SQL su SQLite vero) |
+| Ponte col browser (`src-tauri/src/cart_bridge/`, `widgets/cart/bridge/`, `lib/bridge.ts`) | `cd src-tauri && cargo test --lib cart_bridge` (server vero su porte libere) e `scripts/cart/bridge.test.mts` (bundle con rolldown) |
 | `core/notify/inbox.ts` | `scripts/notify/inbox.test.mts` |
 | Monitor di sistema | `scripts/sysmon/metrics.test.mts` e `cd src-tauri && cargo test --lib system_monitor` |
 | `widgets/screentime/lib/`, `src-tauri/src/screen_time/` | `scripts/screentime/siteFromTitle.test.mts`, `logic.test.mts` e `cd src-tauri && cargo test --lib screen_time` |

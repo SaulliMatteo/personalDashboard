@@ -1,0 +1,244 @@
+/* Pulsanti, campi e pezzi comuni a card, pagina e finestre del Carrello (docs/mockup/widget/carrello.html). */
+
+.cart-num {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.cart-el {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* il corsivo a mano sporge a destra: senza questo l'ultima lettera si taglia */
+:root[data-theme="quaderno"] .cart-el {
+  padding-right: 0.16em;
+}
+
+.cart-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c);
+}
+
+.cart-flag {
+  flex: none;
+  display: inline-flex;
+  color: var(--warn);
+}
+
+:root[data-theme="opaco"] .cart-flag {
+  color: var(--text-primary);
+}
+
+:root[data-theme="fosforo"] .cart-flag {
+  color: var(--led);
+}
+
+.cart-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  box-sizing: border-box;
+  height: 36px;
+  padding: 0 15px;
+  border: var(--btn-ghost-border);
+  border-radius: var(--radius-item);
+  background: var(--btn-ghost-bg, transparent);
+  color: var(--btn-ghost-fg);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.cart-btn:hover {
+  color: var(--text-primary);
+}
+
+.cart-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.cart-btn--primary,
+.cart-btn--primary:hover {
+  border: var(--btn-primary-border, 0);
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-fg);
+  font-weight: 600;
+  box-shadow: var(--btn-glass-shadow);
+}
+
+:root[data-theme="ombra"] .cart-btn--primary {
+  box-shadow: 0 0 20px var(--rune-glow);
+}
+
+.cart-btn--danger,
+.cart-btn--danger:hover {
+  color: var(--danger);
+}
+
+.cart-btn--icon {
+  flex: none;
+  width: 36px;
+  padding: 0;
+}
+
+.cart-f {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  padding: 0 12px;
+  border: var(--field-border);
+  border-radius: min(var(--radius-item), 12px);
+  background: var(--field-bg);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13.5px;
+}
+
+.cart-f::placeholder {
+  color: var(--text-secondary);
+  opacity: 1;
+}
+
+.cart-f[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+select.cart-f,
+input[type="date"].cart-f {
+  color-scheme: inherit;
+}
+
+select.cart-f option {
+  background: var(--modal-bg);
+}
+
+.cart-fd {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  font-size: max(12px, var(--fs-min));
+  color: var(--text-secondary);
+}
+
+.cart-tabs {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: calc(min(var(--radius-item), 18px) + 3px);
+  background: var(--surface-1);
+}
+
+.cart-tabs button {
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: min(var(--radius-item), 18px);
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.cart-tabs button[aria-pressed="true"] {
+  background: var(--group-seg-bg);
+  color: var(--group-seg-fg);
+  font-weight: 600;
+}
+
+.cart-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 0;
+  text-align: center;
+  text-wrap: balance;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+}
+
+.cart-empty :is(b, div > span) {
+  display: block;
+}
+
+.cart-empty b {
+  font-family: var(--font-title);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+:root[data-theme="quaderno"] .cart-empty b {
+  font-size: 30px;
+  line-height: 1;
+}
+
+/* Telefono: campi e pulsanti da 44px; sotto i 16px la WebView ingrandirebbe la pagina a ogni tocco su un campo. */
+:root[data-compact] :is(.cart-page, .cart-dialog) :is(.cart-f, .cart-btn) {
+  height: 44px;
+}
+
+:root[data-compact] :is(.cart-page, .cart-dialog) .cart-f {
+  font-size: 16px;
+}
+
+:root[data-compact] :is(.cart-page, .cart-dialog) .cart-btn {
+  font-size: 14px;
+}
+
+:root[data-compact] :is(.cart-page, .cart-dialog) .cart-btn--icon {
+  width: 44px;
+}
+
+:root[data-compact] :is(.cart-page, .cart-dialog) .cart-tabs button {
+  height: 40px;
+}
+
+.cart-bar-add {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+
+/* Azione scritta come testo sottolineato. */
+.cart-link {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+@media (pointer: coarse) {
+  .cart-link::after {
+    content: "";
+    position: absolute;
+    inset: var(--hit);
+  }
+}

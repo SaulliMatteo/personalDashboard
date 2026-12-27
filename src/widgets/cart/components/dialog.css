@@ -1,0 +1,234 @@
+/* Finestra del Carrello; sul telefono la regola comune di styles/base.css la mette in basso come foglio. */
+
+.cart-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--overlay);
+}
+
+.cart-dialog {
+  box-sizing: border-box;
+  display: grid;
+  gap: 16px;
+  width: 560px;
+  max-width: 100%;
+  max-height: 92vh;
+  padding: 24px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-accent) transparent;
+  border: var(--modal-border);
+  border-radius: min(var(--radius-card), 22px);
+  background: var(--glass-pop-bg);
+  backdrop-filter: var(--glass-pop-filter);
+  -webkit-backdrop-filter: var(--glass-pop-filter);
+  box-shadow: var(--shadow-pop);
+  color: var(--text-primary);
+}
+
+/* sul telefono niente barra: la WebView di Android non conosce scrollbar-width */
+:root[data-compact] .cart-dialog {
+  scrollbar-width: none;
+}
+
+:root[data-compact] .cart-dialog::-webkit-scrollbar {
+  display: none;
+}
+
+/* il foglio di un prodotto scorre dentro (.cart-sheet-body) */
+:root[data-compact] .cart-dialog:has(> .cart-sheet) {
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
+}
+
+.cart-dialog:focus {
+  outline: none;
+}
+
+.cart-dialog-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cart-dialog h2 {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 20px;
+  font-weight: var(--modal-title-weight, 600);
+  line-height: 1.2;
+}
+
+:root[data-theme="quaderno"] .cart-dialog h2 {
+  font-size: 32px;
+  color: var(--accent);
+}
+
+.cart-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: max(12.5px, var(--fs-min));
+}
+
+.cart-dialog-actions .cart-push {
+  margin-left: auto;
+}
+
+.cart-hint {
+  margin: 0;
+  font-size: max(12.5px, var(--fs-min));
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+.cart-warn {
+  margin: 0;
+  font-size: max(12.5px, var(--fs-min));
+  color: var(--danger);
+}
+
+/* ---------- Nuovo carrello / Modifica carrello ---------- */
+.cart-ed-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+}
+
+.cart-colors {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+}
+
+.cart-colors button {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 2px solid var(--divider);
+  border-radius: 50%;
+  background: var(--c);
+  cursor: pointer;
+}
+
+.cart-colors button::after {
+  content: "";
+  position: absolute;
+  inset: -8px -4px;
+}
+
+.cart-colors [aria-pressed="true"] {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
+
+.cart-ed-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 118px auto 36px;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+
+.cart-ed-field .cart-ed-wide {
+  grid-column: 1 / -1;
+}
+
+.cart-ed-move {
+  display: flex;
+  border: var(--btn-ghost-border);
+  border-radius: min(var(--radius-item), 12px);
+  overflow: hidden;
+}
+
+.cart-ed-move button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--btn-ghost-fg);
+  cursor: pointer;
+}
+
+.cart-ed-move button:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.cart-ed-move button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.cart-ed-ask {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-primary);
+}
+
+.cart-ed-ask span {
+  flex: 1 1 180px;
+}
+
+:root[data-compact] .cart-dialog-head .cart-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 100%;
+}
+
+:root[data-compact] .cart-dialog-head .cart-tabs button {
+  padding: 0;
+}
+
+:root[data-compact] .cart-colors {
+  height: 44px;
+}
+
+:root[data-compact] .cart-ed-top {
+  gap: 12px;
+}
+
+:root[data-compact] .cart-ed-field {
+  grid-template-columns: minmax(0, 1fr) auto 44px;
+}
+
+:root[data-compact] .cart-ed-field > input:first-child {
+  grid-column: 1 / -1;
+}
+
+:root[data-compact] .cart-ed-move button {
+  width: 44px;
+}
+
+/* ---------- Foglio di un prodotto (telefono) ---------- */
+.cart-sheet-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.cart-sheet-head > div {
+  min-width: 0;
+}
+
+.cart-sheet-head .cart-pic {
+  width: 74px;
+  height: 74px;
+}
+
+.cart-sheet-head .cart-num {
+  margin: 6px 0;
+  font-size: 32px;
+}

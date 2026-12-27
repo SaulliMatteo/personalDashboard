@@ -1,4 +1,5 @@
 mod app_tray;
+mod cart_bridge;
 mod companion;
 mod db_backup;
 mod desk_pixy;
@@ -140,6 +141,7 @@ pub fn run() {
         .manage(screen_time::ScreenTimeState::default())
         .manage(screen_block::ScreenBlockState::default())
         .manage(desk_pixy::DeskPixyState::default())
+        .manage(cart_bridge::CartBridgeState::default())
         .manage(app_tray::TrayState::default())
         .invoke_handler(tauri::generate_handler![
             file_transfer::ft_start_server,
@@ -184,6 +186,13 @@ pub fn run() {
             desk_pixy::deskpixy_ready,
             desk_pixy::deskpixy_drag,
             desk_pixy::deskpixy_action,
+            cart_bridge::cart_bridge_status,
+            cart_bridge::cart_bridge_start,
+            cart_bridge::cart_bridge_stop,
+            cart_bridge::cart_bridge_pair_start,
+            cart_bridge::cart_bridge_pair_cancel,
+            cart_bridge::cart_bridge_unpair,
+            cart_bridge::cart_bridge_reply,
             app_tray::app_set_close_to_tray,
             app_tray::app_quit,
             app_tray::tray_set_today,
@@ -223,6 +232,7 @@ pub fn run() {
                 // Altrimenti la finestra di blocco nascosta terrebbe aperta l'app.
                 screen_block::shutdown(app);
                 desk_pixy::shutdown(app);
+                cart_bridge::shutdown(app);
             }
         })
         .setup(|app| {
@@ -289,6 +299,7 @@ pub fn run() {
                 screen_time::shutdown(app);
                 screen_block::shutdown(app);
                 desk_pixy::shutdown(app);
+                cart_bridge::shutdown(app);
             }
             // macOS: clic sull'icona nel Dock con la finestra nascosta.
             #[cfg(target_os = "macos")]

@@ -96,6 +96,15 @@ tauri-plugin-process = "=2.3.1"
 # la 2.5.1 vuole ^2.8.2 (verificato sui manifesti di crates.io). Comandata solo da Rust: niente pacchetto npm.
 tauri-plugin-autostart = "=2.5.1"
 
+# Ponte tra browser e Carrello (src/cart_bridge/): lettura HTTP, impronta del token, prova di identità, confronto a
+# tempo costante, numeri casuali. Tutte già nel Cargo.lock come dipendenze di tauri, sqlx e rustls.
+[target.'cfg(any(windows, target_os = "macos"))'.dependencies]
+httparse = "1"
+sha2 = "0.10"
+hmac = "0.12"
+subtle = "2.6"
+getrandom = "0.3"
+
 # Gruppi su Windows: sessione nel Credential Manager (src/secure_store.rs). La 3.x: la 4.x richiede
 # Rust 1.88 ed edizione 2024. Le feature native vanno attivate a mano (nessuna di default).
 # Su macOS niente Keychain (chiederebbe la password a ogni aggiornamento): file privato dell'app.

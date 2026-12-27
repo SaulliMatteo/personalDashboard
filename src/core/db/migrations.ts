@@ -950,4 +950,55 @@ export const MIGRATIONS: Migration[] = [
       `CREATE INDEX IF NOT EXISTS idx_note_anchors_page ON note_anchors(page_id)`,
     ],
   },
+  {
+    version: 40,
+    description: "Carrello: carrelli con campi personalizzati, prodotti da comprare e foto",
+    statements: [
+      // Carrelli (widgets/cart/). color: nome del colore ('tinta1'…'tinta4'), mai un esadecimale: quello vero è un token
+      // del tema. fields: JSON [{id uuid, name, type, options?}]. Per ora di questo dispositivo: il sync arriva dopo.
+      `CREATE TABLE IF NOT EXISTS carts (
+         id INTEGER PRIMARY KEY AUTOINCREMENT,
+         name TEXT NOT NULL,
+         color TEXT NOT NULL,
+         position INTEGER NOT NULL DEFAULT 0,
+         created_at INTEGER NOT NULL,
+         fields TEXT NOT NULL DEFAULT '[]'
+       )`,
+      // Prodotti. cart_id NULL = "Senza carrello" (niente FK, come le altre tabelle: la pulizia la fa cartRepository.ts).
+      // Prezzi in centesimi interi, NULL = manca. price_cents è l'ultimo conosciuto, saved_price_cents quello di partenza
+      // con cui si confronta. field_values: JSON {id del campo: testo}, anche di campi di altri carrelli (nascosti).
+      // request_id: uuid della richiesta dell'estensione, per non salvarla due volte. L'indice è unico, quindi la colonna
+      // NON deve andare col sync: un vincolo violato al pull fermerebbe tutto il giro.
+      `CREATE TABLE IF NOT EXISTS cart_items (
+         id INTEGER PRIMARY KEY AUTOINCREMENT,
+         cart_id INTEGER,
+         name TEXT NOT NULL,
+         price_cents INTEGER,
+         currency TEXT NOT NULL DEFAULT 'EUR',
+         shop TEXT NOT NULL DEFAULT '',
+         url TEXT NOT NULL DEFAULT '',
+         quantity INTEGER NOT NULL DEFAULT 1,
+         priority TEXT NOT NULL DEFAULT 'media',
+         note TEXT NOT NULL DEFAULT '',
+         field_values TEXT NOT NULL DEFAULT '{}',
+         saved_at INTEGER NOT NULL,
+         bought_at INTEGER,
+         saved_price_cents INTEGER,
+         saved_price_at INTEGER,
+         price_read_at INTEGER,
+         request_id TEXT,
+         updated_at INTEGER NOT NULL
+       )`,
+      `CREATE INDEX IF NOT EXISTS idx_cart_items_cart ON cart_items(cart_id)`,
+      `CREATE UNIQUE INDEX IF NOT EXISTS idx_cart_items_request ON cart_items(request_id)`,
+      // Foto a parte, così gli elenchi non le caricano: JPEG già ridotto (480 px, 150 KB) come data URL.
+      `CREATE TABLE IF NOT EXISTS cart_photos (
+         id INTEGER PRIMARY KEY AUTOINCREMENT,
+         item_id INTEGER NOT NULL,
+         data TEXT NOT NULL,
+         updated_at INTEGER NOT NULL
+       )`,
+      `CREATE INDEX IF NOT EXISTS idx_cart_photos_item ON cart_photos(item_id)`,
+    ],
+  },
 ];

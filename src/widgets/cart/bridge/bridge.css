@@ -1,0 +1,54 @@
+/* "Collegamento col browser" nelle impostazioni del Carrello. */
+
+.cart-bridge {
+  display: grid;
+  gap: 10px;
+  padding: 14px 0 4px;
+  font-size: 13.5px;
+  color: var(--text-primary);
+}
+
+.cart-bridge-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.cart-bridge-row > p,
+.cart-bridge-row > div {
+  flex: 1 1 200px;
+}
+
+.cart-bridge-title {
+  font-weight: 600;
+}
+
+.cart-bridge-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cart-bridge-code {
+  display: block;
+  margin: 6px 0;
+  font-size: 36px;
+  user-select: text;
+}
+
+/* questi testi stanno anche fuori dalle finestre del Carrello (dialog.css) */
+.cart-bridge :is(.cart-hint, .cart-warn) {
+  margin: 0;
+  font-size: max(12.5px, var(--fs-min));
+  line-height: 1.4;
+}
+
+.cart-bridge .cart-hint {
+  color: var(--text-secondary);
+}
+
+.cart-bridge .cart-warn {
+  color: var(--danger);
+}

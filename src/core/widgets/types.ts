@@ -46,6 +46,8 @@ export interface WidgetDefinition {
   defaultPlacement?: WidgetPlacement;
   /** Pagina a schermo intero aperta cliccando il widget in dashboard. */
   detailComponent?: ComponentType;
+  /** Pulsante della pagina nella barra in alto del telefono, accanto al titolo (es. il "+" del Carrello). */
+  detailBarAction?: ComponentType;
   /** Gruppo di impostazioni dello schema che appartiene a questo widget (scheda Settings > Widgets). */
   settingsGroup?: SettingsGroup;
   /** Impostazioni con controlli suoi (es. il Guardiano dello Studio), sotto quelle dello schema nella stessa card. */

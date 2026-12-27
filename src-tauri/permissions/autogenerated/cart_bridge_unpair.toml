@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-cart-bridge-unpair"
+description = "Enables the cart_bridge_unpair command without any pre-configured scope."
+commands.allow = ["cart_bridge_unpair"]
+
+[[permission]]
+identifier = "deny-cart-bridge-unpair"
+description = "Denies the cart_bridge_unpair command without any pre-configured scope."
+commands.deny = ["cart_bridge_unpair"]

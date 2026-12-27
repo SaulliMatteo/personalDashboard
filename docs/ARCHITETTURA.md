@@ -15,7 +15,7 @@ Backend nativo: `docs/BACKEND.md`. Le altre guide sono nell'indice del `CLAUDE.m
 
 **Tutto è guidato dal registry.** `src/widgets/registry.ts` è l'unico elenco dei widget; ogni widget esporta una
 `WidgetDefinition` (`core/widgets/types.ts`: taglie, `defaultPlacement`, `detailComponent`, `provider`,
-`settingsGroup`, `mini`, `phoneSizes`, `chatActions`, `roomControls`). Catalogo (che è anche Impostazioni > Widget: la
+`settingsGroup`, `mini`, `phoneSizes`, `chatActions`, `roomControls`, `detailBarAction` = pulsante della pagina nella barra in alto del telefono). Catalogo (che è anche Impostazioni > Widget: la
 rotellina di una card apre il suo `settingsGroup`), dashboard, layout di default, provider, spazi in alto a destra
 dell'intestazione (`mini`, `features/dashboard/HeaderSlots.tsx`) e comandi nell'intestazione della Stanza comune
 (`roomControls`, raccolti in `app/App.tsx` e passati a `RoomPage`: così `social` non importa i widget) derivano da lì:
@@ -107,7 +107,7 @@ src/
 │   │                        installazione/errore) a livello di modulo. In rete solo col pulsante o col controllo
 │   │                        giornaliero `autoCheckUpdates` (docs/SICUREZZA.md); la UI è features/settings/tabs/UpdateSection.tsx. Nessun widget lo importa
 │   ├─ report/               periods.ts: periodi (settimana/mese/anno) e barre per i grafici di report
-│   └─ hooks/                hook generici (useLatestRef, useNow, useDocumentVisible)
+│   └─ hooks/                hook generici (useLatestRef, useNow, useDocumentVisible, usePointerDrag)
 ├─ features/                 schermate dell'app (dashboard + intestazione, sidebar,
 │                            settings/SettingsPage.tsx: pagina Impostazioni con le schede in tabs/;
 │                            settings/catalog/: le card del catalogo, usate dalla scheda Widget e dalla pagina catalogo)
@@ -121,6 +121,7 @@ src/
 │   ├─ companion/            widget Companion (vedi sotto)
 │   ├─ calendar/             widget Calendario (docs/WIDGET.md)
 │   ├─ hourglass/            Clessidra delle scadenze: legge il Calendario da core/calendar/ (docs/WIDGET.md)
+│   ├─ cart/                 Carrello: cose da comprare divise in carrelli; bridge/ = ponte col browser (docs/WIDGET.md)
 │   ├─ clock/, date/         Orario e Giorno: solo 1×1 + mini dell'intestazione
 │   └─ weather/              Meteo (Open-Meteo, opzionale): 1×1 + mini, provider con cache
 ├─ social/                   i Gruppi (opzionali, docs/GRUPPI.md)
