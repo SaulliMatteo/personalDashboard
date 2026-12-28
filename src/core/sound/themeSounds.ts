@@ -113,12 +113,12 @@ export interface AmbientHandle {
   stop: () => void;
 }
 
-/** Fa partire l'ambiente; null se non riesce. Quando si ferma sfuma, poi si smonta. */
-export function startAmbient(ambient: ThemeAmbient, volume: number): AmbientHandle | null {
+/** Fa partire l'ambiente; null se non riesce. Quando si ferma sfuma, poi si smonta. `onLost`: va fatto ripartire. */
+export function startAmbient(ambient: ThemeAmbient, volume: number, onLost?: () => void): AmbientHandle | null {
   let silence: (() => void) | null = null;
   let voice: Voice | null = null;
   try {
-    voice = openVoice(volume, () => silence?.());
+    voice = openVoice(volume, () => silence?.(), onLost);
     silence = ambient.start(voice.stage);
     const { setGain, close } = voice;
     return { setVolume: setGain, stop: () => close(AMBIENT_FADE_S) };

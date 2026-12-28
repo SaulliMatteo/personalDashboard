@@ -39,6 +39,7 @@
   --cave-stroke: #0C0B0F;
   --cave-rim: #8B8490;
   --cave-window: #121015;
+  --cave-window-lit: #F0A077;
   --cave-window-line: transparent;
   --cave-mist: #77707D;
 
@@ -358,6 +359,7 @@
   --cave-stroke: #2C5145;
   --cave-rim: #EAF4DE;
   --cave-window: #24443A;
+  --cave-window-lit: #F7EE9A;
   --cave-window-line: #34594C;
   --cave-mist: #F2F7E6;
 

@@ -220,4 +220,28 @@ pass(1600);
 assert.equal(made[1].state, "closed", "bloccato: si butta");
 playChime(50, null);
 assert.deepEqual([contexts, made[2].state], [3, "running"]);
+pass(3000);
+
+// L'audio si blocca mentre l'ambiente suona: chi lo ospita lo sa una volta sola, e può farlo ripartire.
+{
+  let lost = 0;
+  const first = startAmbient({ description: "", start: () => (running++, () => void running--) }, 0.3, () => void lost++)!;
+  pass(3000);
+  assert.equal(lost, 0);
+  const broken = made.at(-1)!;
+  broken.state = "suspended";
+  broken.stuck = true;
+  previewSound(sound("x"), 0.5);
+  pass(1500);
+  assert.equal(lost, 1);
+  const before = contexts;
+  first.stop();
+  const again = startAmbient({ description: "", start: () => (running++, () => void running--) }, 0.3)!;
+  pass(3000);
+  assert.deepEqual([contexts, running, made.at(-1)!.state, broken.state], [before + 1, 1, "running", "closed"]);
+  again.stop();
+  pass(3000);
+  assert.deepEqual([running, connected, lost], [0, 0, 1]);
+  listen();
+}
 console.log("ok: suoni dei temi");

@@ -1,6 +1,6 @@
 /**
  * La città in rovina dietro l'app: volte lontane, torri e cupola, radici in primo piano. Solo forme, niente DOM:
- * restituisce tre SVG da sovrapporre, che Scene.tsx disegna una volta sola su un canvas. Il caso è pseudo-casuale con
+ * restituisce gli SVG da sovrapporre, che Scene.tsx disegna una volta sola ciascuno sul suo canvas. Il caso è pseudo-casuale con
  * un seme fisso, quindi la città è sempre la stessa.
  */
 export interface SceneColors {
@@ -12,17 +12,29 @@ export interface SceneColors {
   window: string;
   /** contorno delle finestre: di giorno la loro luce da sola non stacca dalle torri */
   windowLine: string;
+  /** finestre accese, col timer che corre */
+  windowLit: string;
+  /** l'alone attorno alle finestre accese */
+  light: string;
 }
 
 export interface SceneLayers {
   far: string;
   town: string;
   roots: string;
+  /** Le luci, a parte perché si accendono e tremolano: solo il riquadro `LIT_BOX`. */
+  townLit: string;
+  /** Due gruppi, che tremolano con tempi diversi. */
+  townHalos: [string, string];
+  lampsLit: string;
+  lampsHalo: string;
 }
 
 /** Misura del disegno: riempie il riquadro ancorato in alto a destra (`slice`), dove sta la città. */
 const VIEW_W = 1400;
 const VIEW_H = 920;
+/** Dove stanno tutte le finestre, aloni compresi: in alto, fino al bordo destro del disegno. */
+export const LIT_BOX = { x: 690, y: 0, w: VIEW_W - 690, h: 320 } as const;
 /** Le figure finiscono oltre il fondo del disegno. */
 const FLOOR = VIEW_H;
 
@@ -41,14 +53,40 @@ function randomFrom(seed: number): () => number {
   };
 }
 
+/** Pixel per unità del disegno, in un riquadro di questa misura (`xMaxYMin slice`). */
+export function sceneScale(width: number, height: number): number {
+  return Math.max(width / VIEW_W, height / VIEW_H);
+}
+
+export interface DustSpeck {
+  /** posizione di partenza, in % della scena */
+  left: number;
+  top: number;
+  /** secondi già passati del suo giro */
+  elapsed: number;
+}
+
+/** La polvere che cade, sempre la stessa. */
+export function dustSpecks(count = 16): DustSpeck[] {
+  const random = randomFrom(23);
+  return Array.from({ length: count }, () => ({ left: 30 + random() * 68, top: random() * 34, elapsed: random() * 14 }));
+}
+
 /** `width` e `height`: i pixel veri del canvas, così l'SVG si disegna nitido a quella misura. Sul telefono (`phone`) la barra in alto è bassa: radici più corte e niente lanterne. */
 export function citySvg(c: SceneColors, width: number, height: number, phone: boolean): SceneLayers {
   const random = randomFrom(11);
   const ink = `stroke="${c.stroke}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"`;
   let clips = 0;
 
-  const archWindow = (x: number, y: number, s: number) =>
-    `<path fill="${c.window}" stroke="${c.windowLine}" stroke-width="1.2" d="M${x - 4 * s} ${y + 11 * s}V${y - 3 * s}Q${x - 3 * s} ${y - 10 * s} ${x} ${y - 15 * s}Q${x + 3 * s} ${y - 10 * s} ${x + 4 * s} ${y - 3 * s}V${y + 11 * s}Z"/>`;
+  const lit = { town: [] as string[], lamps: [] as string[] };
+  const halos = { town: [] as string[], lamps: [] as string[] };
+  /** Una finestra spenta nel disegno, la stessa accesa e il suo alone tra le luci. */
+  const archWindow = (x: number, y: number, s: number, where: "town" | "lamps" = "town") => {
+    const shape = `stroke="${c.windowLine}" stroke-width="1.2" d="M${x - 4 * s} ${y + 11 * s}V${y - 3 * s}Q${x - 3 * s} ${y - 10 * s} ${x} ${y - 15 * s}Q${x + 3 * s} ${y - 10 * s} ${x + 4 * s} ${y - 3 * s}V${y + 11 * s}Z"`;
+    lit[where].push(`<path fill="${c.windowLit}" ${shape}/>`);
+    halos[where].push(`<circle cx="${x}" cy="${y}" r="${34 * s}" fill="url(#halo)"/>`);
+    return `<path fill="${c.window}" ${shape}/>`;
+  };
 
   /** Una sagoma incisa: tratteggio sul lato in ombra, piccoli colpi di luce sull'altro, contorno a inchiostro. */
   const engraved = (d: string, x: number, y: number, w: number, h: number) => {
@@ -112,7 +150,7 @@ export function citySvg(c: SceneColors, width: number, height: number, phone: bo
 
   const hangingLamp = (x: number, h: number, s: number) =>
     `<path fill="none" ${ink} stroke-dasharray="7 5" d="M${x} -6V${h}"/><path fill="${c.near}" d="M${x - 10 * s} ${h + 5 * s}L${x} ${h - 9 * s}L${x + 10 * s} ${h + 5 * s}L${x + 7 * s} ${h + 27 * s}L${x} ${h + 36 * s}L${x - 7 * s} ${h + 27 * s}Z"/>` +
-    archWindow(x, h + 16 * s, 0.62 * s);
+    archWindow(x, h + 16 * s, 0.62 * s, "lamps");
 
   let vaults = "";
   for (let i = 0; i < 8; i++) {
@@ -134,7 +172,7 @@ export function citySvg(c: SceneColors, width: number, height: number, phone: bo
     const b = random() * 50 - 25;
     spikes += `M${x - 4} ${FLOOR}Q${x} ${FLOOR - h * 0.6} ${x + b} ${FLOOR - 20 - h}Q${x + 6} ${FLOOR - h * 0.5} ${x + 5} ${FLOOR}Z`;
   }
-  // La polvere del mockup (fase del movimento) usa la stessa sequenza: si salta per avere le stesse torri.
+  // Nel mockup qui la stessa sequenza disegna la polvere: si salta per avere le stesse torri.
   for (let i = 0; i < 48; i++) random();
 
   const svg = (content: string) =>
@@ -142,11 +180,23 @@ export function citySvg(c: SceneColors, width: number, height: number, phone: bo
   // I bordi tremati dell'incisione: è la parte costosa, per questo la città si disegna una volta sola.
   const tremble = `<filter id="ink" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="4.5"/></filter>`;
   const buildings = tower(742, 262, 50, 150, 1) + tower(1236, 262, 74, 222, 2) + dome(1050, 248, 264, 176) + tower(872, 262, 58, 196, 2) + tower(1352, 270, 66, 176, 2);
+  const lamps = phone ? "" : HANGING_LAMPS.map(([x, h, s]) => hangingLamp(x, h, s)).join("");
+  // Le luci coprono solo il loro riquadro, alla stessa scala del resto.
+  const scale = sceneScale(width, height);
+  const box = LIT_BOX;
+  const lights = (content: string) =>
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${box.w * scale}" height="${box.h * scale}" viewBox="${box.x} ${box.y} ${box.w} ${box.h}">${content}</svg>`;
+  const gradient = `<defs><radialGradient id="halo"><stop offset="0" stop-color="${c.light}" stop-opacity=".6"/><stop offset=".45" stop-color="${c.light}" stop-opacity=".22"/><stop offset="1" stop-color="${c.light}" stop-opacity="0"/></radialGradient></defs>`;
+  const every2nd = (from: number) => lights(gradient + halos.town.filter((_, i) => i % 2 === from).join(""));
   return {
+    townLit: lights(`<defs>${tremble}</defs><g filter="url(#ink)">${lit.town.join("")}</g>`),
+    townHalos: [every2nd(0), every2nd(1)],
+    lampsLit: lights(lit.lamps.join("")),
+    lampsHalo: lights(gradient + halos.lamps.join("")),
     far: svg(`<path fill="${c.far}" d="${vaults}"/>`),
     town: svg(`<defs>${tremble}</defs><g filter="url(#ink)">${buildings}</g>`),
     roots: svg(
-      `<path fill="${c.near}" d="${hanging}"${phone ? ' transform="translate(0 -52)"' : ""}/>${phone ? "" : HANGING_LAMPS.map(([x, h, s]) => hangingLamp(x, h, s)).join("")}<path fill="${c.near}" d="${spikes}"/>`
+      `<path fill="${c.near}" d="${hanging}"${phone ? ' transform="translate(0 -52)"' : ""}/>${lamps}<path fill="${c.near}" d="${spikes}"/>`
     ),
   };
 }

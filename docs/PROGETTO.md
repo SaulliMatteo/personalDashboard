@@ -47,6 +47,7 @@ node node_modules/.tmp/gruppi-chat.test.mjs
 | Clessidra (`core/calendar/deadlines.ts`, `deadlineReadRepository.ts`, `widgets/hourglass/`) | `scripts/calendar/deadlines.test.mts` (fuso Europe/Rome, mezzanotte, cambio d'ora); flag della categoria in `scripts/sync/schema.test.mts` e `records.test.mts` |
 | Token dei temi (`src/themes/`) | `node scripts/theme/tokens.mjs --ref dev` (docs/TEMI.md) e `scripts/theme/registry.test.mts` (bundle con rolldown); `npm run theme:report` per i pezzi ereditati |
 | Effetti dei temi e momenti (`src/themes/effects.ts`, `app/ThemeEffects.tsx`, `core/theme/moments.ts`) | `scripts/theme/effects.test.mts` (bundle con rolldown); dal vivo: Vetro con sfondo animato acceso e spento, riflesso, finestra nascosta con la X e riaperta |
+| Sfondo, animazioni e suoni di Ipogeo (`src/themes/ipogeo/`) | `scripts/theme/ipogeo.test.mts` (bundle con rolldown); a orecchio con "Ascolta" in Aspetto |
 | Pixy di Ipogeo (`core/pixy/render/moth*.ts`), pose, emozioni, costumi e simboli nuovi | `scripts/theme/moth.test.mts` (bundle con rolldown); poi a occhio la pagina di Pixy in Ipogeo |
 | `core/notify/inbox.ts` | `scripts/notify/inbox.test.mts` |
 | In arrivo (`core/mail/`, `features/mail/`, `src-tauri/src/mail/`) | `scripts/mail/rules.test.mts` e `scripts/mail/mailHtml.test.mts` (bundle con rolldown), `cd src-tauri && cargo test --lib mail`; dal vivo: aggiungere un Gmail con la password per le app, primo giro, aprire un'email con immagini e link, email importante nuova dopo 5 minuti (notifica) |

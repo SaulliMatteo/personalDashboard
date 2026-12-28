@@ -83,6 +83,11 @@
   stop-opacity: 0.6;
 }
 
+.lantern-halo-mid {
+  stop-color: var(--cave-light);
+  stop-opacity: 0.22;
+}
+
 .lantern-halo-out {
   stop-color: var(--cave-light);
   stop-opacity: 0;
@@ -99,8 +104,46 @@
   text-align: center;
 }
 
+/* Col timer che corre le lucciole girano nel vetro; in pausa sono posate. */
+.lantern.is-running .lantern-bug {
+  animation: lantern-drift 5s ease-in-out infinite alternate;
+}
+
+.lantern.is-running .lantern-bug:nth-of-type(2n) {
+  animation-duration: 6.4s;
+  animation-direction: alternate-reverse;
+}
+
+.lantern-wing {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.lantern.is-running .lantern-wing {
+  animation: lantern-wing 0.16s linear infinite alternate;
+}
+
+@keyframes lantern-drift {
+  from {
+    transform: translate(-9px, 5px);
+  }
+  to {
+    transform: translate(10px, -8px);
+  }
+}
+
+@keyframes lantern-wing {
+  to {
+    transform: scaleX(0.45);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .lantern-liquid {
     transition: none;
+  }
+
+  .lantern.is-running :is(.lantern-bug, .lantern-wing) {
+    animation: none;
   }
 }

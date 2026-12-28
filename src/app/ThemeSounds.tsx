@@ -18,6 +18,8 @@ import { useMoments } from "./useMoments";
 const NO_SOUNDS: Sounds = {};
 /** Prima di partire: all'avvio nel tray la finestra risulta visibile finché Tauri non risponde. */
 const AMBIENT_DELAY_MS = 300;
+/** Audio bloccato (PC sospeso, cuffie staccate): si riprova dopo un po', non di continuo. */
+const AMBIENT_RETRY_MS = 10_000;
 const watchingVideo = () => getActivity().watchingVideo;
 
 function Ambient({ ambient, volume }: { ambient: ThemeAmbient; volume: number }) {
@@ -25,9 +27,14 @@ function Ambient({ ambient, volume }: { ambient: ThemeAmbient; volume: number })
   const latestVolume = useRef(volume);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      handle.current = startAmbient(ambient, latestVolume.current);
-    }, AMBIENT_DELAY_MS);
+    let timer = 0;
+    const begin = () => {
+      handle.current?.stop();
+      handle.current = startAmbient(ambient, latestVolume.current, () => {
+        timer = window.setTimeout(begin, AMBIENT_RETRY_MS);
+      });
+    };
+    timer = window.setTimeout(begin, AMBIENT_DELAY_MS);
     return () => {
       window.clearTimeout(timer);
       handle.current?.stop();

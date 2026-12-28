@@ -39,6 +39,8 @@ const STUCK_MS = 1000;
 interface Output {
   ctx: AudioContext;
   voices: number;
+  /** Chi va avvisato se il contesto si perde mentre suona. */
+  lost: Set<() => void>;
   idle: ReturnType<typeof setTimeout> | undefined;
 }
 
@@ -50,12 +52,15 @@ const ignore = () => undefined;
 /** Non si usa più: chi ci suona ancora finisce, il prossimo suono ne apre uno nuovo. */
 function abandon(output: Output) {
   if (current === output) current = null;
+  const lost = [...output.lost];
+  output.lost.clear();
+  for (const tell of lost) tell();
   if (output.voices === 0 && output.ctx.state !== "closed") output.ctx.close().catch(ignore);
 }
 
 function openOutput(): Output {
   if (current && current.ctx.state !== "closed") return current;
-  const output: Output = { ctx: new AudioContext(), voices: 0, idle: undefined };
+  const output: Output = { ctx: new AudioContext(), voices: 0, lost: new Set(), idle: undefined };
   output.ctx.addEventListener("error", () => abandon(output));
   return (current = output);
 }
@@ -74,7 +79,8 @@ function wake(output: Output) {
     waitingForGesture = false;
     window.removeEventListener("pointerdown", retry, true);
     window.removeEventListener("keydown", retry, true);
-    if (output.voices > 0) ctx.resume().catch(ignore);
+    // intanto può esserne nato un altro (chi era bloccato è ripartito)
+    for (const o of new Set([output, current])) if (o && o.voices > 0) o.ctx.resume().catch(ignore);
   };
   window.addEventListener("pointerdown", retry, true);
   window.addEventListener("keydown", retry, true);
@@ -88,14 +94,15 @@ function rest(output: Output) {
   }, IDLE_MS);
 }
 
-/** Apre un palco al volume `gain` (0..1). Chi lo apre lo chiude. */
-export function openVoice(gain: number, onClosed?: () => void): Voice {
+/** Apre un palco al volume `gain` (0..1). Chi lo apre lo chiude. `onLost`: l'audio si è bloccato, qui non si sente più. */
+export function openVoice(gain: number, onClosed?: () => void, onLost?: () => void): Voice {
   const output = openOutput();
   const { ctx } = output;
   const out = ctx.createGain();
   out.gain.value = gain;
   out.connect(ctx.destination);
   output.voices++;
+  if (onLost) output.lost.add(onLost);
   clearTimeout(output.idle);
   wake(output);
 
@@ -103,6 +110,7 @@ export function openVoice(gain: number, onClosed?: () => void): Voice {
   const dispose = () => {
     out.disconnect();
     output.voices--;
+    if (onLost) output.lost.delete(onLost);
     if (output.voices === 0) rest(output);
     onClosed?.();
   };

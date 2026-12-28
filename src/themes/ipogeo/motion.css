@@ -1,0 +1,59 @@
+/* Le animazioni brevi di Ipogeo (motion.ts), dentro `.app-fx`. */
+
+.ipo-dark {
+  position: absolute;
+  inset: 0;
+  color: var(--cave-near);
+}
+
+.ipo-mote {
+  position: absolute;
+  top: -13px;
+  left: -13px;
+  width: 26px;
+  height: 30px;
+}
+
+.ipo-mote svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* l'alone: 40 unità del disegno, più grande del corpo */
+.ipo-mote::before {
+  content: "";
+  position: absolute;
+  inset: -5px -6px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--cave-light) 60%, transparent), color-mix(in srgb, var(--cave-light) 22%, transparent) 45%, transparent);
+}
+
+.ipo-mote svg {
+  position: relative;
+}
+
+.ipo-mote-body {
+  fill: var(--cave-light);
+  stroke: var(--cave-light-line);
+  stroke-width: 1.2;
+}
+
+.ipo-mote-head {
+  fill: var(--row-active-border);
+}
+
+.ipo-mote-wing {
+  fill: var(--text-primary);
+  opacity: 0.75;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: ipo-mote-wing 0.16s linear infinite alternate;
+}
+
+@keyframes ipo-mote-wing {
+  to {
+    transform: scaleX(0.45);
+  }
+}

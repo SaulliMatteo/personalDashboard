@@ -173,8 +173,19 @@ ripiego in `LEGACY_THEMES` di `schema.ts`.
 ## Ipogeo (in costruzione)
 
 Sesto tema, dal mockup `docs/mockup/temi/Tema Ipogeo.html`; finché ha `base: "notte"` prende da Notte ciò che manca.
-- Sfondo: `city.ts` (puro) scrive gli SVG della città, `Scene.tsx` li disegna su un canvas una volta per variante e misura
-  della finestra (circa 20 ms a 1920×1080), poi è un'immagine ferma. I colori sono i token `--cave-*`.
+- Sfondo: `city.ts` (puro) scrive gli SVG della città, `Scene.tsx` li disegna una volta per variante e misura della
+  finestra, uno per canvas: tre strati (volte, torri, radici) e le luci a parte, nel solo riquadro `LIT_BOX`. Poi si muovono
+  solo `transform` e `opacity` (`scene.css`): nebbia, polvere, tremolio delle luci, e gli strati che seguono il puntatore
+  (`parallax.ts`). Mai ridisegnare a ogni fotogramma. I colori sono i token `--cave-*`.
+- Le finestre della città sono accese finché il timer dello Studio corre (`studyTimer.runningSince` della bacheca), anche con
+  le animazioni spente: allora si accendono di colpo e non tremolano.
+- Animazioni brevi (`motion.ts`): il buio che si riapre al cambio di pagina (440 ms: è la seconda metà di quello del mockup,
+  la pagina sotto è già cambiata), la lucciola che vola alla lanterna per un'attività completata (**solo se la lanterna si
+  vede**: `visibleLantern` cerca `.lantern` in finestra e non coperta), lo sciame a fine ciclo (dal centro se la lanterna non
+  si vede; mai sul telefono).
+- Suoni (`sounds.ts`): tutti nel riverbero di 4,2 s della grotta, uno solo per contesto audio (prepararlo
+  costa circa 30 ms: uno per suono faceva scattare l'app a ogni tocco). `sound(descrizione, secondi, note)`
+  aggiunge da sé la coda del riverbero.
 - Card: angoli alternati, doppio filo e uno stemma diverso per ogni widget. Un widget nuovo va aggiunto a `BY_WIDGET` in
   `Frame.tsx`, altrimenti ha la cornice ma non lo stemma.
 - `controls.css` (lo importa `Frame.tsx`) dà la forma a linguette, interruttori, pulsanti, titoli, etichette e barre di tutte

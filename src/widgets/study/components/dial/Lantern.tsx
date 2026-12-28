@@ -1,5 +1,6 @@
 import { useId, type CSSProperties, type ReactNode } from "react";
 import { litBugs, liquidLevel } from "./lanternLevel";
+import { useWindowVisible } from "../../../../core/hooks/useWindowVisible";
 import "./lantern.css";
 
 const GLASS = "M66 58C24 84 14 176 50 214H150C186 176 176 84 134 58Z";
@@ -27,8 +28,10 @@ export interface LanternProps {
 function Lantern({ level, cycles = 0, running = false, children }: LanternProps) {
   // gli id di useId hanno caratteri che dentro url(#...) non vanno bene
   const id = `lan${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
+  // a finestra nascosta le lucciole non volano per nessuno
+  const alive = useWindowVisible() && running;
   return (
-    <div className={`lantern${running ? " is-running" : ""}`}>
+    <div className={`lantern${alive ? " is-running" : ""}`}>
       <svg viewBox="0 0 200 246" aria-hidden="true">
         <defs>
           <clipPath id={`${id}c`}>
@@ -36,6 +39,7 @@ function Lantern({ level, cycles = 0, running = false, children }: LanternProps)
           </clipPath>
           <radialGradient id={`${id}h`}>
             <stop offset="0" className="lantern-halo-in" />
+            <stop offset=".45" className="lantern-halo-mid" />
             <stop offset="1" className="lantern-halo-out" />
           </radialGradient>
         </defs>
@@ -48,12 +52,18 @@ function Lantern({ level, cycles = 0, running = false, children }: LanternProps)
           </g>
         </g>
         {SPOTS.slice(0, litBugs(cycles)).map(([x, y]) => (
-          <g key={x} className="lantern-bug" transform={`translate(${x} ${y})`}>
-            <circle r="20" fill={`url(#${id}h)`} />
-            <ellipse className="lantern-wing" cx="-5" cy="-7" rx="3.4" ry="7" transform="rotate(-34 -5 -7)" />
-            <ellipse className="lantern-wing" cx="5" cy="-7" rx="3.4" ry="7" transform="rotate(34 5 -7)" />
-            <ellipse className="lantern-head" cy="-5" rx="3.6" ry="3" />
-            <ellipse className="lantern-body" cy="2" rx="4.4" ry="6.4" />
+          <g key={x} className="lantern-bug">
+            <g transform={`translate(${x} ${y})`}>
+              <circle r="20" fill={`url(#${id}h)`} />
+              <g transform="rotate(-34 -5 -7)">
+                <ellipse className="lantern-wing" cx="-5" cy="-7" rx="3.4" ry="7" />
+              </g>
+              <g transform="rotate(34 5 -7)">
+                <ellipse className="lantern-wing" cx="5" cy="-7" rx="3.4" ry="7" />
+              </g>
+              <ellipse className="lantern-head" cy="-5" rx="3.6" ry="3" />
+              <ellipse className="lantern-body" cy="2" rx="4.4" ry="6.4" />
+            </g>
           </g>
         ))}
         <path className="lantern-shine" d="M46 104C38 128 37 152 44 174" />

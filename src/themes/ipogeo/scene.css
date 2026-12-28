@@ -14,15 +14,140 @@
   inset: 0;
 }
 
-/* absolute: ridimensionando la finestra il disegno di prima resta grande com'è, ancorato in alto a destra, finché non
-   arriva quello nuovo */
-.ipo-scene canvas {
+/* Gli strati sporgono ai lati, e il puntatore li sposta un poco (parallax.ts scrive --px, da -1 a 1): i vicini di più. */
+.ipo-layer {
+  position: absolute;
+  inset: 0 -24px;
+  transform: translateX(calc(var(--px, 0) * var(--shift)));
+  transition: transform 0.5s ease-out;
+}
+
+.ipo-layer--far {
+  --shift: 3px;
+}
+
+.ipo-layer--town {
+  --shift: 9px;
+}
+
+.ipo-layer--roots {
+  --shift: 18px;
+}
+
+/* absolute: ridimensionando la finestra il disegno di prima si adatta, ancorato in alto a destra, finché non arriva
+   quello nuovo */
+.ipo-layer canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: right top;
+}
+
+/* Le luci: finestre accese e aloni, ognuna un pezzo in alto a destra (misura da Scene.tsx). */
+.ipo-layer .ipo-lit {
+  inset: 0 0 auto auto;
+  transform: scale(var(--stretch, 1));
+  transform-origin: right top;
+  opacity: 0;
+  transition: opacity 0.9s;
+}
+
+.ipo-scene[data-lit] .ipo-lit {
+  opacity: 1;
+}
+
+.ipo-layer .ipo-halo {
+  transition-duration: 1.2s;
+}
+
+/* Tremolano solo dopo essersi accese, e mai se lo sfondo è fermo. */
+.ipo-scene[data-lit]:not([data-motion="still"]) .ipo-halo {
+  animation: ipo-flick 5s 1.2s infinite;
+}
+
+.ipo-scene[data-lit]:not([data-motion="still"]) .ipo-halo--b {
+  animation-duration: 3.7s;
+}
+
+@keyframes ipo-flick {
+  0%,
+  88%,
+  94%,
+  100% {
+    opacity: 1;
+  }
+  91% {
+    opacity: 0.55;
+  }
+  96% {
+    opacity: 0.75;
+  }
+}
+
+/* Due banchi di nebbia larghi più della finestra, tra uno strato e l'altro. */
+.ipo-mist {
+  position: absolute;
+  top: 0;
+  left: -30%;
+  width: 160%;
+  height: 210px;
+  background: radial-gradient(closest-side, var(--cave-mist), transparent);
+  opacity: 0.3;
+}
+
+.ipo-scene:not([data-motion="still"]) .ipo-mist {
+  animation: ipo-mist 46s ease-in-out infinite alternate;
+}
+
+.ipo-scene:not([data-motion="still"]) .ipo-mist--back {
+  animation-duration: 64s;
+  animation-direction: alternate-reverse;
+}
+
+@keyframes ipo-mist {
+  from {
+    transform: translateX(-12%);
+  }
+  to {
+    transform: translateX(14%);
+  }
+}
+
+.ipo-dust {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--cave-rim);
+  opacity: 0;
+  animation: ipo-dust 14s linear infinite;
+}
+
+@keyframes ipo-dust {
+  15% {
+    opacity: 0.6;
+  }
+  80% {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 0;
+    transform: translate(50px, 240px);
+  }
+}
+
+/* Finestra nascosta: tutto fermo dov'è. */
+.ipo-scene[data-motion="paused"] :is(.ipo-mist, .ipo-dust, .ipo-halo) {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ipo-layer,
+  .ipo-layer .ipo-lit {
+    transition: none;
+  }
 }
 
 /* Ombra ai bordi, e a sinistra il cielo pieno: lì ci sono i titoli delle pagine. */
