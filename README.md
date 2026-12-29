@@ -113,6 +113,8 @@ reinstallare cancella i dati: esportali prima).
 - L'app usa internet solo per quello che attivi tu:
   - il **Meteo**, se imposti una città (dati di [Open-Meteo](https://open-meteo.com));
   - i **video di YouTube**, quando li guardi;
+  - **In arrivo** (solo sul computer), se aggiungi una casella Gmail: legge la posta direttamente da Gmail ogni 5 minuti.
+    Le email restano su quel computer (non vanno nel sync) e la password per le app sta nel portachiavi del sistema;
   - i **Gruppi**, solo se accedi con Google (e il sync dei tuoi dati, solo se lo accendi);
   - gli **aggiornamenti** (Release di GitHub): il numero dell'ultima versione una volta al giorno, se non spegni il
     controllo automatico, o quando premi "Controlla aggiornamenti"; il pacchetto solo quando premi "Aggiorna".
