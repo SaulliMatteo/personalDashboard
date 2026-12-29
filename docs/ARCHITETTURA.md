@@ -120,7 +120,7 @@ src/
 │   ├─ report/               periods.ts: periodi (settimana/mese/anno) e barre per i grafici di report
 │   └─ hooks/                hook generici (useLatestRef, useNow, useDocumentVisible, useWindowVisible, useReducedMotion)
 ├─ features/                 schermate dell'app (dashboard + intestazione, sidebar, mail/ = In arrivo: pulsante e
-│                            pannello nell'intestazione, lettura, Impostazioni > In arrivo, dialog del Gmail,
+│                            pannello nell'intestazione ("Segna tutte come lette" vale per tutte le caselle e solo qui, mai su Gmail), lettura, Impostazioni > In arrivo, dialog del Gmail,
 │                            settings/SettingsPage.tsx: pagina Impostazioni con le schede in tabs/;
 │                            settings/catalog/: le card del catalogo, usate dalla scheda Widget e dalla pagina catalogo)
 ├─ widgets/                  un widget = una cartella

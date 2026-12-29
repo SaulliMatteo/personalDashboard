@@ -259,6 +259,12 @@ export async function markMessagesRead(ids: readonly number[], at: number): Prom
   ]);
 }
 
+/** Segna lette tutte le email fino a `maxId`: quelle arrivate dopo il clic restano da leggere. */
+export async function markAllMessagesRead(maxId: number, at: number): Promise<void> {
+  const db = await getDatabase();
+  await db.execute(`UPDATE mail_messages SET read_at = ? WHERE read_at IS NULL AND id <= ?`, [at, maxId]);
+}
+
 /** Toglie le email arrivate prima di `beforeMs`. */
 export async function deleteMessagesBefore(beforeMs: number): Promise<void> {
   const db = await getDatabase();

@@ -16,6 +16,7 @@ import {
   listMessages,
   listMessagesForRules,
   listRules,
+  markAllMessagesRead,
   markMessagesRead,
   saveAccountCursor,
   saveCategory,
@@ -333,6 +334,16 @@ export async function markMailRead(ids: readonly number[]): Promise<void> {
   if (unread.length === 0) return;
   await enqueue(async () => {
     await markMessagesRead(unread, Date.now());
+    await reloadMessages();
+  });
+}
+
+/** "Segna tutte come lette": tutte le caselle, anche ciò che il filtro scelto non mostra. Su Gmail non cambia niente. */
+export async function markAllMailRead(): Promise<void> {
+  const maxId = state.messages.reduce((max, m) => Math.max(max, m.id), 0);
+  if (maxId === 0) return;
+  await enqueue(async () => {
+    await markAllMessagesRead(maxId, Date.now());
     await reloadMessages();
   });
 }

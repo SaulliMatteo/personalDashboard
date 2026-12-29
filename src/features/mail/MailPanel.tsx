@@ -1,7 +1,8 @@
 import { createElement, useEffect, useMemo, useState, type CSSProperties, type RefObject } from "react";
 import { MdErrorOutline, MdInbox, MdRefresh, MdTune } from "react-icons/md";
+import { reportActionError } from "../../core/activity/activityBus";
 import { MAIL_ERROR_TEXT } from "../../core/mail/mailApi";
-import { checkAccount, checkAllAccounts, markMailRead, markMailSeen, useMail } from "../../core/mail/mailStore";
+import { checkAccount, checkAllAccounts, markAllMailRead, markMailRead, markMailSeen, useMail } from "../../core/mail/mailStore";
 import type { MailAccount, MailSummary } from "../../core/mail/mailRepository";
 import { CATEGORY_LABEL } from "../../core/mail/rules";
 import { useNav } from "../../core/nav/useNav";
@@ -23,7 +24,7 @@ const dot = (color: string) => ({ "--c": color }) as CSSProperties;
 /**
  * Il pannello di In arrivo (mockup, parti 2 e 3), sotto il pulsante come quello della campanella: filtri, elenco per
  * giorno, avviso delle caselle con un problema, e l'email intera al clic. Aprirlo spegne il punto delle email nuove;
- * un'email diventa letta quando la apri (solo qui: su Gmail non cambia niente).
+ * un'email diventa letta quando la apri, o tutte insieme con "Segna tutte come lette" (solo qui: su Gmail non cambia niente).
  */
 function MailPanel({ anchor, onClose }: MailPanelProps) {
   const mail = useMail();
@@ -59,6 +60,7 @@ function MailPanel({ anchor, onClose }: MailPanelProps) {
   const broken = mail.accounts.filter((a) => a.error !== null && a.error !== "occupato" && (tab === "imp" || tab === "all" || tab === a.id));
   const checking = mail.checking.size > 0;
   const lastCheck = mail.accounts.reduce((max, a) => Math.max(max, a.checkedAt ?? 0), 0);
+  const unread = mail.messages.some((m) => m.readAt === null);
   const opened = openId !== null ? mail.messages.find((m) => m.id === openId) : undefined;
 
   function settings() {
@@ -190,6 +192,14 @@ function MailPanel({ anchor, onClose }: MailPanelProps) {
         <>
           <div className="ntf-head">
             <h2 className="ntf-title">In arrivo</h2>
+            <button
+              type="button"
+              className="ntf-link"
+              onClick={() => void markAllMailRead().catch((e) => reportActionError("Email non segnate come lette:", e))}
+              disabled={!unread}
+            >
+              Segna tutte come lette
+            </button>
             <button
               type="button"
               className={`ntf-icon-btn${checking ? " is-spinning" : ""}`}
