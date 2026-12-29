@@ -15,7 +15,7 @@ Backend nativo: `docs/BACKEND.md`. Le altre guide sono nell'indice del `CLAUDE.m
 
 **Tutto è guidato dal registry.** `src/widgets/registry.ts` è l'unico elenco dei widget; ogni widget esporta una
 `WidgetDefinition` (`core/widgets/types.ts`: taglie, `defaultPlacement`, `detailComponent`, `provider`,
-`settingsGroup`, `mini`, `phoneSizes`, `chatActions`, `roomControls`). Catalogo (che è anche Impostazioni > Widget: la
+`settingsGroup`, `mini`, `phoneSizes`, `chatActions`, `roomControls`, `detailBarAction` = pulsante della pagina nella barra in alto del telefono). Catalogo (che è anche Impostazioni > Widget: la
 rotellina di una card apre il suo `settingsGroup`), dashboard, layout di default, provider, spazi in alto a destra
 dell'intestazione (`mini`, `features/dashboard/HeaderSlots.tsx`) e comandi nell'intestazione della Stanza comune
 (`roomControls`, raccolti in `app/App.tsx` e passati a `RoomPage`: così `social` non importa i widget) derivano da lì:
@@ -34,7 +34,7 @@ reagire agli altri.
   (`core/db/index.ts`) guarda solo `PRAGMA user_version`: due rami che usano lo stesso numero si scontrano al merge, e
   un DB già passato da quel numero salta l'altra migrazione. Si rinumera la parte non rilasciata e si aggiunge una
   migrazione di "riparazione" che riesegue quella saltata (es. la v16).
-- **Tabelle sincronizzate** (`SYNC_TABLES` in `core/sync/tables.ts`: Studio, Note, Raccolte, Tempo allo schermo, Calendario e piani, impostazioni): una colonna
+- **Tabelle sincronizzate** (`SYNC_TABLES` in `core/sync/tables.ts`: Studio, Note, Raccolte, Tempo allo schermo, Calendario e piani, Carrello, impostazioni): una colonna
   nuova va aggiunta ai trigger (migrazione nuova con DROP/CREATE TRIGGER) e in `tables.ts`, altrimenti non viaggia
   tra i dispositivi. Dettagli in `docs/SYNC.md`.
 - Impostazioni: `core/settings/schema.ts` è l'unica fonte (`DEFAULT_SETTINGS` + `SETTING_DEFS`; il controllo in UI
@@ -44,7 +44,7 @@ reagire agli altri.
   Del singolo dispositivo (non sincronizzate): `PER_DEVICE_SETTINGS`. Solo desktop: `desktopOnly`; solo dove ci sono i
   segnali di sistema (Windows e macOS): `systemSignals`; testi diversi su Android: `android: { label, description }`.
 - Metadati interni dell'app: store chiave/valore `core/db/meta.ts`, non le impostazioni.
-- Tabelle **solo locali** volute (mai in `tables.ts`): la campanella (`app_notifications`) e In arrivo (migrazione 39:
+- Tabelle **solo locali** volute (mai in `tables.ts`): la campanella (`app_notifications`) e In arrivo (migrazione 42:
   `mail_accounts`, `mail_messages`, `mail_categories`, `mail_rules`): le email restano sul computer che le scarica e
   non finiscono nemmeno in "Esporta i dati" (`core/db/backup.ts` apre la copia e la svuota con `clearMailInCopy`,
   poi VACUUM: caselle e regole restano, cursori azzerati).
@@ -63,6 +63,9 @@ errore chiaro. Moduli, macOS, aggiornamenti e release: `docs/BACKEND.md`; cosa s
 `docs/SICUREZZA.md`.
 
 ## Mappa delle cartelle
+
+Fuori da `src/`: `estensione/` è l'estensione del browser per il Carrello (build a parte, `npm run estensione`). Riusa le
+funzioni pure di `src/widgets/cart/lib/`, `data/photo.ts`, icone e controlli del Carrello e i token dei temi.
 
 ```
 src/
@@ -118,7 +121,8 @@ src/
 │   │                        installazione/errore) a livello di modulo. In rete solo col pulsante o col controllo
 │   │                        giornaliero `autoCheckUpdates` (docs/SICUREZZA.md); la UI è features/settings/tabs/UpdateSection.tsx. Nessun widget lo importa
 │   ├─ report/               periods.ts: periodi (settimana/mese/anno) e barre per i grafici di report
-│   └─ hooks/                hook generici (useLatestRef, useNow, useDocumentVisible, useWindowVisible, useReducedMotion)
+│   └─ hooks/                hook generici (useLatestRef, useNow, useDocumentVisible, useWindowVisible, useReducedMotion,
+│                            usePointerDrag)
 ├─ features/                 schermate dell'app (dashboard + intestazione, sidebar, mail/ = In arrivo: pulsante e
 │                            pannello nell'intestazione ("Segna tutte come lette" vale per tutte le caselle e solo qui, mai su Gmail), lettura, Impostazioni > In arrivo, dialog del Gmail,
 │                            settings/SettingsPage.tsx: pagina Impostazioni con le schede in tabs/;
@@ -133,6 +137,7 @@ src/
 │   ├─ companion/            widget Companion (vedi sotto)
 │   ├─ calendar/             widget Calendario (docs/WIDGET.md)
 │   ├─ hourglass/            Clessidra delle scadenze: legge il Calendario da core/calendar/ (docs/WIDGET.md)
+│   ├─ cart/                 Carrello: cose da comprare divise in carrelli; bridge/ = ponte col browser (docs/WIDGET.md)
 │   ├─ clock/, date/         Orario e Giorno: solo 1×1 + mini dell'intestazione
 │   └─ weather/              Meteo (Open-Meteo, opzionale): 1×1 + mini, provider con cache
 ├─ social/                   i Gruppi (opzionali, docs/GRUPPI.md)
@@ -217,14 +222,48 @@ Va spostato in `core/` (o fatto passare dall'activityBus) quando si tocca quella
 ```
 notes/
 ├─ index.ts                  WidgetDefinition (taglie 3×1, 1×1, 2×2)
-├─ NotesWidget.tsx/.css      widget in dashboard
-├─ NotesDetail.tsx/.css      pagina: cartelle a sinistra, elenco note, editor
+├─ NotesWidget.tsx           smista le card per tema (card/)
+├─ NotesDetail.tsx/.css      pagina: cartelle a sinistra, elenco note, editor (anche schermo diviso)
+├─ card/, mini/, chat/, sync/ card della dashboard, finestra mini, note tra Amici, sync
+├─ collections/              raccolte (pagina, tabella, schede, bacheca, vista collegata nella nota)
 ├─ components/               FolderPanel, FolderTree, NoteCollection, NoteEditor,
 │                            PageSurface (pagina di carta: contentEditable NON controllato da React),
-│                            InkLayer (canvas per penna/evidenziatore/gomma)
-├─ data/notesRepository.ts   tutte le query SQL (note_folders, notes, note_pages)
-└─ lib/                      drag.ts, editorDom.ts, folders.ts, html.ts (sanitizeHtml)
+│                            InkLayer (canvas per penna/evidenziatore/gomma), AnchorCitations ("Citata in")…
+├─ data/                     notesRepository.ts (note_folders, notes, note_pages, indici note_bookmarks e
+│                            note_anchors), collectionsRepository.ts (note_collection_*): tutto l'SQL
+└─ lib/                      html.ts (sanitizeHtml), blocks.ts (blocchi e serializzazione dell'editor),
+                             bookmarks.ts (segni), anchors.ts + anchorsStore.ts (frasi collegabili e collegamenti
+                             @ a note e frasi), collections.ts + collectionsStore.ts, tables.ts, history.ts,
+                             exportNote.ts, viewExport.ts, vault.ts (copia su disco)…
 ```
+
+Collegamenti dentro le note (tutti nell'HTML della pagina, che resta l'unica fonte):
+
+- **Segni** `<span data-bm>` e **frasi collegabili** `<span data-anchor>` (tasto destro "Rendi collegabile",
+  Ctrl+Alt+L). Le tabelle `note_bookmarks` e `note_anchors` sono solo **indici locali**: si ricalcolano dall'HTML a
+  ogni salvataggio della pagina (`savePage`, `insertPage`) e dopo il sync, e non viaggiano col sync.
+- **Collegamenti @** (menu "@": note, frasi, righe delle raccolte): `<span data-ref-note>`, `<span data-ref-anchor>`,
+  `<span data-ref-row>`. Il testo dell'etichetta lo riallinea `PageSurface` dall'indice; "Citata in" e "Usata in"
+  cercano l'attributo nelle pagine salvate. Da fuori (altre app, note ricevute dagli Amici) `sanitizeHtml` li toglie;
+  copiati dentro l'app restano, e una frase copiata che esiste ancora altrove torna testo normale.
+
+Barra degli strumenti (desktop): i comandi sono in gruppi (`lib/toolbarConfig.ts`); quelli nascosti stanno
+nell'impostazione per dispositivo `notesToolbarHidden` (id separati da virgole, "" = tutto visibile). Si sceglie in
+`components/ToolbarSettings.tsx`, aperto dal menu ⋯, dal tasto destro sulla barra e da Impostazioni → Widget → Notes
+(`settingsPanel`). La barra del telefono non cambia; i comandi nascosti restano con scorciatoie e menu "/".
+
+Allegati: niente striscia sopra la pagina. Nella barra in basso c'è il pulsante con la graffetta e il numero (assente
+con 0 allegati), che apre la griglia `components/AttachmentsGallery.tsx`; la stessa griglia sta nel foglio "Opzioni
+della nota" del telefono. Clic su un elemento = inserito nel cursore; sul desktop si trascina nel punto della pagina
+con i puntatori (non il drag-and-drop HTML, che la finestra usa per i file dall'esterno). "Mostra nella nota" e
+l'etichetta "Non nella nota" cercano i blocchi immagine e file nell'HTML salvato delle pagine (`lib/attachmentPlaces.ts`;
+prima di aprire il pop-up si salva la pagina) e vanno a giro tra i punti; il lampeggio `data-att-flash` lo toglie
+`serializeEditor`, quindi non finisce mai nella pagina salvata.
+
+Blocchi PDF (`components/pdf/`): pagina prima/dopo, "vai a pagina", miniature e vista "una pagina alla volta"
+(`PdfBlockInfo.slides`, salvata nel blocco). Il testo delle pagine si seleziona (lo strato di testo riattiva
+`user-select`, spento dall'app in `shell.css`); la barra della selezione copia, evidenzia e cita nella nota.
+L'evidenziazione diventa tratti dell'evidenziatore in `pdf_ink` (`lib/pdf/pdfHighlight.ts`): il PDF resta intatto.
 
 ### Il widget Companion (`widgets/companion/`)
 

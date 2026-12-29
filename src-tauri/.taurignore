@@ -1,0 +1,2 @@
+# Ciò che `tauri dev` non deve guardare: la copia dell'estensione la scrive npm run estensione
+estensione/

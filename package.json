@@ -1,7 +1,7 @@
 {
   "name": "personaldashboard",
   "private": true,
-  "version": "1.0.17",
+  "version": "1.0.18",
   "type": "module",
   "scripts": {
     "predev": "node scripts/copy-excalidraw-assets.mjs",
@@ -10,6 +10,7 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "theme:report": "node scripts/theme/report.mjs",
+    "estensione": "node scripts/estensione.mjs",
     "preview": "vite preview",
     "tauri": "tauri",
     "android:release": "tauri android build --apk --target aarch64"

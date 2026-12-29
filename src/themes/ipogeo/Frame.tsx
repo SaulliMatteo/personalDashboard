@@ -66,6 +66,12 @@ const CRESTS = {
       <path className="on" d="M26 29Q32 23 38 29Z" />
     </>
   ),
+  basket: (
+    <>
+      <path className="bg" d="M16 14H48L43 32H21ZM22 14Q24 2 32 2T42 14M27 19V27M37 19V27" />
+      <circle className="on" cx="32" cy="23" r="2.6" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>;
 
 /** Stemma e verso degli angoli di ogni widget: fissi, così non cambiano mentre si trascina una card. */
@@ -84,6 +90,7 @@ const BY_WIDGET: Record<string, { crest: keyof typeof CRESTS; flip?: boolean }> 
   screentime: { crest: "eye", flip: true },
   calendar: { crest: "leaf" },
   hourglass: { crest: "glass", flip: true },
+  cart: { crest: "basket" },
 };
 
 /** La cornice di Ipogeo: un secondo filo dentro il bordo e lo stemma del widget a cavallo del lato alto. */

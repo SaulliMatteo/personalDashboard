@@ -239,6 +239,22 @@ test("Guardiano (migrazione 38): colonne nuove coi default; cambiarle è una mod
   assert.equal(one<{ distraction_json: string | null }>(old, "SELECT distraction_json FROM study_sessions").distraction_json, null);
 });
 
+test("Carrello (migrazione 41): righe della 40 con un id globale, modifiche nel registro, request_id no", () => {
+  const db = new DatabaseSync(":memory:");
+  migrate(db, 40);
+  db.exec(`INSERT INTO carts (name, color, created_at) VALUES ('Regali', 'tinta1', 1)`);
+  db.exec(`INSERT INTO cart_items (cart_id, name, saved_at, updated_at, request_id) VALUES (1, 'Cuffie', 1, 1, 'r1')`);
+  db.exec(`INSERT INTO cart_photos (item_id, data, updated_at) VALUES (1, 'data:image/jpeg;base64,AA', 1)`);
+  migrate(db);
+  for (const t of ["carts", "cart_items", "cart_photos"]) assert.match(one<{ uid: string }>(db, "SELECT uid FROM sync_map WHERE tbl = ?", t).uid, UUID, t);
+  assert.equal(count(db, "SELECT count(*) FROM sync_outbox"), 0);
+  db.exec("UPDATE cart_items SET request_id = 'r2'");
+  assert.equal(count(db, "SELECT count(*) FROM sync_outbox"), 0, "l'id della richiesta resta qui");
+  // cambiare un prezzo non rimanda la foto
+  db.exec("UPDATE cart_items SET price_cents = 100");
+  assert.deepEqual(all(db, "SELECT tbl, deleted FROM sync_outbox"), [{ tbl: "cart_items", deleted: 0 }]);
+});
+
 test("le tabelle non sincronizzate non finiscono nel registro", () => {
   const db = upgradedDb();
   db.exec("INSERT INTO meta (key, value) VALUES ('x', 'y')");

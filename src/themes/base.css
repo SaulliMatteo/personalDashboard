@@ -60,6 +60,10 @@
   --glass-knob: var(--text-primary);
   /* pulsante principale "di vetro": riflesso in alto e alone del suo colore */
   --btn-glass-shadow: none;
+  /* finestre, pannelli e menu a comparsa: fondo e sfocatura (in Vetro vetro semitrasparente; altrove = --modal-bg,
+     che resta pieno ovunque perché lo usano anche le <option> dei menu nativi) */
+  --glass-pop-bg: var(--modal-bg);
+  --glass-pop-filter: none;
   /* lucido fisso delle card (spento) */
   --card-gloss: linear-gradient(transparent, transparent);
   /* Calendario (widgets/calendar, mockup docs/design/calendario/): valori derivati, ritoccati nel tokens.css dei temi. */
@@ -324,4 +328,15 @@
   --desk-sheen: none;
   /* il filo: lo stesso inchiostro della faccia */
   --desk-thread: var(--face-on);
+}
+
+/* Carrello (widgets/cart/): i quattro colori dei carrelli e dei negozi, "Senza carrello" e il filtro delle foto. Vengono dai
+   token di ogni tema e variante. */
+:root {
+  --cart-tinta1: var(--group-subject-0);
+  --cart-tinta2: var(--group-subject-1);
+  --cart-tinta3: var(--group-subject-2);
+  --cart-tinta4: var(--group-subject-3);
+  --cart-nessuna: var(--group-subject-other);
+  --cart-pic: none;
 }

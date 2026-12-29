@@ -1,6 +1,6 @@
 [package]
 name = "app"
-version = "1.0.17"
+version = "1.0.18"
 description = "A Tauri App"
 authors = ["you"]
 license = ""
@@ -107,6 +107,15 @@ tokio-rustls = { version = "0.26", default-features = false, features = ["ring",
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 rustls-platform-verifier = "0.7"
 futures-util = "0.3"
+
+# Ponte tra browser e Carrello (src/cart_bridge/): lettura HTTP, impronta del token, prova di identità, confronto a
+# tempo costante, numeri casuali. Tutte già nel Cargo.lock come dipendenze di tauri, sqlx e rustls.
+[target.'cfg(any(windows, target_os = "macos"))'.dependencies]
+httparse = "1"
+sha2 = "0.10"
+hmac = "0.12"
+subtle = "2.6"
+getrandom = "0.3"
 
 # Gruppi su Windows: sessione nel Credential Manager (src/secure_store.rs). La 3.x: la 4.x richiede
 # Rust 1.88 ed edizione 2024. Le feature native vanno attivate a mano (nessuna di default).

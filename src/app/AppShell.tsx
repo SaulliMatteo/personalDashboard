@@ -15,6 +15,8 @@ export interface CompactBarSpec {
   subtitle?: string;
   /** "menu": ☰ apre il menu; "back": ← torna alla dashboard. */
   lead: "menu" | "back";
+  /** Pulsanti a destra del titolo. */
+  actions?: ReactNode;
 }
 
 /** La voce "Widget" (il catalogo) del menu del telefono: sul desktop il catalogo si apre dalla griglia. */
@@ -97,6 +99,7 @@ function AppShell({ children, scroll = true, compactBar }: { children: ReactNode
               onLead={compactBar.lead === "menu" ? () => setDrawerOpen(true) : () => runBackHandler() || goToDashboard()}
               title={compactBar.title}
               subtitle={compactBar.subtitle}
+              actions={compactBar.actions}
             />
           )}
           {children}

@@ -30,6 +30,7 @@ Questo file ha solo le regole che valgono sempre e l'indice. Il resto sta nelle 
   solo pulsantino e riquadro "è uscito" della card): per ora card e pagine solo in Notte, Opaco, Quaderno, Fosforo e
   Ipogeo; Vetro usa la versione di Notte con i suoi token. È lavoro aperto: va fatto quando arrivano i suoi mockup. Il Pixy
   sul desktop (la finestra `pixy`) è già in tutti e 6 i temi.
+  Lo stesso vale per il **Carrello in Ipogeo**: usa le forme di Notte coi suoi token, finché non c'è il mockup.
 - SQL solo nei `*Repository.ts`; migrazioni solo aggiunte in fondo, mai modificare una migrazione rilasciata.
 - Un widget non importa un altro widget; `social` non importa i widget; la rete dei Gruppi passa solo da `core/cloud/`.
 - Git: si lavora su `dev`, PR verso `main`.

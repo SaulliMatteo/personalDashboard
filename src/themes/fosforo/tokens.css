@@ -641,3 +641,8 @@
   --preview-fosforo-giorno-border: 1px solid rgba(70, 24, 28, 0.2);
   --preview-fosforo-giorno-radius: 4px;
 }
+
+/* Carrello: foto in bianco e nero, come il display */
+:root[data-theme="fosforo"] {
+  --cart-pic: grayscale(1) contrast(1.1) brightness(0.92);
+}

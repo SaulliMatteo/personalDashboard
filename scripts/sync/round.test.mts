@@ -13,6 +13,7 @@ import { syncRound, type ServerRecord, type SyncServer } from "../../src/core/sy
 import { isNewer, type SyncRecord } from "../../src/core/sync/engine/records";
 import { specOf, type SyncKind } from "../../src/core/sync/tables";
 import { chooseReplace, SYNC_KINDS } from "../../src/core/sync/syncSetup";
+import { CartRepository } from "../../src/widgets/cart/data/cartRepository";
 import { PlanRepository } from "../../src/widgets/calendar/data/planRepository";
 
 let passed = 0;
@@ -877,6 +878,166 @@ await test("Piano: la sessione fissata su un dispositivo vince sulla ridistribuz
   await phoneRepo.reconcileAll(0);
   assert.deepEqual(slot1(phone), [{ start_at: moved, plan_pinned: 1 }]);
   assert.ok(id > 0);
+});
+
+// ---------------------------------------------------------------- Carrello
+
+const cartOf = (d: Device) => new CartRepository(adapter(d.db));
+const CHI = { id: "0f8fad5b-d9cb-469f-a165-70867728950e", name: "Per chi", type: "testo" as const };
+const IMG = (s: string) => `data:image/jpeg;base64,${s}`;
+const thing = (cartId: number | null, name = "Cuffie") => ({ cartId, name, priceCents: 21900, currency: "EUR" as const, shop: "Amazon", url: "https://www.amazon.it/dp/B0ABCDEFGH", requestId: `r-${name}`, values: { [CHI.id]: "Papà" } });
+
+/** Come lo vede l'utente: carrello, prezzo, campi e foto, senza id locali. */
+async function readCart(d: Device) {
+  const repo = cartOf(d);
+  const carts = await repo.listCarts();
+  const items = await repo.listItems();
+  return {
+    carts: carts.map((c) => [c.name, c.color, c.fields]),
+    items: await Promise.all(items.map(async (i) => [i.name, carts.find((c) => c.id === i.cartId)?.name ?? null, i.priceCents, i.values, i.boughtAt, await repo.getPhoto(i.id)])),
+  };
+}
+
+/** Un carrello con un prodotto e la foto sul PC, arrivati sul telefono (dove gli id locali sono diversi). */
+async function cartOnBoth() {
+  const { server, pc, phone } = pair();
+  phone.sql(`INSERT INTO carts (id, name, color, created_at) VALUES (41, 'Del telefono', 'tinta4', 5)`);
+  const cart = await cartOf(pc).createCart({ name: "Regali", color: "tinta2", fields: [CHI] }, 1);
+  const item = await cartOf(pc).createItem(thing(cart), 10);
+  await cartOf(pc).setPhoto(item, IMG("PC"), 11);
+  await pc.repo.enqueueAll(ALL_TABLES, 1);
+  await phone.repo.enqueueAll(ALL_TABLES, 0);
+  await pc.round(false, ALL);
+  await phone.round(true, ALL);
+  await pc.round(false, ALL);
+  const find = async (d: Device, name = "Cuffie") => (await cartOf(d).listItems()).find((i) => i.name === name)!;
+  return { server, pc, phone, cart, find };
+}
+
+await test("Carrello: carrelli, campi, prodotti e foto arrivano uguali, anche con id locali diversi", async () => {
+  const { server, pc, phone, find } = await cartOnBoth();
+  const seen = await readCart(phone);
+  assert.deepEqual(seen.items, [["Cuffie", "Regali", 21900, { [CHI.id]: "Papà" }, null, IMG("PC")]]);
+  assert.deepEqual((await readCart(pc)).items, seen.items);
+  assert.equal((await cartOf(pc).listCarts()).length, 2);
+  assert.notEqual((await find(phone)).cartId, (await find(pc)).cartId);
+  // al cloud non vanno né id locali né l'id della richiesta del browser
+  const sent = server.ofKind("cart_item")[0].data!;
+  assert.ok(!("request_id" in sent) && !("id" in sent) && typeof sent.cart_id === "string");
+  assert.equal(phone.all<{ request_id: string | null }>(`SELECT request_id FROM cart_items`)[0].request_id, null);
+  assert.equal(phone.outboxCount() + pc.outboxCount(), 0);
+});
+
+await test("Carrello: prezzo cambiato qui e comprato là; la foto non riparte se non cambia", async () => {
+  const { server, pc, phone, find } = await cartOnBoth();
+  const photoSeq = server.ofKind("cart_photo")[0].seq;
+  await cartOf(pc).updateItem((await find(pc)).id, { priceCents: 18900, priceReadAt: 50 }, 50);
+  await pc.round(false, ALL);
+  await phone.round(false, ALL);
+  await sleep(5);
+  await cartOf(phone).updateItem((await find(phone)).id, { boughtAt: 60 }, 60);
+  await phone.round(false, ALL);
+  await pc.round(false, ALL);
+  const got = await find(pc);
+  assert.deepEqual([got.priceCents, got.boughtAt], [18900, 60]);
+  assert.equal(server.ofKind("cart_photo")[0].seq, photoSeq);
+  // l'id della richiesta resta sul PC anche dopo una modifica arrivata: il ponte riconosce ancora il doppione
+  assert.equal(await cartOf(pc).createItem(thing(null), 99), got.id);
+});
+
+await test("Carrello: eliminato sul PC mentre il telefono, offline, ci aggiunge un prodotto", async () => {
+  const { pc, phone, cart, find } = await cartOnBoth();
+  await cartOf(phone).createItem(thing((await find(phone)).cartId, "Libro"), 100);
+  await sleep(5);
+  await cartOf(pc).deleteCart(cart, 101);
+  await pc.round(false, ALL);
+  await phone.round(false, ALL);
+  await pc.round(false, ALL);
+  for (const d of [pc, phone]) {
+    const { carts, items } = await readCart(d);
+    assert.deepEqual(carts.map((c) => c[0]), ["Del telefono"]);
+    assert.deepEqual(items.map((i) => [i[0], i[1]]).sort(), [["Cuffie", null], ["Libro", null]]);
+  }
+});
+
+await test("Carrello: foto cambiata, tolta, e prodotto cancellato altrove senza foto orfane", async () => {
+  const { server, pc, phone, find } = await cartOnBoth();
+  await cartOf(phone).setPhoto((await find(phone)).id, IMG("TEL"), 200);
+  await phone.round(false, ALL);
+  await pc.round(false, ALL);
+  assert.equal(await cartOf(pc).getPhoto((await find(pc)).id), IMG("TEL"));
+  assert.equal(server.ofKind("cart_photo").length, 1, "la stessa foto cambiata, non una in più");
+  // il telefono cambia la foto offline di un prodotto che il PC intanto cancella
+  await cartOf(phone).setPhoto((await find(phone)).id, IMG("TARDI"), 300);
+  await sleep(5);
+  await cartOf(pc).deleteItem((await find(pc)).id);
+  await pc.round(false, ALL);
+  const r = await phone.round(false, ALL);
+  assert.ok(r.deleted.has("cart_item"));
+  await cartOf(phone).pruneOrphanPhotos();
+  for (let k = 0; k < 5; k++) {
+    await phone.round(false, ALL);
+    await pc.round(false, ALL);
+  }
+  for (const d of [pc, phone]) {
+    assert.equal(d.all(`SELECT * FROM cart_items`).length, 0);
+    assert.equal(d.all(`SELECT * FROM cart_photos`).length, 0);
+    assert.equal(d.outboxCount(), 0);
+  }
+});
+
+await test("Carrello: due foto messe offline sullo stesso prodotto, vince l'ultima e scegliendone un'altra ne resta una", async () => {
+  const { server, pc, phone } = pair();
+  const id = await cartOf(pc).createItem(thing(null), 10);
+  await pc.repo.enqueueAll(ALL_TABLES, 1);
+  await pc.round(false, ALL);
+  await phone.round(false, ALL);
+  const there = (await cartOf(phone).listItems())[0].id;
+  await cartOf(pc).setPhoto(id, IMG("A"), 20);
+  await cartOf(phone).setPhoto(there, IMG("B"), 30);
+  for (const d of [pc, phone, pc]) await d.round(false, ALL);
+  assert.deepEqual([await cartOf(pc).getPhoto(id), await cartOf(phone).getPhoto(there)], [IMG("B"), IMG("B")]);
+  await cartOf(pc).setPhoto(id, IMG("C"), 40);
+  for (const d of [pc, phone]) await d.round(false, ALL);
+  assert.equal(phone.all(`SELECT * FROM cart_photos`).length, 1);
+  assert.equal(server.ofKind("cart_photo").filter((r) => !r.deleted).length, 1);
+});
+
+await test("Carrello: due 'Regali' fatti a mano restano due, coi loro valori; la stessa copia non si duplica", async () => {
+  const { pc, phone } = pair();
+  for (const [d, at, field] of [[pc, 1, "campo-pc"], [phone, 2, "campo-tel"]] as const) {
+    const c = await cartOf(d).createCart({ name: "Regali", color: "tinta1", fields: [{ id: field, name: "Per chi", type: "testo" }] }, at);
+    await cartOf(d).createItem({ ...thing(c, field), values: { [field]: "Marta" } }, at);
+  }
+  // questo invece c'è uguale su tutti e due (es. un database copiato)
+  for (const d of [pc, phone]) await cartOf(d).createCart({ name: "Copia", color: "tinta3", fields: [] }, 77);
+  await pc.repo.enqueueAll(ALL_TABLES, 1);
+  await phone.repo.enqueueAll(ALL_TABLES, 0);
+  for (const [d, adopt] of [[pc, false], [phone, true], [pc, false]] as const) await d.round(adopt, ALL);
+  for (const d of [pc, phone]) {
+    const { carts, items } = await readCart(d);
+    assert.deepEqual(carts.map((c) => c[0]).sort(), ["Copia", "Regali", "Regali"]);
+    assert.deepEqual(items.map((i) => i[3]).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))), [{ "campo-pc": "Marta" }, { "campo-tel": "Marta" }]);
+  }
+});
+
+await test("un invio pesante si divide in blocchi, senza perdere né ripetere niente", async () => {
+  const { server, pc } = pair();
+  for (let k = 0; k < 7; k++) await cartOf(pc).setPhoto(await cartOf(pc).createItem(thing(null, `P${k}`), k + 1), IMG("x".repeat(1000)), k + 1);
+  await pc.repo.enqueueAll(ALL_TABLES, 1);
+  const wire = server.forDevice(PC);
+  const sizes: number[] = [];
+  const r = await syncRound(pc.repo, { ...wire, push: (records) => (sizes.push(JSON.stringify(records).length), wire.push(records)) }, {
+    deviceId: PC, clockOffset: 0, kinds: ALL, adopt: false, cursorKey: "c", pendingKey: "p", maxBatchBytes: 2500,
+  });
+  assert.equal(r.pushed, 14);
+  assert.equal(server.ofKind("cart_photo").length, 7);
+  assert.ok(sizes.length > 2 && sizes.every((s) => s < 6000), String(sizes));
+  assert.equal(pc.outboxCount(), 0);
+  // un elemento più pesante del blocco passa da solo
+  await cartOf(pc).setPhoto(1, IMG("y".repeat(5000)), 50);
+  const big = await syncRound(pc.repo, wire, { deviceId: PC, clockOffset: 0, kinds: ALL, adopt: false, cursorKey: "c", pendingKey: "p", maxBatchBytes: 2500 });
+  assert.equal(big.pushed, 1);
 });
 
 console.log(`OK: ${passed} prove superate`);

@@ -92,6 +92,12 @@ test("le colonne del singolo dispositivo non viaggiano", () => {
   assert.equal(isSyncedSetting("userName"), true);
 });
 
+test("Carrello: l'id della richiesta del browser e le scelte del dispositivo non viaggiano", () => {
+  assert.ok(!specOf("cart_item").columns.includes("request_id"));
+  assert.equal(isSyncedSetting("cartWidgetCartId"), false);
+  assert.equal(isSyncedSetting("cartBridgeEnabled"), false);
+});
+
 // ---------------------------------------------------------------- push
 
 test("riferimenti: id locale -> id globale -> id locale dell'altro dispositivo", () => {

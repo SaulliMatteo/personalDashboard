@@ -103,7 +103,7 @@ export const DEFAULT_CATEGORIES: readonly CategoryConfig[] = [
 ];
 
 /**
- * Regole di partenza (migrazione 39). Strette apposta: le pubblicità dicono "spedizione gratuita", "pagamento sicuro",
+ * Regole di partenza (migrazione 42). Strette apposta: le pubblicità dicono "spedizione gratuita", "pagamento sicuro",
  * "abbonati": quelle parole da sole non bastano. Fra i mittenti dei pacchi solo i corrieri (i negozi mandano anche
  * pubblicità: le loro email di spedizione le trovano le parole).
  */

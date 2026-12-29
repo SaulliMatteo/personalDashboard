@@ -934,8 +934,100 @@ export const MIGRATIONS: Migration[] = [
   },
   {
     version: 39,
+    description: "Notes: indice delle frasi collegabili (collegamenti @ a una frase)",
+    statements: [
+      // Indice delle frasi collegabili (<span data-anchor>, widgets/notes/lib/anchors.ts) per il menu "@" e le
+      // etichette: si ricalcola a ogni salvataggio della pagina dal suo HTML, come note_bookmarks. Non va col sync
+      // (lo rifà ogni dispositivo dalle pagine arrivate). Niente FK, come le altre tabelle delle Note.
+      `CREATE TABLE IF NOT EXISTS note_anchors (
+         id TEXT PRIMARY KEY,
+         note_id INTEGER NOT NULL,
+         page_id INTEGER NOT NULL,
+         text TEXT NOT NULL,
+         position INTEGER NOT NULL
+       )`,
+      `CREATE INDEX IF NOT EXISTS idx_note_anchors_note ON note_anchors(note_id)`,
+      `CREATE INDEX IF NOT EXISTS idx_note_anchors_page ON note_anchors(page_id)`,
+    ],
+  },
+  {
+    version: 40,
+    description: "Carrello: carrelli con campi personalizzati, prodotti da comprare e foto",
+    statements: [
+      // Carrelli (widgets/cart/). color: nome del colore ('tinta1'…'tinta4'), mai un esadecimale: quello vero è un token
+      // del tema. fields: JSON [{id uuid, name, type, options?}].
+      `CREATE TABLE IF NOT EXISTS carts (
+         id INTEGER PRIMARY KEY AUTOINCREMENT,
+         name TEXT NOT NULL,
+         color TEXT NOT NULL,
+         position INTEGER NOT NULL DEFAULT 0,
+         created_at INTEGER NOT NULL,
+         fields TEXT NOT NULL DEFAULT '[]'
+       )`,
+      // Prodotti. cart_id NULL = "Senza carrello" (niente FK, come le altre tabelle: la pulizia la fa cartRepository.ts).
+      // Prezzi in centesimi interi, NULL = manca. price_cents è l'ultimo conosciuto, saved_price_cents quello di partenza
+      // con cui si confronta. field_values: JSON {id del campo: testo}, anche di campi di altri carrelli (nascosti).
+      // request_id: uuid della richiesta dell'estensione, per non salvarla due volte. L'indice è unico, quindi la colonna
+      // NON deve andare col sync: un vincolo violato al pull fermerebbe tutto il giro.
+      `CREATE TABLE IF NOT EXISTS cart_items (
+         id INTEGER PRIMARY KEY AUTOINCREMENT,
+         cart_id INTEGER,
+         name TEXT NOT NULL,
+         price_cents INTEGER,
+         currency TEXT NOT NULL DEFAULT 'EUR',
+         shop TEXT NOT NULL DEFAULT '',
+         url TEXT NOT NULL DEFAULT '',
+         quantity INTEGER NOT NULL DEFAULT 1,
+         priority TEXT NOT NULL DEFAULT 'media',
+         note TEXT NOT NULL DEFAULT '',
+         field_values TEXT NOT NULL DEFAULT '{}',
+         saved_at INTEGER NOT NULL,
+         bought_at INTEGER,
+         saved_price_cents INTEGER,
+         saved_price_at INTEGER,
+         price_read_at INTEGER,
+         request_id TEXT,
+         updated_at INTEGER NOT NULL
+       )`,
+      `CREATE INDEX IF NOT EXISTS idx_cart_items_cart ON cart_items(cart_id)`,
+      `CREATE UNIQUE INDEX IF NOT EXISTS idx_cart_items_request ON cart_items(request_id)`,
+      // Foto a parte, così gli elenchi non le caricano: JPEG già ridotto (480 px, 150 KB) come data URL.
+      `CREATE TABLE IF NOT EXISTS cart_photos (
+         id INTEGER PRIMARY KEY AUTOINCREMENT,
+         item_id INTEGER NOT NULL,
+         data TEXT NOT NULL,
+         updated_at INTEGER NOT NULL
+       )`,
+      `CREATE INDEX IF NOT EXISTS idx_cart_photos_item ON cart_photos(item_id)`,
+    ],
+  },
+  {
+    version: 41,
+    description: "Carrello: sync tra i propri dispositivi",
+    statements: [
+      // Trigger del sync per le tabelle della 40 (core/sync/tables.ts). cart_items.request_id resta fuori di proposito:
+      // ha un indice unico e serve solo al ponte di questo computer.
+      ...syncTracking("carts", "id", ["name", "color", "position", "created_at", "fields"]),
+      ...syncTracking("cart_items", "id", ["cart_id", "name", "price_cents", "currency", "shop", "url", "quantity", "priority", "note", "field_values", "saved_at", "bought_at", "saved_price_cents", "saved_price_at", "price_read_at", "updated_at"]),
+      ...syncTracking("cart_photos", "id", ["item_id", "data", "updated_at"]),
+    ],
+  },
+  {
+    version: 42,
     description: "In arrivo: caselle email, email scaricate e regole delle importanti (solo su questo dispositivo)",
     statements: [
+      // Nata come 39 e spostata: la 39 pubblicata con la 1.0.18 è l'indice delle frasi. Un database che aveva già la vecchia
+      // 39 (email) ha saltato quell'indice, quindi qui si ricrea. Tutto è "se non esiste": chi ha già email e frasi non perde
+      // niente.
+      `CREATE TABLE IF NOT EXISTS note_anchors (
+         id TEXT PRIMARY KEY,
+         note_id INTEGER NOT NULL,
+         page_id INTEGER NOT NULL,
+         text TEXT NOT NULL,
+         position INTEGER NOT NULL
+       )`,
+      `CREATE INDEX IF NOT EXISTS idx_note_anchors_note ON note_anchors(note_id)`,
+      `CREATE INDEX IF NOT EXISTS idx_note_anchors_page ON note_anchors(page_id)`,
       // Tabelle SOLO LOCALI: mai in core/sync/tables.ts (le email restano sul computer che le scarica). La password o
       // l'accesso di una casella non stanno qui ma nel portachiavi (voce `posta_<id>`, src-tauri/src/mail/).
       // uid_validity NULL = casella mai scaricata; last_uid = ultimo UID visto nella Posta in arrivo; error = codice
@@ -992,7 +1084,8 @@ export const MIGRATIONS: Migration[] = [
         UNIQUE(category, kind, value)
       )`,
       // Regole di partenza (le stesse di DEFAULT_RULES in core/mail/rules.ts): strette apposta contro le pubblicità.
-      `INSERT OR IGNORE INTO mail_rules (category, kind, value) VALUES
+      // Solo se non ce ne sono: chi viene dalla vecchia 39 può averne cancellate, e non devono tornare.
+      `INSERT OR IGNORE INTO mail_rules (category, kind, value) SELECT * FROM (VALUES
          ('pacco', 'from', 'poste italiane'),
          ('pacco', 'from', 'posteitaliane'),
          ('pacco', 'from', 'brt'),
@@ -1038,7 +1131,7 @@ export const MIGRATIONS: Migration[] = [
          ('esame', 'word', 'prova orale'),
          ('esame', 'word', 'esito'),
          ('esame', 'word', 'voto'),
-         ('esame', 'word', 'prenotazione')`,
+         ('esame', 'word', 'prenotazione')) WHERE NOT EXISTS (SELECT 1 FROM mail_rules)`,
     ],
   },
 ];

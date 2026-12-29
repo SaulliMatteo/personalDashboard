@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "Carrello della dashboard",
+  "description": "Aggiunge al Carrello della Personal Dashboard il prodotto della pagina che stai guardando.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEApLTUHkqVh1ces8GH9vr29C0ncIGBIPHOGWoDkBtUfuzaHOPx3iKrdtAPd9Bq16rrDNkBqf2eaBT47LF/RysZhbI1jUjkL6QxXaTUATzW+xY+Ex/KBtJnb/Znwozqd3uYKHNeVKuZnN2cWNC1cYELkeVDrF1GmXCOnl+bWX/ClJMe6I7eWEI4Ido8JnveUc2+dO8vJ9SvQm1xx09AVChgve8hFbUFYnUsvMtO72Typ9T05ChP4cfZQOvmG1/xQ3tSblZHFsU1Lt+4G2wnIwK8szAhLQpoN1/1Dn/vYctOfgCN2eMFm+DMwY9yFKXIpduj3S1iWcDpKhFWRtP+ogPibwIDAQAB",
+  "minimum_chrome_version": "122",
+  "icons": {
+    "16": "icone/16.png",
+    "32": "icone/32.png",
+    "48": "icone/48.png",
+    "128": "icone/128.png"
+  },
+  "action": {
+    "default_title": "Aggiungi al Carrello",
+    "default_popup": "finestra/index.html"
+  },
+  "background": {
+    "service_worker": "sfondo.js",
+    "type": "module"
+  },
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:47615/*",
+    "http://127.0.0.1:41873/*",
+    "http://127.0.0.1:38291/*",
+    "http://127.0.0.1:29417/*",
+    "http://127.0.0.1:23659/*"
+  ],
+  "content_security_policy": {
+    "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https: data: http://127.0.0.1:47615 http://127.0.0.1:41873 http://127.0.0.1:38291 http://127.0.0.1:29417 http://127.0.0.1:23659; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+  }
+}

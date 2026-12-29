@@ -49,6 +49,22 @@ fn target(app: &tauri::AppHandle) -> Result<tauri::AppHandle, String> {
     Ok(app.clone())
 }
 
+/// Le stesse voci per gli altri moduli Rust (l'impronta del token del ponte del Carrello, `cart_bridge/`).
+#[cfg(any(windows, target_os = "macos"))]
+pub(crate) fn read(app: &tauri::AppHandle, key: &str) -> Result<Option<String>, String> {
+    imp::get(&target(app)?, key)
+}
+
+#[cfg(any(windows, target_os = "macos"))]
+pub(crate) fn write(app: &tauri::AppHandle, key: &str, value: &str) -> Result<(), String> {
+    imp::set(&target(app)?, key, value)
+}
+
+#[cfg(any(windows, target_os = "macos"))]
+pub(crate) fn delete(app: &tauri::AppHandle, key: &str) -> Result<(), String> {
+    imp::remove(&target(app)?, key)
+}
+
 #[tauri::command]
 pub async fn secure_store_get(app: tauri::AppHandle, key: String) -> Result<Option<String>, String> {
     if !valid_key(&key) {

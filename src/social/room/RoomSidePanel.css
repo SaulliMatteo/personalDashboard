@@ -325,7 +325,9 @@
   border: var(--modal-border);
   border-bottom: 0;
   border-radius: var(--radius-panel) var(--radius-panel) 0 0;
-  background: var(--modal-bg);
+  background: var(--glass-pop-bg);
+  backdrop-filter: var(--glass-pop-filter);
+  -webkit-backdrop-filter: var(--glass-pop-filter);
   box-shadow: 0 -10px 30px color-mix(in srgb, var(--text-primary) 18%, transparent);
 }
 

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { touchDevice } from "../cloud/accountApi";
 import { measureClockOffset } from "../cloud/clock";
 import { toCloudError } from "../cloud/errors";
-import { hasCloudRecords, pullRecords, pushRecords, SYNC_BATCH, SYNC_RECORD_MAX_BYTES } from "../cloud/syncApi";
+import { hasCloudRecords, pullRecords, pushRecords, SYNC_BATCH, SYNC_BATCH_MAX_BYTES, SYNC_RECORD_MAX_BYTES } from "../cloud/syncApi";
 import { useCloud } from "../cloud/useCloud";
 import { getDeviceId } from "../db";
 import { useSettings } from "../settings/useSettings";
@@ -85,6 +85,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
           pendingKey: keys.pending,
           batch: SYNC_BATCH,
           maxRecordBytes: SYNC_RECORD_MAX_BYTES,
+          maxBatchBytes: SYNC_BATCH_MAX_BYTES,
           onSkipped: (kind, reason) => console.warn(`Sync: elemento non sincronizzato (${kind}, ${reason})`),
         });
         if (setup.adopt) await finishAdopt(repo, user);

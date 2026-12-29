@@ -4,7 +4,7 @@ import { isMailErrorCode, type FetchedMail, type MailAttachment, type MailErrorC
 import { isMailCategory, type CategoryConfig, type MailCategory, type MailRule, type RuleKind, type RuleMode } from "./rules";
 
 /**
- * SQL di In arrivo (migrazione 39: `mail_accounts`, `mail_messages`, `mail_categories`, `mail_rules`). Tabelle solo
+ * SQL di In arrivo (migrazione 42: `mail_accounts`, `mail_messages`, `mail_categories`, `mail_rules`). Tabelle solo
  * locali, mai nel sync. Lo usa solo `core/mail/mailStore.ts`.
  */
 

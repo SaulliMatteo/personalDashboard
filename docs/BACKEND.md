@@ -76,6 +76,19 @@ crea la finestra `main`.
   Solo Gmail: l'accesso Microsoft (OAuth XOAUTH2) è stato tolto perché UniPG non lascia registrare app agli studenti
   (2026-12-22); la posta UniPG arriva inoltrata a un Gmail dalle impostazioni di Outlook, e la regola Esame la
   riconosce dal mittente `unipg.it`.
+- **Ponte del Carrello** (`src/cart_bridge/`: `mod.rs` comandi ed eventi, `server.rs` HTTP, `auth.rs` codice e token,
+  `validate.rs` contenuti; Windows e macOS, altrove i comandi dicono "non supportato"): server HTTP scritto a mano con
+  `httparse` e thread normali, solo `127.0.0.1`, una richiesta per connessione. Non è il server di File Transfer e non
+  tocca il DB: manda `cart-bridge:request` alla finestra principale e aspetta `cart_bridge_reply` (8 s). Cinque porte
+  fisse (`PORTS`), **lontane tra loro** perché Windows può riservare blocchi vicini, provate dall'ultima riuscita: sono
+  anche nell'estensione, non si cambiano. `accept` è bloccante: lo ferma una connessione a sé stesso (`Drop` di
+  `Server`). Si ferma in `shutdown` (chiusura, `RunEvent::Exit`, `updater_prepare_install`); con l'app nella tray resta
+  acceso. Test: `cargo test --lib cart_bridge`.
+- **Estensione del browser nell'installer** (`src/cart_bridge/extension.rs`): `npm run estensione` la copia in
+  `src-tauri/estensione/` (nel repo c'è solo il segnaposto `LEGGIMI.txt`, senza cui `resources` farebbe fallire anche
+  `cargo check`); `beforeBuildCommand` la costruisce a ogni build desktop. `cart_extension_open` la copia in
+  `<dati dell'app>/estensione/Estensione Carrello` e la mostra: il browser rilegge quella cartella a ogni avvio, quindi il
+  percorso non deve cambiare. All'avvio dell'app si rinnova da sola se c'era già ed è di un'altra versione.
 - **Icona vicino all'orologio** (`src/app_tray.rs`, feature `tray-icon` di tauri): menu Apri / tempo di oggi / Esci.
   `CloseRequested` nasconde la finestra solo se il frontend ha acceso `closeToTray` (`app_set_close_to_tray`; finché
   non lo dice la X chiude come prima). **Uscita con salvataggio**: "Esci" manda `app:quitting`, il frontend finisce i
@@ -105,7 +118,7 @@ crea la finestra `main`.
 
 `core/updater/`, `src/updater.rs`. Su Windows `install` chiude il processo con `std::process::exit` senza
 `CloseRequested` né `RunEvent::Exit`: ciò che va fermato alla chiusura (server di File Transfer, campionatore del
-Monitor di sistema, registratore di Tempo allo schermo) va fermato anche in `updater_prepare_install`, chiamato prima di `install`; il riavvio su macOS
+Monitor di sistema, registratore di Tempo allo schermo, ponte del Carrello) va fermato anche in `updater_prepare_install`, chiamato prima di `install`; il riavvio su macOS
 (`relaunch`) passa invece da `RunEvent::Exit` in `src/lib.rs`. La chiave pubblica in `plugins.updater.pubkey` non si
 cambia più: le app installate accettano solo pacchetti firmati con la privata corrispondente (Secret
 `TAURI_SIGNING_PRIVATE_KEY`); persa quella, chi ha l'app deve reinstallarla a mano. Con `createUpdaterArtifacts`

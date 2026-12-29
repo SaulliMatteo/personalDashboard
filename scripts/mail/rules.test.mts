@@ -92,10 +92,10 @@ test("modo e regole dell'utente", () => {
   assert.equal(classify(mail({ fromName: "Palestra Fit", subject: "Rinnovo" }), rules, andAbbo), "abbo");
 });
 
-test("la migrazione 39 ha le stesse regole di partenza", () => {
-  const m39 = MIGRATIONS.find((m) => m.version === 39);
-  assert.ok(m39);
-  const insert = m39.statements.find((st) => st.includes("INSERT OR IGNORE INTO mail_rules"));
+test("la migrazione 42 ha le stesse regole di partenza", () => {
+  const mail = MIGRATIONS.find((m) => m.version === 42);
+  assert.ok(mail);
+  const insert = mail.statements.find((st) => st.includes("INSERT OR IGNORE INTO mail_rules"));
   assert.ok(insert);
   const rows = [...insert.matchAll(/\('(\w+)', '(\w+)', '([^']+)'\)/g)].map(([, category, kind, value]) => `${category}|${kind}|${value}`);
   assert.deepEqual(rows.sort(), DEFAULT_RULES.map((r) => `${r.category}|${r.kind}|${r.value}`).sort());

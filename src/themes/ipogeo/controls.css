@@ -122,7 +122,7 @@
 }
 
 /* Testi e campi che stanno direttamente sopra la città: un fondo pieno, come le linguette. */
-:root[data-theme="ipogeo"] :is(.cal-legend, .smp-interval, .stp-daynav > span, .companion-now, .dk-page-note, .plan-progress, .plan-page--empty > p) {
+:root[data-theme="ipogeo"] :is(.cal-legend, .smp-interval, .stp-daynav > span, .companion-now, .dk-page-note, .plan-progress, .plan-page--empty > p, .cart-chip--new) {
   padding: 5px 12px;
   border-radius: var(--shape-item);
   background: var(--bg-card);

@@ -18,7 +18,9 @@
   max-width: calc(100vw - 32px);
   box-sizing: border-box;
   padding: 20px;
-  background: var(--modal-bg);
+  background: var(--glass-pop-bg);
+  backdrop-filter: var(--glass-pop-filter);
+  -webkit-backdrop-filter: var(--glass-pop-filter);
   border: var(--modal-border);
   border-radius: 18px;
   box-shadow: var(--shadow-pop);

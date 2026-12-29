@@ -165,6 +165,71 @@
   background: var(--border-subtle);
 }
 
+/* Un gruppo della barra (lib/toolbarConfig.ts): il nome sopra, i comandi sotto. */
+.nq-tgroup {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* Il nome non allarga il gruppo: prende la larghezza dei comandi e, se non ci sta, finisce con "…". */
+.nq-tgroup-label {
+  width: 0;
+  min-width: 100%;
+  padding: 0 4px;
+  box-sizing: border-box;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: max(10px, var(--fs-min));
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.3;
+  color: var(--text-muted);
+  user-select: none;
+}
+
+.nq-tgroup-items {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+}
+
+/* Il separatore accompagna i comandi, sotto i nomi. */
+.nq-toolbar > .nq-tsep {
+  align-self: flex-end;
+  margin-bottom: 6px;
+}
+
+:root[data-theme="opaco"] .nq-tgroup-items {
+  gap: 6px;
+}
+
+:root[data-theme="quaderno"] .nq-tgroup-items {
+  gap: 4px;
+}
+
+:root[data-theme="quaderno"] .nq-tgroup-label {
+  font-family: var(--font-title);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--accent);
+}
+
+:root[data-theme="fosforo"] .nq-tgroup-items {
+  gap: 5px;
+}
+
+:root[data-theme="fosforo"] .nq-tgroup-label {
+  font-family: var(--font-title);
+  letter-spacing: 0.14em;
+}
+
 .nq-tsel {
   height: 32px;
   max-width: 150px;
@@ -304,43 +369,6 @@
   height: 32px;
   opacity: 0;
   cursor: pointer;
-}
-
-/* ---------- Allegati ---------- */
-
-.nq-attachments {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: -4px 22px 12px;
-}
-
-.nq-attach {
-  display: inline-flex;
-  align-items: center;
-  border-radius: var(--shape-item);
-  background: var(--surface-2);
-  font-size: max(12px, var(--fs-min));
-}
-
-.nq-attach button {
-  all: unset;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 9px;
-  color: var(--text-secondary);
-  cursor: pointer;
-}
-
-.nq-attach button:hover,
-.nq-attach button:focus-visible {
-  color: var(--text-primary);
-}
-
-.nq-attach em {
-  font-style: normal;
-  color: var(--text-muted);
 }
 
 /* ---------- Area della pagina ---------- */
@@ -2146,6 +2174,182 @@
   }
 }
 
+/*
+ * Frasi collegabili (lib/anchors.ts): nessun segno fisso, solo un fondo leggero al passaggio del mouse; si
+ * illuminano quando le raggiunge un collegamento @ o appena create.
+ */
+.nq-doc span[data-anchor] {
+  border-radius: 3px;
+  transition: background-color 0.2s ease;
+}
+
+.nq-doc span[data-anchor]:hover {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.nq-doc span[data-anchor][data-anchor-flash] {
+  animation: nq-anchor-flash 1.8s ease-out;
+}
+
+@keyframes nq-anchor-flash {
+  0%,
+  40% {
+    background: color-mix(in srgb, var(--accent) 32%, transparent);
+    box-shadow: 0 0 0 0.15em color-mix(in srgb, var(--accent) 32%, transparent);
+  }
+  100% {
+    background: transparent;
+    box-shadow: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nq-doc span[data-anchor][data-anchor-flash] {
+    animation: none;
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+/* Collegamenti @ a una nota e a una frase: pezzi unici nel testo, come i riferimenti alle righe. */
+.nq-doc [data-ref-note],
+.nq-doc [data-ref-anchor] {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0 0.45em;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+  line-height: 1.35;
+  vertical-align: baseline;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: all;
+}
+
+.nq-doc [data-ref-note]::before {
+  content: "@";
+  margin-right: 0.1em;
+  opacity: 0.6;
+}
+
+/* La frase: tra virgolette, in corsivo, con il fondo più leggero. */
+.nq-doc [data-ref-anchor] {
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  font-weight: 500;
+  font-style: italic;
+}
+
+.nq-doc [data-ref-anchor]::before {
+  content: "@\201C";
+  margin-right: 0.05em;
+  opacity: 0.6;
+  font-style: normal;
+}
+
+.nq-doc [data-ref-anchor]::after {
+  content: "\201D";
+  margin-left: 0.05em;
+  opacity: 0.6;
+  font-style: normal;
+}
+
+.nq-doc [data-ref-note]:focus-visible,
+.nq-doc [data-ref-anchor]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Nota nel cestino: tratteggio sotto; nota o frase che non c'è più: barrato e spento. */
+.nq-doc [data-ref-note][data-trashed],
+.nq-doc [data-ref-anchor][data-trashed] {
+  text-decoration: underline dashed;
+  text-underline-offset: 0.2em;
+  opacity: 0.75;
+}
+
+.nq-doc [data-ref-note][data-missing],
+.nq-doc [data-ref-anchor][data-missing] {
+  background: color-mix(in srgb, var(--note-page-ink) 8%, transparent);
+  color: color-mix(in srgb, var(--note-page-ink) 55%, transparent);
+  text-decoration: line-through;
+}
+
+.nq-doc [data-ref-anchor][data-missing]::after {
+  content: "\201D  non più presente";
+  font-style: normal;
+  font-weight: 400;
+}
+
+/* Forme per tema, come i riferimenti alle righe (collections/CollectionView.css). */
+:root[data-theme="quaderno"] .nq-doc [data-ref-note],
+:root[data-theme="quaderno"] .nq-doc [data-ref-anchor] {
+  border-radius: 3px;
+}
+
+:root[data-theme="fosforo"] .nq-doc [data-ref-note],
+:root[data-theme="fosforo"] .nq-doc [data-ref-anchor] {
+  border: 1px solid var(--border-subtle);
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+}
+
+:root[data-theme="fosforo"] .nq-doc [data-ref-anchor] {
+  border-style: dashed;
+}
+
+:root[data-theme="fosforo"] .nq-doc span[data-anchor]:hover {
+  background: transparent;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+}
+
+:root[data-theme="vetro"] .nq-doc [data-ref-note],
+:root[data-theme="vetro"] .nq-doc [data-ref-anchor] {
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+/* Ipogeo: a riposo nessun segno, al passaggio la frase si accende piano con un filo di luce sotto. */
+:root[data-theme="ipogeo"] .nq-doc span[data-anchor] {
+  transition: background-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+:root[data-theme="ipogeo"] .nq-doc span[data-anchor]:hover {
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  box-shadow: 0 2px 0 var(--accent);
+}
+
+:root[data-theme="ipogeo"] .nq-doc [data-ref-note],
+:root[data-theme="ipogeo"] .nq-doc [data-ref-anchor] {
+  border: 1.5px solid var(--accent);
+  border-radius: var(--shape-item);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  vertical-align: -0.35em;
+  color: inherit;
+}
+
+:root[data-theme="ipogeo"] .nq-doc [data-ref-anchor] {
+  border-style: none none solid;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+:root[data-theme="ipogeo"] .nq-doc [data-ref-note][data-trashed],
+:root[data-theme="ipogeo"] .nq-doc [data-ref-anchor][data-trashed] {
+  border-style: dashed;
+  background: none;
+}
+
+:root[data-theme="ipogeo"] .nq-doc [data-ref-note][data-missing],
+:root[data-theme="ipogeo"] .nq-doc [data-ref-anchor][data-missing] {
+  border-color: color-mix(in srgb, var(--note-page-ink) 35%, transparent);
+  background: none;
+  color: color-mix(in srgb, var(--note-page-ink) 65%, transparent);
+}
+
 /* Strumento "segno" della scrittura a mano. */
 .nq-ink.is-pin {
   cursor: copy;
@@ -2262,6 +2466,28 @@
 
 @media (prefers-reduced-motion: reduce) {
   .nq-doc span[data-pdf][data-bm-flash] {
+    animation: none;
+    outline: 2px solid var(--accent);
+  }
+}
+
+/* Blocco raggiunto con "Mostra nella nota" dal pop-up degli allegati. */
+.nq-doc [data-block][data-att-flash] {
+  animation: nq-att-flash 1.6s ease-out;
+}
+
+@keyframes nq-att-flash {
+  0%,
+  35% {
+    box-shadow: 0 0 0 0.4em color-mix(in srgb, var(--accent) 40%, transparent);
+  }
+  100% {
+    box-shadow: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nq-doc [data-block][data-att-flash] {
     animation: none;
     outline: 2px solid var(--accent);
   }
@@ -2598,32 +2824,6 @@
   font-size: 14px;
 }
 
-.nq-ph-attachments {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.nq-ph-attachments .nq-attach {
-  display: flex;
-  min-width: 0;
-}
-
-.nq-ph-attachments .nq-attach button {
-  min-height: 44px;
-  padding: 0 12px;
-}
-
-.nq-ph-attachments .nq-attach button:first-child {
-  flex: 1;
-  min-width: 0;
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  line-height: 44px;
-}
-
 .nq-ph-thumbs {
   display: flex;
   gap: 8px;
@@ -2865,4 +3065,76 @@
 
 :root[data-compact] .nq-menu:not(.nq-menu--sheet, .nq-pdf-range) > button {
   min-height: 44px;
+}
+
+/* ==========================================================================
+   VETRO · colori e trasparenze del mockup (sezione Quaderno): foglio e barra di vetro smerigliato.
+   Le forme (raggi, misure) restano quelle comuni: la geometria della pagina non cambia.
+   ========================================================================== */
+
+/* Il foglio senza colore scelto è vetro (i colori della palette e quelli liberi restano pieni). */
+:root[data-theme="vetro"] .nq-editor .nq-paper:not([data-page-color]) {
+  /* Un po' più pieno del vetro delle card, per leggere bene sopra la foto. */
+  background: var(--note-page-pattern), color-mix(in srgb, var(--card-bg) 70%, var(--note-page-bg));
+  border: var(--card-border);
+  box-shadow: var(--card-shadow);
+}
+
+:root[data-theme="vetro"] .nq-tb:hover:not(:disabled),
+:root[data-theme="vetro"] .nq-tsel,
+:root[data-theme="vetro"] .nq-tsize,
+:root[data-theme="vetro"] .nq-agal-item,
+:root[data-theme="vetro"] .nq-agal-kinds,
+:root[data-theme="vetro"] .nq-link-pop {
+  background: var(--surface-2);
+  box-shadow: var(--card-inset);
+}
+
+:root[data-theme="vetro"] .nq-tb[aria-pressed="true"] {
+  background: var(--surface-3);
+  box-shadow: var(--card-inset);
+}
+
+:root[data-theme="vetro"] .nq-tsep {
+  background: var(--glass-line);
+}
+
+:root[data-theme="vetro"] .nq-pdot {
+  background: var(--surface-2);
+  border-color: var(--glass-line);
+}
+
+/* Menu della nota: vetro sopra la pagina. */
+:root[data-theme="vetro"] .nq-menu {
+  background: var(--glass-pop-bg);
+  backdrop-filter: var(--glass-pop-filter);
+  -webkit-backdrop-filter: var(--glass-pop-filter);
+}
+
+:root[data-theme="vetro"] .nq-menu-search {
+  background: var(--field-bg);
+  border: var(--field-border);
+}
+
+/* Barra con tutti i comandi nascosti (components/ToolbarSettings.tsx): resta il pulsante per riaverli. */
+.nq-tb-empty {
+  all: unset;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: var(--radius-item);
+  color: var(--text-secondary);
+  font-size: max(12.5px, var(--fs-min));
+  cursor: pointer;
+}
+
+.nq-tb-empty:hover {
+  background: var(--surface-2);
+}
+
+.nq-tb-empty:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }

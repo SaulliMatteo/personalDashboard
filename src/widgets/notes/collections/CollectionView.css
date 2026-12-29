@@ -256,3 +256,8 @@
   background: transparent;
   color: inherit;
 }
+
+/* Vetro: come i collegamenti a note e frasi (components/noteEditor.css). */
+:root[data-theme="vetro"] .nq-doc [data-ref-row] {
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+}

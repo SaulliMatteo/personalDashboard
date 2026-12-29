@@ -9,7 +9,7 @@ const GROUPS: ShortcutGroup[] = ["Modifica", "Testo", "Tabelle", "Navigazione", 
 const EXTRA_ROWS: Partial<Record<ShortcutGroup, { label: string; keys: string[] }[]>> = {
   Modifica: [
     { label: "Menu inserisci", keys: ["/"] },
-    { label: "Riferimento a una riga", keys: ["@"] },
+    { label: "Collegamento a una nota, una frase o una riga", keys: ["@"] },
   ],
   Tabelle: [
     { label: "Cella successiva", keys: ["Tab"] },

@@ -83,12 +83,15 @@ checksum = "330a5ed07fa54e4702c9d6c4174f74427fc0ef6e214bbd677ae50a5099946470"
 
 [[package]]
 name = "app"
-version = "1.0.17"
+version = "1.0.18"
 dependencies = [
  "async-imap",
  "base64 0.22.1",
  "cc",
  "futures-util",
+ "getrandom 0.3.4",
+ "hmac",
+ "httparse",
  "keyring",
  "log",
  "mail-parser",
@@ -98,7 +101,9 @@ dependencies = [
  "rustls-platform-verifier",
  "serde",
  "serde_json",
+ "sha2",
  "starship-battery",
+ "subtle",
  "sysinfo",
  "tauri",
  "tauri-build",

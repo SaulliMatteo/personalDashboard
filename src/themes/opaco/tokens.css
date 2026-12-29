@@ -769,3 +769,12 @@
   --preview-opaco-notte-border: 0;
   --preview-opaco-notte-radius: 8px;
 }
+
+/* Carrello: i toni del pigmento */
+:root[data-theme="opaco"] [data-pigment] {
+  --cart-tinta1: var(--pg-ink);
+  --cart-tinta2: var(--pg-half);
+  --cart-tinta3: var(--pg-light);
+  --cart-tinta4: var(--pg-dark);
+  --cart-nessuna: var(--pg-mid);
+}

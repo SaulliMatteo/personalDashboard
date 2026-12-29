@@ -9,8 +9,8 @@ zero), `round.test.mts` (due dispositivi su SQLite vero e un server finto), `fil
 ## Righe
 
 - Le tabelle sincronizzate (`SYNC_TABLES` in `tables.ts`: Studio, Note, Raccolte, Tempo allo schermo, Calendario, piani di preparazione,
-  impostazioni) hanno trigger SQLite (migrazione 23; Tempo allo schermo 31, Calendario 34, piani 36, flag della Clessidra sulle
-  categorie 37, distrazioni e app consentite 38) che danno a ogni riga un id globale (`sync_map`) e segnano le righe cambiate (`sync_outbox`); tacciono
+  Carrello, impostazioni) hanno trigger SQLite (migrazione 23; Tempo allo schermo 31, Calendario 34, piani 36, flag della Clessidra sulle
+  categorie 37, distrazioni e app consentite 38, Carrello 41) che danno a ogni riga un id globale (`sync_map`) e segnano le righe cambiate (`sync_outbox`); tacciono
   con `sync_state.applying = 1`.
 - Una colonna nuova in una di quelle tabelle va aggiunta ai trigger (migrazione nuova con DROP/CREATE TRIGGER) e in
   `tables.ts`, altrimenti non viaggia (`schema.test.mts` lo segnala). Nei trigger niente `OR IGNORE`/`OR REPLACE`: con
@@ -39,7 +39,8 @@ zero), `round.test.mts` (due dispositivi su SQLite vero e un server finto), `fil
   solo a "Usa i dati del cloud").
 - Chi tiene in memoria righe sincronizzate le rilegge con `onSyncApplied` (`syncEvents.ts`, come fanno impostazioni e
   timer dello Studio; le Note passano da `widgets/notes/sync/NotesSyncProvider.tsx`, che toglie le cartelle su disco
-  delle note cancellate, ricalcola segni e copia su disco e poi avvisa pagina, card e mini con `lib/remoteChanges.ts`).
+  delle note cancellate, ricalcola gli indici dei segni e delle frasi collegabili (`note_bookmarks`, `note_anchors`:
+  locali, non viaggiano) e la copia su disco e poi avvisa pagina, card e mini con `lib/remoteChanges.ts`).
 - I tipi accesi sono `SYNC_KINDS` in `syncSetup.ts`: uno nuovo entra nel registro da solo al primo giro.
 - Un tipo nuovo va prima aggiunto al check `sync_records_kind` su Supabase: `sync_push` scrive un blocco intero in una
   volta, e un tipo sconosciuto fa rifiutare tutto il blocco, quindi il sync di ogni cosa si ferma finché la
@@ -77,6 +78,21 @@ zero), `round.test.mts` (due dispositivi su SQLite vero e un server finto), `fil
   daily_max_minutes, light_last_day, start_day, slots) e su `calendar_events` `plan_id`, `plan_pinned`, `plan_slot`:
   la generazione deve dare lo stesso piano su ogni dispositivo. Per dispositivo solo il "Lascia così" (`meta`).
   Supabase: `…_sync_piani.sql` aggiunge `study_plan` al check (va applicata prima di installare).
+- **Carrello** (migrazione 41): `cart`, `cart_item`, `cart_photo`. Nei JSON nessun id locale (i campi hanno un uuid).
+  - `cart_items.request_id` **non viaggia** (indice unico, serve al ponte di quel computer): non aggiungerlo alle colonne.
+    Restano del dispositivo anche `cartWidgetCartId`, `cartBridgeEnabled`, `cart_bridge_port` (`meta`) e l'impronta del
+    token (archivio sicuro).
+  - Carrello eliminato altrove: il prodotto resta, in "Senza carrello" (`cart_id` facoltativo). Prodotto eliminato altrove:
+    `CartProvider` toglie le foto rimaste (`pruneOrphanPhotos`).
+  - La foto è una riga a parte, così cambiare un prezzo non la rimanda; cambiarla modifica la stessa riga.
+  - Con "Unisci" due carrelli sono lo stesso solo se hanno anche lo stesso istante di creazione: due "Regali" fatti a
+    mano hanno campi con id diversi e unirli nasconderebbe i valori.
+  - Vince l'ultima modifica **per riga intera**: prezzo cambiato su un dispositivo e nota sull'altro, entrambi offline,
+    tengono solo la più recente. Accettato, come per il resto del sync.
+  - Supabase: `…_sync_carrello.sql` aggiunge i tre tipi al check, **da applicare prima di avviare l'app nuova** (anche
+    `npm run tauri dev`, se il sync è acceso).
+- Peso di un invio: `SYNC_BATCH_MAX_BYTES` (4 MB, `core/cloud/syncApi.ts`) oltre a `SYNC_BATCH`; `round.ts` divide in più
+  blocchi. Un elemento più pesante passa da solo (il server ne ammette 2 MB).
 - Tabelle `lazy: true` (`screen_usage`, che cambia ogni 30 s): le loro modifiche non fanno partire un giro
   (`SYNC_EAGER_TABLES`, letto dal controllo del registro in `SyncContext.tsx`); viaggiano col giro successivo (al
   massimo ogni 5 minuti).

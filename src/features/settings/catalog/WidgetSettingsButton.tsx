@@ -5,10 +5,10 @@ import "./widgetSettings.css";
 /**
  * Rotellina in alto a destra della card del catalogo: apre e chiude le
  * impostazioni del widget dentro la card. Non compare per i widget senza
- * impostazioni (`settingsGroup`).
+ * impostazioni (`settingsGroup` o `settingsPanel`).
  */
 function WidgetSettingsButton({ widget, open, onToggle }: { widget: WidgetDefinition; open: boolean; onToggle: () => void }) {
-  if (!widget.settingsGroup) return null;
+  if (!widget.settingsGroup && !widget.settingsPanel) return null;
 
   return (
     <button

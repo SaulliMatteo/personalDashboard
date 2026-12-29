@@ -13,6 +13,7 @@ npm install
 npm run tauri dev      # sviluppo (finestra Tauri, compila anche Rust e C)
 npm run tauri build    # installer
 npm run build          # tsc -b + vite build: è il controllo dei tipi
+npm run estensione     # estensione del Carrello in estensione/dist/ (istruzioni: estensione/LEGGIMI.md)
 npm run lint           # oxlint (plugin react/typescript/oxc, vedi .oxlintrc.json); ~600 avvisi già noti
                        # (quasi tutti della pagina iPad impacchettata): il controllo è "nessun avviso nuovo"
 cd src-tauri && cargo check   # dopo modifiche a Rust o C
@@ -36,6 +37,7 @@ node node_modules/.tmp/gruppi-chat.test.mjs
 | `social/`, `core/cloud/`, `supabase/` | `scripts/gruppi/<modulo>.test.mts` (chat, presence, room, leaderboard, friends, chatCards, sync, subjects, todo, pixy); pgTAP se tocchi il server |
 | `core/sync/` o una tabella sincronizzata | `scripts/sync/records.test.mts`, `schema.test.mts` (SQLite vero, migrazioni da zero), `round.test.mts` |
 | `widgets/notes/sync/filePlan.ts` | `scripts/sync/files.test.mts` |
+| `widgets/notes/lib/attachmentPlaces.ts` (pop-up degli allegati) | `scripts/notes/attachments.test.mts` (bundle con rolldown) |
 | `widgets/youtube/lib/recommender.ts` | `scripts/youtube/recommender.test.mts` |
 | `core/layout/mobileLayout.ts` | `scripts/layout/mobileLayout.test.mts` |
 | `widgets/study/timer/phases.ts` | `scripts/study/phases.test.mts` |
@@ -49,6 +51,9 @@ node node_modules/.tmp/gruppi-chat.test.mjs
 | Effetti dei temi e momenti (`src/themes/effects.ts`, `app/ThemeEffects.tsx`, `core/theme/moments.ts`) | `scripts/theme/effects.test.mts` (bundle con rolldown); dal vivo: Vetro con sfondo animato acceso e spento, riflesso, finestra nascosta con la X e riaperta |
 | Sfondo, animazioni e suoni di Ipogeo (`src/themes/ipogeo/`) | `scripts/theme/ipogeo.test.mts` (bundle con rolldown); a orecchio con "Ascolta" in Aspetto |
 | Pixy di Ipogeo (`core/pixy/render/moth*.ts`), pose, emozioni, costumi e simboli nuovi | `scripts/theme/moth.test.mts` (bundle con rolldown); poi a occhio la pagina di Pixy in Ipogeo |
+| Carrello (`widgets/cart/lib/`, `data/cartRepository.ts`, migrazione 40) | `scripts/cart/cart.test.mts` (bundle con rolldown; prezzi, totali, gruppi, link, foto e SQL su SQLite vero) |
+| Ponte col browser (`src-tauri/src/cart_bridge/`, `widgets/cart/bridge/`, `lib/bridge.ts`) | `cd src-tauri && cargo test --lib cart_bridge` (server vero su porte libere) e `scripts/cart/bridge.test.mts` (bundle con rolldown) |
+| Estensione del Carrello (`estensione/`) | `estensione/prove/lettura.test.mts` (bundle con rolldown: lettori su pagine di esempio, link, prova di identità, manifest) e `npm run estensione` (controllo dei tipi); dal vivo con una pagina vera di Amazon e AliExpress |
 | `core/notify/inbox.ts` | `scripts/notify/inbox.test.mts` |
 | In arrivo (`core/mail/`, `features/mail/`, `src-tauri/src/mail/`) | `scripts/mail/rules.test.mts` e `scripts/mail/mailHtml.test.mts` (bundle con rolldown), `cd src-tauri && cargo test --lib mail`; dal vivo: aggiungere un Gmail con la password per le app, primo giro, aprire un'email con immagini e link, email importante nuova dopo 5 minuti (notifica) |
 | Suoni (`core/sound/`, `app/ThemeSounds.tsx`, `study/timer/alerts.ts`) | `scripts/theme/sounds.test.mts` (bundle con rolldown); dal vivo: il suono di fine fase dello Studio |
@@ -76,6 +81,9 @@ Le logiche "pure" (es. `widgets/companion/engine/`, `core/pixy/engine/`, `widget
 - Testi con "Ctrl": `modKeyLabel()` di `core/system/platform.ts`. Click sui link esterni: `core/system/externalLinks.ts`.
 - `tauri` e diversi plugin sono pinnati a versioni esatte (le successive vogliono `tauri ^2.12`): non aggiornarli
   senza leggere `docs/BACKEND.md`.
+- `npm run tauri dev` con l'app installata aperta (anche solo nella tray, es. partita con l'avvio col computer):
+  stesso identificativo, quindi single-instance porta in primo piano l'app installata e chiude quella di sviluppo.
+  Sembra che le modifiche "non ci siano". Prima si chiude l'app installata (processo `app.exe`).
 - I file sono UTF-8; PowerShell 5.1 con `Get-Content` mostra le accentate storte anche se sono corrette.
 - Negli script Node, `String.replace` con una stringa che contiene `$` interpreta `` $` `` e `$&`: per testo
   letterale si passa una funzione (`replace(x, () => testo)`). È così che `docs/ARCHITETTURA.md` si era rovinato.
