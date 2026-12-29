@@ -27,8 +27,8 @@
   animation: hg-fall var(--hg-stream-duration) linear infinite;
 }
 
-/* ultime 24 ore: tutta la clessidra nel colore d'avviso, il filo più svelto */
-.hg-svg[data-urgent] {
+/* ultime 24 ore: tutta la clessidra nel colore d'avviso (in Ipogeo solo la crepa), il filo più svelto */
+.hg-svg[data-urgent]:not(.hg-cocoon) {
   --hg-sand: var(--hg-warn-sand);
   --hg-glass: var(--hg-warn-sand);
   --hg-cap: var(--hg-warn-sand);
@@ -40,7 +40,7 @@
 
 @keyframes hg-fall {
   to {
-    stroke-dashoffset: -5;
+    stroke-dashoffset: var(--hg-fall, -5);
   }
 }
 

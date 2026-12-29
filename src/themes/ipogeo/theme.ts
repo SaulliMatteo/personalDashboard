@@ -5,8 +5,6 @@ export const ipogeo = {
   label: "Ipogeo",
   description: "Una città sotterranea in rovina, incisa a inchiostro.",
   nativeMode: "notte",
-  // In costruzione: ciò che non è ancora disegnato arriva da Notte. Si toglie quando ogni pezzo è suo.
-  base: "notte",
   modes: {
     notte: {
       scheme: "dark",

@@ -24,12 +24,12 @@ Questo file ha solo le regole che valgono sempre e l'indice. Il resto sta nelle 
 - I mockup approvati in `docs/mockup/` (solo locali) sono la fonte di verità per la grafica: se codice e mockup non
   concordano, vale il mockup.
 - Ogni colore viene dai token del tema: niente esadecimali nei componenti (eccezione: colori scelti dall'utente).
-- Ogni nuovo widget funziona nei 5 temi (Notte, Opaco, Quaderno, Fosforo, Vetro), giorno e notte, e ha una
+- Ogni nuovo widget funziona nei 6 temi (Notte, Opaco, Quaderno, Fosforo, Vetro, Ipogeo), giorno e notte, e ha una
   taglia 1×1. Le varianti giorno/notte cambiano solo i colori: `docs/TEMI.md`.
   **Eccezione temporanea** (Pianificatore a ritroso, Clessidra delle scadenze, Pixy guardiano, e di Pixy sul desktop
-  solo pulsantino e riquadro "è uscito" della card): per ora card e pagine solo in Notte, Opaco, Quaderno e Fosforo;
-  Vetro usa la versione di Notte con i suoi token. È lavoro aperto: va fatto quando arrivano i suoi mockup. Il Pixy
-  sul desktop (la finestra `pixy`) è già in tutti e 5 i temi.
+  solo pulsantino e riquadro "è uscito" della card): per ora card e pagine solo in Notte, Opaco, Quaderno, Fosforo e
+  Ipogeo; Vetro usa la versione di Notte con i suoi token. È lavoro aperto: va fatto quando arrivano i suoi mockup. Il Pixy
+  sul desktop (la finestra `pixy`) è già in tutti e 6 i temi.
 - SQL solo nei `*Repository.ts`; migrazioni solo aggiunte in fondo, mai modificare una migrazione rilasciata.
 - Un widget non importa un altro widget; `social` non importa i widget; la rete dei Gruppi passa solo da `core/cloud/`.
 - Git: si lavora su `dev`, PR verso `main`.

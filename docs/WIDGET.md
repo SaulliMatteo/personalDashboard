@@ -224,7 +224,7 @@ calendar/
 ### Pianificatore a ritroso (`plan/`, `lib/planner.ts`, `core/calendar/`)
 
 Dal pannello di un evento con una materia: "Pianifica la preparazione" (o "Apri il piano"). Mockup "Pianificatore" e
-"Ritardo", per ora solo Notte, Opaco, Quaderno e Fosforo (Vetro: versione di Notte coi suoi token
+"Ritardo", per ora solo Notte, Opaco, Quaderno, Fosforo e Ipogeo (Vetro: versione di Notte coi suoi token
 `--plan-*`, in `src/themes/`). Non cambia mai niente da solo: ogni modifica è un
 pulsante.
 
@@ -256,7 +256,8 @@ pulsante.
 Quanto manca alle scadenze del Calendario: la sabbia è il tempo, la barra sotto la preparazione (solo con un piano).
 Mockup: tavola "Clessidra" di `docs/mockup/widget/mockup-clessidra-pianificatore-pixy.html` e
 `docs/mockup/widget/clessidra-extra.html` (scelta della scadenza, ultime 24 ore in 1×2/2×2, stati vuoti, interruttore
-nella categoria, telefono). Per ora solo Notte, Opaco, Quaderno e Fosforo; Vetro usa la card di Notte coi
+nella categoria, telefono). Notte, Opaco, Quaderno, Fosforo e Ipogeo (i bozzoli di `components/Cocoon.tsx`, stesse
+proprietà di `Hourglass`, passati alla card di Notte con `Glass`); per ora Vetro usa la card di Notte coi
 suoi token `--hg-*` (in `src/themes/`). Pigmento Opaco: `senape`.
 
 ```
@@ -295,7 +296,7 @@ Pixy guarda l'app in primo piano durante il **lavoro** del pomodoro (cronometro 
 distrazioni. Mockup: tavola "Pixy guardiano" di `docs/mockup/widget/mockup-clessidra-pianificatore-pixy.html` e
 `docs/mockup/widget/guardiano-extra.html` (tre scelte nella dashboard, resoconto, riga "Concentrazione" del report,
 impostazioni, dialog delle app consentite, telefono). Per ora solo Notte, Opaco (pigmento salvia della pagina dello
-Studio; impostazioni e dialog neutri), Quaderno (post-it, che resta chiaro anche di notte) e Fosforo; Vetro
+Studio; impostazioni e dialog neutri), Quaderno (post-it, che resta chiaro anche di notte), Fosforo e Ipogeo; Vetro
 prende i valori di partenza dei token `--guard-*` (in `src/themes/base.css`).
 
 ```
@@ -343,7 +344,7 @@ Windows e macOS; su Linux e sul telefono l'opzione non c'è (sul telefono la pag
 "Pixy sul desktop" e "impostazioni e menu" di `docs/mockup/widget/mockup-clessidra-pianificatore-pixy.html` e
 `docs/mockup/widget/pixy-desktop-extra.html` (pulsante nella card 2×2 e nella pagina, card "è uscito"; le scelte
 stanno nella scheda "Sul desktop" della pagina) e `docs/mockup/widget/pixy-desktop-vivo.html` (seconda versione,
-approvata: **solo il quadratino**, niente braccia né gambe, e come si muove). Tutti e 5 i temi: Notte, Opaco
+approvata: **solo il quadratino**, niente braccia né gambe, e come si muove). Tutti e 6 i temi: Notte, Opaco
 (pigmento blu polvere di Pixy), Quaderno (post-it), Fosforo, Vetro (vetro lucido col riflesso, `--desk-sheen`). Token `--desk-*` in
 `src/themes/`.
 
@@ -441,6 +442,11 @@ companion/desk/
   `deskpixy:pointer`; senza lancio, lasciato in corsa cade dritto; senza scossa segue la finestra senza mollare.
   Colpetti e doppio clic li filtra la finestra `pixy` (`poke`/`doubleClick` in `DeskState`): senza doppio clic ogni
   clic è un colpetto.
+- **Ipogeo**: niente guscio né schermo, il corpo è la falena, col contorno `--desk-body-rim` che la stacca dagli sfondi scuri
+  e chiari. `stance.ts` dice a `PixyFace` come tenere il corpo in ogni posa (`stance`: ali aperte che battono nei salti e nelle
+  cadute, strette quando è appesa; antenne giù quando atterra): una posa nuova del Rust che non è in piedi va aggiunta lì.
+  Il movimento resta quello di tutti, cambiano solo alcune `@keyframes` (`dk-moth-*`, `dk-glide-*`: niente capriola). Le ali
+  aperte escono dal riquadro del corpo: `.dk-face` è più largo e i clic restano sul corpo.
 - **Lo schermo** riempie il guscio: la cornice è sottile quanto il bordo (`padding` di `.dk-shell` = 1,5 px × `--dk-k`,
   richiesta dell'utente) e gli angoli dello schermo sono concentrici a quelli del guscio.
 - **La faccia** nel quadratino ha 4 punti di margine (`FACE_MARGIN` in `DeskPixyWindow.tsx`: cuffie, cappelli e

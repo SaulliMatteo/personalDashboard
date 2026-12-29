@@ -10,6 +10,18 @@ import { drawSolidFace } from "./solidRenderer";
  * forme di faceShape.ts. Per aggiungerne uno basta un renderer con questa
  * firma e una voce qui.
  */
+/** Come si tiene il corpo, deciso da fuori (Pixy sul desktop): conta solo per gli stili con una figura intera. */
+export interface FigureStance {
+  /** Ali aperte che battono, o strette addosso. Assente = come vuole l'espressione. */
+  wings?: "open" | "wrapped";
+  /** Quanto sono abbassate le antenne, in gradi. */
+  antenna?: number;
+  /** Non poggia per terra: niente ombra sotto. */
+  aloft?: boolean;
+  /** false = niente simbolo accanto alla testa. */
+  glyph?: boolean;
+}
+
 export interface StyleDrawOptions {
   color: string;
   showMouth: boolean;
@@ -23,6 +35,7 @@ export interface StyleDrawOptions {
   padding?: number;
   /** Immagine che verrà rimpicciolita (notifiche): chi ha un disegno semplificato usa quello. */
   tiny?: boolean;
+  stance?: FigureStance;
 }
 
 export interface CompanionStyle {
@@ -83,7 +96,7 @@ export const COMPANION_STYLES = {
     id: "moth",
     label: "Falena",
     figure: true,
-    draw: (canvas, frame, o) => drawMoth(canvas, frame, { color: o.color, dpr: o.dpr, tiny: o.tiny }),
+    draw: (canvas, frame, o) => drawMoth(canvas, frame, { color: o.color, dpr: o.dpr, tiny: o.tiny, stance: o.stance }),
   },
 } satisfies Record<string, CompanionStyle>;
 

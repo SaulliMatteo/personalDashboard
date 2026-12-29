@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type ComponentType } from "react";
 import { MdCheck, MdExpandMore } from "react-icons/md";
 import { behindText, hoursText, leftLabel, pickDeadline, sandAria, shortWhen, urgentWhen, whenLabel, type Deadline } from "../../../core/calendar/deadlines";
 import { useDocumentVisible } from "../../../core/hooks/useDocumentVisible";
@@ -7,7 +7,7 @@ import { useNav } from "../../../core/nav/useNav";
 import { useSettings } from "../../../core/settings/useSettings";
 import type { SizeKey } from "../../../core/widgets/sizes";
 import Popover from "../../../ui/Popover";
-import Hourglass from "../components/Hourglass";
+import Hourglass, { type HourglassProps } from "../components/Hourglass";
 import { useDeadlines } from "../hooks/useDeadlines";
 import type { DeadlineData } from "../../../core/calendar/deadlineReadRepository";
 import "./hourglassCard.css";
@@ -20,12 +20,17 @@ import "./hourglassCard.css";
  *  - 1×1: la prossima, con una clessidra piccola.
  * Nelle ultime 24 ore la card (o la cella) passa al colore d'avviso e il filo scende più svelto. Un clic su una
  * scadenza apre il suo piano nel Calendario ("Pianifica la preparazione" se non c'è). Le forme dei temi sono in
- * hourglassCard.css; `dotted` = sabbia a puntini (Fosforo). Le misure seguono la cella (container query).
+ * hourglassCard.css; `dotted` = sabbia a puntini (Fosforo), `Glass` = un altro disegno della clessidra
+ * (Ipogeo). Le misure seguono la cella (container query).
  */
 
 export interface HourglassCardProps {
   size: SizeKey;
   dotted?: boolean;
+  /** Il disegno della clessidra (di base Hourglass). */
+  Glass?: ComponentType<HourglassProps>;
+  /** Nelle ultime 24 ore la 1×1 mostra la clessidra accanto a quanto manca. */
+  glassWhenUrgent?: boolean;
 }
 
 function useOpenDeadline() {
@@ -42,15 +47,14 @@ function useOpenDeadline() {
   };
 }
 
-function HourglassCardNotte({ size, dotted = false }: HourglassCardProps) {
+function HourglassCardNotte(look: HourglassCardProps) {
   const { data, now } = useDeadlines();
   const visible = useDocumentVisible();
   const { settings, updateSetting } = useSettings();
   const open = useOpenDeadline();
   return (
     <HourglassCardView
-      size={size}
-      dotted={dotted}
+      {...look}
       data={data}
       now={now}
       paused={!visible}
@@ -74,14 +78,14 @@ export interface HourglassCardViewProps extends HourglassCardProps {
 }
 
 /** La card coi dati già letti (separata dai dati per le pagine di prova). */
-export function HourglassCardView({ size, dotted = false, data, now, paused: hidden, chosenId, onChoose, onOpenPlan, onOpenCalendar }: HourglassCardViewProps) {
+export function HourglassCardView({ size, dotted = false, Glass = Hourglass, glassWhenUrgent = false, data, now, paused: hidden, chosenId, onChoose, onOpenPlan, onOpenCalendar }: HourglassCardViewProps) {
   const paused = hidden || undefined;
   const open = { openPlan: onOpenPlan, openCalendar: onOpenCalendar };
 
   if (!data) return <article className={`widget hg hg--${size}`} aria-busy="true" />;
 
   if (!data.hasFlagged || data.deadlines.length === 0) {
-    return <EmptyCard size={size} noCategory={!data.hasFlagged} onOpenCalendar={open.openCalendar} />;
+    return <EmptyCard size={size} Glass={Glass} noCategory={!data.hasFlagged} onOpenCalendar={open.openCalendar} />;
   }
 
   if (size === "S") {
@@ -92,7 +96,14 @@ export function HourglassCardView({ size, dotted = false, data, now, paused: hid
           <span className="hg-s-title">{d.title}</span>
           {d.urgent ? (
             <>
-              <span className="hg-big hg-big--mid">{leftLabel(d, now)}</span>
+              {glassWhenUrgent ? (
+                <span className="hg-s-row">
+                  <span className="hg-big hg-big--mid">{leftLabel(d, now)}</span>
+                  <Glass className="hg-svg--S" sand={d.sand} flowing={!d.ongoing} urgent />
+                </span>
+              ) : (
+                <span className="hg-big hg-big--mid">{leftLabel(d, now)}</span>
+              )}
               <span className="hg-s-when">
                 {urgentWhen(d, now)}
                 {!d.ongoing && " · la sabbia scende più svelta"}
@@ -102,7 +113,7 @@ export function HourglassCardView({ size, dotted = false, data, now, paused: hid
             <>
               <span className="hg-s-row">
                 <span className="hg-big">{leftLabel(d, now)}</span>
-                <Hourglass className="hg-svg--S" sand={d.sand} flowing={false} dotted={dotted} stroke={3} />
+                <Glass className="hg-svg--S" sand={d.sand} flowing={false} dotted={dotted} stroke={3} />
               </span>
               <span className="hg-s-when hg-muted">{whenLabel(d)}</span>
             </>
@@ -126,7 +137,7 @@ export function HourglassCardView({ size, dotted = false, data, now, paused: hid
           />
         </header>
         <button type="button" className="hg-hit hg-t-body" onClick={() => open.openPlan(d.id)} aria-label={`${sandAria(d)}. ${leftLabel(d, now)}, ${whenLabel(d)}. Apri il piano`}>
-          <Hourglass className="hg-svg--T" sand={d.sand} flowing={!d.ongoing} urgent={d.urgent} dotted={dotted} />
+          <Glass className="hg-svg--T" sand={d.sand} flowing={!d.ongoing} urgent={d.urgent} dotted={dotted} />
           {d.urgent ? (
             <>
               <span className="hg-big hg-big--mid">{leftLabel(d, now)}</span>
@@ -164,7 +175,7 @@ export function HourglassCardView({ size, dotted = false, data, now, paused: hid
               onClick={() => open.openPlan(d.id)}
               aria-label={`${d.title}: ${leftLabel(d, now)}, ${shortWhen(d, now)}${late ? `, ${behindText(d.prep!.behindMinutes)} indietro` : ""}. Apri il piano`}
             >
-              <Hourglass className="hg-svg--M" sand={d.sand} flowing={!d.ongoing} urgent={d.urgent} dotted={dotted} stroke={1.8} />
+              <Glass className="hg-svg--M" sand={d.sand} flowing={!d.ongoing} urgent={d.urgent} dotted={dotted} stroke={1.8} />
               <span className="hg-cell-left">{leftLabel(d, now)}</span>
               <span className="hg-cell-name">{d.title}</span>
               <span className={`hg-cell-when${d.urgent ? "" : " hg-muted"}`}>{shortWhen(d, now)}</span>
@@ -268,7 +279,7 @@ function ChooserOption({ selected, title, sub, onClick }: { selected: boolean; t
 }
 
 /** Nessuna categoria accesa (con la spiegazione e il pulsante) o nessuna scadenza in arrivo. */
-function EmptyCard({ size, noCategory, onOpenCalendar }: { size: SizeKey; noCategory: boolean; onOpenCalendar: () => void }) {
+function EmptyCard({ size, Glass, noCategory, onOpenCalendar }: { size: SizeKey; Glass: ComponentType<HourglassProps>; noCategory: boolean; onOpenCalendar: () => void }) {
   const text = noCategory ? "Nessuna categoria nella Clessidra." : "Nessuna scadenza in arrivo";
   if (size === "S") {
     return (
@@ -285,11 +296,7 @@ function EmptyCard({ size, noCategory, onOpenCalendar }: { size: SizeKey; noCate
     <article className={`widget hg hg--${size === "T" ? "T" : "M"} hg--empty`}>
       <span className="hg-title">Scadenze</span>
       <div className="hg-empty-body">
-        <svg viewBox="0 0 60 100" className="hg-svg hg-svg--empty" aria-hidden="true">
-          <path className="hg-glass hg-glass--dashed" d="M12 8 H48 C48 28 34 40 31 49 H29 C26 40 12 28 12 8 Z M29 51 H31 C34 60 48 72 48 92 H12 C12 72 26 60 29 51 Z" />
-          <rect className="hg-cap" x="7" y="3" width="46" height="5" rx="2" />
-          <rect className="hg-cap" x="7" y="92" width="46" height="5" rx="2" />
-        </svg>
+        <Glass className="hg-svg--empty" sand={0} flowing={false} empty />
         <span className="hg-empty-text">{text}</span>
         <span className="hg-empty-hint hg-muted">
           {noCategory

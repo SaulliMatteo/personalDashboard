@@ -29,6 +29,8 @@
      Di giorno è un giallo che sulle card non stacca: va sempre con il contorno --cave-light-line. */
   --cave-light: #E58A66;
   --cave-light-line: #E58A66;
+  /* la sabbia della Clessidra */
+  --cave-sand: var(--accent);
   /* La città in rovina dietro l'app (city.ts), dal cielo al primo piano. */
   --cave-sky-top: #56505C;
   --cave-sky-bottom: #1C1A21;
@@ -285,30 +287,61 @@
   --cal-seg-on-bg: #28252E;
   --cal-seg-on-fg: #DDD7CA;
 
-  /* Pianificatore, clessidra, guardiano e Pixy sul desktop: colori suoi, le forme arrivano con le loro fasi. */
+  /* Pianificatore */
   --plan-late: var(--warn);
   --plan-late-fg: var(--warn);
   --plan-warn-fg: var(--warn);
   --plan-cap-line: #A49DA3;
   --plan-busy: repeating-linear-gradient(135deg, #37333D 0 3px, transparent 3px 8px);
   --plan-hi-bg: var(--card-bg);
+  --plan-hi-border: 2.5px solid var(--warn);
+  --plan-hi-panel-bg: transparent;
+  --plan-hi-panel-border: 0;
+  --plan-hi-line: transparent;
+  --plan-hi-add: transparent;
+  --plan-late-soft: var(--surface-2);
+  --plan-late-border: 1.5px solid var(--warn);
+  --plan-exam-bg: var(--surface-2);
+  --plan-exam-fg: var(--accent);
+  --plan-progress-track: var(--track);
   --plan-seg-item-radius: 6px;
-  --hg-cell-radius: 8px;
-  --hg-cap: #77717C;
-  --guard-line: #37333D;
-  --guard-chip-on-bg: color-mix(in srgb, var(--accent) 18%, transparent);
-  --guard-chip-on-fg: var(--accent-strong);
-  --guard-dialog-bg: #17151B;
+}
+
+/* ---------- Clessidra e Guardiano (i colori vengono dai token qui sopra, quindi valgono per le due varianti) ---------- */
+
+:root[data-theme="ipogeo"],
+:root[data-theme="ipogeo"] [data-pigment] {
+  --hg-cell-radius: var(--cut-item);
+  --hg-cell-bg: transparent;
+  --hg-sand: var(--cave-sand);
+  --hg-glass: var(--row-active-border);
+  --hg-track: var(--track);
+  --hg-warn-bg: transparent;
+  --hg-warn-border: 1.5px solid var(--warn);
+  --hg-warn-fg: var(--text-primary);
+  --hg-pop-hover: var(--accent-soft);
+  --hg-stream-duration: 0.8s;
+  --hg-stream-duration-fast: 0.3s;
+
+  --guard-line: var(--divider);
+  --guard-radius: var(--cut-card);
+  --guard-row-radius: var(--cut-item);
+  --guard-title-size: 19px;
+  --guard-chip-on-bg: var(--text-primary);
+  --guard-chip-on-fg: var(--bg-card);
+  --guard-chip-off-border: var(--btn-ghost-border);
+  --guard-ghost-border: var(--btn-ghost-border);
+  --guard-dialog-border: var(--modal-border);
 }
 
 /* ---------- Pixy sul desktop ---------- */
 
 :root[data-theme="ipogeo"],
 :root[data-theme="ipogeo"] [data-pigment] {
-  --desk-body: #2B2731;
-  --desk-body-line: #77717C;
   --desk-body-rim: #8B8490;
-  --desk-display: #100E13;
+  --desk-thread: #8B8490;
+  --desk-bubble-radius: var(--cut-item);
+  --desk-btn-radius: var(--shape-item);
   --desk-line: #37333D;
   --desk-ghost-border: 1.5px solid #77717C;
   --desk-bubble-bg: #DDD7CA;
@@ -349,6 +382,8 @@
      Di giorno è un giallo che sulle card non stacca: va sempre con il contorno --cave-light-line. */
   --cave-light: #F4EA8C;
   --cave-light-line: #34594C;
+  /* la sabbia della Clessidra */
+  --cave-sand: #F3EDA2;
   /* La città in rovina dietro l'app (city.ts), dal cielo al primo piano. */
   --cave-sky-top: #EEF5DC;
   --cave-sky-bottom: #A9C7B2;
@@ -605,30 +640,34 @@
   --cal-seg-on-bg: #B9D3BC;
   --cal-seg-on-fg: #0B211B;
 
-  /* Pianificatore, clessidra, guardiano e Pixy sul desktop: colori suoi, le forme arrivano con le loro fasi. */
+  /* Pianificatore */
   --plan-late: var(--warn);
   --plan-late-fg: var(--warn);
   --plan-warn-fg: var(--warn);
   --plan-cap-line: #28483D;
   --plan-busy: repeating-linear-gradient(135deg, #8FB09C 0 3px, transparent 3px 8px);
   --plan-hi-bg: var(--card-bg);
+  --plan-hi-border: 2.5px solid var(--warn);
+  --plan-hi-panel-bg: transparent;
+  --plan-hi-panel-border: 0;
+  --plan-hi-line: transparent;
+  --plan-hi-add: transparent;
+  --plan-late-soft: var(--surface-2);
+  --plan-late-border: 1.5px solid var(--warn);
+  --plan-exam-bg: var(--surface-2);
+  --plan-exam-fg: var(--accent);
+  --plan-progress-track: var(--track);
   --plan-seg-item-radius: 6px;
-  --hg-cell-radius: 8px;
-  --hg-cap: #34594C;
-  --guard-line: #8FB09C;
-  --guard-chip-on-bg: color-mix(in srgb, var(--accent) 18%, transparent);
-  --guard-chip-on-fg: var(--accent-strong);
-  --guard-dialog-bg: #EFF5E5;
 }
 
 /* ---------- Pixy sul desktop ---------- */
 
 :root[data-theme="ipogeo"][data-mode="giorno"],
 :root[data-theme="ipogeo"][data-mode="giorno"] [data-pigment] {
-  --desk-body: #3F6D5C;
-  --desk-body-line: #34594C;
   --desk-body-rim: #EAF4DE;
-  --desk-display: #0F2821;
+  --desk-thread: #EAF4DE;
+  --desk-bubble-radius: var(--cut-item);
+  --desk-btn-radius: var(--shape-item);
   --desk-line: #8FB09C;
   --desk-ghost-border: 1.5px solid #34594C;
   --desk-bubble-bg: #0B211B;

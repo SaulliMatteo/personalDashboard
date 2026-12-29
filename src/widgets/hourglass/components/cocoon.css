@@ -1,0 +1,120 @@
+/* La clessidra di Ipogeo (Cocoon.tsx): vetro, ferro e lucciola hanno gli stessi colori della lanterna dello Studio. */
+
+.hg-cocoon .hg-glass {
+  fill: var(--panel-bg);
+  stroke-width: 2.2;
+}
+
+.hg-cocoon .hg-glass.is-empty {
+  stroke-dasharray: 4 4;
+}
+
+.hg-cocoon .hg-sand {
+  fill: var(--hg-sand);
+  stroke: var(--accent);
+  stroke-width: 1.4;
+  opacity: 0.8;
+}
+
+.hg-cocoon .hg-stream {
+  --hg-fall: -14;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.8;
+  stroke-dasharray: 2 5;
+}
+
+.hg-cocoon[data-urgent] .hg-stream {
+  --hg-fall: -16;
+  stroke-dasharray: 4 4;
+}
+
+.hg-iron {
+  fill: var(--surface-2);
+  stroke: var(--hg-glass);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.hg-iron.is-open {
+  fill: none;
+}
+
+.hg-shine {
+  fill: none;
+  stroke: var(--text-primary);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0.35;
+}
+
+.hg-crack {
+  fill: none;
+  stroke: var(--warn);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* la lucciola: di giorno la sua luce è un giallo che non stacca, va col contorno */
+.hg-bug-body {
+  fill: var(--cave-light);
+}
+
+:root[data-mode="giorno"] .hg-bug-body {
+  stroke: var(--cave-light-line);
+  stroke-width: 1.2;
+}
+
+.hg-bug-head {
+  fill: var(--hg-glass);
+}
+
+.hg-bug-wing {
+  fill: var(--text-primary);
+  opacity: 0.75;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: hg-bug-wing 0.12s linear infinite alternate;
+}
+
+.hg-halo-in {
+  stop-color: var(--cave-light);
+  stop-opacity: 0.6;
+}
+
+.hg-halo-out {
+  stop-color: var(--cave-light);
+  stop-opacity: 0;
+}
+
+.hg-bug {
+  animation: hg-bug-drift 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes hg-bug-drift {
+  from {
+    transform: translate(-9px, 5px);
+  }
+  to {
+    transform: translate(10px, -8px);
+  }
+}
+
+@keyframes hg-bug-wing {
+  to {
+    transform: scaleX(0.45);
+  }
+}
+
+[data-paused] :is(.hg-bug, .hg-bug-wing),
+:root[data-animations="off"] :is(.hg-bug, .hg-bug-wing) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hg-bug,
+  .hg-bug-wing {
+    animation: none;
+  }
+}

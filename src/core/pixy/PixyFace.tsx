@@ -4,7 +4,7 @@ import { useTheme } from "../theme/useTheme";
 import { useThemeVariant } from "../theme/variants";
 import type { FaceFrame } from "./engine/animator";
 import { faceColor } from "./faceColor";
-import { FACE_STYLES } from "./render/styles";
+import { FACE_STYLES, type FigureStance } from "./render/styles";
 import "./PixyFace.css";
 
 /** Un fumetto da mostrare sopra la faccia. */
@@ -30,6 +30,8 @@ export interface PixyFaceProps {
   padding?: number;
   /** Ingrandimento CSS applicato da fuori (es. `transform: scale` della Stanza comune): il canvas si disegna a quella risoluzione. */
   renderScale?: number;
+  /** Come si tiene il corpo, per i temi che disegnano una figura intera. */
+  stance?: FigureStance;
   className?: string;
   children?: ReactNode;
 }
@@ -59,6 +61,7 @@ function PixyFace({
   minPointSize,
   padding,
   renderScale = 1,
+  stance,
   className = "",
   children,
 }: PixyFaceProps) {
@@ -78,7 +81,7 @@ function PixyFace({
     if (css) colorRef.current = css;
   }, [color, theme.accent, theme.id, theme.mode]);
 
-  const drawOpts = useLatestRef({ style, showMouth, maxPointSize, minPointSize, padding, renderScale, sample });
+  const drawOpts = useLatestRef({ style, showMouth, maxPointSize, minPointSize, padding, renderScale, stance, sample });
 
   // Dimensioni reali del canvas = dimensioni CSS × densità dello schermo (× ingrandimento esterno).
   useEffect(() => {
@@ -120,6 +123,7 @@ function PixyFace({
         maxPointSize: o.maxPointSize,
         minPointSize: o.minPointSize,
         padding: o.padding,
+        stance: o.stance,
       });
     };
     raf = requestAnimationFrame(loop);

@@ -122,7 +122,7 @@
 }
 
 /* Testi e campi che stanno direttamente sopra la città: un fondo pieno, come le linguette. */
-:root[data-theme="ipogeo"] :is(.cal-legend, .smp-interval, .stp-daynav > span, .companion-now, .dk-page-note) {
+:root[data-theme="ipogeo"] :is(.cal-legend, .smp-interval, .stp-daynav > span, .companion-now, .dk-page-note, .plan-progress, .plan-page--empty > p) {
   padding: 5px 12px;
   border-radius: var(--shape-item);
   background: var(--bg-card);
@@ -132,6 +132,11 @@
 :root[data-theme="ipogeo"] .yt-search-input {
   border: var(--card-border);
   background: var(--bg-card);
+}
+
+/* l'etichetta della categoria è trasparente: anche lei col fondo */
+:root[data-theme="ipogeo"] .plan-chip {
+  background: linear-gradient(var(--plan-chip-bg), var(--plan-chip-bg)), var(--bg-card);
 }
 
 /* I colori di materie, cartelle e categorie sono semi. */

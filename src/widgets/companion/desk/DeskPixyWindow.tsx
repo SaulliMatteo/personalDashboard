@@ -5,6 +5,7 @@ import { PERSONALITIES } from "../../../core/pixy/engine/personalities";
 import type { BrainSnapshot } from "../../../core/pixy/engine/snapshot";
 import PixyFace from "../../../core/pixy/PixyFace";
 import { useLatestRef } from "../../../core/hooks/useLatestRef";
+import { useReducedMotion } from "../../../core/hooks/useReducedMotion";
 import { applySettingsToDocument } from "../../../core/settings/applySettings";
 import { DEFAULT_SETTINGS, type AppSettings } from "../../../core/settings/schema";
 import { SettingsContext, type SettingsContextValue } from "../../../core/settings/useSettings";
@@ -24,8 +25,10 @@ import {
   type DeskMotion,
   type DeskPoint,
   type DeskPointer,
+  type DeskPose,
   type DeskState,
 } from "./deskApi";
+import { DESK_STANCES } from "./stance";
 import "./desk.css";
 
 /** Entro questa distanza (px) tra pressione e rilascio è un clic, non un trascinamento. */
@@ -151,8 +154,9 @@ function useSnapshotSample(snapshot: BrainSnapshot, still: boolean, pointer: Des
  */
 const FACE_MARGIN = 4;
 
-function DeskFace({ state, pointer }: { state: DeskState; pointer: DeskPointer }) {
-  const sample = useSnapshotSample(state.snapshot, !state.draw.animationsEnabled, pointer);
+function DeskFace({ state, pose, pointer }: { state: DeskState; pose: DeskPose; pointer: DeskPointer }) {
+  const reduced = useReducedMotion();
+  const sample = useSnapshotSample(state.snapshot, reduced || !state.draw.animationsEnabled, pointer);
   return (
     <PixyFace
       sample={sample}
@@ -162,6 +166,7 @@ function DeskFace({ state, pointer }: { state: DeskState; pointer: DeskPointer }
       padding={FACE_MARGIN}
       // Fosforo e Vetro: i punti scendono sotto i 3 px, se no nel quadratino Piccolo la faccia è più larga dello schermo
       minPointSize={1}
+      stance={DESK_STANCES[pose]}
       className="dk-face"
     />
   );
@@ -217,6 +222,7 @@ function DeskBody({ state, layout, motion, pointer, act }: BodyProps) {
     <div
       className="dk-body"
       data-pose={motion.pose}
+      data-rope={layout.rope ? "" : undefined}
       data-dir={motion.dir}
       data-step={motion.step % 2}
       style={
@@ -260,7 +266,7 @@ function DeskBody({ state, layout, motion, pointer, act }: BodyProps) {
         <div className="dk-hop" data-hop={hop?.kind} data-hop-alt={hop ? hop.n % 2 : undefined}>
           <div className="dk-shell">
             <div className="dk-screen">
-              <DeskFace state={state} pointer={pointer} />
+              <DeskFace state={state} pose={motion.pose} pointer={pointer} />
             </div>
           </div>
         </div>

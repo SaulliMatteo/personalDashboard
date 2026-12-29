@@ -508,6 +508,89 @@
   text-transform: uppercase;
 }
 
+/* Ipogeo (Tema Ipogeo.html, `.strp`, `.tl`, `.fw`): il pomodoro è un filo di luce che si spezza alle distrazioni. */
+:root[data-theme="ipogeo"] :is(.guard-btn, .guard-select select) {
+  border-radius: var(--shape-item);
+}
+
+:root[data-theme="ipogeo"] .guard-bar {
+  flex-flow: row wrap;
+  align-items: center;
+  max-width: none;
+  border: 2.5px solid var(--warn);
+  box-shadow: none;
+}
+
+:root[data-theme="ipogeo"] .guard-bar-text {
+  flex: 1 1 280px;
+}
+
+:root[data-theme="ipogeo"] .guard-face {
+  background: none;
+}
+
+:root[data-theme="ipogeo"] .guard-face--bar {
+  width: 68px;
+  height: 84px;
+}
+
+:root[data-theme="ipogeo"] .guard-face--report {
+  width: 60px;
+  height: 74px;
+}
+
+:root[data-theme="ipogeo"] .guard-timeline-line {
+  align-items: center;
+  gap: 2px;
+  height: 26px;
+  border-radius: 0;
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
+:root[data-theme="ipogeo"] .guard-timeline-piece.is-focus {
+  container-type: inline-size;
+  height: 26px;
+  background: linear-gradient(var(--guard-focus), var(--guard-focus)) 0 50% / 100% 3px no-repeat;
+}
+
+/* la goccia di luce in fondo a ogni tratto; non in quelli troppo corti, se no con tante distrazioni si vedono solo gocce */
+:root[data-theme="ipogeo"] .guard-timeline-piece.is-focus::after {
+  content: "";
+  display: none;
+  width: 8px;
+  height: 11px;
+  margin: 7.5px 0 0 auto;
+  border-radius: 50%;
+  background: var(--guard-focus);
+}
+
+@container (min-width: 12px) {
+  :root[data-theme="ipogeo"] .guard-timeline-piece.is-focus::after {
+    display: block;
+  }
+}
+
+/* il filo spezzato pende, a puntini */
+:root[data-theme="ipogeo"] .guard-timeline-piece.is-distr {
+  height: 0;
+  border-top: 3px dotted var(--guard-distr);
+  background: none;
+  transform: translateY(7px) rotate(-5deg);
+}
+
+:root[data-theme="ipogeo"] .guard-week-track {
+  box-sizing: border-box;
+  max-width: 46px;
+  height: 84px;
+  border: 1.5px solid var(--row-active-border);
+  border-radius: 22px 22px 4px 4px;
+}
+
+:root[data-theme="ipogeo"] .guard-week-fill {
+  border-radius: 18px 18px 0 0;
+}
+
 /* ---------- telefono ---------- */
 
 :root[data-compact] .guard-settings {

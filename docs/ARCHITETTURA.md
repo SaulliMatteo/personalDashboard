@@ -333,7 +333,7 @@ La scheda Widget è il catalogo: le impostazioni di un widget si aprono dentro l
 1. Nel widget: `mini/<Nome>Mini.tsx` + `<Nome>Mini.css` accanto, stessa forma degli altri mini (elemento visivo a
    sinistra, due righe di testo: 13px testo primario + 12px secondario; numeri con `--font-display`).
 2. Nella sua `WidgetDefinition`: `mini: <Nome>Mini`. Compare da solo tra le scelte di Impostazioni > Dashboard.
-3. Deve funzionare nei 5 temi e stare in ~56px di altezza. Doppio click sullo spazio = dettaglio (se c'è).
+3. Deve funzionare nei 6 temi e stare in ~56px di altezza. Doppio click sullo spazio = dettaglio (se c'è).
 Gli spazi sono `headerSlot1`/`headerSlot2` nello schema (`"auto"` = come il mockup del tema, `HEADER_SLOT_AUTO`
 nello stesso file). I due spazi non possono mostrare lo stesso mini, e non vanno mai a capo: un mini si
 restringe (`min-width: 0`, testi con l'ellissi) invece di allargarsi.

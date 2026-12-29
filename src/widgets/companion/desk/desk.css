@@ -210,18 +210,35 @@ html.dk-doc #root {
   background: var(--display-texture), var(--desk-display);
 }
 
-/* Ipogeo: dentro lo schermo scuro anche i simboli della falena sono chiari, di giorno e di notte */
-:root[data-theme="ipogeo"] .dk-screen {
-  --pixy-mark: var(--cave-light);
-  --pixy-line: var(--cave-rim);
-  --pixy-ink: var(--desk-body-rim);
-  --pixy-soft: var(--desk-body-rim);
-}
-
 .dk-face {
   flex: 1 1 auto;
   min-width: 0;
   min-height: 0;
+}
+
+/* Ipogeo (Tema Ipogeo.html, `.dkb`): niente guscio, il corpo è la falena. Il disegno esce ai lati per le ali aperte e
+   poggia i piedi sul fondo del riquadro; il contorno chiaro la stacca dagli sfondi scuri, il suo tratto da quelli
+   chiari. */
+:root[data-theme="ipogeo"] .dk-shell {
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+:root[data-theme="ipogeo"] .dk-screen {
+  overflow: visible;
+  background: none;
+}
+
+:root[data-theme="ipogeo"] .dk-face {
+  position: absolute;
+  top: -8%;
+  left: -25%;
+  width: 150%;
+  height: 112%;
+  filter: drop-shadow(0 0 0.6px var(--desk-body-rim)) drop-shadow(0 0 0.6px var(--desk-body-rim)) drop-shadow(0 0 0.6px var(--desk-body-rim));
 }
 
 /* La corda: dall'angolo di una finestra (o dal soffitto) fino al centro della cima del corpo. Parte dal punto
@@ -233,6 +250,28 @@ html.dk-doc #root {
   transform-origin: 50% 0;
   background: var(--desk-thread);
   pointer-events: none;
+}
+
+/* un filo di seta: chiaro, con un orlo scuro che lo fa vedere anche su un desktop chiaro */
+:root[data-theme="ipogeo"] .dk-thread:not([data-toss]) {
+  box-shadow: 0 0 0 0.6px var(--pixy-shadow);
+}
+
+:root[data-theme="ipogeo"] .dk-body:is([data-pose="thread"], [data-pose="shake"][data-rope]) .dk-move::before {
+  /* l'ultimo tratto, tra le antenne fino alla testa: dondola col corpo */
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 1.6px;
+  height: 18%;
+  margin-left: -0.8px;
+  background: var(--desk-thread);
+  box-shadow: 0 0 0 0.6px var(--pixy-shadow);
+}
+
+:root[data-theme="ipogeo"] .dk-thread[data-toss] {
+  filter: drop-shadow(0 0 0.6px var(--pixy-shadow));
 }
 
 /* La corda appena lanciata verso il prossimo punto: tratteggiata, compare e si tende (mockup). */
@@ -430,6 +469,64 @@ html.dk-doc #root {
   transform: scale(0.96, 1.05);
 }
 
+/* Ipogeo: la falena si schiaccia meno del quadratino, e nel salto non fa la capriola: plana ad ali aperte. */
+:root[data-theme="ipogeo"] .dk-body[data-pose="hop"] .dk-move {
+  animation-name: dk-moth-hop;
+}
+@keyframes dk-moth-hop {
+  0%, 100% { transform: translateY(0) scale(1.05, 0.93); }
+  50% { transform: translateY(-11%) scale(0.97, 1.04); }
+}
+
+:root[data-theme="ipogeo"] .dk-body[data-pose="climb"][data-step="0"] .dk-move {
+  animation-name: dk-moth-inch-a;
+}
+:root[data-theme="ipogeo"] .dk-body[data-pose="climb"][data-step="1"] .dk-move {
+  animation-name: dk-moth-inch-b;
+}
+@keyframes dk-moth-inch-a {
+  0% { transform: translateY(0) scale(1, 1); }
+  45% { transform: translateY(0) scale(0.88, 1.3); }
+  100% { transform: translateY(-35%) scale(1, 1); }
+}
+@keyframes dk-moth-inch-b {
+  0% { transform: translateY(0) scale(1, 1); }
+  45% { transform: translateY(0) scale(0.88, 1.3); }
+  100% { transform: translateY(-35%) scale(1, 1); }
+}
+
+:root[data-theme="ipogeo"] .dk-body[data-pose="jump"][data-step="0"] .dk-move {
+  animation-name: dk-glide-a;
+}
+:root[data-theme="ipogeo"] .dk-body[data-pose="jump"][data-step="1"] .dk-move {
+  animation-name: dk-glide-b;
+}
+@keyframes dk-glide-a {
+  0% { transform: rotate(0deg) scale(1.1, 0.88); }
+  20% { transform: rotate(calc(var(--dk-dir) * -14deg)) scale(0.95, 1.07); }
+  80% { transform: rotate(calc(var(--dk-dir) * 12deg)) scale(1, 1); }
+  100% { transform: rotate(0deg) scale(1, 1); }
+}
+@keyframes dk-glide-b {
+  0% { transform: rotate(0deg) scale(1.1, 0.88); }
+  20% { transform: rotate(calc(var(--dk-dir) * -14deg)) scale(0.95, 1.07); }
+  80% { transform: rotate(calc(var(--dk-dir) * 12deg)) scale(1, 1); }
+  100% { transform: rotate(0deg) scale(1, 1); }
+}
+
+:root[data-theme="ipogeo"] .dk-body[data-pose="fall"] .dk-move {
+  transform: scale(0.94, 1.12);
+}
+
+:root[data-theme="ipogeo"] .dk-body[data-pose="land"] .dk-move {
+  animation-name: dk-moth-land;
+}
+@keyframes dk-moth-land {
+  0% { transform: scale(1.25, 0.7); }
+  50% { transform: scale(0.96, 1.05); }
+  100% { transform: scale(1, 1); }
+}
+
 /* Animazioni spente o movimento ridotto: restano le pose ferme (appeso resta capovolto, affacciato inclinato). */
 :root[data-animations="off"] .dk-move,
 :root[data-animations="off"] .dk-hop,
@@ -466,6 +563,11 @@ html.dk-doc #root {
   animation-name: dk-bubble-life;
   animation-timing-function: linear;
   animation-fill-mode: forwards;
+}
+
+/* Ipogeo: il bordo stacca il fumetto dai desktop dello stesso colore */
+:root[data-theme="ipogeo"] .dk-bubble {
+  border: 1.5px solid var(--bg-card);
 }
 
 @keyframes dk-bubble-life {

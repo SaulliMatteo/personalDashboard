@@ -14,7 +14,7 @@
 
 ## Come funzionano
 
-5 temi, scelti con `data-theme` su `<html>`. Ogni tema ha la sua cartella `src/themes/<id>/`: `theme.ts` (soli dati:
+6 temi, scelti con `data-theme` su `<html>`. Ogni tema ha la sua cartella `src/themes/<id>/`: `theme.ts` (soli dati:
 etichetta, variante nativa, accent, colori della splash) e `tokens.css` (i token di tutte e due le varianti e
 l'anteprima di Aspetto). L'elenco è `src/themes/registry.ts`; il resto dell'app importa `ThemeId`, `THEME_IDS` e
 `THEMES` da `core/theme/themes.ts`. I token comuni a tutti stanno in `src/themes/base.css`; `src/themes/tokens.css`
@@ -98,7 +98,7 @@ nella Stanza comune (`AppShell scroll={false}`): lì la pagina sta nella finestr
   `useTheme()` restituisce il tema risolto (`mode`, `scheme`, `glow`, `defaultAccent`, `accent`): il codice non
   guarda mai `themeMode` direttamente. L'accent personalizzato è uno per variante (`ACCENT_KEYS` in `schema.ts`).
   Lo script in `index.html` applica tema e variante dalla cache (`pd-theme`, `pd-mode`, `pd-theme-mode`) prima del
-  bundle, ricalcolando `auto` dal sistema; la splash ha i colori di tutte le 10 combinazioni. Un tema nuovo ha la
+  bundle, ricalcolando `auto` dal sistema; la splash ha i colori di tutte le 12 combinazioni. Un tema nuovo ha la
   sua cartella `src/themes/<id>/`, una riga in `registry.ts` e un `@import` in `src/themes/tokens.css`; da lì la build
   scrive in `index.html` temi ammessi, variante nativa e colori della splash (`scripts/theme/htmlPlugin.ts`, segnaposto
   `__TEMI__` e `__SPLASH_DEI_TEMI__`), e Aspetto legge per l'anteprima
@@ -109,6 +109,10 @@ nella Stanza comune (`AppShell scroll={false}`): lì la pagina sta nella finestr
   toglie `base` e il compilatore pretende ogni voce. Il CSS non si eredita: i selettori `[data-theme="notte"]` non
   valgono per un tema basato su Notte, che parte dall'aspetto comune dei componenti (come Vetro) coi suoi token.
   `npm run theme:report -- <id>` elenca pezzi suoi, ereditati, regole CSS della base e token presi dal ripiego.
+  Oggi nessun tema ha una `base`.
+- Un tema che una versione vecchia dell'app non conosce (arriva col sync, `theme` viaggia) si vede come Notte, ma la riga nel
+  database resta com'è: `sanitizeSettings` ripiega solo in memoria e si salvano solo le chiavi cambiate dall'utente. Non
+  riscrivere mai `theme` al caricamento.
 - I canvas che leggono i token (faccia del Companion, inchiostro delle Note) li rileggono quando cambiano
   `theme.id`/`theme.mode`. Nelle Note il colore `THEME_INK` (`#f2f2f4`) si disegna con `--text-primary`.
 - Quando un pezzo cambia **forma** per tema (non solo colore) si usa `useThemeVariant(map)` di
@@ -170,9 +174,9 @@ Quasi tutto sta in `src/themes/<id>/`. Prima il mockup approvato in `docs/mockup
 Per togliere un tema: cartella, riga nel registro, `@import`, voci nelle mappe (le indica il compilatore) e il tema di
 ripiego in `LEGACY_THEMES` di `schema.ts`.
 
-## Ipogeo (in costruzione)
+## Ipogeo
 
-Sesto tema, dal mockup `docs/mockup/temi/Tema Ipogeo.html`; finché ha `base: "notte"` prende da Notte ciò che manca.
+Sesto tema, dal mockup `docs/mockup/temi/Tema Ipogeo.html`.
 - Sfondo: `city.ts` (puro) scrive gli SVG della città, `Scene.tsx` li disegna una volta per variante e misura della
   finestra, uno per canvas: tre strati (volte, torri, radici) e le luci a parte, nel solo riquadro `LIT_BOX`. Poi si muovono
   solo `transform` e `opacity` (`scene.css`): nebbia, polvere, tremolio delle luci, e gli strati che seguono il puntatore
@@ -204,6 +208,15 @@ Sesto tema, dal mockup `docs/mockup/temi/Tema Ipogeo.html`; finché ha `base: "n
   - Colori: `--pixy-*`; occhi, brace e luci sono `--face-on`, o `--face-accent` se l'utente ha scelto l'accent (di giorno è
     schiarito, la testa è scura). Li legge `core/pixy/faceColor.ts`.
   - `figure: true` nello stile: la galleria delle pose mostra le miniature (`PoseThumb.tsx`) al posto della freccia.
+  - Sul desktop non ha guscio: il corpo è la falena (docs/WIDGET.md, Pixy sul desktop).
+- Clessidra: due bozzoli di vetro (`hourglass/components/Cocoon.tsx`), voce sua in `HOURGLASS_CARDS`. Pianificatore, "Sei
+  indietro" e Guardiano hanno solo CSS, in fondo ai loro file. I token `--hg-*`, `--guard-*` e `--desk-*` in `base.css` sono
+  dichiarati anche su `[data-pigment]`: in `tokens.css` stanno in un blocco con lo stesso selettore, altrimenti nelle celle non
+  valgono.
+- Voci di `theme:report` lasciate apposta: `SYSMON_CHARTS` = grafico di Notte (linea con velo, come nel mockup, coi colori di
+  Ipogeo); `--hg-cap` dal ripiego (il bozzolo non ha i tappi) e `--guard-dialog-bg`, `--desk-body`, `--desk-body-line`,
+  `--desk-display` (fondo delle finestre uguale agli altri, niente guscio). Le regole CSS solo di Notte sono bagliori, sfumature e
+  il carattere di Notte: qui la forma la danno `controls.css` e i CSS dei widget.
 - Un avanzamento è una radice (linea con un punto in fondo), un confronto di altezze è un tubo pieno.
 - `--cave-light` (la luce) di giorno quasi non si vede sulle card: sempre col contorno `--cave-light-line`.
 
@@ -219,7 +232,7 @@ aggiunge un blocco con un selettore nuovo lo script lo dice, e va messo in `BLOC
 - `<select>` nativi: il menu aperto lo disegna il sistema, quindi `color-scheme: inherit` sul select e sfondo pieno
   sulle `option` (`--modal-bg`); `--panel-bg` non va bene, in Fosforo è trasparente e il menu esce bianco.
 - La WebView di Android non conosce `scrollbar-width`: una barra stilizzata con `::-webkit-scrollbar` va tolta a mano.
-- Pixy sul desktop (finestra `pixy`): token `--desk-*` in `src/themes/`, in tutti e 5 i
+- Pixy sul desktop (finestra `pixy`): token `--desk-*` in `src/themes/`, in tutti e 6 i
   temi (`--desk-body-rim` bordo chiaro, `--desk-sheen` riflesso solo in Vetro, `--desk-thread` il filo). I raggi
   sono in pixel per il corpo Medio (84 px): `desk.css` li moltiplica per `--dk-k`, così Piccolo e Grande hanno le
   stesse proporzioni del mockup.

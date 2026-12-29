@@ -396,6 +396,17 @@
   }
 }
 
+/* Ipogeo tiene la clessidra anche nelle ultime 24 ore: nelle celle basse resta posto per una riga sola */
+@container (max-height: 125px) {
+  :root[data-theme="ipogeo"] .hg--urgent .hg-s-when {
+    -webkit-line-clamp: 1;
+  }
+
+  :root[data-theme="ipogeo"] .hg--urgent .hg-svg--S {
+    height: 40cqh;
+  }
+}
+
 /* ---------- menu "Scadenza mostrata" (nel body: prende il pigmento dalla cella) ---------- */
 
 .ui-pop.hg-pop {
@@ -509,4 +520,137 @@
 :root[data-theme="fosforo"] .hg--T .hg-btn {
   font-size: 11px;
   letter-spacing: -0.02em;
+}
+
+/* Ipogeo (Tema Ipogeo.html, `.hS`, `.hT`, `.hc`): tutto al centro, clessidra più grande, barra a filo di radice.
+   Nelle ultime 24 ore si accendono la cornice e le cifre, non lo sfondo. */
+:root[data-theme="ipogeo"] .border-glow-card:has(.hg--urgent) {
+  border-color: var(--warn);
+  border-width: 2.5px;
+}
+
+:root[data-theme="ipogeo"] .widget.hg--urgent {
+  border: 0;
+}
+
+:root[data-theme="ipogeo"] .hg-cell-left {
+  --hg-num-k: 1.25;
+}
+
+:root[data-theme="ipogeo"] .hg-cell-name {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  font-size: 13px;
+  line-height: 1.15;
+  text-align: center;
+  white-space: normal;
+}
+
+:root[data-theme="ipogeo"] :is(.hg--urgent, .hg-cell--urgent) :is(.hg-big, .hg-cell-left, .hg-cell-when, .hg-faster) {
+  color: var(--warn);
+}
+
+:root[data-theme="ipogeo"] :is(.hg-choose, .hg-btn, .hg-option) {
+  border-radius: var(--shape-item);
+}
+
+:root[data-theme="ipogeo"] .hg-pop-body {
+  border-radius: var(--cut-item);
+}
+
+:root[data-theme="ipogeo"] .hg-title {
+  font-size: 17px;
+  line-height: 1.15;
+}
+
+:root[data-theme="ipogeo"] .hg--M .hg-title {
+  font-size: 21px;
+}
+
+:root[data-theme="ipogeo"] .hg--S > .hg-hit {
+  align-items: center;
+  text-align: center;
+}
+
+:root[data-theme="ipogeo"] .hg--S .hg-s-title {
+  max-width: 100%;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+:root[data-theme="ipogeo"] .hg-s-row {
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+:root[data-theme="ipogeo"] .hg-svg--S {
+  width: auto;
+  height: min(74px, 46cqh);
+  aspect-ratio: 80 / 132;
+}
+
+:root[data-theme="ipogeo"] .hg-svg--T {
+  flex: 1 1 0;
+  width: 100%;
+  height: auto;
+}
+
+:root[data-theme="ipogeo"] .hg-t-body {
+  gap: 3px;
+}
+
+:root[data-theme="ipogeo"] .hg-prep {
+  margin-top: 4px;
+  text-align: center;
+}
+
+:root[data-theme="ipogeo"] .hg-cell {
+  border: 1.5px solid transparent;
+}
+
+:root[data-theme="ipogeo"] .hg-cell:hover {
+  border-color: var(--row-active-border);
+}
+
+:root[data-theme="ipogeo"] .hg-cell--urgent,
+:root[data-theme="ipogeo"] .hg-cell--urgent:hover {
+  border: var(--hg-warn-border);
+}
+
+:root[data-theme="ipogeo"] .hg-svg--M {
+  flex: 1 1 0;
+  width: 100%;
+  height: auto;
+}
+
+:root[data-theme="ipogeo"] .hg-svg--empty {
+  flex: 1 1 0;
+  width: 100%;
+  height: auto;
+  max-height: 132px;
+}
+
+:root[data-theme="ipogeo"] .hg-track {
+  height: 10px;
+  border-radius: 0;
+  background: linear-gradient(var(--hg-track), var(--hg-track)) 0 50% / 100% 2px no-repeat;
+}
+
+:root[data-theme="ipogeo"] .hg-fill {
+  --root: var(--hg-prep);
+  min-width: 8px;
+  background:
+    radial-gradient(closest-side, var(--root) 92%, transparent) 100% 50% / 8px 10px no-repeat,
+    linear-gradient(var(--root), var(--root)) 0 50% / calc(100% - 4px) 2px no-repeat;
+}
+
+:root[data-theme="ipogeo"] .hg-fill--late {
+  --root: var(--hg-late-fg);
+}
+
+:root[data-theme="ipogeo"] .hg-track-gap {
+  height: 12px;
 }

@@ -16,6 +16,7 @@ import {
   type MothColor,
   type MothObject,
 } from "./mothParts";
+import type { FigureStance } from "./styles";
 
 /**
  * Il Pixy di Ipogeo (mockup "Tema Ipogeo", `pix()`): una falena intera, senza bocca. Il cervello, le pose e i movimenti
@@ -34,6 +35,7 @@ export interface MothOptions {
   dpr: number;
   /** Immagine che verrà rimpicciolita (notifiche): sempre il busto semplificato. */
   tiny?: boolean;
+  stance?: FigureStance;
 }
 
 /** Il riquadro del disegno: 160 × 196, con l'origine 16 unità più in basso del bordo (come il viewBox del mockup). */
@@ -101,7 +103,7 @@ function haloImage(color: string): HTMLCanvasElement {
 // ----------------------------------------------------------------- espressione
 
 type EyeState = { rx: number; ry: number; tilt: number; arc: number; open: number; up: number; down: number; heart: number };
-type BodyState = { antennaL: number; antennaR: number; ember: number; wrap: number };
+type BodyState = { antennaL: number; antennaR: number; ember: number; wrap: number; spread: number };
 interface MothState {
   left: EyeState;
   right: EyeState;
@@ -124,19 +126,25 @@ function eyeState(spec: EyeSpec, side: EyeSpec | undefined): EyeState {
   };
 }
 
-function targetState(frame: FaceFrame): MothState {
+function targetState(frame: FaceFrame, stance: FigureStance | undefined): MothState {
   const tweak = frame.pose ? MOTH_POSE_TWEAKS[frame.pose] : undefined;
   // il ritocco vale per l'espressione della posa, non per una che ci passa sopra
   const e = { ...MOTH_EXPRESSIONS[frame.emotion], ...tweak };
   const object = frame.costume ? MOTH_OBJECTS[frame.costume.id] : null;
-  const antennaL = e.antenna ?? 0;
-  const antennaR = e.antennaRight ?? antennaL;
+  const antennaL = stance?.antenna ?? e.antenna ?? 0;
+  const antennaR = stance?.antenna ?? e.antennaRight ?? antennaL;
   // sotto un copricapo le antenne stanno basse
   const low = object?.hat ? 52 : -90;
   return {
     left: eyeState(e, e.left),
     right: eyeState(e, e.right),
-    body: { antennaL: Math.max(antennaL, low), antennaR: Math.max(antennaR, low), ember: e.ember ?? DEFAULT_EMBER, wrap: e.wrap || object?.wrap ? 1 : 0 },
+    body: {
+      antennaL: Math.max(antennaL, low),
+      antennaR: Math.max(antennaR, low),
+      ember: e.ember ?? DEFAULT_EMBER,
+      wrap: e.wrap || object?.wrap || stance?.wings === "wrapped" ? 1 : 0,
+      spread: stance?.wings === "open" ? 1 : 0,
+    },
     time: frame.time,
   };
 }
@@ -150,8 +158,8 @@ function approach<T extends Record<string, number>>(from: T, to: T, k: number): 
 }
 
 /** Lo stato di questo canvas, avvicinato a quello voluto. Un canvas nuovo (o con le animazioni spente) è già arrivato. */
-function stateFor(canvas: HTMLCanvasElement, frame: FaceFrame): MothState {
-  const target = targetState(frame);
+function stateFor(canvas: HTMLCanvasElement, frame: FaceFrame, stance: FigureStance | undefined): MothState {
+  const target = targetState(frame, stance);
   const prev = states.get(canvas);
   let next = target;
   if (prev && !frame.still) {
@@ -318,6 +326,33 @@ function wing(small: boolean, wrap: number): Path2D {
   return p;
 }
 
+/** L'ala aperta (quella sinistra): sporge dal riquadro del disegno, chi la mostra lascia spazio ai lati. */
+const OPEN_WING = "M78 80C52 56 18 54 -14 74L0 86L-6 100L14 104L10 122L32 122L36 140L54 130Q74 112 78 92Z";
+const OPEN_WING_MARKS: readonly Ink[] = [
+  { d: "M70 86Q40 72 6 78M70 92Q42 88 14 100M70 98Q50 102 32 118", stroke: "line", width: 1.2 },
+  { d: "M20 86q9 -10 17 1q-9 10 -17 -1Z", fill: "head", stroke: "line", width: 2 },
+  { d: "M26.2 87a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0Z", fill: "lilac" },
+];
+/** Da ali alzate a ali abbassate, in ms. */
+const FLAP_MS = 160;
+
+/** Le ali aperte: battono intorno all'attaccatura e si allargano mentre si aprono. */
+function drawOpenWings(b: Brush, spread: number, frame: FaceFrame, small: boolean): void {
+  const { ctx } = b;
+  const beat = frame.still ? 0 : 0.5 - 0.5 * Math.cos((frame.time / FLAP_MS) * Math.PI);
+  const reach = (0.3 + 0.7 * spread) * (1 - 0.18 * beat);
+  for (const f of [1, -1]) {
+    ctx.save();
+    ctx.translate(80 - f * 2, 88);
+    ctx.scale(f * reach, 1);
+    ctx.rotate(rad(-4 * beat));
+    ctx.translate(-78, -88);
+    b.ink([{ d: OPEN_WING, fill: "body", stroke: "line", width: small ? 2.4 : 2 }]);
+    if (!small) b.ink(OPEN_WING_MARKS);
+    ctx.restore();
+  }
+}
+
 function drawEye(b: Brush, f: -1 | 1, eye: EyeState, frame: FaceFrame, small: boolean): void {
   const { ctx } = b;
   const face = f < 0 ? frame.face.left : frame.face.right;
@@ -451,8 +486,8 @@ export function drawMoth(canvas: HTMLCanvasElement, frame: FaceFrame, options: M
   const scale = Math.min(W / view.w, H / view.h, (MAX_WIDTH * options.dpr) / VIEW.w);
   const small = bust || (VIEW.w * scale) / options.dpr < FULL_MIN_WIDTH;
 
-  const state = stateFor(canvas, frame);
-  const { antennaL, antennaR, wrap } = state.body;
+  const state = stateFor(canvas, frame, options.stance);
+  const { antennaL, antennaR, wrap, spread } = state.body;
   // chi parla accende e abbassa la brace a ogni sillaba
   const ember = state.body.ember * (frame.motion === "talk" ? 1 - clamp(frame.face.mouthOpen, 0, 0.6) : 1);
   const seconds = frame.still ? 0 : frame.time / 1000;
@@ -464,7 +499,7 @@ export function drawMoth(canvas: HTMLCanvasElement, frame: FaceFrame, options: M
   ctx.lineJoin = "round";
   ctx.lineCap = "round";
 
-  if (!small) {
+  if (!small && !options.stance?.aloft) {
     b.fade(0.4, () => {
       ctx.fillStyle = b.color("shadow");
       ctx.beginPath();
@@ -498,16 +533,19 @@ export function drawMoth(canvas: HTMLCanvasElement, frame: FaceFrame, options: M
   if (!small) b.ink([{ d: FULL.rings, stroke: "head", width: 2 }]);
 
   // ali
-  const left = wing(small, wrap);
-  const outline = { fill: "body", stroke: "line", width: small ? 2.4 : 2 } as const;
-  b.path(left, outline);
-  b.side(-1, 160, 0, 0, () => b.path(left, outline));
-  if (!small) {
-    b.ink([
-      { d: HATCH, stroke: "line", width: 1.2 },
-      { d: FULL.spots, fill: "head", stroke: "line", width: 2 },
-      { d: FULL.spotEyes, fill: "lilac" },
-    ]);
+  if (spread > 0.5) drawOpenWings(b, spread, frame, small);
+  else {
+    const left = wing(small, wrap);
+    const outline = { fill: "body", stroke: "line", width: small ? 2.4 : 2 } as const;
+    b.path(left, outline);
+    b.side(-1, 160, 0, 0, () => b.path(left, outline));
+    if (!small) {
+      b.ink([
+        { d: HATCH, stroke: "line", width: 1.2 },
+        { d: FULL.spots, fill: "head", stroke: "line", width: 2 },
+        { d: FULL.spotEyes, fill: "lilac" },
+      ]);
+    }
   }
 
   const costume = frame.costume;
@@ -530,7 +568,7 @@ export function drawMoth(canvas: HTMLCanvasElement, frame: FaceFrame, options: M
   if (!costume && frame.pose) drawObject(b, MOTH_POSE_OBJECTS[frame.pose], "body", seconds, null, small);
   ctx.restore();
 
-  if (frame.glyph) drawGlyph(b, frame.glyph, antennaR, small, frame.still);
+  if (frame.glyph && options.stance?.glyph !== false) drawGlyph(b, frame.glyph, antennaR, small, frame.still);
   ctx.restore();
 }
 
